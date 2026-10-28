@@ -1,5 +1,12 @@
 # Unified panels, docks, and navigation: design and migration
 
+Implementation scope revision: after approval, the host explicitly waived all
+backward compatibility and will migrate external applications personally. Legacy
+facades, aliases, narrow-layout parity, legacy snapshot conversion and deferred
+public-API removal are no longer implementation requirements. Sections describing
+them below remain the historical audit, not tasks to implement. New layouts use
+the recommended generic behavior and fixed user-layout defaults exclusively.
+
 Status: proposed; requires host approval before implementation.
 Audit baseline: clean detached checkout `40eae43`, 2026-10-28.
 Only this design document is added. No application code, consumer code,

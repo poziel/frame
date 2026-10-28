@@ -55,6 +55,12 @@ breaking-release approval.
 
 ## Execution ledger
 
+- Scope revision: the host approved a breaking migration and explicitly removed
+  backward compatibility requirements. Do not implement legacy facades, geometry
+  parity, persisted-state converters, reserved legacy IDs or consumer migrations.
+  Replace old APIs at integration; the host will update external applications.
+  Preserve retained content, per-instance ownership and all new-model invariants.
+
 - Design approved 2026-10-28; executing inline using recommended defaults.
 - Initial dependency check: Vue and Prettier are missing in this worktree.
   Offline Bun install failed with EBADF; checking normal locked installation.
@@ -67,3 +73,13 @@ breaking-release approval.
   No live renderer, public export or Frame placement writer has changed.
 - Remaining gates: exact compatibility inventory, allocation solver, transaction
   owner and linked-bar integration precede generic registry/rendering migration.
+- Breaking-migration milestone: added preferred/min/max sizing solver and an
+  internal immutable PlacementLayout transaction owner for host/user relative
+  moves, current availability/acceptance policies, revision rejection, disposal
+  and reentrancy guards. Reviewed numeric overflow and added regression coverage.
+  Scoped formatting, shared check and 48 tests across 10 files pass.
+- The earlier compatibility inventory and converter tasks are superseded by the
+  host's scope revision. Next: generic panel/view/bar registration and renderer
+  integration, including linked bars, effective hidden/unavailable geometry,
+  resizing and expanded transaction operations. PlacementLayout is not yet
+  installed on Frame; the old live shell has not been replaced.

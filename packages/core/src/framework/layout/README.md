@@ -50,6 +50,11 @@ its own file.
 The unified-layout migration starts with internal `layoutTree.ts` data contracts,
 validation and draft normalization, plus `layoutTreeMove.ts` for immutable
 relative relocations. These are not connected to live shell placement yet.
+`layoutAllocation.ts` solves preferred/minimum/maximum track allocation without
+overwriting preferences. `PlacementLayout` owns immutable reserved-tree snapshots
+and revision-guarded host/user move transactions. These new owners remain internal
+until the generic renderer and registration integration replace fixed geometry;
+no compatibility facade will be introduced for the breaking migration.
 The transaction owner must enforce permissions, availability, linked-bar moves,
 and atomic registration changes before applying their results. Existing Layout
 remains authoritative until that integration is complete.
