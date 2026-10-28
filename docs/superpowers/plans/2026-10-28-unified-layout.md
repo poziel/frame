@@ -1,0 +1,60 @@
+# Unified layout implementation plan
+
+Goal: implement the approved unified shell layout incrementally.
+
+Architecture: one placement tree, retained content hosts, generic registrations,
+and compatibility facades. Existing shell behavior stays in service until the
+replacement and its characterization checks pass; never activate two writers.
+
+Tech stack: TypeScript, Vue, Bun, existing Frame controllers.
+
+Spec: [approved design](../specs/2026-10-28-unified-layout-design.md).
+
+## Constraints
+
+Preserve unrelated work. Commit verified milestones; do not push or publish.
+Keep host resources caller-owned. New user movement defaults off. Legacy
+movement retains scoped compatibility. All code remains per Frame instance.
+
+## Review focus
+
+- Hidden-anchor outside fallback must survive adapters.
+- Protected rails require linked presentation leaves.
+- Late registration must not change restored insertion behavior.
+- Invalid operations must not mutate source state.
+- Content must not remount during tree transformations.
+
+## Tasks
+
+- [ ] Characterize existing feature/bar/dock/movement contracts and record an
+      exact public contract inventory. Run existing targeted suites before migration.
+- [ ] Add `framework/layout/layoutTree.ts` data types and pure validation,
+      normalization and relative relocation. Test in `tests/layout-tree.test.ts`:
+      duplicate identities, cycles, mandatory workspace, bar links, minima, corner
+      hierarchy, source immutability and deterministic normalization.
+- [ ] Add sizing solver and transaction owner in separate files; test bounded
+      allocation, insufficient space, revision invalidation and isolated instances.
+- [ ] Add generic panel/bar registries and dynamic view membership; preserve
+      existing facade restrictions and command/disposer identities.
+- [ ] Replace fixed shell renderer using retained hosts; test mount counters,
+      rail geometry, narrow windows, focus, Zen and maximization.
+- [ ] Integrate typed attachments and multiple navigation bars; exercise every
+      legacy anchor, hidden fallback, root-item ordering and orientation.
+- [ ] Integrate surface drag and keyboard operations through shared validation;
+      cover the approved compatibility matrix and cancellation/revalidation cases.
+- [ ] Implement approved optional floating phase within shell bounds.
+- [ ] Add versioned snapshot export/restore, edge-group identity and explicit
+      legacy conversion; test late IDs, invalid data and preserved permissions.
+- [ ] Update Docs and known consumers after their local guidance; build library
+      before consumer checks. Remove internal legacy paths only after parity passes.
+
+Each code task uses a failing test, implementation, targeted green tests,
+format/check, review, and milestone commit. Build/module/consumer/browser gates
+follow section 11 of the approved spec. Public alias removal requires a separate
+breaking-release approval.
+
+## Execution ledger
+
+- Design approved 2026-10-28; executing inline using recommended defaults.
+- Initial dependency check: Vue and Prettier are missing in this worktree.
+  Offline Bun install failed with EBADF; checking normal locked installation.
