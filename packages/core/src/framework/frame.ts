@@ -48,7 +48,7 @@ import {CommandCenter} from './commands/commandCenter';
 import {PermissionRegistry} from './permissions/permissions';
 import {HostController} from './configuration/host';
 import {DockRegistry} from './layout/docks';
-import {effectScope, markRaw} from 'vue';
+import {effectScope, markRaw, watch} from 'vue';
 import {PanelViewBar} from './views/panelViewBar';
 import {FeatureRegistry} from './features/featureRegistry';
 import {ShellPresentation} from './views/shellPresentation';
@@ -72,9 +72,32 @@ import {Notifications} from './views/notifications';
 import {Workspace} from './workspace/workspace';
 import type {Navigation} from './views/navigation';
 import type {Layout} from './layout/layout';
+import {
+  PlacementLayout,
+  type PlacementPolicies,
+} from './layout/placementLayout';
+import type {LayoutNode, LayoutSurfaceRef} from './layout/layoutTree';
+import {PanelRegistry} from './views/panelRegistry';
+import {ShellSurfaces} from './views/shellSurfaces';
+import {validatePlacementSnapshot} from './layout/placementGeometry';
+import {
+  validateSurfaceLayoutState,
+  type FrameLayoutSnapshot,
+} from './configuration/frameLayoutSnapshot';
 
 /** Initial services, optional features, and presentation defaults for one Frame instance. */
 export interface FrameOptions {
+
+  /** Generic reserved layout and user interaction grants; fixed by default. */
+  layout?: {
+    root?: LayoutNode;
+    placements?: readonly {
+      surface: LayoutSurfaceRef;
+      edge: 'left' | 'right' | 'top' | 'bottom';
+    }[];
+    user?: PlacementPolicies['user'];
+    floating?: boolean;
+  };
 
   /** Default sizing and interaction options for shell modals. */
   modal?: ModalOptions;
@@ -145,6 +168,31 @@ export interface FrameOptions {
  * ```
  */
 export class Frame {
+
+  /** Single generic shell placement authority, separate from chrome preferences. */
+  readonly placement!: PlacementLayout;
+
+  /** Position-independent registered view containers. */
+  readonly panels!: PanelRegistry;
+
+  /** Arbitrary docks and independent navigation bars sharing shell placement. */
+  readonly surfaces!: ShellSurfaces;
+
+  /** Explicit host default; never automatically persisted. */
+  private defaultUnifiedLayout: FrameLayoutSnapshot | undefined;
+
+  /** Restored surface preferences waiting for optional late registrations. */
+  private pendingLayoutSurfaces:
+    Pick<FrameLayoutSnapshot, 'docks' | 'navigationBars'> | undefined;
+
+  /** Prevents observer callbacks from recursively applying a layout restore. */
+  private restoringLayout = false;
+
+  /** Snapshot bar metadata is applied once while late items keep pending slots. */
+  private appliedNavigationLayout = new WeakSet<object>();
+
+  /** Distinguishes late registration from ordinary root reordering. */
+  private appliedNavigationItems = new WeakMap<object, Set<string>>();
 
   /** Manage menu content and its status-bar registration. */
   private readonly manageMenu: ManageMenu;
@@ -998,6 +1046,92 @@ export class Frame {
     new ShellCommandBindings(this).connect();
     this.toolbarStatus = this.scope.run(() => new ToolbarStatus(this))!;
     this.modules = new ModuleRegistry(this);
+    if (options.layout?.root && options.layout.placements)
+      throw new Error('Configure root or placements, not both');
+    this.placement = this.scope.run(
+      () =>
+        new PlacementLayout(
+          options.layout?.root ?? {id: 'workspace', kind: 'workspace'},
+          {
+            user: options.layout?.user,
+            floating: options.layout?.floating,
+          }
+        )
+    )!;
+    this.panels = this.scope.run(
+      () =>
+        new PanelRegistry(this.placement, {
+          registerCommand: (command) => this.registerCommand(command),
+          available: (id) =>
+            this.features.isAvailable('shell') &&
+            this.features.isAvailable(`frame.panel.${encodeURIComponent(id)}`),
+        })
+    )!;
+    this.surfaces = this.scope.run(
+      () =>
+        new ShellSurfaces(
+          this.placement,
+          {
+            navigate: navigateBrowserLink,
+            reportError: (label, error) => {
+              this.status.show(`Could not run ${label}`, {severity: 'error'});
+              this.record(String(error));
+            },
+          },
+          (ref) =>
+            this.features.isAvailable('shell') &&
+            this.features.isAvailable(
+              `frame.${ref.kind}.${encodeURIComponent(ref.id)}`
+            )
+        )
+    )!;
+    const node = (id: string): LayoutNode | undefined => {
+      const find = (current: LayoutNode): LayoutNode | undefined =>
+        current.id === id
+          ? current
+          : current.kind === 'split'
+            ? current.children.map((child) => find(child.node)).find(Boolean)
+            : undefined;
+      return find(this.placement.root.value);
+    };
+    const controller = (current: LayoutNode | undefined) =>
+      current?.kind === 'surface'
+        ? current.surface.kind === 'panel'
+          ? this.panels.get(current.surface.id)
+          : current.surface.kind === 'dock'
+            ? this.surfaces.docks.get(current.surface.id)
+            : this.surfaces.navigationBars.get(current.surface.id)
+        : undefined;
+    this.placement.configure({
+      available: (id) =>
+        this.features.isAvailable('shell') &&
+        (node(id)?.kind === 'workspace'
+          ? this.features.isAvailable('workspace')
+          : (controller(node(id))?.available.value ?? true)),
+      allows: (id, action) =>
+        controller(node(id))?.permissions[action] !== false,
+    });
+    for (const entry of options.layout?.placements ?? []) {
+      const result = this.placement.initialize(entry.surface, {
+        edge: entry.edge,
+      });
+      if (!result.ok) throw new Error(result.reason);
+    }
+    this.placement.setDefault(this.placement.exportSnapshot());
+    this.scope.run(() =>
+      watch(
+        () => [
+          this.surfaces.docks.items.value,
+          this.surfaces.navigationBars.items.value.map((bar) => [
+            bar,
+            bar.items.value,
+          ]),
+        ],
+        () => this.applyPendingSurfaces(),
+        {flush: 'sync'}
+      )
+    );
+    this.captureLayoutDefaults();
   }
 
   /** Requests settings in an eligible workspace tab without duplicating it. */
@@ -1202,7 +1336,210 @@ export class Frame {
 
   /** Restores configured shell layout while respecting feature availability. */
   resetLayout() {
+    if (this.defaultUnifiedLayout)
+      this.restoreLayout(this.defaultUnifiedLayout);
     return this.shellLayout.resetLayout();
+  }
+
+  /** Validates user visibility/closing policy immediately before presentation changes. */
+  requestPresentation(
+    ref: LayoutSurfaceRef,
+    visible: boolean,
+    action: 'hide' | 'close' = 'hide'
+  ): boolean {
+    const surface =
+      ref.kind === 'panel'
+        ? this.panels.get(ref.id)
+        : ref.kind === 'dock'
+          ? this.surfaces.docks.get(ref.id)
+          : this.surfaces.navigationBars.get(ref.id);
+    if (
+      this.disposed ||
+      !surface?.available.value ||
+      surface.permissions[action] === false ||
+      !this.placement.can(action, this.placement.nodeFor(ref))
+    )
+      return false;
+    if (ref.kind === 'panel')
+      return visible
+        ? this.panels.get(ref.id)!.open()
+        : this.panels.get(ref.id)!.close();
+    return ref.kind === 'dock'
+      ? this.surfaces.docks.get(ref.id)!.setVisible(visible)
+      : this.surfaces.navigationBars.get(ref.id)!.setVisible(visible);
+  }
+
+  /** Exports framework geometry and presentation without host data or grants. */
+  exportLayout(): FrameLayoutSnapshot {
+    const docks = new Map(
+      this.pendingLayoutSurfaces?.docks.map((state) => [
+        state.id,
+        structuredClone(state),
+      ]) ?? []
+    );
+    this.surfaces.docks.items.value.forEach((dock) =>
+      docks.set(dock.id, {id: dock.id, visible: dock.snapshot().visible})
+    );
+    const navigationBars = new Map(
+      this.pendingLayoutSurfaces?.navigationBars.map((state) => [
+        state.id,
+        structuredClone(state),
+      ]) ?? []
+    );
+    for (const bar of this.surfaces.navigationBars.items.value) {
+      const snapshot = bar.snapshot();
+      const pending = this.pendingLayoutSurfaces?.navigationBars.find(
+        (state) => state.id === bar.id
+      );
+      const entries: NavigationItem[] = [];
+      const visit = (items: readonly NavigationItem[]) => {
+        for (const item of items) {
+          entries.push(item);
+          if (item.type === 'dropdown') visit(item.items);
+        }
+      };
+      visit(bar.items.value);
+      const itemStates = new Map(
+        pending?.items.map((item) => [item.id, structuredClone(item)]) ?? []
+      );
+      entries.forEach((item) =>
+        itemStates.set(item.id, {id: item.id, ...bar.getItemState(item.id)!})
+      );
+      navigationBars.set(bar.id, {
+        id: bar.id,
+        visible: snapshot.visible,
+        orientation: snapshot.orientation,
+        display: snapshot.display,
+        size: snapshot.size,
+        collapsed: snapshot.collapsed,
+        order: pending
+          ? [
+              ...pending.order,
+              ...bar.items.value
+                .filter((item) => !pending.order.includes(item.id))
+                .map((item) => item.id),
+            ]
+          : bar.items.value.map((item) => item.id),
+        items: [...itemStates.values()],
+      });
+    }
+    return {
+      version: 1,
+      placement: this.placement.exportSnapshot(),
+      panels: this.panels.exportState(),
+      docks: [...docks.values()],
+      navigationBars: [...navigationBars.values()],
+    };
+  }
+
+  /** Validates all snapshot sections before applying any framework state. */
+  restoreLayout(snapshot: unknown): {ok: true} | {ok: false; reason: string} {
+    if (this.disposed || this.restoringLayout)
+      return {
+        ok: false,
+        reason: 'Layout cannot be restored during disposal or another restore',
+      };
+    try {
+      snapshot = structuredClone(snapshot);
+    } catch {
+      return {
+        ok: false,
+        reason: 'Layout snapshot must contain serializable data only',
+      };
+    }
+    if (!validateSurfaceLayoutState(snapshot))
+      return {ok: false, reason: 'Invalid framework layout snapshot'};
+    const errors = [
+      ...validatePlacementSnapshot(snapshot.placement),
+      ...this.panels.validateState(snapshot.panels),
+    ];
+    if (errors.length) return {ok: false, reason: errors.join('; ')};
+    this.restoringLayout = true;
+    const previousPlacement = this.placement.exportSnapshot();
+    try {
+      const placed = this.placement.restore(snapshot.placement);
+      if (!placed.ok) return {ok: false, reason: placed.reason};
+      if (!this.panels.restoreState(snapshot.panels)) {
+        this.placement.restore(previousPlacement);
+        return {
+          ok: false,
+          reason: 'Panel presentation constraints rejected the snapshot',
+        };
+      }
+      this.pendingLayoutSurfaces = structuredClone({
+        docks: snapshot.docks,
+        navigationBars: snapshot.navigationBars,
+      });
+      this.appliedNavigationLayout = new WeakSet();
+      this.appliedNavigationItems = new WeakMap();
+    } finally {
+      this.restoringLayout = false;
+    }
+    this.applyPendingSurfaces();
+    return {ok: true};
+  }
+
+  /** Captures completed host setup as the explicit reset destination. */
+  captureLayoutDefaults(): void {
+    this.defaultUnifiedLayout = this.exportLayout();
+    this.placement.setDefault(this.defaultUnifiedLayout.placement);
+    this.panels.setDefault(this.defaultUnifiedLayout.panels);
+  }
+
+  /** Applies optional surface preferences when their registrations arrive. */
+  private applyPendingSurfaces(): void {
+    if (!this.pendingLayoutSurfaces || this.restoringLayout || this.disposed)
+      return;
+    this.restoringLayout = true;
+    try {
+      this.pendingLayoutSurfaces.docks =
+        this.pendingLayoutSurfaces.docks.filter((state) => {
+          const dock = this.surfaces.docks.get(state.id);
+          if (!dock) return true;
+          dock.setVisible(state.visible);
+          return false;
+        });
+      this.pendingLayoutSurfaces.navigationBars =
+        this.pendingLayoutSurfaces.navigationBars.filter((state) => {
+          const bar = this.surfaces.navigationBars.get(state.id);
+          if (!bar) return true;
+          const ids = bar.items.value.map((item) => item.id);
+          const previous = this.appliedNavigationItems.get(bar);
+          this.appliedNavigationItems.set(bar, new Set(ids));
+          if (previous && !ids.some((id) => !previous.has(id))) {
+            const reordered = [...ids];
+            state.order = state.order.map((id) =>
+              ids.includes(id) ? reordered.shift()! : id
+            );
+            state.order.push(...reordered);
+            return true;
+          }
+          if (!this.appliedNavigationLayout.has(bar)) {
+            bar.setVisible(state.visible);
+            bar.setDisplay(state.display);
+            bar.setSize(state.size);
+            bar.setCollapsed(state.collapsed);
+            bar.setOrientation(state.orientation);
+            this.appliedNavigationLayout.add(bar);
+          }
+          state.order.forEach((id) => bar.moveItem(id));
+          state.items = state.items.filter((item) => {
+            if (!bar.find(item.id)) return true;
+            bar.setItemVisible(item.id, item.visible);
+            bar.setBadgeVisible(item.id, item.badgeVisible);
+            bar.setBadge(item.id, item.badge);
+            return false;
+          });
+          return (
+            state.items.length > 0 ||
+            state.order.some(
+              (id) => !bar.items.value.some((item) => item.id === id)
+            )
+          );
+        });
+    } finally {
+      this.restoringLayout = false;
+    }
   }
 
   /** Reveals the primary sidebar and selects an eligible view. */
@@ -1313,6 +1650,9 @@ export class Frame {
 
   /** Releases shell services and retained registrations after module disposal. */
   private disposeServices() {
+    this.panels.dispose();
+    this.surfaces.dispose();
+    this.placement.dispose();
     this.docks.dispose();
     this.toolbarStatus.dispose();
     this.stopSettingsCommands();

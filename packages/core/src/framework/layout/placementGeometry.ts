@@ -2,6 +2,7 @@ import {
   normalizeLayoutTree,
   validateLayoutTree,
   type LayoutNode,
+  type LayoutTrack,
   type LayoutSurfaceRef,
 } from './layoutTree';
 import type {PlacementRequest, PlacementSnapshot} from './placementTypes';
@@ -54,6 +55,41 @@ export function insertPlacementNode(
   splitId: string
 ): LayoutNode {
   const edge = 'edge' in placement ? placement.edge : undefined;
+  const draft = structuredClone(root);
+  if (edge) {
+    const perpendicular = edge === 'left' || edge === 'right' ? 'y' : 'x';
+    const append = (node: LayoutNode): boolean => {
+      if (node.kind !== 'split') return false;
+      for (const allocation of node.children) {
+        if (allocation.edgeGroup === edge) {
+          const next: LayoutTrack = {
+            node: structuredClone(leaf),
+            size: {weight: 1},
+            min: 0,
+          };
+          if (
+            allocation.node.kind === 'split' &&
+            allocation.node.axis === perpendicular
+          )
+            allocation.node.children.push(next);
+          else
+            allocation.node = {
+              id: splitId,
+              kind: 'split',
+              axis: perpendicular,
+              children: [
+                {node: allocation.node, size: {weight: 1}, min: 0},
+                next,
+              ],
+            };
+          return true;
+        }
+        if (append(allocation.node)) return true;
+      }
+      return false;
+    };
+    if (append(draft)) return draft;
+  }
   const side = edge
     ? (
         {left: 'before', right: 'after', top: 'above', bottom: 'below'} as const
@@ -69,7 +105,12 @@ export function insertPlacementNode(
   if (!placementNode(root, target)) throw new Error('Unknown placement target');
   const axis = side === 'before' || side === 'after' ? 'x' : 'y';
   const first = side === 'before' || side === 'above';
-  const track = {node: leaf, size: {weight: 1}, min: 0};
+  const track: LayoutTrack = {
+    node: leaf,
+    size: {weight: 1},
+    min: 0,
+    ...(edge ? {edgeGroup: edge} : {}),
+  };
   function insert(node: LayoutNode): LayoutNode {
     if (node.id === target) {
       if (node.kind === 'split' && node.axis === axis) {
@@ -90,7 +131,7 @@ export function insertPlacementNode(
       });
     return node;
   }
-  return insert(structuredClone(root));
+  return insert(draft);
 }
 /** Validates schema and cross-mode ownership before data can be committed. */
 export function validatePlacementSnapshot(input: unknown): string[] {

@@ -1,5 +1,39 @@
 import {computed, shallowReactive, shallowRef} from 'vue';
 import type {PanelBarDefinition, PanelSelectorSource} from './panelTypes';
+import {BarSeparators} from '../layout/barSeparators';
+import type {BarSeparator} from '../layout/barSeparators';
+import type {ViewBadge} from '../layout/barTypes';
+
+/** Serializable selector preferences contain no host availability grants. */
+export interface PanelBarState {
+
+  /** Stable local identity. */
+  id: string;
+
+  /** Requested visibility. */
+  visible: boolean;
+
+  /** Physical selector edge. */
+  edge: NonNullable<PanelBarDefinition['edge']>;
+
+  /** Label treatment. */
+  display: NonNullable<PanelBarDefinition['display']>;
+
+  /** Control density. */
+  size: 'default' | 'compact';
+
+  /** Selector-only hidden contributions. */
+  hidden: string[];
+
+  /** Hidden badge preferences. */
+  hiddenBadges: string[];
+
+  /** Host-independent badge overrides. */
+  badges: [string, ViewBadge][];
+
+  /** Stable local separator data. */
+  separators: Pick<BarSeparator, 'id' | 'before'>[];
+}
 
 /** Displays a panel's shared selection with independent bar preferences. */
 export class PanelSelector {
@@ -19,6 +53,27 @@ export class PanelSelector {
   /** Current requested selector visibility. */
   private readonly shown;
 
+  /** Current selector density. */
+  private readonly currentSize;
+
+  /** Independent availability restriction retained across panel enable. */
+  private readonly enabled;
+
+  /** Badge visibility preferences. */
+  private readonly hiddenBadges = shallowReactive(new Set<string>());
+
+  /** Explicit badge overrides. */
+  private readonly badges = shallowReactive(new Map<string, ViewBadge>());
+
+  /** Reusable exact-registration separator owner. */
+  private readonly separatorOwner: BarSeparators;
+
+  /** Cleanup tokens for restored and registered separators. */
+  private readonly separatorCleanup = new Map<string, () => void>();
+
+  /** Framework-restored separators are separate from caller-owned tokens. */
+  private readonly restoredSeparatorCleanup = new Map<string, () => void>();
+
   /** Selector-only hidden items; content remains available. */
   private readonly hidden = shallowReactive(new Set<string>());
 
@@ -33,6 +88,15 @@ export class PanelSelector {
 
   /** Readonly display projection. */
   readonly display;
+
+  /** Readonly density projection. */
+  readonly size;
+
+  /** Local presentation separators, independent of content registration. */
+  readonly separators;
+
+  /** Host grant for adding separators. */
+  readonly allowAddSeparator;
 
   /** Readonly presentation visibility. */
   readonly visible;
@@ -53,8 +117,21 @@ export class PanelSelector {
     this.currentEdge = shallowRef(definition.edge ?? 'top');
     this.currentDisplay = shallowRef(definition.display ?? 'both');
     this.shown = shallowRef(definition.visible !== false);
+    this.currentSize = shallowRef(definition.size ?? 'default');
+    this.enabled = shallowRef(definition.available !== false);
+    definition.hidden?.forEach((id) => this.hidden.add(id));
+    definition.hiddenBadges?.forEach((id) => this.hiddenBadges.add(id));
+    this.separatorOwner = new BarSeparators(
+      {...definition, separators: []},
+      (id) => this.source.views.value.some((view) => view.id === id)
+    );
+    for (const separator of definition.separators ?? [])
+      this.registerSeparator(separator);
+    this.separators = this.separatorOwner.separators;
+    this.allowAddSeparator = this.separatorOwner.allowAddSeparator;
     this.edge = computed(() => this.currentEdge.value);
     this.display = computed(() => this.currentDisplay.value);
+    this.size = computed(() => this.currentSize.value);
     this.visible = computed(() => this.shown.value);
     this.items = computed(() =>
       Object.freeze(
@@ -67,13 +144,13 @@ export class PanelSelector {
     );
     this.selectedViewId = source.selectedViewId;
     this.available = computed(
-      () => this.active.value && source.available.value
+      () => this.active.value && this.enabled.value && source.available.value
     );
   }
 
   /** Opens content through the owning panel. */
   select(id: string): boolean {
-    return !this.disposed && this.source.open(id);
+    return this.available.value && this.source.open(id);
   }
 
   /** Hides only this selector, leaving panel content untouched. */
@@ -99,6 +176,128 @@ export class PanelSelector {
     return true;
   }
 
+  /** Changes density without replacing any selector or content identity. */
+  setSize(value: 'default' | 'compact'): boolean {
+    if (this.disposed || !['default', 'compact'].includes(value)) return false;
+    this.currentSize.value = value;
+    return true;
+  }
+
+  /** Restricts this selector independently of its owning panel. */
+  setAvailable(value: boolean): boolean {
+    if (this.disposed) return false;
+    this.enabled.value = value;
+    return true;
+  }
+
+  /** Reads independent selector and badge preferences. */
+  getItemState(id: string) {
+    const view = this.source.views.value.find((view) => view.id === id);
+    return view
+      ? {
+          visible: !this.hidden.has(id),
+          badgeVisible: !this.hiddenBadges.has(id),
+          badge: this.badges.has(id) ? this.badges.get(id) : view.badge,
+        }
+      : undefined;
+  }
+
+  /** Updates only badge presentation for an existing root. */
+  setBadgeVisible(id: string, value: boolean): boolean {
+    if (this.disposed || !this.getItemState(id)) return false;
+    if (value) this.hiddenBadges.delete(id);
+    else this.hiddenBadges.add(id);
+    return true;
+  }
+
+  /** Overrides badge content without modifying host view definitions. */
+  setBadge(id: string, value?: ViewBadge): boolean {
+    if (this.disposed || !this.getItemState(id)) return false;
+    if (value === undefined) this.badges.delete(id);
+    else this.badges.set(id, value);
+    return true;
+  }
+
+  /** Registers a presentation-only separator with exact cleanup. */
+  registerSeparator(separator: BarSeparator): () => void {
+    const remove = this.separatorOwner.registerSeparator(separator);
+    this.separatorCleanup.set(separator.id, remove);
+    return () => {
+      remove();
+      if (this.separatorCleanup.get(separator.id) === remove)
+        this.separatorCleanup.delete(separator.id);
+    };
+  }
+
+  /** Adds an editable separator under the existing host addition grant. */
+  addSeparator(before?: string): string | undefined {
+    return this.separatorOwner.addSeparator(before);
+  }
+
+  /** Removes an editable separator without affecting selected content. */
+  removeSeparator(id: string): boolean {
+    return this.separatorOwner.removeSeparator(id);
+  }
+
+  /** Repositions a separator using the existing target validation. */
+  moveSeparator(id: string, before?: string): boolean {
+    return this.separatorOwner.moveSeparator(id, before);
+  }
+
+  /** Exports plain preferences while excluding availability and permissions. */
+  exportState(): PanelBarState {
+    return {
+      id: this.id,
+      visible: this.shown.value,
+      edge: this.edge.value,
+      display: this.display.value,
+      size: this.size.value,
+      hidden: [...this.hidden],
+      hiddenBadges: [...this.hiddenBadges],
+      badges: [...this.badges],
+      separators: this.separators.value.map(({id, before}) => ({
+        id,
+        ...(before === undefined ? {} : {before}),
+      })),
+    };
+  }
+
+  /** Applies a registry-validated snapshot without replacing this selector. */
+  restoreState(state: PanelBarState): void {
+    if (this.disposed) return;
+    this.setVisible(state.visible);
+    this.setEdge(state.edge);
+    this.setDisplay(state.display);
+    this.setSize(state.size);
+    this.hidden.clear();
+    state.hidden.forEach((id) => this.hidden.add(id));
+    this.hiddenBadges.clear();
+    state.hiddenBadges.forEach((id) => this.hiddenBadges.add(id));
+    this.badges.clear();
+    state.badges.forEach(([id, badge]) => this.badges.set(id, badge));
+    for (const remove of this.restoredSeparatorCleanup.values()) remove();
+    this.restoredSeparatorCleanup.clear();
+    for (const separator of this.separators.value) {
+      if (!this.separatorCleanup.has(separator.id))
+        this.separatorOwner.removeSeparator(separator.id);
+    }
+    for (const separator of state.separators) {
+      if (
+        this.separators.value.some((current) => current.id === separator.id)
+      ) {
+        this.separatorOwner.moveSeparator(separator.id, separator.before);
+      } else {
+        this.restoredSeparatorCleanup.set(
+          separator.id,
+          this.separatorOwner.registerSeparator({
+            ...separator,
+            allowRemove: this.allowAddSeparator.value,
+          })
+        );
+      }
+    }
+  }
+
   /** Sets a selector preference independently of view visibility. */
   setItemVisible(id: string, visible: boolean): boolean {
     if (
@@ -114,6 +313,8 @@ export class PanelSelector {
   /** Clears overrides when a registration leaves this panel. */
   forget(id: string): void {
     this.hidden.delete(id);
+    this.hiddenBadges.delete(id);
+    this.badges.delete(id);
   }
 
   /** Ends selector presentation without disposing panel content. */
@@ -122,5 +323,10 @@ export class PanelSelector {
     this.active.value = false;
     this.shown.value = false;
     this.hidden.clear();
+    this.hiddenBadges.clear();
+    this.restoredSeparatorCleanup.clear();
+    this.badges.clear();
+    this.separatorOwner.disposeSeparators();
+    this.separatorCleanup.clear();
   }
 }

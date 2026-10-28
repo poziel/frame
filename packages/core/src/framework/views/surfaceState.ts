@@ -18,7 +18,7 @@ export interface SurfaceDefinition {
   /** Initial feature availability, independent of visibility preference. */
   available?: boolean;
 
-  /** Initial visibility preference, retained while unavailable. */
+  /** Initial presentation; an unavailable contribution always starts closed. */
   visible?: boolean;
 
   /** User interaction grants; host controller calls bypass these grants. */
@@ -31,6 +31,9 @@ export class SurfaceState {
   /** Stable typed registration reference. */
   readonly ref: LayoutSurfaceRef;
 
+  /** Stable feature key used by root feature and command services. */
+  readonly featureId: string;
+
   /** Effective availability including registration lifetime. */
   readonly available: ComputedRef<boolean>;
 
@@ -39,6 +42,9 @@ export class SurfaceState {
 
   /** Placement authority shared by every shell contribution. */
   protected readonly placement: PlacementLayout;
+
+  /** Host feature availability, separate from the controller's local gate. */
+  private readonly sourceAvailable: (ref: LayoutSurfaceRef) => boolean;
 
   /** Retained presentation preferences. */
   private readonly state: {
@@ -55,21 +61,30 @@ export class SurfaceState {
   constructor(
     kind: LayoutSurfaceRef['kind'],
     definition: SurfaceDefinition,
-    placement: PlacementLayout
+    placement: PlacementLayout,
+    available: (ref: LayoutSurfaceRef) => boolean = () => true
   ) {
     if (!definition.id?.trim() || typeof definition.label !== 'string')
       throw new Error('Shell surfaces require an ID and label');
     this.ref = Object.freeze({kind, id: definition.id});
+    this.featureId = `frame.${kind}.${encodeURIComponent(definition.id)}`;
     this.placement = placement;
+    this.sourceAvailable = available;
     this.permissions = Object.freeze({...definition.permissions});
     this.state = shallowReactive({
       label: definition.label,
       available: definition.available !== false,
-      visible: definition.visible !== false,
+      visible:
+        definition.visible !== false &&
+        definition.available !== false &&
+        available(this.ref),
       disposed: false,
     });
     this.available = computed(
-      () => !this.state.disposed && this.state.available
+      () =>
+        !this.state.disposed &&
+        this.state.available &&
+        this.sourceAvailable(this.ref)
     );
     this.visible = computed(() => this.available.value && this.state.visible);
   }
@@ -99,14 +114,19 @@ export class SurfaceState {
     return this.setVisible(false);
   }
 
-  /** Changes the retained preference, even while unavailable. */
+  /** Reveals only available content; hiding always retains intended placement. */
   setVisible(value: boolean): boolean {
-    if (this.disposed) return false;
+    if (
+      this.disposed ||
+      typeof value !== 'boolean' ||
+      (value && !this.available.value)
+    )
+      return false;
     this.state.visible = value;
     return true;
   }
 
-  /** Restores feature availability without changing visibility preference. */
+  /** Restores local feature availability without reopening presentation. */
   enable(): boolean {
     return this.setAvailable(true);
   }
@@ -116,10 +136,11 @@ export class SurfaceState {
     return this.setAvailable(false);
   }
 
-  /** Changes availability independently of retained presentation. */
+  /** Disabling closes presentation; enabling requires an explicit subsequent show. */
   setAvailable(value: boolean): boolean {
-    if (this.disposed) return false;
+    if (this.disposed || typeof value !== 'boolean') return false;
     this.state.available = value;
+    if (!value) this.state.visible = false;
     return true;
   }
 
@@ -138,12 +159,26 @@ export class SurfaceState {
       Pick<SurfaceDefinition, 'label' | 'available' | 'visible'>
     >
   ): boolean {
-    if (this.disposed) return false;
+    if (
+      this.disposed ||
+      (definition.label !== undefined &&
+        typeof definition.label !== 'string') ||
+      (definition.available !== undefined &&
+        typeof definition.available !== 'boolean') ||
+      (definition.visible !== undefined &&
+        typeof definition.visible !== 'boolean')
+    )
+      return false;
+    const nextAvailable =
+      (definition.available ?? this.state.available) &&
+      this.sourceAvailable(this.ref);
+    if (definition.visible === true && !nextAvailable) return false;
     if (definition.label !== undefined) this.state.label = definition.label;
     if (definition.available !== undefined)
       this.state.available = definition.available;
     if (definition.visible !== undefined)
       this.state.visible = definition.visible;
+    if (!nextAvailable) this.state.visible = false;
     return true;
   }
 

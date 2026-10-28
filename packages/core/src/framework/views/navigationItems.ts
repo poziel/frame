@@ -330,7 +330,7 @@ export class NavigationItems {
   }
 
   /** Reorders a registered root item while respecting drag restrictions. */
-  moveItem(id: string, beforeId?: string) {
+  moveItem(id: string, beforeId?: string, source: 'host' | 'user' = 'user') {
     const at = this.roots.findIndex((item) => item.id === id),
       before =
         beforeId === undefined
@@ -340,12 +340,14 @@ export class NavigationItems {
       this.disposed.value ||
       at < 0 ||
       before < 0 ||
-      this.roots[at]!.draggable === false
+      (source === 'user' && this.roots[at]!.draggable === false)
     )
       return false;
     if (id === beforeId) return true;
-    const [item] = this.roots.splice(at, 1);
-    this.roots.splice(before > at ? before - 1 : before, 0, item!);
+    const next = [...this.roots];
+    const [item] = next.splice(at, 1);
+    next.splice(before > at ? before - 1 : before, 0, item!);
+    this.roots.splice(0, this.roots.length, ...next);
     return true;
   }
 

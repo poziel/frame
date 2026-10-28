@@ -313,7 +313,7 @@
     "packages/core/src/components/forms/FrameFileUpload.vue": {
       "name": "FrameFileUpload",
       "source": "packages/core/src/components/forms/FrameFileUpload.vue",
-      "sourceHash": "2eeafdc2624b94007e4b8ed583fdb0fb2e8d6e4ade93d36a84627ed7cfb22fec",
+      "sourceHash": "84fdba39642404a87190735baf7bebde4ac07a188d50cebaca4d4803ac54c708",
       "props": [
         {
           "name": "accept",
@@ -484,7 +484,7 @@
     "packages/core/src/components/forms/FrameFileDropZone.vue": {
       "name": "FrameFileDropZone",
       "source": "packages/core/src/components/forms/FrameFileDropZone.vue",
-      "sourceHash": "7893a9aff94e715df8c952bbf78053a1b17e61d5cba6fdba0dce60b8cc31dbd2",
+      "sourceHash": "199387aeca637c11c8224506f9c5746cc8b9b9220e9a393476dc9bb559c47b64",
       "props": [
         {
           "name": "accept",
@@ -658,7 +658,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewer.vue": {
       "name": "UniversalViewer",
       "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue",
-      "sourceHash": "73bee4daeb5a295da9f605663dd2a103f2ecd566bf9c37a7528781d76e93cc22",
+      "sourceHash": "de9651d9e33945ebf88561d9ef66b3f529a61ef0544a75180fbe583986e25205",
       "props": [
         {
           "name": "open",
@@ -725,7 +725,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewerContent.vue": {
       "name": "UniversalViewerContent",
       "source": "packages/core/src/modules/viewer/components/UniversalViewerContent.vue",
-      "sourceHash": "62eb3924829e443065316ba2e38d2b364995563f28bb36824f65af809711fa90",
+      "sourceHash": "13c3cc95a36e450422babac3d75b9a0755bc370a0e1351f4bec635e30d31c9bf",
       "props": [
         {
           "name": "file",
@@ -779,7 +779,7 @@
     "packages/core/src/components/actions/FrameButton.vue": {
       "name": "FrameButton",
       "source": "packages/core/src/components/actions/FrameButton.vue",
-      "sourceHash": "287f9c65d0b68f00ae535e5269f79232c20a218855b47ee686b368134afa7f13",
+      "sourceHash": "7cf4ce8db7f4cca42748586b6f6b775c74c252e5326a9d2df40b380f20da5a2f",
       "props": [
         {
           "name": "tooltip",
@@ -1151,7 +1151,7 @@
     "packages/core/src/components/forms/FrameTextField.vue": {
       "name": "FrameTextField",
       "source": "packages/core/src/components/forms/FrameTextField.vue",
-      "sourceHash": "3da9871fb3454672e52f94111b4ee6c02ec85ae542938a1353ac0882f96e98dd",
+      "sourceHash": "b74973a3d511d2d3dcd3687bef0257b54cd9a92ee59ba50a53c07d75c8e32229",
       "props": [
         {
           "name": "tooltip",
@@ -1292,7 +1292,7 @@
     "packages/core/src/components/forms/FrameCheckbox.vue": {
       "name": "FrameCheckbox",
       "source": "packages/core/src/components/forms/FrameCheckbox.vue",
-      "sourceHash": "20926a435a8291ead34e2d404d335f1f2e01fa780c809c745eb7a7a5e85385ba",
+      "sourceHash": "55eae8ee34aeadc82936bcb75fb782b4c96c812a40211d084cb34a190389a66f",
       "props": [
         {
           "name": "tooltip",
@@ -1393,7 +1393,7 @@
     "packages/core/src/components/forms/FrameSelect.vue": {
       "name": "FrameSelect",
       "source": "packages/core/src/components/forms/FrameSelect.vue",
-      "sourceHash": "c3338a2e9d66a962770b03ce4e98f8665ab23b1b0719f9d0a726fde3b2059fec",
+      "sourceHash": "5d2706af6a6d78a0ed468cf77c22fafdd78c16a03d01beeb9046f1425c31fd00",
       "props": [
         {
           "name": "tooltip",
@@ -1556,7 +1556,7 @@
     "packages/core/src/components/forms/FrameSlider.vue": {
       "name": "FrameSlider",
       "source": "packages/core/src/components/forms/FrameSlider.vue",
-      "sourceHash": "268e08e7f9c2a9ee9b60819d5e270ec2684dbf13f2c9362446e98f31edbcaac5",
+      "sourceHash": "f7263256762a2dda5e11203de979323f1b4a003259d191119ce37d9d2d0bed67",
       "props": [
         {
           "name": "modelValue",
@@ -1666,7 +1666,7 @@
     "packages/core/src/components/forms/colors/FrameColorPicker.vue": {
       "name": "FrameColorPicker",
       "source": "packages/core/src/components/forms/colors/FrameColorPicker.vue",
-      "sourceHash": "a8f7e7453f288ff2d219c4ab32264fde56fa5e8cffe03ab4b8454a686471cd93",
+      "sourceHash": "2191e27da0450832ef27bcb35fbc516bb896ede4a16fc9a3af146fee5c29f345",
       "props": [
         {
           "name": "modelValue",
@@ -1748,7 +1748,7 @@
     "packages/core/src/components/forms/FrameTextArea.vue": {
       "name": "FrameTextArea",
       "source": "packages/core/src/components/forms/FrameTextArea.vue",
-      "sourceHash": "dc658105adfc8da6a730dab9bbbc2de994d62d1b6b5cc0742b762529391e5c7f",
+      "sourceHash": "822b3d0168155b8e5f6eb69a921edc7bb2752ba016c9bc7883d3354a9670772b",
       "props": [
         {
           "name": "tooltip",
@@ -1865,7 +1865,7 @@
     "packages/core/src/components/framework/SettingControl.vue": {
       "name": "SettingControl",
       "source": "packages/core/src/components/framework/SettingControl.vue",
-      "sourceHash": "36867895f48c18d159337813dc4e6af069ba4141bb5e71d8a56d324acefaab71",
+      "sourceHash": "51ecc2a5daf3ee1c50eba0cda858fac76fa1ff45e39637e03233f79bf980e5a0",
       "props": [
         {
           "name": "setting",
@@ -1923,7 +1923,7 @@
     "packages/core/src/components/data-display/FrameIcon.vue": {
       "name": "FrameIcon",
       "source": "packages/core/src/components/data-display/FrameIcon.vue",
-      "sourceHash": "bcb290d328b58c771a7a94c4b6c97527068ef7ba2b8a8d3772e12cda1ee36221",
+      "sourceHash": "41f992ddc1b667c6fed60a83c47e495a032d9fe8ee2a4a2409c4a12859d14f2b",
       "props": [
         {
           "name": "tooltip",
@@ -2037,7 +2037,7 @@
     "packages/core/src/components/overlays/FrameTooltip.vue": {
       "name": "FrameTooltip",
       "source": "packages/core/src/components/overlays/FrameTooltip.vue",
-      "sourceHash": "56700588234f85821b98511e430000b54ac689b7ca6c45dd8df2ddad0303707b",
+      "sourceHash": "4f313ca9ac2d40d261cc72f683075d3b35f079282d323106fad6354fb21ba632",
       "props": [
         {
           "name": "text",
@@ -2471,7 +2471,7 @@
     "packages/core/src/components/navigation/ContextMenu.vue": {
       "name": "ContextMenu",
       "source": "packages/core/src/components/navigation/ContextMenu.vue",
-      "sourceHash": "b2a1af69dcd751e1617ebf15bfa17c24182c313acbcec1204132b78ed180753e",
+      "sourceHash": "0a38777a5228aacf25771f9252f27a59425048d7b28fd1d4ba4ad7b6bcce9944",
       "props": [
         {
           "name": "items",
@@ -2658,7 +2658,7 @@
     "packages/core/src/components/layout/ResizeHandle.vue": {
       "name": "ResizeHandle",
       "source": "packages/core/src/components/layout/ResizeHandle.vue",
-      "sourceHash": "28101d4f968042b7d42f61f0432939ed2608bddac5f1bc6b9b804dbf26b2d45f",
+      "sourceHash": "c89d7d0bed7758b54fea882577e709a4cbf6a76b0e3443442d2b11caa9888350",
       "props": [
         {
           "name": "label",
@@ -2783,7 +2783,7 @@
     "packages/core/src/components/framework/FrameModal.vue": {
       "name": "FrameModal",
       "source": "packages/core/src/components/framework/FrameModal.vue",
-      "sourceHash": "780400e267c15227a48bc724313285b4459fa953ed0477654aa07a54355f4f88",
+      "sourceHash": "950824bcd21f924e20dc4c01876134dc78c2b68b1dc79a8bc62aa351370098cf",
       "props": [
         {
           "name": "title",
@@ -3071,7 +3071,7 @@
     "packages/core/src/modules/notifications/components/NotificationPanel.vue": {
       "name": "NotificationPanel",
       "source": "packages/core/src/modules/notifications/components/NotificationPanel.vue",
-      "sourceHash": "d54b2108b1283b9e5c4136e81f82b6b409f7b08c0d797b5019478c82372df88e",
+      "sourceHash": "74515e9c358321ccf9a0964a55bf743e4e80b6b1f53a1400d3e64c476cd0139d",
       "props": [
         {
           "name": "frame",
@@ -3148,7 +3148,7 @@
     "packages/core/src/modules/notifications/components/NotificationIndicator.vue": {
       "name": "NotificationIndicator",
       "source": "packages/core/src/modules/notifications/components/NotificationIndicator.vue",
-      "sourceHash": "f0aa5294d8637ce3f6356d338385941daa35fe4284096a00ec8e79413e19a9ba",
+      "sourceHash": "e613efa863349379dc73750f64d8e6859ffe068f3bbdbda9b65b660bb459f947",
       "props": [
         {
           "name": "history",
@@ -3377,7 +3377,7 @@
     "packages/core/src/components/framework/FrameQuickPanel.vue": {
       "name": "FrameQuickPanel",
       "source": "packages/core/src/components/framework/FrameQuickPanel.vue",
-      "sourceHash": "4e543b149af19ec39bb286e1c1a4cb525a7d9db5e66bdad12d1af43eaa1ee512",
+      "sourceHash": "972e37e9a3300252c7146b87de0caf766c3b6390343d226c583574d431b8544e",
       "props": [
         {
           "name": "title",
@@ -3442,7 +3442,7 @@
     "packages/core/src/components/framework/FrameShell.vue": {
       "name": "FrameShell",
       "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "be417a670dd8efd666a1defcf5cc8c14ad6073fe7b81bd8e4ff7109831a3a3a7",
+      "sourceHash": "57baee7a3fc5a87acac3ce0d813cb1500c228f3bd30e28fdd282ab97cdbdb9ba",
       "props": [
         {
           "name": "frame",
@@ -3450,7 +3450,7 @@
           "default": {
             "kind": "required"
           },
-          "description": "Frame instance coordinating this presentation.",
+          "description": "Stable owning application instance.",
           "control": "fixture",
           "references": [
             "Frame"
@@ -3463,7 +3463,7 @@
             "kind": "literal",
             "value": "'Frame (Workspace)'"
           },
-          "description": "Title Text configuration for this component; see its Features examples for usage.",
+          "description": "Title displayed in the application chrome.",
           "control": "text",
           "references": []
         },
@@ -3473,7 +3473,7 @@
           "default": {
             "kind": "omitted"
           },
-          "description": "App Icon configuration for this component; see its Features examples for usage.",
+          "description": "Host branding component.",
           "control": "fixture",
           "references": []
         },
@@ -3483,7 +3483,7 @@
           "default": {
             "kind": "omitted"
           },
-          "description": "App Name configuration for this component; see its Features examples for usage.",
+          "description": "Accessible host application name.",
           "control": "text",
           "references": []
         },
@@ -3494,7 +3494,7 @@
             "kind": "literal",
             "value": "true"
           },
-          "description": "Show Search configuration for this component; see its Features examples for usage.",
+          "description": "Whether the command search affordance is displayed.",
           "control": "boolean",
           "references": []
         },
@@ -3504,7 +3504,7 @@
           "default": {
             "kind": "omitted"
           },
-          "description": "Menu Items configuration for this component; see its Features examples for usage.",
+          "description": "Host menu contributions, resolved through the command service.",
           "control": "json",
           "references": [
             "FrameMenuItem"
@@ -3564,56 +3564,31 @@
       ],
       "methods": [],
       "structure": [
-        "div.workbench",
+        "div.workbench.unified-frame-shell",
         "  a.skip-link",
         "  TitleBar",
-        "  div.workbench-layout",
-        "    DockRegion.navigation-bar-container",
-        "      NavigationBar",
-        "    div.workbench-body.layout-grid",
-        "      DockRegion.primary-dock-region",
-        "        div.navigation-container.primary-region.shell-sidebar",
-        "          ViewBar",
-        "            ViewBarMenu",
-        "          SidePanel",
-        "            template",
-        "              ViewVisibilityMenu",
-        "            div.view-host",
-        "      ResizeHandle.primary-gap-resize",
-        "      section.workspace-banner",
-        "        component",
-        "      DockRegion.canvas-container.workspace-region",
-        "        div.canvas-centering",
-        "          ResizeHandle.center-left",
-        "          WorkspacePanes",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "          ResizeHandle.center-right",
-        "      DockRegion.secondary-dock-region",
-        "        div.navigation-container.secondary-region.shell-sidebar",
-        "          ViewBar",
-        "          SidePanel",
-        "            template",
-        "              ViewVisibilityMenu",
-        "            div.view-host",
-        "          ResizeHandle.secondary-resize",
-        "      DockRegion.bottom-region",
-        "        ResizeHandle.panel-resize",
-        "        BottomPanel",
-        "  DockRegion",
-        "    StatusBar",
+        "  div.unified-frame-body",
+        "    UnifiedLayout",
         "      template",
-        "        slot",
+        "        section.workspace-banner",
+        "          component",
+        "        WorkspacePanes",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
         "      template",
-        "        slot",
+        "        StatusBar",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
         "  Teleport",
         "    div.frame-overlay-host",
         "  Teleport",
@@ -3621,35 +3596,21 @@
         "    div.frame-custom-overlays",
         "      slot",
         "  OverlayScrollbars",
-        "  ViewDragOverlay",
         "  FrameModal",
         "    template",
         "      PreferencesHeaderActions",
         "    component",
         "    template",
         "      component",
-        "  div",
-        "  template",
-        "    Teleport",
-        "      section.frame-dock",
-        "        component",
-        "  template",
-        "    Teleport",
-        "      div.view-content",
-        "        ViewContent",
-        "          ViewSections",
-        "          component",
-        "        ViewSections",
-        "        component",
         "  FrameQuickPick",
-        "  LayoutCustomizer"
+        "  LayoutSettings"
       ],
       "forwardsAttrs": true
     },
     "packages/core/src/components/framework/WorkspacePanes.vue": {
       "name": "WorkspacePanes",
       "source": "packages/core/src/components/framework/WorkspacePanes.vue",
-      "sourceHash": "1e5188bd739e53d36a328baf64923b013999c1003c816112f3710ff07959055a",
+      "sourceHash": "51e47ad6cdf543520f5e4099e0f72d7ec1e54be7a97584cfbf5ee4e6d663d9ae",
       "props": [],
       "emits": [],
       "slots": [
@@ -3973,7 +3934,7 @@
     "packages/core/src/components/feedback/FrameLoader.vue": {
       "name": "FrameLoader",
       "source": "packages/core/src/components/feedback/FrameLoader.vue",
-      "sourceHash": "d640b7ddf8d606b44edd936ec0b90cfa98de934a91fe6086b0d38ca167cd33a4",
+      "sourceHash": "7350c12e37f83750b622a3106f740b61b64e877696ef103122f8b5fa219f979a",
       "props": [
         {
           "name": "variant",
@@ -4131,7 +4092,7 @@
     "packages/core/src/components/feedback/FrameLoading.vue": {
       "name": "FrameLoading",
       "source": "packages/core/src/components/feedback/FrameLoading.vue",
-      "sourceHash": "e4fe9a6e35edabf345c8bd353645ded4f091a7fb53caadf9c8dc6290fbab424a",
+      "sourceHash": "ab56ac7f80601493decc67bfbd3ece7db690ea2c17a8829a0afa13afa0de111f",
       "props": [
         {
           "name": "active",
@@ -4369,7 +4330,7 @@
     "packages/core/src/components/data-display/FrameCodeBlock.vue": {
       "name": "FrameCodeBlock",
       "source": "packages/core/src/components/data-display/FrameCodeBlock.vue",
-      "sourceHash": "f3ead06d4af87a401b84f5ddf4b61cba2b2d9ac576beb54eda87fa8cc48a5b8c",
+      "sourceHash": "9c87688ab01e5ca07997d1e1b2636fbf94b4fef60161670083681c846e3774a5",
       "props": [
         {
           "name": "code",
@@ -4579,7 +4540,7 @@
     "packages/core/src/modules/editor/components/CodeEditor.vue": {
       "name": "CodeEditor",
       "source": "packages/core/src/modules/editor/components/CodeEditor.vue",
-      "sourceHash": "3aaf8530c491112104a229a349cc06efe6422cb018eec8fbe5e1db724d42e680",
+      "sourceHash": "9151408c2f56729f6bea0a397dde54e2c888fba9d6d532ab492df33790f040f5",
       "props": [
         {
           "name": "modelValue",
@@ -4808,7 +4769,7 @@
     "packages/core/src/modules/terminal/components/Terminal.vue": {
       "name": "Terminal",
       "source": "packages/core/src/modules/terminal/components/Terminal.vue",
-      "sourceHash": "506bf007469f20a0046e1851dac6b749abcc7132fbd6b5085e6dd7c30be2ea86",
+      "sourceHash": "abe1e8245e9e12d890bf983bddf572c0239e646f44e8d41c340de295333d1961",
       "props": [
         {
           "name": "terminal",
@@ -4951,7 +4912,7 @@
     "packages/core/src/modules/terminal/components/TerminalView.vue": {
       "name": "TerminalView",
       "source": "packages/core/src/modules/terminal/components/TerminalView.vue",
-      "sourceHash": "6497431e6291025e58ed1d9e721dd16e25e17249fe7ba1dcaeb770e1ba157bcc",
+      "sourceHash": "cb466422385015a9a5e0213f00789269815a520e38e76e0062689980c914d5ba",
       "props": [
         {
           "name": "terminal",
@@ -5112,7 +5073,7 @@
     "packages/core/src/modules/chat/components/AIChat.vue": {
       "name": "AIChat",
       "source": "packages/core/src/modules/chat/components/AIChat.vue",
-      "sourceHash": "333671bb8a7fbdf1e5eaf7b3af58901875fe4454f9654af9d7b47ef09fa561ac",
+      "sourceHash": "4cade142477e55171375713103837a43ff27a646447d5257716cc5f5a11cb8f9",
       "props": [
         {
           "name": "chat",
@@ -5255,7 +5216,7 @@
         },
         {
           "name": "historyActions",
-          "type": "(\n      conversation: AIChatConversation\n    ) => readonly FrameMenuItem[]",
+          "type": "(\r\n      conversation: AIChatConversation\r\n    ) => readonly FrameMenuItem[]",
           "default": {
             "kind": "omitted"
           },
@@ -5351,7 +5312,7 @@
     "packages/core/src/modules/chat/components/AIHistory.vue": {
       "name": "AIHistory",
       "source": "packages/core/src/modules/chat/components/AIHistory.vue",
-      "sourceHash": "46ea5c39b31759497f264c64655ab6d58b9a3818b23b9006bc284b02a48b137d",
+      "sourceHash": "1e0445b1b84e80e03407025fa236144876d0c4e50b2a1e46b2b7edc195d8fc77",
       "props": [
         {
           "name": "history",
@@ -5389,7 +5350,7 @@
         },
         {
           "name": "contextActions",
-          "type": "(\n      conversation: AIChatConversation\n    ) => readonly FrameMenuItem[]",
+          "type": "(\r\n      conversation: AIChatConversation\r\n    ) => readonly FrameMenuItem[]",
           "default": {
             "kind": "omitted"
           },
@@ -5504,7 +5465,7 @@
     "packages/core/src/modules/chat/components/AIPrompt.vue": {
       "name": "AIPrompt",
       "source": "packages/core/src/modules/chat/components/AIPrompt.vue",
-      "sourceHash": "81f6efd36decf71dfe2bfa9569ac4730e7d0fc20514da3ea9a9aac90349709aa",
+      "sourceHash": "2c283f5f9dc21380f80b7772c2cfd077057b24c69e0a5e3f11113fdb948ebf45",
       "props": [
         {
           "name": "modelValue",
@@ -5708,7 +5669,7 @@
     "packages/core/src/modules/chat/components/AIConversation.vue": {
       "name": "AIConversation",
       "source": "packages/core/src/modules/chat/components/AIConversation.vue",
-      "sourceHash": "899e5fa8771623bb60dda2e25b3a881468aecf37f705ef2e887e50209ffdc709",
+      "sourceHash": "f4d7911ce703e734611961346a2785300d3d0171f3ce2a90a61e07274e4e01f1",
       "props": [
         {
           "name": "chat",
@@ -5935,7 +5896,7 @@
     "packages/core/src/components/forms/FrameAutocomplete.vue": {
       "name": "FrameAutocomplete",
       "source": "packages/core/src/components/forms/FrameAutocomplete.vue",
-      "sourceHash": "4bbeb510239c2aeaab84f666651f30813530f9771cc9fcab4c8eb1f8c6ca96f7",
+      "sourceHash": "776eca5bd98c44ffec794e568990cb676440e77d72ba26ee4f7b6fd7374ee365",
       "props": [
         {
           "name": "modelValue",
@@ -6204,7 +6165,7 @@
     "packages/core/src/components/forms/FrameField.vue": {
       "name": "FrameField",
       "source": "packages/core/src/components/forms/FrameField.vue",
-      "sourceHash": "32f2a89c4504b113ad35a4061959a00a4c0366509c4d699fe8015c3fe7b1474f",
+      "sourceHash": "f1938e1baccb07c522c43d3ceb1df8179e4b65abffa0a428eece8b77e7928fce",
       "props": [
         {
           "name": "name",
@@ -6441,7 +6402,7 @@
     "packages/core/src/components/forms/FrameFieldGroup.vue": {
       "name": "FrameFieldGroup",
       "source": "packages/core/src/components/forms/FrameFieldGroup.vue",
-      "sourceHash": "5a691666c271099231361a67c3df3357d928ad0b337a8c7829697d31980a71e3",
+      "sourceHash": "5423b37e9d6b6bcc20a5e8385c8a6d2af4bba8f43e37fe83dee3fe19c6247c89",
       "props": [
         {
           "name": "disabled",
@@ -6491,7 +6452,7 @@
     "packages/core/src/components/forms/FrameForm.vue": {
       "name": "FrameForm",
       "source": "packages/core/src/components/forms/FrameForm.vue",
-      "sourceHash": "3ab523cf3ba280b0ef8c63273c0134e8f2c85137d348a2db432e5e99308eb774",
+      "sourceHash": "6b10d010685a8a8f0226abaa810c1b7c8be52d489f351bba3ac78f1705910a82",
       "props": [
         {
           "name": "errors",
@@ -6599,7 +6560,7 @@
     "packages/core/src/components/forms/FrameRating.vue": {
       "name": "FrameRating",
       "source": "packages/core/src/components/forms/FrameRating.vue",
-      "sourceHash": "ecd7fa31cf42a4aa724649914726389da2b5201bef81f31a7935db6c5fc327c0",
+      "sourceHash": "7740d4f357601ab936e1ecc53fff04b8aed33504f42d97df147c1e073ea09239",
       "props": [
         {
           "name": "defaultValue",
@@ -6813,7 +6774,7 @@
     "packages/core/src/components/forms/FrameTagGroup.vue": {
       "name": "FrameTagGroup",
       "source": "packages/core/src/components/forms/FrameTagGroup.vue",
-      "sourceHash": "9f467f91aa932f8d67e83e50bf99349d099982772abb8d482c4cf5174ce962f8",
+      "sourceHash": "337c507e147abf6f0b71d9a13910c37beb308564b912011e310cc2221e2619a6",
       "props": [
         {
           "name": "modelValue",
@@ -7014,7 +6975,7 @@
     "packages/core/src/components/forms/FrameLabel.vue": {
       "name": "FrameLabel",
       "source": "packages/core/src/components/forms/FrameLabel.vue",
-      "sourceHash": "27354683343541f2a02df16207e892a696bee33fb7113bb7ce796f74da41465f",
+      "sourceHash": "4ccdcad12d66b93cbb301d63f9ce4e1f9f11363f73414ac30d714aefc8d06331",
       "props": [
         {
           "name": "for",
@@ -7046,7 +7007,7 @@
     "packages/core/src/components/forms/FrameCheckboxGroup.vue": {
       "name": "FrameCheckboxGroup",
       "source": "packages/core/src/components/forms/FrameCheckboxGroup.vue",
-      "sourceHash": "b7bab3f8ac11ad73040ca987ac899cff0c11202fd643025e45616b2ba7768f26",
+      "sourceHash": "b436680b504680c79012ac4788f73d21dfee80289da07b2bb8aae703806e35da",
       "props": [
         {
           "name": "modelValue",
@@ -7117,7 +7078,7 @@
     "packages/core/src/components/forms/colors/FrameColorArea.vue": {
       "name": "FrameColorArea",
       "source": "packages/core/src/components/forms/colors/FrameColorArea.vue",
-      "sourceHash": "82cefbe956a6805e2f789ada7fc243aa36a4f7ba795c8293980e5df478030fca",
+      "sourceHash": "90818bee511f550b9989ea3999cf39f472c64140c600e615034d32a85d8ab163",
       "props": [
         {
           "name": "modelValue",
@@ -7610,7 +7571,7 @@
     "packages/core/src/components/forms/colors/FrameColorField.vue": {
       "name": "FrameColorField",
       "source": "packages/core/src/components/forms/colors/FrameColorField.vue",
-      "sourceHash": "0b0e2d927213e6b64986a7835fd8605670725587c21565a31289eba573c92782",
+      "sourceHash": "45a1281225213fb6d366e44ea200125821927e5c9312c96dea7842051fa7bad7",
       "props": [
         {
           "name": "modelValue",
@@ -7831,7 +7792,7 @@
     "packages/core/src/components/forms/colors/FrameColorSlider.vue": {
       "name": "FrameColorSlider",
       "source": "packages/core/src/components/forms/colors/FrameColorSlider.vue",
-      "sourceHash": "6241b7de52ca2735f74906f2ff4eb9b206fc42c45561d0d197cb1c9741ca9ee3",
+      "sourceHash": "becda6eaccadb0b5b9df9a0bc22d15835fc0f643829452c84ec47c1e9d496acc",
       "props": [
         {
           "name": "modelValue",
@@ -8066,7 +8027,7 @@
     "packages/core/src/components/forms/colors/FrameColorSwatch.vue": {
       "name": "FrameColorSwatch",
       "source": "packages/core/src/components/forms/colors/FrameColorSwatch.vue",
-      "sourceHash": "b80f3c1e769c3a018d2373d16e328abd2a1b1b693d865068d46e2b7ea70c467e",
+      "sourceHash": "dceaf86ee3ee5b0cc1c863f2e0e1307cb909ca315b75d178117ada051a878d79",
       "props": [
         {
           "name": "color",
@@ -8153,7 +8114,7 @@
     "packages/core/src/components/forms/colors/FrameColorSwatchPicker.vue": {
       "name": "FrameColorSwatchPicker",
       "source": "packages/core/src/components/forms/colors/FrameColorSwatchPicker.vue",
-      "sourceHash": "3dee2be10840bcc9765c76dcb37b1aee10904d7d49e655bde861c6e9763ae6fe",
+      "sourceHash": "3a336ed5bdafe978eaeaa08213f0d81d93e8c3f24b3e60183a11abb66f841830",
       "props": [
         {
           "name": "defaultValue",
@@ -8384,7 +8345,7 @@
     "packages/core/src/components/forms/FrameCombobox.vue": {
       "name": "FrameCombobox",
       "source": "packages/core/src/components/forms/FrameCombobox.vue",
-      "sourceHash": "aab54ecb665b70314d5a7ea38b11e1c4320bf4802ec7daffa51e4ec87b84c47b",
+      "sourceHash": "074e757b8a30364ee7537c5d799e06dfb61ba1d8b47f4dbc4b071b57ed84c9be",
       "props": [
         {
           "name": "modelValue",
@@ -8504,7 +8465,7 @@
     "packages/core/src/components/forms/FrameEditable.vue": {
       "name": "FrameEditable",
       "source": "packages/core/src/components/forms/FrameEditable.vue",
-      "sourceHash": "023b3f32760ac49cb61c3c2441344111d5d7f15b4024b847da698c0b340489f6",
+      "sourceHash": "d227c7a3bb929566f4e2e0594c6bbb2f438a8166150f5d2f9534eec107717fda",
       "props": [
         {
           "name": "tooltip",
@@ -8679,7 +8640,7 @@
     "packages/core/src/components/forms/FrameListbox.vue": {
       "name": "FrameListbox",
       "source": "packages/core/src/components/forms/FrameListbox.vue",
-      "sourceHash": "482c3d8e8e32bc985d9cd3ac8b965dc5f79badc1f6cc6f089852a961fd3a9814",
+      "sourceHash": "bfb94dd2f1a30d3b4cd3cdcfce10c9f5102f9b5b88d3d1623218af9b659e106a",
       "props": [
         {
           "name": "modelValue",
@@ -8760,7 +8721,7 @@
     "packages/core/src/components/forms/FrameNumberField.vue": {
       "name": "FrameNumberField",
       "source": "packages/core/src/components/forms/FrameNumberField.vue",
-      "sourceHash": "6d2ff4ce33b4fc8bc7df886662d263d213a6bab6e3908ffad90adc5a7ce53d26",
+      "sourceHash": "700ab85656f326fd89e1aba95864d778667a1b4db9a74f16da278fbafe13cb8b",
       "props": [
         {
           "name": "tooltip",
@@ -8929,7 +8890,7 @@
     "packages/core/src/components/forms/FrameScrubField.vue": {
       "name": "FrameScrubField",
       "source": "packages/core/src/components/forms/FrameScrubField.vue",
-      "sourceHash": "9ad975cdcd2ae54db5f293a13014d1b014092e90dd04a3458dd2f9b598f2eb79",
+      "sourceHash": "b83bd321a8830c55b7ebb0d001557b22e03bdf2a3e04c1386cc1f0b82d3a933c",
       "props": [
         {
           "name": "modelValue",
@@ -9053,7 +9014,7 @@
     "packages/core/src/components/forms/FramePinField.vue": {
       "name": "FramePinField",
       "source": "packages/core/src/components/forms/FramePinField.vue",
-      "sourceHash": "2cf3840894269ef96ba9d2ca44ec00b4e91efc59a7cca272a7832e0d2fb2f29c",
+      "sourceHash": "84511f2a555ed4c2258fa05b3eb0486dd4d3f104edba9d49ed6fa8cf913b5aa6",
       "props": [
         {
           "name": "modelValue",
@@ -9140,7 +9101,7 @@
     "packages/core/src/components/forms/FrameRadioGroup.vue": {
       "name": "FrameRadioGroup",
       "source": "packages/core/src/components/forms/FrameRadioGroup.vue",
-      "sourceHash": "e78f4bc919495e6595ee750e5c2ddb420fdef44e83f5a35f2273cf3f4228374b",
+      "sourceHash": "f741e6e25ab5829b5322fe0c3c8ea2c38a7054f6fdb3711180b2bc51a6d4de7c",
       "props": [
         {
           "name": "modelValue",
@@ -9210,7 +9171,7 @@
     "packages/core/src/components/forms/FrameSwitch.vue": {
       "name": "FrameSwitch",
       "source": "packages/core/src/components/forms/FrameSwitch.vue",
-      "sourceHash": "1f28a774585edc2df963a90d3f9c9e30f859a75130f748d2869783917ea863ec",
+      "sourceHash": "1cbde9a4fd978b1d6c148bbaed7b1fe6fcd954ff6d2ff8607e1df62db2f081df",
       "props": [
         {
           "name": "tooltip",
@@ -9309,7 +9270,7 @@
     "packages/core/src/components/forms/FrameTagField.vue": {
       "name": "FrameTagField",
       "source": "packages/core/src/components/forms/FrameTagField.vue",
-      "sourceHash": "126584e7e77b2f1fc51265ca4bc04d6659ef77afcc3aaf89a3ae3bfd3b81d214",
+      "sourceHash": "d5b8a13304ddf56893136980b8790584e2d870e257eb774be5be6669bc16c20a",
       "props": [
         {
           "name": "modelValue",
@@ -9376,7 +9337,7 @@
     "packages/core/src/components/actions/FrameToggle.vue": {
       "name": "FrameToggle",
       "source": "packages/core/src/components/actions/FrameToggle.vue",
-      "sourceHash": "d87b6baa30c06a8f32e545d8608c18e5713e3a9e75e5e2229d41852001a43703",
+      "sourceHash": "3d1bdc4b7f64868818421b65249a832e9194b61069f98f278ddd1c614d65737c",
       "props": [
         {
           "name": "modelValue",
@@ -9437,7 +9398,7 @@
     "packages/core/src/components/actions/FrameToggleGroup.vue": {
       "name": "FrameToggleGroup",
       "source": "packages/core/src/components/actions/FrameToggleGroup.vue",
-      "sourceHash": "f01dc8c8c1d7403e9ef55436b6c332d5d38e592417a0eb25b87242461f88367d",
+      "sourceHash": "a782596f372260758ef44061d5e51452145113930f15f400b54a62fbd0c2838e",
       "props": [
         {
           "name": "modelValue",
@@ -9517,7 +9478,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameCalendar.vue": {
       "name": "FrameCalendar",
       "source": "packages/core/src/components/forms/dates-and-times/FrameCalendar.vue",
-      "sourceHash": "4d3376d0f930281eb4005628532a98f354ce2ee136e136ae0da200fb65139523",
+      "sourceHash": "d6e7e1eb02d71391bc3d40a5b6a3bf48eaf81e7672a8d8ad14e08ae560376e4d",
       "props": [
         {
           "name": "defaultValue",
@@ -9903,7 +9864,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameRangeCalendar.vue": {
       "name": "FrameRangeCalendar",
       "source": "packages/core/src/components/forms/dates-and-times/FrameRangeCalendar.vue",
-      "sourceHash": "7cc2073ba730bc9645f549328857a149bf9a8fd4a008da0c8548a67db012f348",
+      "sourceHash": "3659376757d5dbf3c94f5dcc7a4f38a41c4d48f4bbb2bab099a9206285f4ec65",
       "props": [
         {
           "name": "defaultPlaceholder",
@@ -10338,7 +10299,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDateField.vue": {
       "name": "FrameDateField",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDateField.vue",
-      "sourceHash": "09d1219c83c25fedfbd57737518c1c94993c36067e3f509b739c75425faf79fe",
+      "sourceHash": "d8e373745911881d0c291b25110b4246c6d684d6ec0abf43e622eba84c41f9df",
       "props": [
         {
           "name": "defaultValue",
@@ -10646,7 +10607,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDatePicker.vue": {
       "name": "FrameDatePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDatePicker.vue",
-      "sourceHash": "58550507c2fa7fb63a85615758e3635cdbbb2e7040d0f20e222409fb1fd3bce5",
+      "sourceHash": "1201fd5e32b29940058102257cf9573c65f1863853aee1a7505febf313aef783",
       "props": [
         {
           "name": "dir",
@@ -11083,7 +11044,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDateRangeField.vue": {
       "name": "FrameDateRangeField",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDateRangeField.vue",
-      "sourceHash": "4b43dcc62e885cf215221e7b9d0e280a66f042c1981bc4afe71bc5be6edf875e",
+      "sourceHash": "1fd01ae3ff0630bf9c664302304355c5a0c46e9683ece645ffdd89676c71cf65",
       "props": [
         {
           "name": "defaultValue",
@@ -11382,7 +11343,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDateRangePicker.vue": {
       "name": "FrameDateRangePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDateRangePicker.vue",
-      "sourceHash": "d8bac9f432958457146c093f035dbcbd896572a64a7151e24e7975e3fb650294",
+      "sourceHash": "3f2a117b35c6307458dfac88e5c81dda03c5eb202ce8bf211e8843103b576408",
       "props": [
         {
           "name": "dir",
@@ -11864,7 +11825,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameTimeField.vue": {
       "name": "FrameTimeField",
       "source": "packages/core/src/components/forms/dates-and-times/FrameTimeField.vue",
-      "sourceHash": "690559b738502e7ba14a46621a61b77522b6b9919291717f1637513bf02283b0",
+      "sourceHash": "59d47e69e27e7fd70d3fb28d373c81c8a09ef0f61c557f44c73902f7eb86d31c",
       "props": [
         {
           "name": "defaultValue",
@@ -12157,7 +12118,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameTimeRangeField.vue": {
       "name": "FrameTimeRangeField",
       "source": "packages/core/src/components/forms/dates-and-times/FrameTimeRangeField.vue",
-      "sourceHash": "eacb7c6b1739b0a6c6768b8f782f480e1430bfb915e10a8436f3405c3cd84bce",
+      "sourceHash": "24f08dfd2e45e2d9005226b89b8035e26800b37195aa98f79ae5c6b20b83a1e0",
       "props": [
         {
           "name": "dir",
@@ -12453,7 +12414,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameMonthPicker.vue": {
       "name": "FrameMonthPicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameMonthPicker.vue",
-      "sourceHash": "07e9bb8d99f65f1ced23fea7a3ef09760270476651b4894bfd32ae73585f884f",
+      "sourceHash": "ae8511d767f783af6488f7e1a47d97ccac248bd60a36750c1010d18d18640417",
       "props": [
         {
           "name": "defaultValue",
@@ -12762,7 +12723,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameMonthRangePicker.vue": {
       "name": "FrameMonthRangePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameMonthRangePicker.vue",
-      "sourceHash": "87aba40474fd9156ec569923a625451ed43061ef3895f72c921946b4c0dfc567",
+      "sourceHash": "9c7796a9b76e57949f4a21a044f4d709ee9ca51201da1007965634975defdb70",
       "props": [
         {
           "name": "defaultPlaceholder",
@@ -13102,7 +13063,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameYearPicker.vue": {
       "name": "FrameYearPicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameYearPicker.vue",
-      "sourceHash": "301fdf303fe8ebac17e4285d09a4f83d5b089a185730d3d658d85951f8cfc444",
+      "sourceHash": "fdfe490be9b5263e285e9807cd52ef46ec636772d76f71852303fad5fb079ceb",
       "props": [
         {
           "name": "defaultValue",
@@ -13422,7 +13383,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameYearRangePicker.vue": {
       "name": "FrameYearRangePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameYearRangePicker.vue",
-      "sourceHash": "b2711ba6666d8fb07766afeb80b91ba3e3c370d5f270c268f04032af85b4ee0d",
+      "sourceHash": "4d8ba275aa2ed21b55baa29656b1e96cb132882794c255adce45608a93786c64",
       "props": [
         {
           "name": "defaultPlaceholder",
@@ -13773,7 +13734,7 @@
     "packages/core/src/components/layout/FrameAccordion.vue": {
       "name": "FrameAccordion",
       "source": "packages/core/src/components/layout/FrameAccordion.vue",
-      "sourceHash": "5466bc3602764d4cc9e0452cdbabb83a86eec78f30fe4011538565569f0e0d30",
+      "sourceHash": "2c750c07877a2d53a9cb67cbf4aba3b5e18d73028dc27bfb806b6be38f783d12",
       "props": [
         {
           "name": "items",
@@ -13980,7 +13941,7 @@
     "packages/core/src/components/layout/FrameAspectRatio.vue": {
       "name": "FrameAspectRatio",
       "source": "packages/core/src/components/layout/FrameAspectRatio.vue",
-      "sourceHash": "733ab40386475d5e659ed01120c1af2ab74a1341d2890f1467e4d0695d14d7aa",
+      "sourceHash": "70950ff5832f083d459c36f331c7244f2ffdcc0b5607291592f65385c3b3e9a5",
       "props": [
         {
           "name": "ratio",
@@ -14056,7 +14017,7 @@
     "packages/core/src/components/data-display/FrameAvatar.vue": {
       "name": "FrameAvatar",
       "source": "packages/core/src/components/data-display/FrameAvatar.vue",
-      "sourceHash": "56cfbe4a0b222740dbaf3172b042ea0e96eee628cf8ad5bf38cf20ce69993395",
+      "sourceHash": "ecbafbee493fb61eb1060fc5ab342e7dc2145598807133439f1ed1ea3567ddf1",
       "props": [
         {
           "name": "src",
@@ -14210,7 +14171,7 @@
     "packages/core/src/components/layout/FrameCollapsible.vue": {
       "name": "FrameCollapsible",
       "source": "packages/core/src/components/layout/FrameCollapsible.vue",
-      "sourceHash": "96c224ec672eb706a1d9f9fb1ba39343e5e53bcca6313ff03815115d9f753315",
+      "sourceHash": "b2bd043f1ed86365d3307e99e165afc39a1c3e37a93f5ad51f4564d9a357635a",
       "props": [
         {
           "name": "label",
@@ -14345,7 +14306,7 @@
     "packages/core/src/components/navigation/FramePagination.vue": {
       "name": "FramePagination",
       "source": "packages/core/src/components/navigation/FramePagination.vue",
-      "sourceHash": "74c4f3c405f66b89fc280895de1cc2039685c640a9819526cd63ac50418ba015",
+      "sourceHash": "9ee6498e8329e83f80b56d4a1c4aa2a67338c87ab6dd02ab358956aa1e5ee7fe",
       "props": [
         {
           "name": "page",
@@ -14506,7 +14467,7 @@
     "packages/core/src/components/feedback/FrameProgress.vue": {
       "name": "FrameProgress",
       "source": "packages/core/src/components/feedback/FrameProgress.vue",
-      "sourceHash": "19ff77fa91daa502c054795a7620e5e0bd107a236c1be4acbb86a49df7a3610e",
+      "sourceHash": "49f4e7f96e0e6f0d25377fa22a3f283cf2aaccc076cffb4f6710f7f30c970453",
       "props": [
         {
           "name": "modelValue",
@@ -14627,7 +14588,7 @@
     "packages/core/src/components/layout/FrameScrollArea.vue": {
       "name": "FrameScrollArea",
       "source": "packages/core/src/components/layout/FrameScrollArea.vue",
-      "sourceHash": "1fab3ad873a3b072ca13619218a23e31b95e99d3a21bca370ab14a8313d92ece",
+      "sourceHash": "bba266031da3011e12c47ab3d5aa0bb8de3b9c2b1d5fd488aea5c12c75be648b",
       "props": [
         {
           "name": "orientation",
@@ -14771,7 +14732,7 @@
     "packages/core/src/components/layout/FrameSeparator.vue": {
       "name": "FrameSeparator",
       "source": "packages/core/src/components/layout/FrameSeparator.vue",
-      "sourceHash": "8108e0ff76c7a30faa7fe303b6588ae3623a23eaa72dbb5de1eab1fbf5616bdc",
+      "sourceHash": "80758044b0489c1007f77696e82101f0844eeb830dbcbd6ec29c863c6b16b16b",
       "props": [
         {
           "name": "orientation",
@@ -14863,7 +14824,7 @@
     "packages/core/src/components/navigation/FrameTabs.vue": {
       "name": "FrameTabs",
       "source": "packages/core/src/components/navigation/FrameTabs.vue",
-      "sourceHash": "c8c7349d841f4f61c07ef98ef7dbd60e993d4d4a8cf363843e5ffe80a1dcf313",
+      "sourceHash": "22511d3933f6bedd8f2c8221d7eff01c06df4259e68834a4d388045c6b364854",
       "props": [
         {
           "name": "defaultValue",
@@ -15058,7 +15019,7 @@
     "packages/core/src/components/navigation/FrameStepper.vue": {
       "name": "FrameStepper",
       "source": "packages/core/src/components/navigation/FrameStepper.vue",
-      "sourceHash": "6c9e0cf8b3b9dc6b53ad2a814b7534bef932f049607ba2314e6771b53dc353db",
+      "sourceHash": "eccc34c633704d8289d20c6c8ecd0ae779f0be649d64203f5d525f659298ba8f",
       "props": [
         {
           "name": "defaultValue",
@@ -15226,7 +15187,7 @@
     "packages/core/src/components/actions/FrameToolbar.vue": {
       "name": "FrameToolbar",
       "source": "packages/core/src/components/actions/FrameToolbar.vue",
-      "sourceHash": "7f0183fe79c7e2a923481bd9bedbf182820f5985e7743e0dfae00b791316f19d",
+      "sourceHash": "48754f49db64875a527d2f3c00c61523ffeea8e50c76623891bf15fc1ce2f6fa",
       "props": [
         {
           "name": "orientation",
@@ -15370,7 +15331,7 @@
     "packages/core/src/components/data-display/FrameTree.vue": {
       "name": "FrameTree",
       "source": "packages/core/src/components/data-display/FrameTree.vue",
-      "sourceHash": "fcf108b4c4b47769f1497ca9b1ebc5666ce36650e5331867598351e48068dcad",
+      "sourceHash": "0bb0540f187facf0b919b1c4c2c8630f1068ab5b3892b301bcf604729eabf0e8",
       "props": [
         {
           "name": "dir",
@@ -15637,7 +15598,7 @@
     "packages/core/src/components/layout/FrameSplitter.vue": {
       "name": "FrameSplitter",
       "source": "packages/core/src/components/layout/FrameSplitter.vue",
-      "sourceHash": "b146dc4e4c65ea4caa54b0a399fdb12be60a397125155df178db2ef17cadac43",
+      "sourceHash": "79f4e3e9a640af8047470c659bf31fa737ea4311f1cf3c59281528e06148a3d1",
       "props": [
         {
           "name": "id",
@@ -15799,7 +15760,7 @@
     "packages/core/src/components/navigation/FrameNavigationMenu.vue": {
       "name": "FrameNavigationMenu",
       "source": "packages/core/src/components/navigation/FrameNavigationMenu.vue",
-      "sourceHash": "36af3613f2b6d88ff057fb7977ab60966d095e6d15a38c265af842963b2ae2e6",
+      "sourceHash": "ee703963d3169d6389d9d8e525f5b6c760f129b69ed30db4424de0e07cdcbb7a",
       "props": [
         {
           "name": "modelValue",
@@ -16027,7 +15988,7 @@
     "packages/core/src/components/navigation/FrameMenubar.vue": {
       "name": "FrameMenubar",
       "source": "packages/core/src/components/navigation/FrameMenubar.vue",
-      "sourceHash": "75446bb02171d1b00e50874e4fb4185c2de9ea5e1fad9b8c592ae3e5e9dc0823",
+      "sourceHash": "c8a105cf89132db98e5f8da0fa8f9f55e7e4e05f878f233cae4fb5ba43f7731b",
       "props": [
         {
           "name": "modelValue",
@@ -16194,7 +16155,7 @@
     "packages/core/src/components/overlays/FrameDialog.vue": {
       "name": "FrameDialog",
       "source": "packages/core/src/components/overlays/FrameDialog.vue",
-      "sourceHash": "a906b92681d64c01d545261911d77b8a38cd2768dba74d296cd8afb880d7ea38",
+      "sourceHash": "7411218b509b61c5d23000f220341a7bb46c661b310480a32a4c3277b5280043",
       "props": [
         {
           "name": "title",
@@ -16407,7 +16368,7 @@
     "packages/core/src/components/overlays/FrameAlertDialog.vue": {
       "name": "FrameAlertDialog",
       "source": "packages/core/src/components/overlays/FrameAlertDialog.vue",
-      "sourceHash": "dd26b422220ac4c17922d94c4541d0c03dc3119aa0f797ca0eae62f1cad09f07",
+      "sourceHash": "0e6e1462269597976baa75883e8c5850d7f575e8852dc438242d7feeaeca009a",
       "props": [
         {
           "name": "title",
@@ -16589,7 +16550,7 @@
     "packages/core/src/components/overlays/FrameDrawer.vue": {
       "name": "FrameDrawer",
       "source": "packages/core/src/components/overlays/FrameDrawer.vue",
-      "sourceHash": "88abe1bafa1a75430c1ea13c220bd9e2043f93a2e5eaadfa1f6a8b3bc54ca8ad",
+      "sourceHash": "8b903117c613dbaf6c2cc853d066b35ab2a06a7f494df0d52c969a035625c38c",
       "props": [
         {
           "name": "title",
@@ -16852,7 +16813,7 @@
     "packages/core/src/components/overlays/FramePopover.vue": {
       "name": "FramePopover",
       "source": "packages/core/src/components/overlays/FramePopover.vue",
-      "sourceHash": "cf9e523bb21bf2daf45c276a109fecc30018156f4105d388b72586268c772dbf",
+      "sourceHash": "fe2d266072cab1a545c400033c74cb2f109f4f3f9beaff4d9bc74e930457a533",
       "props": [
         {
           "name": "triggerLabel",
@@ -16992,7 +16953,7 @@
     "packages/core/src/components/overlays/FrameHoverCard.vue": {
       "name": "FrameHoverCard",
       "source": "packages/core/src/components/overlays/FrameHoverCard.vue",
-      "sourceHash": "375904914ec65d6554e5b9cb39db45c9a635b366834960e37acb5b8385c3e43c",
+      "sourceHash": "d88386972ceb5ab9e341a248a9cfebf4cbb25037957f2b7c2053e84f76306682",
       "props": [
         {
           "name": "triggerLabel",
@@ -17367,7 +17328,7 @@
     "packages/core/src/components/feedback/FrameToast.vue": {
       "name": "FrameToast",
       "source": "packages/core/src/components/feedback/FrameToast.vue",
-      "sourceHash": "8d78631c66651efe8480e96c7158ac59233376d5892dcf91ccaf7b5f43034ed0",
+      "sourceHash": "cc71dae82a9ff941030ee17d42b0cb8dccb7c7ca6290b9a16109f0672166b0f6",
       "props": [
         {
           "name": "title",

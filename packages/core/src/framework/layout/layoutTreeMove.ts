@@ -64,6 +64,9 @@ export function moveLayoutNode(
   if (!findNode(detached, targetId))
     throw new Error('Target collapsed during relocation');
   const movedTrack = allocation;
+  // Explicit relative placement leaves default-edge membership. Keeping the
+  // marker would make future edge registrations join the relocated surface.
+  delete movedTrack.edgeGroup;
   // Target allocation stays on its parent axis. Wrapping introduces a flexible
   // allocation on the new axis; surface cross-axis minima belong to the solver.
   function insert(node: LayoutNode): LayoutNode {

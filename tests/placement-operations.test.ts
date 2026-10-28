@@ -321,3 +321,67 @@ test('malformed saved return placements and invalid relative targets reject with
   ).toBe(false);
   expect(layout.exportSnapshot()).toEqual(initial);
 });
+
+test('existing float geometry uses move or resize grants independently from float creation', () => {
+  const layout = new PlacementLayout(workspace, {
+    floating: true,
+    user: {move: true, resize: false},
+  });
+  layout.place(panel, {
+    mode: 'floating',
+    bounds: {x: 0, y: 0, width: 100, height: 100},
+    returnPlacement: {edge: 'right'},
+  });
+  expect(
+    layout.request({
+      kind: 'floatingBounds',
+      surface: panel,
+      bounds: {x: 20, y: 30, width: 100, height: 100},
+      action: 'move',
+    }).ok
+  ).toBe(true);
+  expect(
+    layout.request({
+      kind: 'floatingBounds',
+      surface: panel,
+      bounds: {x: 20, y: 30, width: 200, height: 100},
+      action: 'resize',
+    }).ok
+  ).toBe(false);
+  layout.configure({user: {resize: true}});
+  expect(
+    layout.request({
+      kind: 'floatingBounds',
+      surface: panel,
+      bounds: {x: 20, y: 30, width: 200, height: 100},
+      action: 'resize',
+    }).ok
+  ).toBe(true);
+  expect(
+    layout.request({
+      kind: 'floatingBounds',
+      surface: panel,
+      bounds: {x: 40, y: 30, width: 200, height: 100},
+      action: 'move',
+    }).ok
+  ).toBe(false);
+  expect(layout.floating.value[0].returnPlacement).toEqual({edge: 'right'});
+  expect(
+    layout.request({
+      kind: 'place',
+      surface: dock,
+      placement: {
+        mode: 'floating',
+        bounds: {x: 0, y: 0, width: 50, height: 50},
+      },
+    }).ok
+  ).toBe(false);
+  expect(
+    layout.apply({
+      kind: 'floatingBounds',
+      surface: dock,
+      bounds: {x: 0, y: 0, width: 50, height: 50},
+      action: 'move',
+    }).ok
+  ).toBe(false);
+});

@@ -438,3 +438,38 @@ export {Layout} from './framework/layout/layout';
 export {DockRegistry} from './framework/layout/docks';
 
 export {Workspace} from './framework/workspace/workspace';
+export {PlacementLayout} from './framework/layout/placementLayout';
+export type {FrameLayoutSnapshot} from './framework/configuration/frameLayoutSnapshot';
+export type {
+  SurfacePlacement,
+  LayoutAction,
+  PlacementRequest,
+  PlacementResult,
+  PlacementSnapshot,
+  PlacementOperation,
+  PlacementAnchor,
+  PlacementBounds,
+} from './framework/layout/placementLayout';
+export type {
+  LayoutNode,
+  LayoutTrack,
+  LayoutSurfaceRef,
+} from './framework/layout/layoutTree';
+export {PanelRegistry} from './framework/views/panelRegistry';
+export {PanelContainer} from './framework/views/panelContainer';
+export {PanelSelector} from './framework/views/panelSelector';
+export {PanelBars} from './framework/views/panelBars';
+export type {
+  PanelContainerDefinition,
+  PanelViewDefinition,
+  PanelBarDefinition,
+  PanelViewDestination,
+  PanelRegistration,
+} from './framework/views/panelTypes';
+export {ShellSurfaces} from './framework/views/shellSurfaces';
+export {DockSurface} from './framework/views/surfaceDock';
+export {NavigationBarSurface} from './framework/views/navigationBarsSurface';
+export type {
+  DockSurfaceDefinition,
+  NavigationBarSurfaceDefinition,
+} from './framework/views/shellSurfaces';

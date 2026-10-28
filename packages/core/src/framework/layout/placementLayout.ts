@@ -56,6 +56,9 @@ export class PlacementLayout {
   /** Revision includes policy and registry invalidation. */
   private currentRevision = 0;
 
+  /** Reactive policy epoch keeps control affordances aligned with live grants. */
+  private readonly policyEpoch = shallowRef(0);
+
   /** Prevents recursive transactions from host callbacks. */
   private committing = false;
 
@@ -139,7 +142,10 @@ export class PlacementLayout {
 
   /** Signals a registry or policy change to pending interactions. */
   invalidate(): void {
-    if (!this.disposed) this.currentRevision++;
+    if (!this.disposed) {
+      this.currentRevision++;
+      this.policyEpoch.value++;
+    }
   }
 
   /** Registers presentation callbacks without transferring content ownership. */
@@ -195,13 +201,41 @@ export class PlacementLayout {
 
   /** UI affordance grant; commits still validate all participating nodes. */
   can(action: LayoutAction, nodeId?: string): boolean {
+    void this.policyEpoch.value;
     return (
       !this.disposed &&
       this.policies.user?.[action] === true &&
       (!nodeId ||
         (this.policies.available?.(nodeId) !== false &&
-          this.policies.allows?.(nodeId, action) !== false))
+          this.policies.allows?.(nodeId, action) !== false &&
+          this.nodeAllows(nodeId, action)))
     );
+  }
+
+  /** Resolves restrictive registered surface policies through split allocations. */
+  private nodeAllows(id: string, action: LayoutAction): boolean {
+    const node = placementNode(this.root.value, id);
+    if (!node) return true;
+    const check = (current: LayoutNode): boolean => {
+      if (current.kind === 'surface')
+        return (
+          this.surfaces.value
+            .get(placementKey(current.surface))
+            ?.allows?.(action) !== false
+        );
+      if (current.kind === 'panelViewBar')
+        return (
+          this.surfaces.value
+            .get(placementKey({kind: 'panel', id: current.panelId}))
+            ?.allows?.(action) !== false
+        );
+      return (
+        current.kind !== 'split' ||
+        action !== 'resize' ||
+        current.children.every((child) => check(child.node))
+      );
+    };
+    return check(node);
   }
 
   /** Host convenience for registering an initial or replacement placement. */
@@ -210,6 +244,20 @@ export class PlacementLayout {
     placement: PlacementRequest
   ): PlacementResult {
     return this.apply({kind: 'place', surface, placement});
+  }
+
+  /** Records a host default for a previously unplaced, possibly disabled feature. */
+  initialize(
+    surface: LayoutSurfaceRef,
+    placement: PlacementRequest
+  ): PlacementResult {
+    if (this.placementFor(surface)) return {ok: true, revision: this.revision};
+    return this.publish(() => {
+      const operation: PlacementOperation = {kind: 'place', surface, placement};
+      if (this.policies.accepts?.(operation) === false)
+        throw new Error('Target rejects initial placement');
+      return this.buildCandidate(operation);
+    });
   }
 
   /** Host relocation uses exactly the same transaction path as initial placement. */
@@ -258,27 +306,31 @@ export class PlacementLayout {
     this.committing = true;
     try {
       const action: LayoutAction =
-        operation.kind === 'resize' || operation.kind === 'resizeReset'
-          ? 'resize'
-          : operation.kind === 'place' &&
-              operation.placement.mode === 'floating'
-            ? 'float'
-            : 'move';
+        operation.kind === 'floatingBounds'
+          ? operation.action
+          : operation.kind === 'resize' || operation.kind === 'resizeReset'
+            ? 'resize'
+            : operation.kind === 'place' &&
+                operation.placement.mode === 'floating'
+              ? 'float'
+              : 'move';
       const ids =
         operation.kind === 'move'
           ? [operation.sourceId, operation.targetId]
           : operation.kind === 'resize' || operation.kind === 'resizeReset'
             ? [operation.nodeId]
-            : [
-                this.nodeFor(operation.surface) ?? operation.surface.id,
-                ...(operation.placement.mode === 'reserved' &&
-                operation.placement.target.kind === 'node'
-                  ? [operation.placement.target.id]
-                  : operation.placement.mode === 'attached' &&
-                      'id' in operation.placement.target
+            : operation.kind === 'floatingBounds'
+              ? [this.nodeFor(operation.surface) ?? operation.surface.id]
+              : [
+                  this.nodeFor(operation.surface) ?? operation.surface.id,
+                  ...(operation.placement.mode === 'reserved' &&
+                  operation.placement.target.kind === 'node'
                     ? [operation.placement.target.id]
-                    : []),
-              ];
+                    : operation.placement.mode === 'attached' &&
+                        'id' in operation.placement.target
+                      ? [operation.placement.target.id]
+                      : []),
+                ];
       if (ids.some((id) => !this.nodeAvailable(id)))
         return {
           ok: false,
@@ -301,7 +353,7 @@ export class PlacementLayout {
           };
       }
       if (
-        operation.kind === 'place' &&
+        (operation.kind === 'place' || operation.kind === 'floatingBounds') &&
         this.surfaces.value
           .get(placementKey(operation.surface))
           ?.available?.() === false
@@ -314,6 +366,28 @@ export class PlacementLayout {
       if (
         options.source === 'user' &&
         operation.kind === 'place' &&
+        operation.placement.mode === 'attached'
+      ) {
+        const target = operation.placement.target;
+        const ref =
+          target.kind === 'panelViewBar'
+            ? {kind: 'panel' as const, id: target.panelId}
+            : target.kind === 'panel' || target.kind === 'navigationBar'
+              ? target
+              : undefined;
+        if (
+          ref &&
+          this.surfaces.value.get(placementKey(ref))?.allows?.('move') === false
+        )
+          return {
+            ok: false,
+            code: 'permission-denied',
+            reason: 'Anchor does not permit user attachment',
+          };
+      }
+      if (
+        options.source === 'user' &&
+        (operation.kind === 'place' || operation.kind === 'floatingBounds') &&
         (this.surfaces.value
           .get(placementKey(operation.surface))
           ?.allows?.(action) === false ||
@@ -445,6 +519,7 @@ export class PlacementLayout {
   /** Blocks mutations and releases registry-owned callback references. */
   dispose(): void {
     this.disposed = true;
+    this.policyEpoch.value++;
     this.surfaces.value = new Map();
     this.policies = {};
   }
@@ -478,6 +553,7 @@ export class PlacementLayout {
       const candidate = build();
       const errors = validatePlacementSnapshot(candidate);
       if (errors.length) throw new Error(errors.join('; '));
+      if (this.disposed) throw new Error('Layout disposed during validation');
       this.rememberIdentities(this.root.value);
       this.state.value = freezePlacement(candidate);
       this.rememberIdentities(this.root.value);
@@ -553,7 +629,30 @@ export class PlacementLayout {
   /** Pure candidate construction on defensive geometry copies. */
   private buildCandidate(operation: PlacementOperation): PlacementSnapshot {
     const candidate = this.exportSnapshot();
-    if (operation.kind === 'move') {
+    if (operation.kind === 'floatingBounds') {
+      if (
+        !this.policies.floating ||
+        !['move', 'resize'].includes(operation.action)
+      )
+        throw new Error('Floating bounds operation is unavailable');
+      const item = candidate.floating.find(
+        (item) => placementKey(item.surface) === placementKey(operation.surface)
+      );
+      if (!item) throw new Error('Surface has no floating placement');
+      const previous = item.bounds;
+      if (
+        operation.action === 'move' &&
+        (previous.width !== operation.bounds.width ||
+          previous.height !== operation.bounds.height)
+      )
+        throw new Error('Moving cannot resize a floating surface');
+      if (
+        operation.action === 'resize' &&
+        (previous.x !== operation.bounds.x || previous.y !== operation.bounds.y)
+      )
+        throw new Error('Resizing cannot move a floating surface');
+      item.bounds = structuredClone(operation.bounds);
+    } else if (operation.kind === 'move') {
       const source = placementNode(candidate.root, operation.sourceId);
       if (source?.kind === 'panelViewBar')
         throw new Error(

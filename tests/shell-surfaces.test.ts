@@ -1,5 +1,5 @@
 import {expect, test} from 'bun:test';
-import {defineComponent} from 'vue';
+import {defineComponent, effectScope, ref, watch} from 'vue';
 import {PlacementLayout} from '../packages/core/src/framework/layout/placementLayout';
 import {ShellSurfaces} from '../packages/core/src/framework/views/shellSurfaces';
 
@@ -39,9 +39,11 @@ test('docks retain arbitrary component and input identity through presentation a
   expect(dock.visible.value).toBe(false);
   expect(placement.nodeFor(dock.ref)).toBe(node);
   dock.disable();
-  dock.show();
+  expect(dock.show()).toBe(false);
   expect(dock.visible.value).toBe(false);
   dock.enable();
+  expect(dock.visible.value).toBe(false);
+  expect(dock.show()).toBe(true);
   expect(dock.visible.value).toBe(true);
   expect(placement.place(dock.ref, {edge: 'bottom'}).ok).toBe(true);
   expect(dock.component).toBe(component);
@@ -128,6 +130,8 @@ test('navigation bars reuse explicit actions, links, ancestor guards and error r
   bar.disable();
   expect(await bar.activate('action')).toBe(false);
   bar.enable();
+  expect(bar.visible.value).toBe(false);
+  bar.show();
   bar.setItemVisible('action', false);
   expect(await bar.activate('action')).toBe(false);
   expect(calls).toEqual(['action', '/home']);
@@ -267,4 +271,118 @@ test('surface user grants stay restrictive while trusted construction remains av
   allowed.disable();
   expect(allowed.can('move')).toBe(false);
   expect(placement.place(denied.ref, {edge: 'bottom'}).ok).toBe(true);
+});
+
+test('external feature availability closes surfaces and blocks activation without reopening on enable', async () => {
+  const available = ref(true);
+  const placement = new PlacementLayout({kind: 'workspace', id: 'workspace'});
+  let calls = 0;
+  const surfaces = new ShellSurfaces(
+    placement,
+    undefined,
+    () => available.value
+  );
+  const caller = effectScope();
+  const registration = caller.run(() =>
+    surfaces.navigationBars.register({
+      id: 'nav',
+      label: 'Navigation',
+      placement: {edge: 'top'},
+      items: [
+        {
+          id: 'run',
+          type: 'action',
+          label: 'Run',
+          run: () => {
+            calls++;
+          },
+        },
+      ],
+    })
+  )!;
+  const dock = surfaces.docks.register({
+    id: 'alpha/tools',
+    label: 'Tools',
+    component: defineComponent({}),
+    placement: {edge: 'left'},
+  }).controller;
+  caller.stop();
+  expect(registration.controller.featureId).toBe('frame.navigationBar.nav');
+  expect(dock.featureId).toBe('frame.dock.alpha%2Ftools');
+  const before = placement.revision;
+  available.value = false;
+  expect(placement.revision).toBeGreaterThan(before);
+  expect(registration.controller.available.value).toBe(false);
+  expect(dock.available.value).toBe(false);
+  expect(registration.controller.visible.value).toBe(false);
+  expect(dock.snapshot().visible).toBe(false);
+  expect(registration.controller.show()).toBe(false);
+  expect(dock.show()).toBe(false);
+  expect(await registration.controller.activate('run')).toBe(false);
+  expect(calls).toBe(0);
+  available.value = true;
+  expect(dock.available.value).toBe(true);
+  expect(dock.visible.value).toBe(false);
+  expect(registration.controller.visible.value).toBe(false);
+  registration.controller.show();
+  expect(await registration.controller.activate('run')).toBe(true);
+  expect(calls).toBe(1);
+  surfaces.dispose();
+  const disposedRevision = placement.revision;
+  available.value = false;
+  expect(placement.revision).toBe(disposedRevision);
+});
+
+test('disabled initial surfaces start closed and invalid updates cannot partially mutate state', () => {
+  const available = ref(false);
+  const placement = new PlacementLayout({kind: 'workspace', id: 'workspace'});
+  const surfaces = new ShellSurfaces(
+    placement,
+    undefined,
+    () => available.value
+  );
+  const dock = surfaces.docks.register({
+    id: 'tools',
+    label: 'Tools',
+    component: defineComponent({}),
+    props: {count: 1},
+    placement: {edge: 'left'},
+  }).controller;
+  expect(placement.nodeFor(dock.ref)).toBeDefined();
+  expect(dock.snapshot().visible).toBe(false);
+  expect(
+    dock.update({label: 'Changed', visible: true, props: {count: 2}})
+  ).toBe(false);
+  expect(dock.label).toBe('Tools');
+  expect(dock.props.count).toBe(1);
+  available.value = true;
+  expect(dock.visible.value).toBe(false);
+  expect(dock.show()).toBe(true);
+  expect(dock.update({label: 'Changed', available: false, visible: true})).toBe(
+    false
+  );
+  expect(dock.label).toBe('Tools');
+  expect(dock.available.value).toBe(true);
+  expect(dock.visible.value).toBe(true);
+  expect(dock.update({available: false})).toBe(true);
+  dock.enable();
+  expect(dock.visible.value).toBe(false);
+});
+
+test('synchronous registry observers cannot revive disposed surface controllers', () => {
+  const {placement, surfaces} = setup();
+  const stop = watch(surfaces.docks.items, () => surfaces.dispose(), {
+    flush: 'sync',
+  });
+  expect(() =>
+    surfaces.docks.register({
+      id: 'tools',
+      label: 'Tools',
+      component: defineComponent({}),
+    })
+  ).toThrow();
+  expect(surfaces.docks.items.value).toEqual([]);
+  const revision = placement.revision;
+  stop();
+  expect(placement.revision).toBe(revision);
 });

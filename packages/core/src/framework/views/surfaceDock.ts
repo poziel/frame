@@ -1,5 +1,6 @@
 import {markRaw, shallowReactive, type Component} from 'vue';
 import type {PlacementLayout} from '../layout/placementLayout';
+import type {LayoutSurfaceRef} from '../layout/layoutTree';
 import {SurfaceState, type SurfaceDefinition} from './surfaceState';
 
 /** Arbitrary content registration, independent of panels and view selection. */
@@ -22,8 +23,12 @@ export class DockSurface extends SurfaceState {
   };
 
   /** Takes ownership of registration metadata without mounting content. */
-  constructor(definition: DockSurfaceDefinition, placement: PlacementLayout) {
-    super('dock', definition, placement);
+  constructor(
+    definition: DockSurfaceDefinition,
+    placement: PlacementLayout,
+    available?: (ref: LayoutSurfaceRef) => boolean
+  ) {
+    super('dock', definition, placement, available);
     if (!definition.component) throw new Error('Docks require a component');
     this.content = shallowReactive({
       component: markRaw(definition.component),

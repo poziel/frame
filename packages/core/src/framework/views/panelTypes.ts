@@ -2,9 +2,12 @@ import type {Component, ComputedRef} from 'vue';
 import type {PanelContainer} from './panelContainer';
 import type {LayoutSplitSide} from '../layout/layoutTreeMove';
 import type {PlacementResult} from '../layout/placementLayout';
+import type {SurfacePlacement, LayoutAction} from '../layout/placementLayout';
+import type {BarSeparatorOptions} from '../layout/barSeparators';
+import type {ViewBadge} from '../layout/barTypes';
 
 /** Content contribution owned by a stable view registration. */
-export interface PanelViewDefinition {
+export interface PanelViewBase {
 
   /** Unique identity across all panels of a Frame. */
   id: string;
@@ -12,8 +15,11 @@ export interface PanelViewDefinition {
   /** Host-provided accessible name; reactive getters remain supported. */
   label: string;
 
-  /** Application component retained independently of its presentation. */
-  component: Component;
+  /** Retained expansion preference for grouped section content. */
+  collapsed?: boolean;
+
+  /** Optional selector badge. */
+  badge?: ViewBadge;
 
   /** Properties passed to the application component. */
   props?: Record<string, unknown>;
@@ -26,10 +32,23 @@ export interface PanelViewDefinition {
 
   /** Initial feature availability. */
   available?: boolean;
+
+  /** Restricts user transfers without blocking trusted host APIs. */
+  movable?: boolean;
+
+  /** Restricts user item ordering. */
+  reorderable?: boolean;
 }
 
+/** Exactly one retained component or an ordered group of child registrations. */
+export type PanelViewDefinition = PanelViewBase &
+  (
+    | {component: Component; children?: never}
+    | {children: readonly PanelViewDefinition[]; component?: never}
+  );
+
 /** Panel-local selector presentation; selection always belongs to the panel. */
-export interface PanelBarDefinition {
+export interface PanelBarDefinition extends BarSeparatorOptions {
 
   /** Identity unique within the owning panel. */
   id: string;
@@ -42,6 +61,18 @@ export interface PanelBarDefinition {
 
   /** Selector label treatment; defaults to both. */
   display?: 'icons' | 'text' | 'both';
+
+  /** Initial selector density. */
+  size?: 'default' | 'compact';
+
+  /** Independent selector availability narrows panel availability. */
+  available?: boolean;
+
+  /** Initially hidden selector identities. */
+  hidden?: readonly string[];
+
+  /** Initially hidden badge identities. */
+  hiddenBadges?: readonly string[];
 }
 
 /** Host-defined container identity and initial presentation. */
@@ -58,6 +89,15 @@ export interface PanelContainerDefinition {
 
   /** Initial availability; defaults to true without opening content. */
   available?: boolean;
+
+  /** Initial placement; omission retains a configured dormant reference. */
+  placement?: SurfacePlacement;
+
+  /** Surface restrictions narrow globally granted user operations. */
+  permissions?: Partial<Record<LayoutAction, boolean>>;
+
+  /** Structural acceptance enforced for all transferred views. */
+  acceptsViews?: boolean;
 }
 
 /** Exact-registration cleanup with convenient access to its controller. */
@@ -74,10 +114,16 @@ export interface PanelViewDestination {
 
   /** Reveal/select on transfer; defaults to true. */
   activate?: boolean;
+
+  /** Optional destination group; omission inserts at the panel root. */
+  parentId?: string;
 }
 
 /** Narrow registry services used by panel instances, with no placement storage. */
 export interface PanelContainerServices {
+
+  /** Dynamic shell/feature gate supplied by the owning Frame. */
+  available?(): boolean;
 
   /** Moves this panel through the single reserved placement owner. */
   move(
@@ -94,6 +140,16 @@ export interface PanelContainerServices {
 
   /** Tests whether a view can be selected in this panel. */
   selectable(panelId: string, viewId: string): boolean;
+
+  /** Resolves a descendant to its selectable root in this panel. */
+  rootView(panelId: string, viewId: string): string | undefined;
+
+  /** Changes retained group expansion without altering selection. */
+  setViewCollapsed(
+    panelId: string,
+    viewId: string,
+    collapsed: boolean
+  ): boolean;
 
   /** Reveals or hides a registered view. */
   setViewVisible(panelId: string, viewId: string, visible: boolean): boolean;

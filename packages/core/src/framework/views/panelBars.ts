@@ -1,5 +1,6 @@
 import {computed, shallowReactive} from 'vue';
 import {PanelSelector} from './panelSelector';
+import type {PanelBarState} from './panelSelector';
 import {
   assertPanelIdentity,
   type PanelBarDefinition,
@@ -18,6 +19,9 @@ export class PanelBars {
 
   /** Whether registration is still permitted. */
   private disposed = false;
+
+  /** Deferred presentation for selectors registered after layout restoration. */
+  private readonly restored = new Map<string, PanelBarState>();
 
   /** Ordered readonly projection of selector registrations. */
   readonly items = computed(() => Object.freeze([...this.entries.values()]));
@@ -42,7 +46,14 @@ export class PanelBars {
       !['icons', 'text', 'both'].includes(definition.display)
     )
       throw new Error('Invalid bar display');
+    if (
+      definition.size !== undefined &&
+      !['default', 'compact'].includes(definition.size)
+    )
+      throw new Error('Invalid bar size');
     const controller = new PanelSelector(definition, this.source);
+    const state = this.restored.get(controller.id);
+    if (state) controller.restoreState(state);
     this.entries.set(controller.id, controller);
     const remove = () => {
       if (this.entries.get(controller.id) !== controller) return;
@@ -62,10 +73,21 @@ export class PanelBars {
     this.entries.forEach((bar) => bar.forget(id));
   }
 
+  /** Applies validated preferences and retains missing selector identities. */
+  restoreState(states: readonly PanelBarState[]): void {
+    if (this.disposed) return;
+    this.restored.clear();
+    for (const state of states) {
+      this.restored.set(state.id, structuredClone(state));
+      this.entries.get(state.id)?.restoreState(state);
+    }
+  }
+
   /** Removes selectors; their panel's views remain caller-owned registrations. */
   dispose(): void {
     this.disposed = true;
     this.entries.forEach((bar) => bar.dispose());
     this.entries.clear();
+    this.restored.clear();
   }
 }

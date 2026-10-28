@@ -1,4 +1,10 @@
-import {computed, shallowReactive, type ComputedRef} from 'vue';
+import {
+  computed,
+  effectScope,
+  shallowReactive,
+  watch,
+  type ComputedRef,
+} from 'vue';
 import type {PlacementLayout} from '../layout/placementLayout';
 import type {SurfaceDefinition, SurfaceState} from './surfaceState';
 
@@ -26,6 +32,9 @@ export class SurfaceRegistry<
   /** Prevents registration after owner disposal. */
   private disposed = false;
 
+  /** Detached ownership keeps feature observers independent of registering views. */
+  private readonly scope = effectScope(true);
+
   /** Immutable reactive registration order. */
   readonly items: ComputedRef<readonly C[]>;
 
@@ -52,28 +61,49 @@ export class SurfaceRegistry<
       visible: () => controller.visible.value,
       available: () => controller.available.value,
     });
+    const stops = this.scope.run(() => [
+      watch(
+        controller.available,
+        (available) => {
+          if (!available) controller.hide();
+          this.placement.invalidate();
+        },
+        {flush: 'sync'}
+      ),
+      watch(controller.visible, () => this.placement.invalidate(), {
+        flush: 'sync',
+      }),
+    ])!;
     try {
       if (definition.placement) {
-        const result = this.placement.place(
+        const result = this.placement.initialize(
           controller.ref,
           definition.placement
         );
         if (!result.ok) throw new Error(result.reason);
       }
+      if (this.disposed || this.entries.has(controller.id))
+        throw new Error('Surface registration changed during initialization');
     } catch (error) {
       detach();
+      stops.forEach((stop) => stop());
       controller.dispose();
       throw error;
     }
-    this.entries.set(controller.id, controller);
     const remove = () => {
       if (this.entries.get(controller.id) !== controller) return;
       this.entries.delete(controller.id);
       this.removers.delete(controller.id);
       detach();
+      stops.forEach((stop) => stop());
       controller.dispose();
     };
     this.removers.set(controller.id, remove);
+    this.entries.set(controller.id, controller);
+    if (this.disposed || this.entries.get(controller.id) !== controller) {
+      remove();
+      throw new Error('Surface registration ended during publication');
+    }
     return Object.assign(remove, {controller});
   }
 
@@ -82,5 +112,6 @@ export class SurfaceRegistry<
     if (this.disposed) return;
     this.disposed = true;
     [...this.removers.values()].forEach((remove) => remove());
+    this.scope.stop();
   }
 }

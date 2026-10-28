@@ -9,13 +9,19 @@ Content definitions retain registration identity across transfers. Generated vie
 commands use the existing command service through explicit root integration.
 `PanelContainer.move` delegates reserved geometry to `PlacementLayout`.
 
-These controllers are not yet installed on `Frame` or rendered by `FrameShell`.
-Current support covers leaf component views and local selector edges. Grouped
-views, selector separators/badges, independently reserved selector leaves,
-view movement permissions, dynamic feature registration, retained Vue hosts and
-shell rendering still require integration. Unsupported external selector moves
-return a denial instead of leaving selectors behind. No compatibility adapters
-are planned.
+Frame exposes these controllers through `frame.panels`; FrameShell renders them
+through UnifiedLayout. Views can contain components or groups, with globally
+stable identities, exact cleanup and transferable membership. Selectors share
+selection and root ordering while retaining independent visibility, density,
+badges and local separators. User transfers/reordering obey global, source,
+destination and per-view restrictions. Frame snapshots preserve presentation and
+dormant references without restoring feature or interaction grants.
+
+`frame.surfaces` owns independent arbitrary-content docks and navigation bars.
+All three surface kinds delegate geometry to `frame.placement`. The old region
+controllers below remain implementation support for independent legacy controls;
+they no longer describe the shell's rendered panel topology. No adapters map
+primary/secondary/bottom registrations into the new shell.
 
 This folder owns shell presentation behavior. The root Frame creates and
 coordinates these instances; Vue components render their reactive projections.

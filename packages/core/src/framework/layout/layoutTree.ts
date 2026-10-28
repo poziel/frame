@@ -29,6 +29,9 @@ export interface LayoutTrack {
 
   /** Optional maximum, at least the minimum. */
   max?: number;
+
+  /** Default shell edge grouping, retained through snapshots and normalization. */
+  edgeGroup?: 'left' | 'right' | 'top' | 'bottom';
 }
 
 /** Tests whether untrusted data has named properties. */
@@ -55,6 +58,7 @@ export function validateLayoutTree(value: unknown): string[] {
   const errors: string[] = [];
   const nodes = new Set<string>();
   const surfaces = new Set<string>();
+  const edgeGroups = new Set<string>();
   const visited = new Set<object>();
   let count = 0;
   let workspaces = 0;
@@ -124,6 +128,26 @@ export function validateLayoutTree(value: unknown): string[] {
             return;
           }
           const size = child.size;
+          if (child.edgeGroup !== undefined) {
+            if (
+              typeof child.edgeGroup !== 'string' ||
+              !['left', 'right', 'top', 'bottom'].includes(child.edgeGroup)
+            ) {
+              errors.push(`${childPath}: invalid edge group`);
+            } else {
+              if (edgeGroups.has(child.edgeGroup))
+                errors.push(`${childPath}: duplicate edge group`);
+              edgeGroups.add(child.edgeGroup);
+              const expectedAxis =
+                child.edgeGroup === 'left' || child.edgeGroup === 'right'
+                  ? 'x'
+                  : 'y';
+              if (input.axis !== expectedAxis)
+                errors.push(
+                  `${childPath}: edge group axis does not match its edge`
+                );
+            }
+          }
           if (
             !record(size) ||
             !(

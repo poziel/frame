@@ -1,6 +1,6 @@
 import {computed, shallowReactive, type ComputedRef} from 'vue';
 import type {PlacementLayout} from '../layout/placementLayout';
-import type {LayoutNode} from '../layout/layoutTree';
+import type {LayoutNode, LayoutSurfaceRef} from '../layout/layoutTree';
 import type {BarDisplay, BarSize, ViewBadge} from '../layout/barTypes';
 import {
   NavigationItems,
@@ -82,9 +82,10 @@ export class NavigationBarSurface extends SurfaceState {
   constructor(
     definition: NavigationBarSurfaceDefinition,
     placement: PlacementLayout,
-    services: NavigationServices
+    services: NavigationServices,
+    available?: (ref: LayoutSurfaceRef) => boolean
   ) {
-    super('navigationBar', definition, placement);
+    super('navigationBar', definition, placement, available);
     this.registry = new NavigationItems(services);
     this.presentation = shallowReactive({
       orientation: definition.orientation ?? 'auto',
@@ -157,7 +158,25 @@ export class NavigationBarSurface extends SurfaceState {
 
   /** Reorders a root while preserving the existing item drag restrictions. */
   moveItem(id: string, beforeId?: string): boolean {
-    return this.registry.moveItem(id, beforeId);
+    return this.registry.moveItem(id, beforeId, 'host');
+  }
+
+  /** Validates root-item reordering without changing independent bar state. */
+  canMoveItem(id: string, beforeId?: string): boolean {
+    return (
+      this.can('reorder') &&
+      this.visible.value &&
+      this.items.value.some(
+        (item) => item.id === id && item.draggable !== false
+      ) &&
+      (beforeId === undefined ||
+        this.items.value.some((item) => item.id === beforeId))
+    );
+  }
+
+  /** User reorder repeats live policies before delegating to the item owner. */
+  requestMoveItem(id: string, beforeId?: string): boolean {
+    return this.canMoveItem(id, beforeId) && this.moveItem(id, beforeId);
   }
 
   /** Updates a registered item's retained visibility. */

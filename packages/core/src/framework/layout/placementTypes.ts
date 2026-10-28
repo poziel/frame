@@ -74,6 +74,13 @@ export interface PlacementMove {
 /** Geometry mutations supported by the single placement authority. */
 export type PlacementOperation =
   | PlacementMove
+  | {
+      kind: 'floatingBounds';
+      surface: LayoutSurfaceRef;
+      bounds: PlacementBounds;
+      action: 'move' | 'resize';
+      revision?: number;
+    }
   | {kind: 'resizeReset'; nodeId: string; index: number; revision?: number}
   | {
       kind: 'place';

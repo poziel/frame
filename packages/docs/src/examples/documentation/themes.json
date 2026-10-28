@@ -246,8 +246,8 @@
       {
         "name": "--frame-accent",
         "value": "#0078d4",
-        "description": "outline for .frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible.",
-        "selector": ".frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible",
+        "description": "outline for .frame-viewer-button:focus-visible,\r\n.frame-viewer-content :focus-visible.",
+        "selector": ".frame-viewer-button:focus-visible,\r\n.frame-viewer-content :focus-visible",
         "source": "packages/core/src/modules/viewer/styles/index.css"
       }
     ]
@@ -343,8 +343,8 @@
       {
         "name": "--frame-accent",
         "value": "#0078d4",
-        "description": "outline for .frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible.",
-        "selector": ".frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible",
+        "description": "outline for .frame-viewer-button:focus-visible,\r\n.frame-viewer-content :focus-visible.",
+        "selector": ".frame-viewer-button:focus-visible,\r\n.frame-viewer-content :focus-visible",
         "source": "packages/core/src/modules/viewer/styles/index.css"
       },
       {
@@ -5127,88 +5127,20 @@
         "description": "Styles the workbench element."
       },
       {
-        "name": ".workbench-body",
-        "description": "Styles the workbench body element."
-      },
-      {
-        "name": ".navigation-container",
-        "description": "Styles the navigation container element."
-      },
-      {
-        "name": ".canvas-container",
-        "description": "Styles the canvas container element."
-      },
-      {
         "name": ".skip-link",
         "description": "Styles the skip link element."
-      },
-      {
-        "name": ".layout-grid",
-        "description": "Styles the layout grid element."
-      },
-      {
-        "name": ".primary-region",
-        "description": "Styles the primary region element."
-      },
-      {
-        "name": ".workspace-region",
-        "description": "Styles the workspace region element."
-      },
-      {
-        "name": ".secondary-region",
-        "description": "Styles the secondary region element."
-      },
-      {
-        "name": ".bottom-region",
-        "description": "Styles the bottom region element."
-      },
-      {
-        "name": ".canvas-centering",
-        "description": "Styles the canvas centering element."
-      },
-      {
-        "name": ".secondary-resize",
-        "description": "Styles the secondary resize element."
-      },
-      {
-        "name": ".panel-resize",
-        "description": "Styles the panel resize element."
-      },
-      {
-        "name": ".center-left",
-        "description": "Styles the center left element."
-      },
-      {
-        "name": ".center-right",
-        "description": "Styles the center right element."
-      },
-      {
-        "name": ".primary-gap-resize",
-        "description": "Styles the primary gap resize element."
       },
       {
         "name": ".workspace-banner",
         "description": "Styles the workspace banner element."
       },
       {
-        "name": ".view-host",
-        "description": "Styles the view host element."
+        "name": ".unified-frame-shell",
+        "description": "Styles the unified frame shell element."
       },
       {
-        "name": ".shell-sidebar",
-        "description": "Styles the shell sidebar element."
-      },
-      {
-        "name": ".view-content",
-        "description": "Styles the view content element."
-      },
-      {
-        "name": ".workbench-layout",
-        "description": "Styles the workbench layout element."
-      },
-      {
-        "name": ".navigation-bar-container",
-        "description": "Styles the navigation bar container element."
+        "name": ".unified-frame-body",
+        "description": "Styles the unified frame body element."
       }
     ],
     "tokens": [
@@ -5339,115 +5271,10 @@
         "source": "packages/core/src/style.css"
       },
       {
-        "name": "--frame-workbench-body-gap",
-        "value": "6px",
-        "description": "gap for .workbench-body.",
-        "selector": ".workbench-body",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-workbench-body-padding",
-        "value": "1px 5px 0",
-        "description": "padding for .workbench-body.",
-        "selector": ".workbench-body",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-workbench-body-min-height",
-        "value": "0",
-        "description": "min height for .workbench-body.",
-        "selector": ".workbench-body",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-workbench-body-min-width",
-        "value": "0",
-        "description": "min width for .workbench-body.",
-        "selector": ".workbench-body",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-navigation-container-min-height",
-        "value": "0",
-        "description": "min height for .navigation-container.",
-        "selector": ".navigation-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-navigation-container-width",
-        "value": "40px",
-        "description": "width for .navigation-container.",
-        "selector": ".navigation-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-line",
-        "value": "#2b2b2b",
-        "description": "border for .layout-grid .shell-sidebar > .view-bar.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-navigation-container-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .navigation-container.",
-        "selector": ".navigation-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-radius-large",
-        "value": "7px",
-        "description": "border radius for .layout-grid .primary-region.without-rail > .side-panel.",
-        "selector": ".layout-grid .primary-region.without-rail > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-surface",
-        "value": "#181818",
-        "description": "background for .layout-grid .shell-sidebar > .view-bar.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-navigation-container-expanded-width",
-        "value": "276px",
-        "description": "width for .navigation-container.expanded.",
-        "selector": ".navigation-container.expanded",
-        "source": "packages/core/src/style.css"
-      },
-      {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
         "description": "font size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
         "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-container-min-height",
-        "value": "0",
-        "description": "min height for .canvas-container.",
-        "selector": ".canvas-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-container-min-width",
-        "value": "0",
-        "description": "min width for .canvas-container.",
-        "selector": ".canvas-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-container-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .canvas-container.",
-        "selector": ".canvas-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas",
-        "value": "#101112",
-        "description": "background for .canvas-container.",
-        "selector": ".canvas-container",
         "source": "packages/core/src/style.css"
       },
       {
@@ -5462,27 +5289,6 @@
         "value": "#191b1d",
         "description": "color for .skip-link.",
         "selector": ".skip-link",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-navigation-container-expanded-width-2",
-        "value": "236px",
-        "description": "width for .navigation-container.expanded.",
-        "selector": ".navigation-container.expanded",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-navigation-container-expanded-box-shadow",
-        "value": "10px 0 25px #0006",
-        "description": "box shadow for .navigation-container.expanded.",
-        "selector": ".navigation-container.expanded",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-navigation-container-expanded-main-column-margin-left",
-        "value": "46px",
-        "description": "margin left for .navigation-container.expanded + .main-column.",
-        "selector": ".navigation-container.expanded + .main-column",
         "source": "packages/core/src/style.css"
       },
       {
@@ -5521,153 +5327,6 @@
         "source": "packages/core/src/style.css"
       },
       {
-        "name": "--frame-Layout-tracks-share-one-coordinate-system-so-the-bottom-panel-can-span-either-sidebar-layout-grid-gap",
-        "value": "0",
-        "description": "gap for /* Layout tracks share one coordinate system so the bottom panel can span either sidebar. */\r\n.layout-grid.",
-        "selector": "/* Layout tracks share one coordinate system so the bottom panel can span either sidebar. */\r\n.layout-grid",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-min-width",
-        "value": "0",
-        "description": "min width for .layout-grid > .primary-region.",
-        "selector": ".layout-grid > .primary-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-min-height",
-        "value": "0",
-        "description": "min height for .layout-grid > .primary-region.",
-        "selector": ".layout-grid > .primary-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-side-panel-min-height",
-        "value": "0",
-        "description": "min height for .layout-grid .primary-region > .side-panel.",
-        "selector": ".layout-grid .primary-region > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-right-primary-region-expanded-view-bar-border-right",
-        "value": "0",
-        "description": "border right for .primary-right .primary-region.expanded > .view-bar.",
-        "selector": ".primary-right .primary-region.expanded > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-secondary-region-min-width",
-        "value": "0",
-        "description": "min width for .secondary-region, .bottom-region.",
-        "selector": ".secondary-region, .bottom-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-secondary-region-min-height",
-        "value": "0",
-        "description": "min height for .secondary-region, .bottom-region.",
-        "selector": ".secondary-region, .bottom-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-secondary-region-bottom-panel-height",
-        "value": "100%",
-        "description": "height for .secondary-region > .bottom-panel, .bottom-region > .bottom-panel.",
-        "selector": ".secondary-region > .bottom-panel, .bottom-region > .bottom-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-secondary-region-bottom-panel-max-height",
-        "value": "100%",
-        "description": "max height for .secondary-region > .bottom-panel, .bottom-region > .bottom-panel.",
-        "selector": ".secondary-region > .bottom-panel, .bottom-region > .bottom-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-secondary-region-bottom-panel-min-height",
-        "value": "0",
-        "description": "min height for .secondary-region > .bottom-panel, .bottom-region > .bottom-panel.",
-        "selector": ".secondary-region > .bottom-panel, .bottom-region > .bottom-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-centering-min-width",
-        "value": "0",
-        "description": "min width for .canvas-centering.",
-        "selector": ".canvas-centering",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-centering-min-height",
-        "value": "0",
-        "description": "min height for .canvas-centering.",
-        "selector": ".canvas-centering",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-centering-centered-workspace-width",
-        "value": "100%",
-        "description": "width for .canvas-centering.centered > .workspace.",
-        "selector": ".canvas-centering.centered > .workspace",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-centering-resize-handle-width",
-        "value": "4px",
-        "description": "width for .canvas-centering > .resize-handle.",
-        "selector": ".canvas-centering > .resize-handle",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-workbench-body-padding",
-        "value": "0",
-        "description": "padding for .compact .workbench-body.",
-        "selector": ".compact .workbench-body",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-canvas-container-border-radius",
-        "value": "0",
-        "description": "border radius for .compact .canvas-container, .compact .primary-region, .compact .bottom-panel.",
-        "selector": ".compact .canvas-container, .compact .primary-region, .compact .bottom-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-layout-grid-column-gap",
-        "value": "0",
-        "description": "column gap for .compact .layout-grid.",
-        "selector": ".compact .layout-grid",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-layout-grid-row-gap",
-        "value": "0",
-        "description": "row gap for .compact .layout-grid.",
-        "selector": ".compact .layout-grid",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-canvas-container-border-top",
-        "value": "0",
-        "description": "border top for .compact .canvas-container, .compact .primary-region, .compact .bottom-panel.",
-        "selector": ".compact .canvas-container, .compact .primary-region, .compact .bottom-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-gap-resize-height",
-        "value": "100%",
-        "description": "height for .primary-gap-resize.",
-        "selector": ".primary-gap-resize",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-canvas-centering-resize-handle-width-2",
-        "value": "12px",
-        "description": "width for .canvas-centering > .resize-handle.",
-        "selector": ".canvas-centering > .resize-handle",
-        "source": "packages/core/src/style.css"
-      },
-      {
         "name": "--frame-workbench-not-compact-status-bar-font-size",
         "value": "11px",
         "description": "font size for .workbench:not(.compact) .status-bar.",
@@ -5689,9 +5348,30 @@
         "source": "packages/core/src/style.css"
       },
       {
+        "name": "--frame-line",
+        "value": "#2b2b2b",
+        "description": "border for .workspace-banner.",
+        "selector": ".workspace-banner",
+        "source": "packages/core/src/style.css"
+      },
+      {
         "name": "--frame-workspace-banner-border-radius",
         "value": "var(--frame-radius-large)",
         "description": "border radius for .workspace-banner.",
+        "selector": ".workspace-banner",
+        "source": "packages/core/src/style.css"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "7px",
+        "description": "border radius for .workspace-banner.",
+        "selector": ".workspace-banner",
+        "source": "packages/core/src/style.css"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "#181818",
+        "description": "background for .workspace-banner.",
         "selector": ".workspace-banner",
         "source": "packages/core/src/style.css"
       },
@@ -5701,237 +5381,6 @@
         "description": "border radius for .compact .workspace-banner.",
         "selector": ".compact .workspace-banner",
         "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-nested-view-content-view-host-min-height",
-        "value": "100%",
-        "description": "min height for .nested-view-content > .view-host.",
-        "selector": ".nested-view-content > .view-host",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-Rail-and-sidebar-draw-their-own-contours-border",
-        "value": "0",
-        "description": "border for /* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region.",
-        "selector": "/* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-Rail-and-sidebar-draw-their-own-contours-border-radius",
-        "value": "0",
-        "description": "border radius for /* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region.",
-        "selector": "/* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-Rail-and-sidebar-draw-their-own-contours-background",
-        "value": "transparent",
-        "description": "background for /* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region.",
-        "selector": "/* Rail and sidebar draw their own contours, including beside spanning regions. */\r\n.layout-grid > .primary-region",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-view-bar-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .layout-grid .primary-region > .view-bar.",
-        "selector": ".layout-grid .primary-region > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-side-panel-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .layout-grid .primary-region > .side-panel.",
-        "selector": ".layout-grid .primary-region > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-region-expanded-not-edge-regions-view-bar-border-right",
-        "value": "1px solid transparent",
-        "description": "border right for .primary-region.expanded:not(.edge-regions) > .view-bar.",
-        "selector": ".primary-region.expanded:not(.edge-regions) > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-region-expanded-not-edge-regions-view-bar-border-radius",
-        "value": "var(--frame-radius-large) 0 0 var(--frame-radius-large)",
-        "description": "border radius for .primary-region.expanded:not(.edge-regions) > .view-bar.",
-        "selector": ".primary-region.expanded:not(.edge-regions) > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-region-expanded-not-edge-regions-side-panel-border-radius",
-        "value": "0 var(--frame-radius-large) var(--frame-radius-large) 0",
-        "description": "border radius for .primary-region.expanded:not(.edge-regions) > .side-panel.",
-        "selector": ".primary-region.expanded:not(.edge-regions) > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-left",
-        "value": "1px solid transparent",
-        "description": "border left for .primary-right .primary-region.expanded:not(.edge-regions) > .view-bar.",
-        "selector": ".primary-right .primary-region.expanded:not(.edge-regions) > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-radius",
-        "value": "0 var(--frame-radius-large) var(--frame-radius-large) 0",
-        "description": "border radius for .primary-right .primary-region.expanded:not(.edge-regions) > .view-bar.",
-        "selector": ".primary-right .primary-region.expanded:not(.edge-regions) > .view-bar",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-primary-right-primary-region-expanded-not-edge-regions-side-panel-border-radius",
-        "value": "var(--frame-radius-large) 0 0 var(--frame-radius-large)",
-        "description": "border radius for .primary-right .primary-region.expanded:not(.edge-regions) > .side-panel.",
-        "selector": ".primary-right .primary-region.expanded:not(.edge-regions) > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-layout-grid-primary-region-view-bar-border-radius",
-        "value": "0",
-        "description": "border radius for .compact .layout-grid .primary-region > .view-bar, .compact .layout-grid .primary-region > .side-panel.",
-        "selector": ".compact .layout-grid .primary-region > .view-bar, .compact .layout-grid .primary-region > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-layout-grid-primary-region-without-rail-side-panel-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .layout-grid .primary-region.without-rail > .side-panel.",
-        "selector": ".layout-grid .primary-region.without-rail > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-compact-layout-grid-primary-region-without-rail-side-panel-border-radius",
-        "value": "0",
-        "description": "border radius for .compact .layout-grid .primary-region.without-rail > .side-panel.",
-        "selector": ".compact .layout-grid .primary-region.without-rail > .side-panel",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-side-content-has-view-content-view-sections-min-height",
-        "value": "0",
-        "description": "min height for .side-content:has(> .view-content > .view-sections),\r\n.panel-content:has(> .view-content > .view-sections),\r\n.view-host:has(> .view-content > .view-sections),\r\n.view-content:has(> .view-sections).",
-        "selector": ".side-content:has(> .view-content > .view-sections),\r\n.panel-content:has(> .view-content > .view-sections),\r\n.view-host:has(> .view-content > .view-sections),\r\n.view-content:has(> .view-sections)",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-nested-view-content-view-host-min-height-2",
-        "value": "0",
-        "description": "min height for .nested-view-content > .view-host.",
-        "selector": ".nested-view-content > .view-host",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-nested-view-content-view-host-height",
-        "value": "100%",
-        "description": "height for .nested-view-content > .view-host.",
-        "selector": ".nested-view-content > .view-host",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-gap",
-        "value": "6px",
-        "description": "gap for .layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.",
-        "selector": ".layout-grid .shell-sidebar.sidebar-horizontal > .view-bar",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-panel-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "border radius for .layout-grid .shell-sidebar.view-bar-bottom > .side-panel.",
-        "selector": ".layout-grid .shell-sidebar.view-bar-bottom > .side-panel",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-spacing-small",
-        "value": "4px",
-        "description": "padding for .shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button.",
-        "selector": ".shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-navigation-max-width",
-        "value": "min(30vw,320px)",
-        "description": "max inline size for /* Side navigation must leave the workspace usable even with a long host label. */\r\n.workbench-layout:is([data-nav-position=left],[data-nav-position=right]) > .navigation-bar-container.",
-        "selector": "/* Side navigation must leave the workspace usable even with a long host label. */\r\n.workbench-layout:is([data-nav-position=left],[data-nav-position=right]) > .navigation-bar-container",
-        "source": "packages/core/src/style.css"
-      },
-      {
-        "name": "--frame-view-content-has-is-frame-terminal-view-height",
-        "value": "100%",
-        "description": "height for .view-content:has(> :is(.frame-terminal-view, .frame-terminal)).",
-        "selector": ".view-content:has(> :is(.frame-terminal-view, .frame-terminal))",
-        "source": "packages/core/src/modules/terminal/styles/index.css"
-      },
-      {
-        "name": "--frame-view-rail-padding",
-        "value": "var(--frame-activity-rail-padding,var(--frame-spacing-small,4px))",
-        "description": "padding for .layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-activity-rail-padding",
-        "value": "var(--frame-spacing-small,4px)",
-        "description": "padding for .layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-view-rail-gap",
-        "value": "var(--frame-activity-rail-gap,var(--frame-spacing-small,4px))",
-        "description": "gap for /* Intrinsic cross-axis size is measured back into the shell geometry. */\r\n.layout-grid .shell-sidebar > .view-bar.",
-        "selector": "/* Intrinsic cross-axis size is measured back into the shell geometry. */\r\n.layout-grid .shell-sidebar > .view-bar",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-activity-rail-gap",
-        "value": "var(--frame-spacing-small,4px)",
-        "description": "gap for /* Intrinsic cross-axis size is measured back into the shell geometry. */\r\n.layout-grid .shell-sidebar > .view-bar.",
-        "selector": "/* Intrinsic cross-axis size is measured back into the shell geometry. */\r\n.layout-grid .shell-sidebar > .view-bar",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-view-compact-rail-padding",
-        "value": "var(--frame-activity-compact-rail-padding,var(--frame-view-rail-padding,var(--frame-activity-rail-padding,var(--frame-spacing-small,4px))))",
-        "description": "padding for .layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-activity-compact-rail-padding",
-        "value": "var(--frame-view-rail-padding,var(--frame-activity-rail-padding,var(--frame-spacing-small,4px)))",
-        "description": "padding for .layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact.",
-        "selector": ".layout-grid .shell-sidebar > .view-bar.view-bar-compact,\r\n.layout-grid .shell-sidebar.sidebar-horizontal > .view-bar.view-bar-compact",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-view-compact-item-padding",
-        "value": "var(--frame-activity-compact-item-padding,calc(var(--frame-spacing-small,4px) * 0.75))",
-        "description": "padding for .shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button.",
-        "selector": ".shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-activity-compact-item-padding",
-        "value": "calc(var(--frame-spacing-small,4px) * 0.75)",
-        "description": "padding for .shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button.",
-        "selector": ".shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons.view-bar-compact .rail-button",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-view-item-padding",
-        "value": "var(--frame-activity-item-padding,var(--frame-spacing-small,4px))",
-        "description": "padding for .shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons .rail-button.",
-        "selector": ".shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons .rail-button",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
-      },
-      {
-        "name": "--frame-activity-item-padding",
-        "value": "var(--frame-spacing-small,4px)",
-        "description": "padding for .shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons .rail-button.",
-        "selector": ".shell-sidebar .view-bar.view-bar-horizontal.view-bar-display-icons .rail-button",
-        "source": "packages/core/src/components/framework/styles/shell-sidebars.css"
       }
     ]
   },
@@ -7422,15 +6871,15 @@
       {
         "name": "--frame-slot-div-div-slot-div-div-template-style-scoped-frame-loading-min-width",
         "value": "0",
-        "description": "min width for </slot></div>\n        </div>\n      </slot>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.frame-loading.",
-        "selector": "</slot></div>\n        </div>\n      </slot>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.frame-loading",
+        "description": "min width for </slot></div>\r\n        </div>\r\n      </slot>\r\n    </div>\r\n  </div>\r\n</template>\r\n\r\n<style scoped>\r\n.frame-loading.",
+        "selector": "</slot></div>\r\n        </div>\r\n      </slot>\r\n    </div>\r\n  </div>\r\n</template>\r\n\r\n<style scoped>\r\n.frame-loading",
         "source": "packages/core/src/components/feedback/FrameLoading.vue"
       },
       {
         "name": "--frame-slot-div-div-slot-div-div-template-style-scoped-frame-loading-min-height",
         "value": "96px",
-        "description": "min height for </slot></div>\n        </div>\n      </slot>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.frame-loading.",
-        "selector": "</slot></div>\n        </div>\n      </slot>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n.frame-loading",
+        "description": "min height for </slot></div>\r\n        </div>\r\n      </slot>\r\n    </div>\r\n  </div>\r\n</template>\r\n\r\n<style scoped>\r\n.frame-loading.",
+        "selector": "</slot></div>\r\n        </div>\r\n      </slot>\r\n    </div>\r\n  </div>\r\n</template>\r\n\r\n<style scoped>\r\n.frame-loading",
         "source": "packages/core/src/components/feedback/FrameLoading.vue"
       },
       {
@@ -7554,50 +7003,50 @@
       {
         "name": "--frame-span-span-span-code-pre-OverlayScrollbars-root-root-section-template-style-scoped-frame-code-block-min-width",
         "value": "0",
-        "description": "min width for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "min width for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-line",
         "value": "#333",
-        "description": "border for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "border for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-span-span-span-code-pre-OverlayScrollbars-root-root-section-template-style-scoped-frame-code-block-border-radius",
         "value": "var(--frame-panel-radius, 7px)",
-        "description": "border radius for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "border radius for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-panel-radius",
         "value": "7px",
-        "description": "border radius for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "border radius for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-span-span-span-code-pre-OverlayScrollbars-root-root-section-template-style-scoped-frame-code-block-font",
         "value": "var(--frame-font-size-body, 12px)/1.7 var(--frame-font-mono, Consolas, monospace)",
-        "description": "font for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "font for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-font-size-body",
         "value": "12px",
-        "description": "font for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "font for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
         "name": "--frame-font-mono",
         "value": "Consolas, monospace",
-        "description": "font for </span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block.",
-        "selector": "</span></span></span></code></pre>\n    <OverlayScrollbars :root=\"root\"/>\n  </section>\n</template>\n<style scoped>\n.frame-code-block",
+        "description": "font for </span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block.",
+        "selector": "</span></span></span></code></pre>\r\n    <OverlayScrollbars :root=\"root\"/>\r\n  </section>\r\n</template>\r\n<style scoped>\r\n.frame-code-block",
         "source": "packages/core/src/components/data-display/FrameCodeBlock.vue"
       },
       {
@@ -8142,22 +7591,22 @@
       {
         "name": "--frame-terminal-toolbar-gap",
         "value": "4px",
-        "description": "gap for .frame-terminal-toolbar,\n.frame-terminal-search,\n.frame-terminal-rename,\n.frame-terminal-color.",
-        "selector": ".frame-terminal-toolbar,\n.frame-terminal-search,\n.frame-terminal-rename,\n.frame-terminal-color",
+        "description": "gap for .frame-terminal-toolbar,\r\n.frame-terminal-search,\r\n.frame-terminal-rename,\r\n.frame-terminal-color.",
+        "selector": ".frame-terminal-toolbar,\r\n.frame-terminal-search,\r\n.frame-terminal-rename,\r\n.frame-terminal-color",
         "source": "packages/core/src/modules/terminal/styles/index.css"
       },
       {
         "name": "--frame-terminal-toolbar-padding",
         "value": "3px 6px",
-        "description": "padding for .frame-terminal-toolbar,\n.frame-terminal-search,\n.frame-terminal-rename,\n.frame-terminal-color.",
-        "selector": ".frame-terminal-toolbar,\n.frame-terminal-search,\n.frame-terminal-rename,\n.frame-terminal-color",
+        "description": "padding for .frame-terminal-toolbar,\r\n.frame-terminal-search,\r\n.frame-terminal-rename,\r\n.frame-terminal-color.",
+        "selector": ".frame-terminal-toolbar,\r\n.frame-terminal-search,\r\n.frame-terminal-rename,\r\n.frame-terminal-color",
         "source": "packages/core/src/modules/terminal/styles/index.css"
       },
       {
         "name": "--frame-line",
         "value": "#2b2b2b",
-        "description": "border left for .frame-terminal-tabs\n  .frame-terminal-session-group\n  + .frame-terminal-session-group.",
-        "selector": ".frame-terminal-tabs\n  .frame-terminal-session-group\n  + .frame-terminal-session-group",
+        "description": "border left for .frame-terminal-tabs\r\n  .frame-terminal-session-group\r\n  + .frame-terminal-session-group.",
+        "selector": ".frame-terminal-tabs\r\n  .frame-terminal-session-group\r\n  + .frame-terminal-session-group",
         "source": "packages/core/src/modules/terminal/styles/index.css"
       },
       {
@@ -9147,8 +8596,8 @@
       {
         "name": "--frame-chat-message-hover-frame-chat-message-meta-opacity",
         "value": "1",
-        "description": "opacity for .frame-chat-message:hover .frame-chat-message-meta,\n.frame-chat-message:focus-within .frame-chat-message-meta.",
-        "selector": ".frame-chat-message:hover .frame-chat-message-meta,\n.frame-chat-message:focus-within .frame-chat-message-meta",
+        "description": "opacity for .frame-chat-message:hover .frame-chat-message-meta,\r\n.frame-chat-message:focus-within .frame-chat-message-meta.",
+        "selector": ".frame-chat-message:hover .frame-chat-message-meta,\r\n.frame-chat-message:focus-within .frame-chat-message-meta",
         "source": "packages/core/src/modules/chat/styles/index.css"
       },
       {
@@ -9315,15 +8764,15 @@
       {
         "name": "--frame-chat-message-meta-transition-2",
         "value": "none",
-        "description": "transition for .frame-chat-message-meta,\n  .frame-chat-message-actions.",
-        "selector": ".frame-chat-message-meta,\n  .frame-chat-message-actions",
+        "description": "transition for .frame-chat-message-meta,\r\n  .frame-chat-message-actions.",
+        "selector": ".frame-chat-message-meta,\r\n  .frame-chat-message-actions",
         "source": "packages/core/src/modules/chat/styles/index.css"
       },
       {
         "name": "--frame-chat-message-meta-opacity-2",
         "value": "1",
-        "description": "opacity for .frame-chat-message-meta,\n  .frame-chat-message-actions.",
-        "selector": ".frame-chat-message-meta,\n  .frame-chat-message-actions",
+        "description": "opacity for .frame-chat-message-meta,\r\n  .frame-chat-message-actions.",
+        "selector": ".frame-chat-message-meta,\r\n  .frame-chat-message-actions",
         "source": "packages/core/src/modules/chat/styles/index.css"
       }
     ]

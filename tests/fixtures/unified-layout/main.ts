@@ -1,0 +1,212 @@
+import {createApp, defineComponent, h, onMounted, reactive, ref} from 'vue';
+import {Frame, FrameShell} from '../../../packages/core/src/index';
+
+const mounts = reactive<Record<string, number>>({});
+const actions = reactive({count: 0});
+
+/** Stateful controls make unintended remounts visible to browser assertions. */
+function content(id: string) {
+  return defineComponent({
+    setup() {
+      const count = ref(0);
+      onMounted(() => {
+        mounts[id] = (mounts[id] ?? 0) + 1;
+      });
+      return () =>
+        h('div', {style: 'padding: 8px'}, [
+          h('label', [
+            `${id} draft`,
+            h('input', {'aria-label': `${id} draft`}),
+          ]),
+          h(
+            'button',
+            {
+              type: 'button',
+              'aria-label': `${id} counter`,
+              onClick: () => count.value++,
+            },
+            `Count ${count.value}`
+          ),
+        ]);
+    },
+  });
+}
+
+const frame = new Frame({
+  layout: {
+    floating: true,
+    user: {
+      move: true,
+      resize: true,
+      float: true,
+      hide: true,
+      moveViews: true,
+      reorder: true,
+    },
+    root: {
+      id: 'shell',
+      kind: 'split',
+      axis: 'y',
+      children: [
+        {
+          size: {px: 42},
+          min: 32,
+          node: {
+            id: 'navigation',
+            kind: 'surface',
+            surface: {kind: 'navigationBar', id: 'main-nav'},
+          },
+        },
+        {
+          size: {weight: 1},
+          min: 260,
+          node: {
+            id: 'body',
+            kind: 'split',
+            axis: 'x',
+            children: [
+              {
+                size: {px: 180},
+                min: 100,
+                node: {
+                  id: 'tools-node',
+                  kind: 'surface',
+                  surface: {kind: 'dock', id: 'tools'},
+                },
+              },
+              {
+                size: {weight: 1},
+                min: 180,
+                node: {id: 'workspace', kind: 'workspace'},
+              },
+              {
+                size: {px: 260},
+                min: 140,
+                node: {
+                  id: 'inspectors',
+                  kind: 'split',
+                  axis: 'y',
+                  children: [
+                    {
+                      size: {weight: 1},
+                      min: 100,
+                      node: {
+                        id: 'parameters-node',
+                        kind: 'surface',
+                        surface: {kind: 'panel', id: 'parameters'},
+                      },
+                    },
+                    {
+                      size: {weight: 1},
+                      min: 100,
+                      node: {
+                        id: 'layers-node',
+                        kind: 'surface',
+                        surface: {kind: 'panel', id: 'layers'},
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  },
+});
+frame.surfaces.docks.register({
+  id: 'tools',
+  label: 'Tools',
+  component: content('tools'),
+});
+const parameters = frame.panels.register({
+  id: 'parameters',
+  label: 'Parameters',
+}).controller;
+const layers = frame.panels.register({
+  id: 'layers',
+  label: 'Layers',
+  bars: [{id: 'main'}, {id: 'mirror', edge: 'bottom'}],
+}).controller;
+parameters.registerView({
+  id: 'parameters-view',
+  label: 'Parameters',
+  component: content('parameters'),
+});
+layers.registerView({
+  id: 'layers-view',
+  label: 'Layers',
+  component: content('layers'),
+});
+layers.registerView({
+  id: 'history-view',
+  label: 'History',
+  component: content('history'),
+});
+parameters.open();
+layers.open();
+frame.surfaces.navigationBars.register({
+  id: 'main-nav',
+  label: 'Main navigation',
+  items: [
+    {
+      id: 'action',
+      type: 'action',
+      label: 'Run action',
+      run: () => {
+        actions.count++;
+      },
+    },
+    {id: 'docs', type: 'link', label: 'Documentation', href: '#documentation'},
+    {
+      id: 'options',
+      type: 'dropdown',
+      label: 'Options',
+      items: [
+        {
+          id: 'nested',
+          type: 'action',
+          label: 'Nested action',
+          run: () => {
+            actions.count++;
+          },
+        },
+      ],
+    },
+  ],
+});
+frame.surfaces.docks.register({
+  id: 'attached-tools',
+  label: 'Layer controls',
+  component: content('attachment'),
+  placement: {
+    mode: 'attached',
+    target: {kind: 'panel', id: 'layers'},
+    edge: 'bottom',
+    placement: 'inside',
+  },
+});
+frame.placement.setDefault(frame.placement.exportSnapshot());
+const second = new Frame();
+const isolated = second.panels.register({
+  id: 'layers',
+  label: 'Isolated layers',
+}).controller;
+isolated.registerView({
+  id: 'layers-view',
+  label: 'Isolated',
+  component: content('isolated'),
+});
+Object.assign(window, {unifiedFixture: {frame, second, mounts, actions}});
+const WorkspaceContent = content('workspace');
+createApp({
+  render: () =>
+    h('div', {style: 'height:100vh; display:flex'}, [
+      h(
+        FrameShell,
+        {frame, titleText: 'Unified layout fixture'},
+        {default: () => h(WorkspaceContent)}
+      ),
+    ]),
+}).mount('#app');

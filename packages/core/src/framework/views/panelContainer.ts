@@ -14,6 +14,9 @@ export class PanelContainer {
   /** Stable host-defined identity. */
   readonly id: string;
 
+  /** Dynamic feature key used by the Frame feature and command registries. */
+  readonly featureId: string;
+
   /** Host definition retained for reactive label getters. */
   private readonly definition: PanelContainerDefinition;
 
@@ -53,10 +56,13 @@ export class PanelContainer {
     services: PanelContainerServices
   ) {
     this.id = definition.id;
+    this.featureId = `frame.panel.${encodeURIComponent(definition.id)}`;
     this.definition = definition;
     this.services = services;
     this.enabled = shallowRef(definition.available !== false);
-    this.available = computed(() => this.enabled.value);
+    this.available = computed(
+      () => this.enabled.value && (services.available?.() ?? true)
+    );
     this.views = computed(() => services.views(this.id));
     this.bars = new PanelBars({
       available: this.available,
@@ -71,6 +77,16 @@ export class PanelContainer {
   /** Accessible host label, independent of layout position. */
   get label(): string {
     return this.definition.label;
+  }
+
+  /** User restrictions do not block trusted host placement operations. */
+  get permissions(): NonNullable<PanelContainerDefinition['permissions']> {
+    return this.definition.permissions ?? {};
+  }
+
+  /** Structural view acceptance is enforced even for trusted transfers. */
+  get acceptsViews(): boolean {
+    return this.definition.acceptsViews !== false;
   }
 
   /** Moves the complete panel without changing view or selector registrations. */
@@ -90,17 +106,17 @@ export class PanelContainer {
   select(id: string): boolean {
     if (
       this.disposed ||
-      !this.enabled.value ||
+      !this.available.value ||
       !this.services.selectable(this.id, id)
     )
       return false;
-    this.selected.value = id;
+    this.selected.value = this.services.rootView(this.id, id) ?? id;
     return true;
   }
 
   /** Reveals/selects an eligible view and opens this panel's content. */
   open(id?: string): boolean {
-    if (this.disposed || !this.enabled.value) return false;
+    if (this.disposed || !this.available.value) return false;
     if (id !== undefined) {
       if (!this.services.setViewVisible(this.id, id, true) || !this.select(id))
         return false;
@@ -129,6 +145,29 @@ export class PanelContainer {
   /** Changes feature availability for one registered view. */
   setViewAvailable(id: string, value: boolean): boolean {
     return !this.disposed && this.services.setViewAvailable(this.id, id, value);
+  }
+
+  /** Changes a group's expansion while retaining its child components. */
+  setViewCollapsed(id: string, value: boolean): boolean {
+    return !this.disposed && this.services.setViewCollapsed(this.id, id, value);
+  }
+
+  /** Reads requested visibility independently of effective availability. */
+  presentationState(): {visible: boolean; selectedViewId: string | null} {
+    return {visible: this.shown.value, selectedViewId: this.selected.value};
+  }
+
+  /** Applies validated registry presentation without changing host grants. */
+  restorePresentation(
+    state: {
+    visible: boolean;
+    selectedViewId: string | null;
+  }
+  ): void {
+    if (this.disposed) return;
+    this.selected.value = state.selectedViewId;
+    if (state.selectedViewId !== null) this.repairSelection();
+    this.shown.value = state.visible && this.available.value;
   }
 
   /** Disabling closes presentation; enabling never opens it automatically. */
