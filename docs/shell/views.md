@@ -1,101 +1,43 @@
-# Views, sidebars, and panels
+# Panels and views
 
-Register your Vue content with Frame, then ask Frame to open it. Examples below assume `frame` already exists and the named Vue components are imported by the host.
+A panel is a stable, host-named container. Its identity does not describe its current edge. Frame owns its placement, selection and presentation; your application owns its Vue content and domain resources.
 
 ```ts
-const removeProjects = frame.registerSidePanel({
-  id: 'myapp.projects', label: 'Projects',
-  component: ProjectSidebar, props: { projectId: 'project-1' },
-});
-const removeInspector = frame.registerSecondaryTab({
-  id: 'myapp.inspector', label: 'Inspector', component: InspectorView,
-});
-const removeOutput = frame.registerBottomTab({
-  id: 'myapp.output', label: 'Output', component: OutputView,
-});
+import {createFrame} from '@frame/core';
+import LayersView from './LayersView.vue';
 
-frame.openSidePanel('myapp.projects');
-frame.openSecondaryPanel('myapp.inspector');
-frame.openBottomPanel('myapp.output');
+const frame = createFrame();
+const registration = frame.panels.register({
+  id: 'layers',
+  label: 'Layers',
+  placement: {edge: 'right'},
+});
+const layers = registration.controller;
+const removeView = layers.registerView({
+  id: 'layers.list',
+  label: 'Layers',
+  component: LayersView,
+});
+layers.open('layers.list');
 ```
 
-These convenience methods register in the primary, secondary, and bottom regions respectively. The general form is `frame.registerView(definition, region)`, where `region` is `'primary'`, `'secondary'`, or `'bottom'`.
+`frame.panels.get('layers')` returns that controller. Registration returns a callable disposer with a readonly `controller` property. Keep the disposer for the owning feature's cleanup. Registering a panel does not create a view or open its content. An omitted placement retains an existing configured tree reference; otherwise the panel remains unplaced.
 
-## Definition fields
+Use `open(id?)`, `select(id)`, `close()` and `toggle()` to change presentation. Read `views.value`, `selectedViewId.value`, `visible.value` and `available.value`. Closing preserves registrations and component state. `disable()` closes presentation and blocks opening; `enable()` restores availability without opening. `setViewVisible`, `setViewAvailable` and `setViewCollapsed` control individual views and groups.
 
-| Field | Purpose |
-| --- | --- |
-| `id` | Required unique view ID; use an application prefix |
-| `label` | Required display name; a getter can read reactive host state |
-| `titleColor` | Optional CSS color for the heading and selector label; supports reactive getters |
-| `component` | Vue content component; optional for a group with children |
-| `props` | Properties passed to the content component |
-| `icon` | Vue icon component, rather than a string icon name |
-| `badge` | String or number for the view selector |
-| `actions` | Header actions: `{ id, label, icon?, run, disabled? }` |
-| `padded` | Whether the view gets built-in content padding |
-| `showHeader` | Bottom/secondary panes: `false` removes the pane header so content can supply one toolbar. Defaults to `true`; close/maximize commands remain available. |
-| `draggable` | Set `false` to prevent dragging |
-| `movable` | Set `false` to prevent moving the view |
-| `collapsed` | Initial collapsed state for a grouped section |
-| `visible` | Initial content visibility; hiding does not unregister |
-| `children` | Nested view definitions rendered as sections |
-| `showInRail` | Primary view-bar item visibility preference; defaults to shown |
-
-Each view must supply exactly one of `component` or `children`; combining both is rejected. Pass a component reference, not a component name string or an already mounted element. Keep domain state and backend access in host components/stores.
+A view supplies either `component` or `children`. View IDs are unique across the Frame instance. Nested groups retain their child components and expansion state. All selector bars on a panel share its view collection and selected root view.
 
 ```ts
-const removeTools = frame.registerSidePanel({
-  id: 'myapp.tools', label: 'Tools',
-  children: [
-    { id: 'myapp.search', label: 'Search', component: SearchView },
-    { id: 'myapp.filters', label: 'Filters', component: FiltersView,
-      collapsed: true },
-  ],
+frame.panels.moveView('layers.list', {panelId: 'inspector'});
+frame.placement.move({kind: 'panel', id: 'layers'}, {
+  mode: 'reserved',
+  target: {kind: 'node', id: 'workspace'},
+  side: 'below',
 });
 ```
 
-## Open, hide, move, and remove
+The destination panel must already exist and accept views. Host transfers validate structure and availability while bypassing user gesture locks. User movement uses the registry's request operations and the global `layout.user` grants. Set `acceptsViews: false` to reject incoming views even from host transfers. Per-view `movable` and `reorderable` flags restrict user operations.
 
-`frame.openView(id)` reveals a registered view in its current region and expands its ancestors. Prefer it for actions that must keep working after a user moves a view. `openSidePanel`, `openSecondaryPanel`, and `openBottomPanel` target a specific region.
+Disposing a panel parks surviving view registrations instead of disposing host resources. View disposers retain their original registration ownership after transfers. Call `removeView()` to remove the view independently; call `registration()` to end the panel registration.
 
-```ts
-frame.openView('myapp.output');
-frame.setViewVisible('myapp.output', false);
-frame.moveView('myapp.output', 'secondary');
-frame.openView('myapp.output');
-```
-
-Use `closeSidePanel()`, `closeSecondaryPanel()`, or `closeBottomPanel()` to close the corresponding presentation. View components remain mounted while hidden, inactive, or moved within the shell. Unregistering removes their presentation and unmounts content. Closing a view region does not dispose a host-owned controller or backend connection.
-
-Duplicate IDs are rejected. Unregister functions are safe to call repeatedly and cannot remove a newer registration with the same ID. Removing the selected view repairs selection; empty regions have a drop placeholder rather than application demo content.
-
-Registrations also create searchable commands, removed with the registration. Use `frame.getViewCommand(id)` rather than constructing generated IDs. See [commands](commands.md), [view bars](view-bars.md), and [layout](../configuration/layout.md).
-
-## Fixed top and bottom content
-
-Leaf views and grouped views can add `top` and `bottom` slots. Each accepts `{ component, props?, padded? }`. These regions stay outside the automatic middle scrollbar. The existing `component` (or `children`) supplies the middle; `padded` controls its padding independently. Slot padding defaults to the standard view padding; set `padded: false` on either slot to remove it. Views without fixed slots retain their current layout.
-
-```ts
-frame.registerSidePanel({
-  id: 'myapp.timeline', label: 'Timeline',
-  component: FrameList, padded: false,
-  top: { component: TimelineFilter, padded: false },
-  bottom: { component: PlaybackControls },
-});
-```
-
-Header actions can provide `menu` items and an `onSelect(item)` handler. A checked item uses `checked: true`; update checked state from your application setting to implement a single selection. Menus remain available when an action moves into the header overflow.
-
-View presentation can follow host state without re-registering the view:
-
-```ts
-frame.registerSidePanel({
-  id: 'myapp.left-tool',
-  get label() { return `Left tools · ${selectedTool.value}`; },
-  titleColor: '#28a9f4',
-  component: ToolOptions,
-});
-```
-
-Frame reads `label` and `titleColor` getters reactively. The host owns their reactive dependencies. Presentation changes preserve the component and collapsed, visibility, and placement state. Omit `titleColor` to inherit the theme color.
+See [unified layouts](unified-layout.md) for reserved trees, permissions and snapshots, and [view bars](view-bars.md) for selector configuration.

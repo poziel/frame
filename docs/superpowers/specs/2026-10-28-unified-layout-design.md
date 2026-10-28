@@ -7,10 +7,10 @@ public-API removal are no longer implementation requirements. Sections describin
 them below remain the historical audit, not tasks to implement. New layouts use
 the recommended generic behavior and fixed user-layout defaults exclusively.
 
-Status: proposed; requires host approval before implementation.
+Status: approved; implemented with the breaking-migration scope revision above.
 Audit baseline: clean detached checkout `40eae43`, 2026-10-28.
-Only this design document is added. No application code, consumer code,
-dependencies, commits, or publishing changes are authorized by this document.
+This document records the original design baseline. Subsequent host approval
+authorized implementation and milestone commits, but no push or publishing.
 
 ## 1. Requirements and approach
 

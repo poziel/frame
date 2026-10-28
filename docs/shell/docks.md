@@ -1,68 +1,29 @@
 # Docks
 
-Docks attach application-owned Vue content to a shell region. Use `frame.docks` for tool strips, contextual controls, or other arbitrary content that needs to follow an anchor. Each registration is independent; sidebar and panel views keep their existing lifecycle.
-
-Open `#/docks` in the documentation application for an interactive playground with registration, placement, anchor visibility, availability, density, and movement controls. Its sample input and counter demonstrate retained component state.
+Docks hold arbitrary retained Vue content. They have stable typed references and share the same placement authority as panels and navigation bars. A dock does not create a panel, selector or view.
 
 ```ts
-import { createFrame } from '@frame/core';
-import ToolStrip from './ToolStrip.vue';
+import ToolPalette from './ToolPalette.vue';
 
-const frame = createFrame();
-const unregister = frame.docks.register({
-  id: 'editor.tools',
-  label: 'Editor tools',
-  component: ToolStrip,
-  props: { documentId: 'draft' },
-  anchor: 'workspace',
-  edge: 'bottom',
-  placement: 'outside',
-  padding: 'normal',
+const registration = frame.surfaces.docks.register({
+  id: 'tools', label: 'Tools', component: ToolPalette,
+  placement: {edge: 'left'},
 });
-
-frame.docks.update('editor.tools', { anchor: 'primarySidebar', edge: 'top' });
-frame.docks.hide('editor.tools');
-frame.docks.show('editor.tools');
-unregister(); // Call when the owning feature or component is disposed.
+const tools = registration.controller;
+tools.hide();
+tools.show();
+frame.placement.move(tools.ref, {
+  mode: 'attached', target: {kind: 'panel', id: 'layers'},
+  edge: 'top', placement: 'inside', order: 0,
+});
 ```
 
-## Registration
+`frame.surfaces.docks.get(id)` returns a controller; `items.value` lists registrations. Controllers expose `ref`, `label`, `component`, `props`, `visible.value` and `available.value`. `setVisible`, `show`, `hide`, `setAvailable`, `enable` and `disable` change presentation without replacing the component. `update` changes metadata and component props while retaining component identity.
 
-| Field | Meaning |
-| --- | --- |
-| `id`, `label` | Unique registration ID and accessible description |
-| `component`, `props?` | Vue component and optional application props |
-| `anchor` | `workspace`, `primarySidebar`, `secondarySidebar`, `panel`, `primaryViewBar`, `secondaryViewBar`, `panelViewBar`, `navigationBar`, or `statusBar` |
-| `edge` | Physical `top`, `right`, `bottom`, or `left` edge of the anchor |
-| `placement` | `inside` reserves space within the anchor; `outside` reserves adjacent layout space; `overlay` floats inside the anchor without reserving space |
-| `appearance?` | `padded` (default) preserves the themed surface and padding; `basic` keeps the surface without padding; `none` removes the background, border, radius, shadow, and padding |
-| `padding?` | `normal` (default), `small`, or `none` |
-| `width?`, `height?` | Explicit positive pixel dimensions; omit for automatic sizing |
-| `visible?` | Initial presentation visibility; defaults to `true` |
-| `order?` | Ordering among docks sharing a location; defaults to `0` |
+Reserved `{edge}` placement consumes shell space. Attached placement uses typed targets: `{kind:'panel', id}`, `{kind:'workspace'}`, `{kind:'panelViewBar', panelId, barId}`, `{kind:'navigationBar', id}` or `{kind:'statusBar'}`. Docks cannot anchor to docks, which prevents recursive nesting. `inside` and `outside` specify the anchor edge frame; `overlay` remains bounded to its anchor and is separate from floating.
 
-Outside top/bottom docks default to the anchor’s full width and content height. Outside left/right docks default to its full height and content width. Explicit dimensions override these defaults. Outside docks around a sidebar respect the sidebar and its view bar as a protected pair, so a dock does not separate the selector from its content.
+Hidden or unavailable anchors suppress their attachments. Missing anchors remain unresolved until the matching registration exists. Removing an anchor does not dispose the dock's caller-owned content. Multiple docks on one edge use ascending `order`, then stable surface identity for deterministic ties.
 
-Inside docks share an internal layout with the anchor's content. They shift and resize that content instead of covering it, keeping its scrollbar in the remaining content area. Sidebar and panel preferred content sizes are retained when the available window space allows. In default density docks use the shell’s `--frame-spacing-small` inset and themed rounding. Compact density removes the gap and rounding. Padding independently controls the content inset. Application content should use shared `--frame-*` theme tokens.
+Floating requires `layout.floating: true` and an explicit `{mode:'floating', bounds:{x,y,width,height}}` placement. User floating additionally requires the `float` and `move` grants. Importing or registering content never creates a native window.
 
-When perpendicular docks share an anchor, top and bottom docks own the corners:
-they span across adjacent left/right docks, which occupy the height between them.
-This fills corner gaps without overlapping content. Explicit width or height
-overrides can intentionally produce a shorter dock.
-The default theme defines small spacing as 4px and normal spacing as 10px. Docks
-read those tokens rather than fixing the values, so application themes can change
-them. `padding: 'none'` removes the dock's content padding without changing its
-placement gap.
-
-## Runtime controls and lifecycle
-
-`frame.docks.items.value` exposes normalized reactive entries. `get(id)` reads an entry; `update(id, patch)` edits an existing registration and returns whether it exists. `remove(id)` or the unregister function removes it. `setVisible(id, value)`, `show(id)`, `hide(id)`, and `toggle(id)` control presentation independently of other docks.
-
-`resolve(id)` reports `{ available, visible, region }` for inspecting the effective attachment. A hidden anchor collapses while retaining the attachment. Disabling its feature suppresses its docks. Moving an anchor moves the attachment with it; edges remain physical edges. Hiding, showing, or moving a dock retains its Vue component identity and local state. Removing it ends that registration’s lifecycle.
-
-Keep unregister functions in the owning component or feature and call them during cleanup. `frame.dispose()` also releases Frame-owned registrations. Domain data and persistence remain the application’s responsibility.
-
-
-## Floating content
-
-Use `placement: 'overlay', appearance: 'none'` for a floating toolbar. Overlay docks remain inside the anchor's content bounds and reserve no layout space. Their content-sized hit area accepts input; transparent surrounding lanes pass input through. Top/bottom overlays center horizontally; left/right overlays center vertically. They retain the normal small edge inset, fit within available space, and scroll when their content is too large. A hidden anchor hides its overlay rather than relocating it outside; disabled anchors suppress it. Switching placements and appearances retains component state. `padding` applies to the `padded` appearance; `basic` and `none` use zero padding.
+Call the registration disposer to release the dock. Frame disposal releases all Frame-owned registrations; your application remains responsible for its backend resources.

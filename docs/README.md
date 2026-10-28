@@ -36,7 +36,7 @@ For independent sortable rows, see [reorder lists](shell/reorder-list.md).
 
 - [Documentation hosting](guides/documentation-pages.md): GitHub Pages deployment and the `frame.poziel.dev` custom domain.
 - [Component documentation](components/README.md): basic form controls, examples, API, behavior, and styling.
-- [Layout](configuration/layout.md): region visibility, placement, sizing, Zen, and overlay boundaries.
+- [Unified layouts](shell/unified-layout.md): named panels, split trees, attachments, permissions and snapshots.
 - [Theme tokens](styling/theme-variables.md): shared colors, spacing, fonts, and component tokens.
 - [Theme files](styling/theme-files.md): JSON, JSONC, JSON5, YAML, TOML and INI; nested and dotted token paths.
 - [Notifier](reference/notifier.md): explicit typed notifications and ID-based subscriptions.
@@ -52,7 +52,7 @@ Start with getting started, configuration, and the guide for the area being chan
 
 Create a stable Frame instance per shell. Use its controllers rather than DOM queries or a second layout store. Keep business data and persistence in the host. Registration, opening, hiding, and disposal are separate operations.
 
-The proposed `.use(feature)` installer and `frame.views.primarySidebar` namespaces are not implemented. Optional Features currently expose explicit components and factories. Individual controls have their own props/events/slots; these shell guides cover how to place and coordinate content rather than every control's interactions.
+The typed `.use(descriptor)` installer is available for implemented module descriptors. Other optional modules expose explicit components and factories. Individual controls have their own props/events/slots; these shell guides cover how to place and coordinate content rather than every control's interactions.
 
 - [Local AI agent connectors](guides/agent-connectors.md): connect the AI chat to Codex, Claude, Gemini, Copilot, or OpenCode through a native host.
 

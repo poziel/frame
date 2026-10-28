@@ -26,32 +26,25 @@ remains per Frame instance. No legacy compatibility or consumer edits.
 
 ## Tasks
 
-- [ ] Characterize existing feature/bar/dock/movement contracts and record an
-      exact public contract inventory. Run existing targeted suites before migration.
-- [ ] Add `framework/layout/layoutTree.ts` data types and pure validation,
-      normalization and relative relocation. Test in `tests/layout-tree.test.ts`:
-      duplicate identities, cycles, mandatory workspace, bar links, minima, corner
-      hierarchy, source immutability and deterministic normalization.
-- [ ] Add sizing solver and transaction owner in separate files; test bounded
-      allocation, insufficient space, revision invalidation and isolated instances.
-- [ ] Add generic panel/bar registries and dynamic view membership; preserve
-      existing facade restrictions and command/disposer identities.
-- [ ] Replace fixed shell renderer using retained hosts; test mount counters,
-      rail geometry, narrow windows, focus, Zen and maximization.
-- [ ] Integrate typed attachments and multiple navigation bars; exercise every
-      legacy anchor, hidden fallback, root-item ordering and orientation.
-- [ ] Integrate surface drag and keyboard operations through shared validation;
-      cover the approved compatibility matrix and cancellation/revalidation cases.
-- [ ] Implement approved optional floating phase within shell bounds.
-- [ ] Add versioned snapshot export/restore, edge-group identity and explicit
-      legacy conversion; test late IDs, invalid data and preserved permissions.
-- [ ] Update Docs and known consumers after their local guidance; build library
-      before consumer checks. Remove internal legacy paths only after parity passes.
+- [x] Audit existing shell contracts and approve the domain model.
+- [x] Implement validated split data, stable identities and normalization.
+- [x] Implement sizing, atomic placement operations and revision validation.
+- [x] Implement generic panel/bar registries, grouped views and exact cleanup.
+- [x] Wire Frame owners and replace fixed shell rendering with retained hosts.
+- [x] Integrate typed attachments and multiple independent navigation bars.
+- [x] Add policy-validated pointer and keyboard movement, transfer and ordering.
+- [x] Add separate shell-bounded floating move/resize and docking return.
+- [x] Add versioned full-layout snapshots, dormant references and explicit defaults.
+- [x] Migrate Docs and add meaningful API, geometry and browser regression checks.
 
-Each code task uses a failing test, implementation, targeted green tests,
-format/check, review, and milestone commit. Build/module/consumer/browser gates
-follow section 11 of the approved spec. Public alias removal requires a separate
-breaking-release approval.
+Backward compatibility, legacy-state conversion and external consumer edits are
+excluded by the host's explicit breaking-migration instruction. Legacy independent
+controls remain source-compatible implementation support; they do not place
+views in the new shell. No public migration adapter has been introduced.
+
+Each milestone uses targeted tests, shared formatting/types and review. Build
+library declarations before consumer checks; verify module boundaries and Docs.
+No push or publishing is authorized.
 
 ## Execution ledger
 
@@ -93,3 +86,17 @@ breaking-release approval.
   separators/badges, external bar gathering, user transfer policies and dynamic
   feature integration remain for shell integration. No claim of retained Vue
   component mounts yet; this milestone proves stable definition/controller tokens.
+- Final integration: Frame and FrameShell now own the unified renderer, generic
+  panels and grouped views, independent bars, docks, navigation surfaces, typed
+  attachments, bounded floating surfaces and versioned layout snapshots. Stable
+  presentation hosts retain mounted content across hiding, transfer and restore.
+  User actions share live policy validation with the public controller APIs.
+- Docs registrations, guides and the unified-layout playground use the new API.
+  External application migrations remain explicitly excluded by the host.
+- Completion checks: 566 unit tests passed, shared formatting and type checks
+  passed, library and Docs production builds passed, and consumer declarations
+  and all seven isolated module bundles passed. Browser regression scripts
+  passed 16 checks covering retained state, transfers, floating bounds, keyboard
+  and pointer controls, permissions, portals, scaled input and instance isolation.
+  The Docs playground also passed export/restore interaction checks.
+- Milestones are committed locally only. No push or publication is authorized.
