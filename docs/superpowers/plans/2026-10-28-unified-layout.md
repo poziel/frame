@@ -3,8 +3,8 @@
 Goal: implement the approved unified shell layout incrementally.
 
 Architecture: one placement tree, retained content hosts, generic registrations,
-and compatibility facades. Existing shell behavior stays in service until the
-replacement and its characterization checks pass; never activate two writers.
+and direct breaking integration. Existing shell stays in service until the
+replacement renderer can consume the new owners; never activate two writers.
 
 Tech stack: TypeScript, Vue, Bun, existing Frame controllers.
 
@@ -13,13 +13,13 @@ Spec: [approved design](../specs/2026-10-28-unified-layout-design.md).
 ## Constraints
 
 Preserve unrelated work. Commit verified milestones; do not push or publish.
-Keep host resources caller-owned. New user movement defaults off. Legacy
-movement retains scoped compatibility. All code remains per Frame instance.
+Keep host resources caller-owned. New user movement defaults off. All code
+remains per Frame instance. No legacy compatibility or consumer edits.
 
 ## Review focus
 
-- Hidden-anchor outside fallback must survive adapters.
-- Protected rails require linked presentation leaves.
+- Attachments follow stable owner identities.
+- Independently reserved bars require linked presentation leaves.
 - Late registration must not change restored insertion behavior.
 - Invalid operations must not mutate source state.
 - Content must not remount during tree transformations.
@@ -83,3 +83,13 @@ breaking-release approval.
   integration, including linked bars, effective hidden/unavailable geometry,
   resizing and expanded transaction operations. PlacementLayout is not yet
   installed on Frame; the old live shell has not been replaced.
+- Generic registration milestone: internal PanelRegistry/PanelContainer with
+  exact-registration disposers, leaf component views, shared selection, independent
+  selectors, transfer/reordering, reactive visibility/availability and explicit
+  parking on panel cleanup. Panel moves delegate to PlacementLayout and commands
+  integrate through the existing command registrar. Synchronous cleanup during
+  transfer is deferred until membership changes complete.
+- Not yet wired to Frame/FrameShell or public exports. Grouped views, bar
+  separators/badges, external bar gathering, user transfer policies and dynamic
+  feature integration remain for shell integration. No claim of retained Vue
+  component mounts yet; this milestone proves stable definition/controller tokens.

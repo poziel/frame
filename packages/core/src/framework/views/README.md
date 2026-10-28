@@ -1,5 +1,22 @@
 # Shell view controllers
 
+## Unified panel migration
+
+The breaking migration adds internal `PanelRegistry`, `PanelContainer`,
+`PanelBars` and `PanelSelector` owners. Panels have host-defined IDs, one shared
+selection, independently configured selectors and explicit view transfer/parking.
+Content definitions retain registration identity across transfers. Generated view
+commands use the existing command service through explicit root integration.
+`PanelContainer.move` delegates reserved geometry to `PlacementLayout`.
+
+These controllers are not yet installed on `Frame` or rendered by `FrameShell`.
+Current support covers leaf component views and local selector edges. Grouped
+views, selector separators/badges, independently reserved selector leaves,
+view movement permissions, dynamic feature registration, retained Vue hosts and
+shell rendering still require integration. Unsupported external selector moves
+return a denial instead of leaving selectors behind. No compatibility adapters
+are planned.
+
 This folder owns shell presentation behavior. The root Frame creates and
 coordinates these instances; Vue components render their reactive projections.
 Applications keep using the existing Frame registration and controller APIs.
