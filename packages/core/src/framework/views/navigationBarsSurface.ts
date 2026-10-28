@@ -1,0 +1,223 @@
+import {computed, shallowReactive, type ComputedRef} from 'vue';
+import type {PlacementLayout} from '../layout/placementLayout';
+import type {LayoutNode} from '../layout/layoutTree';
+import type {BarDisplay, BarSize, ViewBadge} from '../layout/barTypes';
+import {
+  NavigationItems,
+  type NavigationItem,
+  type NavigationServices,
+} from './navigationItems';
+import {SurfaceState, type SurfaceDefinition} from './surfaceState';
+
+/** Derives bar orientation from its immediate reserved split allocation. */
+function reservedOrientation(
+  node: LayoutNode,
+  id: string
+): 'horizontal' | 'vertical' | undefined {
+  if (node.kind !== 'split') return undefined;
+  if (node.children.some((child) => child.node.id === id))
+    return node.axis === 'x' ? 'vertical' : 'horizontal';
+  for (const child of node.children) {
+    const orientation = reservedOrientation(child.node, id);
+    if (orientation) return orientation;
+  }
+  return undefined;
+}
+
+/** Independent action-bar registration; items never implicitly create views. */
+export interface NavigationBarSurfaceDefinition extends SurfaceDefinition {
+
+  /** Initial explicit action, link, dropdown and separator contributions. */
+  items?: readonly NavigationItem[];
+
+  /** Explicit orientation, or automatic derivation from shared placement. */
+  orientation?: 'horizontal' | 'vertical' | 'auto';
+
+  /** Initial icon and label presentation. */
+  display?: BarDisplay;
+
+  /** Initial control density. */
+  size?: BarSize;
+
+  /** Initial collapse preference, retained across orientation changes. */
+  collapsed?: boolean;
+}
+
+/** Owns one independent item tree and presentation over existing item semantics. */
+export class NavigationBarSurface extends SurfaceState {
+
+  /** Existing navigation owner preserves action and ancestor semantics. */
+  private readonly registry: NavigationItems;
+
+  /** Presentation values separate from the shared placement authority. */
+  private readonly presentation: {
+    orientation: 'horizontal' | 'vertical' | 'auto';
+    display: BarDisplay;
+    size: BarSize;
+    collapsed: boolean;
+  };
+
+  /** Current root item order, including hidden contributions. */
+  readonly items: ComputedRef<readonly NavigationItem[]>;
+
+  /** Effective orientation follows relocation unless explicitly overridden. */
+  readonly orientation: ComputedRef<'horizontal' | 'vertical'>;
+
+  /** Configured icon and label presentation. */
+  readonly display: ComputedRef<BarDisplay>;
+
+  /** Display after applying effective collapse. */
+  readonly effectiveDisplay: ComputedRef<BarDisplay>;
+
+  /** Current control density. */
+  readonly size: ComputedRef<BarSize>;
+
+  /** Retained collapse preference. */
+  readonly collapsed: ComputedRef<boolean>;
+
+  /** Whether current orientation and display support collapsing. */
+  readonly canCollapse: ComputedRef<boolean>;
+
+  /** Constructs an isolated item tree without executing contributed actions. */
+  constructor(
+    definition: NavigationBarSurfaceDefinition,
+    placement: PlacementLayout,
+    services: NavigationServices
+  ) {
+    super('navigationBar', definition, placement);
+    this.registry = new NavigationItems(services);
+    this.presentation = shallowReactive({
+      orientation: definition.orientation ?? 'auto',
+      display: definition.display ?? 'icons',
+      size: definition.size ?? 'default',
+      collapsed: definition.collapsed ?? false,
+    });
+    this.items = this.registry.items;
+    this.orientation = computed(() => {
+      if (this.presentation.orientation !== 'auto')
+        return this.presentation.orientation;
+      const location = this.placement.placementFor(this.ref);
+      const edge = location && 'edge' in location ? location.edge : undefined;
+      if (edge)
+        return edge === 'left' || edge === 'right' ? 'vertical' : 'horizontal';
+      const node = this.placement.nodeFor(this.ref);
+      return node
+        ? (reservedOrientation(this.placement.root.value, node) ?? 'horizontal')
+        : 'horizontal';
+    });
+    this.display = computed(() => this.presentation.display);
+    this.size = computed(() => this.presentation.size);
+    this.collapsed = computed(() => this.presentation.collapsed);
+    this.canCollapse = computed(
+      () =>
+        !this.disposed &&
+        this.orientation.value === 'vertical' &&
+        this.display.value === 'both'
+    );
+    this.effectiveDisplay = computed(() =>
+      this.canCollapse.value && this.collapsed.value
+        ? 'icons'
+        : this.display.value
+    );
+    try {
+      definition.items?.forEach((item) => this.registry.register(item));
+    } catch (error) {
+      this.registry.dispose();
+      super.dispose();
+      throw error;
+    }
+  }
+
+  /** Adds an item tree with cleanup scoped to that exact registration. */
+  registerItem(item: NavigationItem): () => void {
+    return this.registry.register(item);
+  }
+
+  /** Finds any registered root or descendant. */
+  find(id: string): NavigationItem | undefined {
+    return this.registry.find(id);
+  }
+
+  /** Reads item preferences using the established navigation semantics. */
+  getItemState(id: string) {
+    return this.registry.getItemState(id);
+  }
+
+  /** Requires an available visible bar and all item ancestor guards. */
+  enabled(id: string): boolean {
+    return this.visible.value && this.registry.enabled(id);
+  }
+
+  /** Executes only explicit action/link behavior when the bar can interact. */
+  activate(id: string): Promise<boolean> {
+    return this.enabled(id)
+      ? this.registry.activate(id)
+      : Promise.resolve(false);
+  }
+
+  /** Reorders a root while preserving the existing item drag restrictions. */
+  moveItem(id: string, beforeId?: string): boolean {
+    return this.registry.moveItem(id, beforeId);
+  }
+
+  /** Updates a registered item's retained visibility. */
+  setItemVisible(id: string, value: boolean): boolean {
+    return this.registry.setItemVisible(id, value);
+  }
+
+  /** Updates a registered item's badge visibility. */
+  setBadgeVisible(id: string, value: boolean): boolean {
+    return this.registry.setBadgeVisible(id, value);
+  }
+
+  /** Updates a registered item's badge value. */
+  setBadge(id: string, value?: ViewBadge): boolean {
+    return this.registry.setBadge(id, value);
+  }
+
+  /** Removes only editable root separators. */
+  removeSeparator(id: string): boolean {
+    return this.registry.removeSeparator(id);
+  }
+
+  /** Updates icon and label presentation independently of placement. */
+  setDisplay(value: BarDisplay): boolean {
+    if (this.disposed || !['icons', 'text', 'both'].includes(value))
+      return false;
+    this.presentation.display = value;
+    return true;
+  }
+
+  /** Updates density without replacing registered items. */
+  setSize(value: BarSize): boolean {
+    if (this.disposed || !['default', 'compact'].includes(value)) return false;
+    this.presentation.size = value;
+    return true;
+  }
+
+  /** Retains collapse preference even when current orientation cannot use it. */
+  setCollapsed(value: boolean): boolean {
+    if (this.disposed) return false;
+    this.presentation.collapsed = value;
+    return true;
+  }
+
+  /** Overrides orientation, or resumes derivation from shared placement. */
+  setOrientation(value: 'horizontal' | 'vertical' | 'auto'): boolean {
+    if (this.disposed || !['horizontal', 'vertical', 'auto'].includes(value))
+      return false;
+    this.presentation.orientation = value;
+    return true;
+  }
+
+  /** Exports plain presentation without serializing host callbacks or items. */
+  override snapshot() {
+    return {...super.snapshot(), ...this.presentation};
+  }
+
+  /** Releases item subscriptions and prevents subsequent interaction. */
+  override dispose(): void {
+    super.dispose();
+    this.registry.dispose();
+  }
+}
