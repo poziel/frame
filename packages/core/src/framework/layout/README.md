@@ -47,6 +47,13 @@ its own file.
 
 ## Pure helpers
 
+The unified-layout migration starts with internal `layoutTree.ts` data contracts,
+validation and draft normalization, plus `layoutTreeMove.ts` for immutable
+relative relocations. These are not connected to live shell placement yet.
+The transaction owner must enforce permissions, availability, linked-bar moves,
+and atomic registration changes before applying their results. Existing Layout
+remains authoritative until that integration is complete.
+
 The folder also contains stateless geometry, hit-testing, icon, and menu helpers:
 `layoutGeometry`, `maximizedRegionBounds`, `panelCoverage`, `clamp`, the functions
 in `barInsertion.ts`, `regionIcon`, and `barContextActions`. They remain functions

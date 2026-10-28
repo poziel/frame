@@ -58,3 +58,12 @@ breaking-release approval.
 - Design approved 2026-10-28; executing inline using recommended defaults.
 - Initial dependency check: Vue and Prettier are missing in this worktree.
   Offline Bun install failed with EBADF; checking normal locked installation.
+- Locked installation succeeded outside the filesystem sandbox; package-link
+  access also requires that context for Vue-based tests and shared checks.
+- Existing characterization suites: 25 tests passed across panel-state,
+  sidebar-parity, docks, view-drag, layout and navigation-items.
+- Internal foundation: tree contracts, validation, normalization and immutable
+  relative relocation implemented; 10 tests pass. Shared format/check passed.
+  No live renderer, public export or Frame placement writer has changed.
+- Remaining gates: exact compatibility inventory, allocation solver, transaction
+  owner and linked-bar integration precede generic registry/rendering migration.
