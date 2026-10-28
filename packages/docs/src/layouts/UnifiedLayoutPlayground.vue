@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onBeforeUnmount, ref} from 'vue';
+import {defineComponent, h, onBeforeUnmount, ref} from 'vue';
 import {
   createFrame,
   FrameShell,
@@ -119,11 +119,31 @@ layers.registerView({
 });
 parameters.open();
 layers.open();
+const activeTool = ref('Brush');
+const Tools = defineComponent({
+  setup() {
+    return () =>
+      h('div', {class: 'unified-example-tools'}, [
+        h('p', {class: 'unified-example-kind'}, 'Tools · Dock'),
+        ...['Select', 'Brush', 'Eraser'].map((tool) =>
+          h(
+            FrameButton,
+            {
+              'aria-pressed': activeTool.value === tool,
+              onClick: () => {
+                activeTool.value = tool;
+              },
+            },
+            () => tool
+          )
+        ),
+      ]);
+  },
+});
 frame.surfaces.docks.register({
   id: 'tools',
   label: 'Tools',
-  component: DockSample,
-  props: {label: 'Tools · no selector'},
+  component: Tools,
 });
 frame.surfaces.navigationBars.register({
   id: 'actions',
@@ -138,13 +158,32 @@ frame.surfaces.navigationBars.register({
         feedback.value = 'Save action invoked';
       },
     },
+    {
+      id: 'actions.tool',
+      type: 'action',
+      label: 'Current tool',
+      draggable: false,
+      run: () => {
+        feedback.value = `${activeTool.value} selected`;
+      },
+    },
   ],
 });
 frame.captureLayoutDefaults();
 const customize = ref(true);
+const dragEnabled = ref(true);
+const menusEnabled = ref(true);
+/** Demonstrates all four combinations without changing action permissions. */
+function toggleInput(method: 'drag' | 'contextMenu'): void {
+  if (method === 'drag') dragEnabled.value = !dragEnabled.value;
+  else menusEnabled.value = !menusEnabled.value;
+  frame.placement.configure({
+    interactions: {drag: dragEnabled.value, contextMenu: menusEnabled.value},
+  });
+}
 const snapshot = ref('');
 const feedback = ref(
-  'Drag a separator to resize, or drag a view to another panel.'
+  'Right-click a panel, dock or nav bar to move it. Drag headers or empty backgrounds to move surfaces.'
 );
 /** Toggles all supported user actions without changing host ownership. */
 function toggleCustomize() {
@@ -160,7 +199,7 @@ function toggleCustomize() {
     },
   });
   feedback.value = customize.value
-    ? 'User movement and resize enabled. Drag a panel handle or use its keyboard controls.'
+    ? 'Movement enabled. Right-click a surface, drag its header/background, or drag a view item.'
     : 'User customization locked; host actions remain available.';
 }
 /** Moves the entire registered panel while its view component stays retained. */
@@ -197,6 +236,16 @@ onBeforeUnmount(() => frame.dispose());
       ><FrameButton @click="toggleCustomize">{{
         customize ? 'Lock user layout' : 'Enable customization'
       }}</FrameButton
+      ><FrameButton
+        :aria-pressed="dragEnabled"
+        :disabled="!customize"
+        @click="toggleInput('drag')"
+        >Drag and drop: {{ dragEnabled ? 'On' : 'Off' }}</FrameButton
+      ><FrameButton
+        :aria-pressed="menusEnabled"
+        :disabled="!customize"
+        @click="toggleInput('contextMenu')"
+        >Movement menus: {{ menusEnabled ? 'On' : 'Off' }}</FrameButton
       ><FrameButton @click="moveLayers">Move Layers below workspace</FrameButton
       ><FrameButton @click="layers.toggle()">Toggle Layers</FrameButton
       ><FrameButton @click="frame.resetLayout()"
@@ -207,6 +256,11 @@ onBeforeUnmount(() => frame.dispose());
       ></div
     >
     <p role="status">{{ feedback }}</p>
+    <div class="unified-example-legend" aria-label="Element types">
+      <span>Nav bar: document actions across the top</span>
+      <span>Dock: the Tools palette on the left</span>
+      <span>Panels: Parameters and Layers with view bars</span>
+    </div>
     <div class="docs-frame-preview"
       ><FrameShell :frame="frame" title-text="Image editor" :show-search="false"
         ><main class="canvas"
@@ -228,6 +282,28 @@ onBeforeUnmount(() => frame.dispose());
   display: flex;
   flex-wrap: wrap;
   gap: var(--frame-spacing-small);
+}
+.unified-example-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--frame-spacing-normal);
+  margin-block: var(--frame-spacing-normal);
+  color: var(--frame-muted);
+  font-size: var(--frame-view-compact-font-size);
+}
+.unified-playground :deep(.unified-example-tools) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--frame-spacing-small);
+  padding: var(--frame-spacing-normal);
+}
+.unified-playground :deep(.unified-example-kind) {
+  color: var(--frame-muted);
+  font-size: var(--frame-view-compact-font-size);
+}
+.unified-playground :deep(.unified-example-tools [aria-pressed='true']) {
+  background: var(--frame-menu-hover);
+  outline: 1px solid var(--frame-line);
 }
 .canvas {
   padding: var(--frame-spacing-large);

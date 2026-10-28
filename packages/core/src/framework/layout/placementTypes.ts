@@ -179,6 +179,9 @@ export interface PlacementSurfaceState {
 /** Live policies are re-evaluated on every operation. */
 export interface PlacementPolicies {
 
+  /** Independent movement affordances; omitted methods are enabled. */
+  interactions?: {drag?: boolean; contextMenu?: boolean};
+
   /** Omitted user grants deny. */
   user?: Partial<Record<LayoutAction, boolean>>;
 

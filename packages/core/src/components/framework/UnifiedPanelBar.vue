@@ -18,6 +18,7 @@ import BarItemContent from './BarItemContent.vue';
 import ViewBarSeparators from './ViewBarSeparators.vue';
 import './styles/bar-items.css';
 import './styles/view-bars.css';
+import {runLayoutMoveMenu, type LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
   /** Panel-owned selector; every bar shares its panel's selection. */
@@ -28,6 +29,8 @@ const props = defineProps<{
   frame: Frame;
   /** Destination membership independent of bar orientation. */
   panelId: string;
+  /** Host surface menu joins selector customization without another popup. */
+  movementMenu?: () => LayoutMoveMenu | undefined;
 }>();
 const emit = defineEmits<{
   /** The item itself is the movement target, retaining the existing bar UI. */
@@ -39,6 +42,7 @@ const overflowAnchor = shallowRef<HTMLElement>();
 const contextAnchor = shallowRef<HTMLElement>();
 const point = ref({x: 0, y: 0});
 const contextId = ref('');
+const capturedMovementMenu = shallowRef<LayoutMoveMenu>();
 const shownIds = ref<string[]>([]);
 const horizontal = computed(() =>
   ['top', 'bottom'].includes(props.bar.edge.value)
@@ -147,6 +151,7 @@ function openContext(event: MouseEvent | KeyboardEvent, id = ''): void {
   event.preventDefault();
   event.stopPropagation();
   contextId.value = id;
+  capturedMovementMenu.value = props.movementMenu?.();
   contextAnchor.value = event.currentTarget as HTMLElement;
   const rect = contextAnchor.value.getBoundingClientRect();
   point.value = {
@@ -161,7 +166,7 @@ function contextKey(event: KeyboardEvent, id = ''): void {
     openContext(event, id);
 }
 const contextItems = computed<FrameMenuItem[]>(() => {
-  const items: FrameMenuItem[] = [];
+  const items: FrameMenuItem[] = [...(capturedMovementMenu.value?.items ?? [])];
   const view = props.frame.panels
     .get(props.panelId)
     ?.views.value.find((item) => item.id === contextId.value);
@@ -180,6 +185,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
     items.push({
       id: 'move',
       label: 'Move To',
+      disabled: !props.frame.placement.canInteract('contextMenu', 'moveViews'),
       children: props.frame.panels.items.value
         .filter((panel) => panel.id !== props.panelId)
         .map((panel) => ({
@@ -196,13 +202,16 @@ const contextItems = computed<FrameMenuItem[]>(() => {
       {
         id: 'earlier',
         label: 'Move Earlier',
-        disabled: at <= 0 || !props.frame.placement.can('reorder'),
+        disabled:
+          at <= 0 ||
+          !props.frame.placement.canInteract('contextMenu', 'reorder'),
       },
       {
         id: 'later',
         label: 'Move Later',
         disabled:
-          at >= views.length - 1 || !props.frame.placement.can('reorder'),
+          at >= views.length - 1 ||
+          !props.frame.placement.canInteract('contextMenu', 'reorder'),
       }
     );
   }
@@ -275,14 +284,26 @@ const contextItems = computed<FrameMenuItem[]>(() => {
 /** Routes membership actions through current permissions at activation time. */
 function choose(item: FrameMenuItem): void {
   if (item.type === 'separator' || item.disabled) return;
+  if (capturedMovementMenu.value?.operations.has(item.id)) {
+    runLayoutMoveMenu(
+      props.frame.placement,
+      capturedMovementMenu.value,
+      item.id
+    );
+    return;
+  }
   const id = contextId.value;
   const state = props.bar.getItemState(id);
   if (item.id === 'hide') props.bar.setItemVisible(id, false);
   else if (item.id === 'badge')
     props.bar.setBadgeVisible(id, !state?.badgeVisible);
-  else if (item.id.startsWith('move:'))
+  else if (
+    item.id.startsWith('move:') &&
+    props.frame.placement.canInteract('contextMenu', 'moveViews')
+  )
     props.frame.panels.requestViewMove(id, {panelId: item.id.slice(5)});
   else if (item.id === 'earlier' || item.id === 'later') {
+    if (!props.frame.placement.canInteract('contextMenu', 'reorder')) return;
     const views = props.frame.panels.get(props.panelId)?.views.value ?? [];
     const at = views.findIndex((view) => view.id === id);
     props.frame.panels.requestViewMove(id, {

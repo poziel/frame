@@ -56,6 +56,43 @@ User operations default to denied. Enable selected grants through `layout.user` 
 
 Visibility belongs to the registered controller. Hide or close a presentation to retain its component state and preferred geometry. Unregistering and disposing are separate lifecycle operations. Attachments move with their anchor by reference; moving a panel gathers independently reserved selector rails into its local frame.
 
+## Movement menus and dragging
+
+Right-click a panel, dock or navigation bar for its movement menu. The menu lists
+each visible destination, followed by Left, Top, Right and Bottom. Docks have a
+further choice under each direction: Split beside a region, Attach inside
+content, Attach outside content, or Bound overlay. Unsupported destinations are
+disabled by the same placement validator used for drag previews. Docks cannot
+attach to other docks. Selector rails and the status bar are additional typed
+attachment targets where available.
+
+Drag a panel by its selected-view header, or drag a dock or navigation bar by its
+noninteractive background. View items drag directly; there are no extra movement
+icons or top-right destination chooser. A dock that is already attached keeps
+its attachment behavior during dragging; use the menu to change that behavior.
+Focus a surface and use the Context Menu key or Shift+F10 for keyboard access.
+Navigation items support Alt+arrow keys for ordering.
+
+Enable either movement method, both, or neither independently of action grants:
+
+```ts
+const frame = createFrame({
+  layout: {
+    user: {move: true, resize: true, moveViews: true, reorder: true},
+    interactions: {drag: true, contextMenu: true},
+  },
+});
+frame.placement.configure({interactions: {drag: false}}); // Menu only.
+frame.placement.configure({interactions: {contextMenu: false}}); // Neither.
+```
+
+Omitted input methods default to enabled; omitted action grants still deny.
+Partial interaction updates preserve the other method's current setting.
+`placement.canInteract(method, action?, nodeId?)` combines these gates for host
+affordances. Turning off a method cancels its in-progress gestures, and menu
+execution rechecks current grants and the captured revision. These host policies
+are not part of a layout snapshot.
+
 ## Snapshots and reset
 
 ```ts

@@ -22,7 +22,7 @@ defineProps<{
   display: string;
   /** Recursive dropdown children use the menu's keyboard focus primitive. */
   menu?: boolean;
-  /** Root navigation items can expose explicit reorder handles. */
+  /** Enables direct dragging of root navigation items. */
   canReorder?: boolean;
   /** Effective badge value after the owner's independent visibility preference. */
   badge?: (id: string) => string | number | undefined;
@@ -30,7 +30,7 @@ defineProps<{
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
   itemDrag: [id: string, event: PointerEvent];
-  /** Dedicated handles provide the same reorder operation to keyboard users. */
+  /** Alt+arrow keys reorder root items without interfering with menus. */
   itemKey: [id: string, event: KeyboardEvent];
 }>();
 const {target} = useOverlayBoundary();
@@ -46,22 +46,41 @@ function active(item: NavigationItem): boolean {
 <template>
   <template v-for="item in items" :key="item.id">
     <template v-if="visible(item.id)">
-      <button
-        v-if="!menu && canReorder && item.draggable !== false"
-        type="button"
-        class="unified-view-drag-handle"
+      <hr
+        v-if="item.type === 'separator'"
         :data-unified-nav-item="item.id"
-        :aria-label="`Move ${item.type === 'separator' ? 'separator' : item.label}; use arrow keys to reorder`"
-        @pointerdown.stop="$emit('itemDrag', item.id, $event)"
-        @keydown="$emit('itemKey', item.id, $event)"
-        >⠿</button
-      >
-      <hr v-if="item.type === 'separator'" />
+        aria-label="Separator"
+        :tabindex="!menu && canReorder ? 0 : undefined"
+        @pointerdown="
+          !menu &&
+          canReorder &&
+          item.draggable !== false &&
+          $emit('itemDrag', item.id, $event)
+        "
+        @keydown="
+          !menu &&
+          canReorder &&
+          $event.altKey &&
+          $emit('itemKey', item.id, $event)
+        "
+      />
       <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
         <DropdownMenuTrigger
           :disabled="!enabled(item.id)"
           :data-unified-nav-item="item.id"
           :aria-label="item.label"
+          @pointerdown="
+            !menu &&
+            canReorder &&
+            item.draggable !== false &&
+            $emit('itemDrag', item.id, $event)
+          "
+          @keydown="
+            !menu &&
+            canReorder &&
+            $event.altKey &&
+            $emit('itemKey', item.id, $event)
+          "
           ><component
             :is="item.icon"
             v-if="item.icon && display !== 'text'"
@@ -95,6 +114,18 @@ function active(item: NavigationItem): boolean {
         :as-child="menu ? true : undefined"
         :disabled="menu ? !enabled(item.id) : undefined"
         :data-unified-nav-item="item.id"
+        @pointerdown="
+          !menu &&
+          canReorder &&
+          item.draggable !== false &&
+          $emit('itemDrag', item.id, $event)
+        "
+        @keydown="
+          !menu &&
+          canReorder &&
+          $event.altKey &&
+          $emit('itemKey', item.id, $event)
+        "
       >
         <a
           v-if="item.type === 'link'"

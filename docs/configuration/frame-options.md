@@ -12,6 +12,7 @@ const frame = createFrame({
   layout: {
     user: {move: true, resize: true, reorder: true, moveViews: true},
     floating: false,
+    interactions: {drag: true, contextMenu: true},
   },
   workspace: {allowPaneCreation: true},
 });

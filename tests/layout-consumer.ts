@@ -5,7 +5,17 @@ import {
   type DockController,
 } from '@frame/core';
 
-const frame = createFrame();
+const frame = createFrame({
+  layout: {user: {move: true}, interactions: {drag: false, contextMenu: true}},
+});
+frame.placement.configure({interactions: {drag: true}});
+const canUseMovementMenu: boolean = frame.placement.canInteract(
+  'contextMenu',
+  'move'
+);
+void canUseMovementMenu;
+// @ts-expect-error Movement input methods are a closed set.
+frame.placement.canInteract('toolbar');
 const layout: Layout = frame.layout;
 layout.primaryWidth = 260;
 const geometry = layout.geometry(1200, 800);

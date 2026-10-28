@@ -5,10 +5,18 @@ async function unifiedLayoutInteractions(page) {
   await page.goto(
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
-  await page.getByRole('button', {name: 'Move Layers', exact: true}).click();
   await page
-    .getByRole('button', {name: 'Below Workspace', exact: true})
-    .click();
+    .getByRole('group', {name: 'Layers', exact: true})
+    .press('Shift+F10');
+  await page
+    .getByRole('menuitem', {name: 'Move this panel', exact: true})
+    .press('ArrowRight');
+  await page
+    .getByRole('menuitem', {name: 'Workspace', exact: true})
+    .press('ArrowRight');
+  await page
+    .getByRole('menuitem', {name: 'Bottom', exact: true})
+    .press('Enter');
   assert(
     (await page.evaluate(
       () => window.unifiedFixture.frame.placement.root.value.kind
@@ -44,7 +52,8 @@ async function unifiedLayoutInteractions(page) {
     JSON.stringify(window.unifiedFixture.frame.placement.exportSnapshot())
   );
   const source = await page
-    .getByRole('button', {name: 'Move Layers', exact: true})
+    .getByRole('region', {name: 'Layers', exact: true})
+    .locator('.unified-view-header')
     .boundingBox();
   const workspace = await page
     .getByRole('main', {name: 'Workspace', exact: true})
@@ -65,11 +74,6 @@ async function unifiedLayoutInteractions(page) {
     )) === before,
     'Escape committed a cancelled drag'
   );
-  const closeOptions = page.getByRole('button', {
-    name: 'Close move options',
-    exact: true,
-  });
-  if (await closeOptions.count()) await closeOptions.click();
   const viewHandle = await page
     .getByRole('button', {name: 'Layers', exact: true})
     .first()
@@ -95,10 +99,10 @@ async function unifiedLayoutInteractions(page) {
     'Pointer view transfer failed'
   );
   const navHandle = page.getByRole('button', {
-    name: 'Move Run action; use arrow keys to reorder',
+    name: 'Run action',
     exact: true,
   });
-  await navHandle.press('ArrowRight');
+  await navHandle.press('Alt+ArrowRight');
   assert(
     (await page.evaluate(
       () =>
@@ -107,23 +111,28 @@ async function unifiedLayoutInteractions(page) {
     )) === 'action',
     'Keyboard navigation ordering failed'
   );
-  await page.getByRole('button', {name: 'Move tools', exact: true}).click();
   await page
-    .getByRole('combobox', {name: 'Dock drop behavior', exact: true})
-    .selectOption('overlay');
-  const anchor = page
-    .getByRole('dialog', {name: 'Move region', exact: true})
-    .locator('div')
-    .filter({has: page.locator('span').filter({hasText: /^Workspace$/})})
-    .first();
-  await anchor.getByRole('button', {name: 'bottom', exact: true}).click();
+    .getByRole('group', {name: 'Tools', exact: true})
+    .click({button: 'right'});
+  await page
+    .getByRole('menuitem', {name: 'Move this dock', exact: true})
+    .press('ArrowRight');
+  await page
+    .getByRole('menuitem', {name: 'Workspace', exact: true})
+    .press('ArrowRight');
+  await page
+    .getByRole('menuitem', {name: 'Bottom', exact: true})
+    .press('ArrowRight');
+  await page
+    .getByRole('menuitem', {name: 'Bound overlay', exact: true})
+    .press('Enter');
   assert(
     await page.evaluate(() =>
       window.unifiedFixture.frame.placement.attachments.value.some(
         (item) => item.surface.id === 'tools' && item.placement === 'overlay'
       )
     ),
-    'Dock attachment chooser failed'
+    'Dock attachment menu failed'
   );
   await page.evaluate(() => {
     document.querySelector('.unified-frame-shell').style.zoom = '0.8';

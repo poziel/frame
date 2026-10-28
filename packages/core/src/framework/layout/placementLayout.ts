@@ -136,7 +136,11 @@ export class PlacementLayout {
   /** Replaces live policy references and invalidates pending gestures. */
   configure(policies: PlacementPolicies): void {
     if (this.disposed || this.committing) return;
-    this.policies = {...this.policies, ...policies};
+    this.policies = {
+      ...this.policies,
+      ...policies,
+      interactions: {...this.policies.interactions, ...policies.interactions},
+    };
     this.invalidate();
   }
 
@@ -209,6 +213,18 @@ export class PlacementLayout {
         (this.policies.available?.(nodeId) !== false &&
           this.policies.allows?.(nodeId, action) !== false &&
           this.nodeAllows(nodeId, action)))
+    );
+  }
+
+  /** Combines an independent input method with the existing action grant. */
+  canInteract(
+    method: 'drag' | 'contextMenu',
+    action: LayoutAction = 'move',
+    nodeId?: string
+  ): boolean {
+    void this.policyEpoch.value;
+    return (
+      this.policies.interactions?.[method] !== false && this.can(action, nodeId)
     );
   }
 

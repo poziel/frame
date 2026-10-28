@@ -96,6 +96,8 @@ export interface FrameOptions {
       edge: 'left' | 'right' | 'top' | 'bottom';
     }[];
     user?: PlacementPolicies['user'];
+    /** Enable dragging and movement context menus independently. */
+    interactions?: PlacementPolicies['interactions'];
     floating?: boolean;
   };
 
@@ -1054,6 +1056,7 @@ export class Frame {
           options.layout?.root ?? {id: 'workspace', kind: 'workspace'},
           {
             user: options.layout?.user,
+            interactions: options.layout?.interactions,
             floating: options.layout?.floating,
           }
         )

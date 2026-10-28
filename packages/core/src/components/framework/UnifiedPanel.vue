@@ -4,6 +4,7 @@ import type {Frame} from '../../framework/frame';
 import type {PanelContainer} from '../../framework/views/panelContainer';
 import UnifiedPanelBar from './UnifiedPanelBar.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
+import type {LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
   /** Owning Frame supplies the shared user-policy gate. */
@@ -12,6 +13,8 @@ const props = defineProps<{
   panel: PanelContainer;
   /** Current placement identity used for restrictive interaction checks. */
   nodeId: string;
+  /** Builds a revision-bound placement menu when a selector is right-clicked. */
+  movementMenu?: () => LayoutMoveMenu | undefined;
   /** Bars rendered as independent reserved leaves. */
   externalBars: readonly string[];
   /** Reserved inside attachments inset content without moving selector bars. */
@@ -23,18 +26,12 @@ const props = defineProps<{
   >;
 }>();
 defineEmits<{
-  /** Begins an explicit panel movement gesture. */
-  move: [event: PointerEvent];
-  /** Opens the keyboard-accessible destination chooser. */
-  customize: [];
   /** Measures the panel's complete content frame for inside attachments. */
   contentHost: [element: unknown];
   /** Measures independently anchored local selector frames. */
   barHost: [id: string, element: unknown];
   /** Routes item gestures through the shell's shared drag coordinator. */
   viewDrag: [id: string, event: PointerEvent];
-  /** Moves floating content with arrow keys from its explicit handle. */
-  moveKey: [event: KeyboardEvent];
 }>();
 defineSlots<{
   /** Stable retained content host. */
@@ -92,6 +89,7 @@ const selectedView = computed(() =>
             :label="panel.label"
             :frame="frame"
             :panel-id="panel.id"
+            :movement-menu="movementMenu"
             @view-drag="(id, event) => $emit('viewDrag', id, event)"
         /></div>
       </div>
@@ -102,16 +100,6 @@ const selectedView = computed(() =>
         <header v-if="selectedView" class="section-header unified-view-header">
           <h2 class="side-title">{{ selectedView.label }}</h2>
           <div class="unified-view-actions">
-            <FrameIconButton
-              v-if="frame.placement.can('move', nodeId)"
-              class="unified-panel-move"
-              :label="`Move ${panel.label}`"
-              icon="ellipsis"
-              :icon-size="15"
-              @pointerdown="$emit('move', $event)"
-              @keydown="$emit('moveKey', $event)"
-              @click="$emit('customize')"
-            />
             <FrameIconButton
               v-if="
                 frame.placement.can('hide', nodeId) ||

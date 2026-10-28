@@ -6,6 +6,7 @@ import {
   onMounted,
   ref,
   shallowReactive,
+  shallowRef,
   watch,
 } from 'vue';
 import type {Frame} from '../../framework/frame';
@@ -20,7 +21,6 @@ import type {
 } from '../../framework/views/panelTypes';
 import type {
   PlacementOperation,
-  PlacementRequest,
   PlacementAnchor,
   PlacementEdge,
 } from '../../framework/layout/placementLayout';
@@ -36,6 +36,14 @@ import UnifiedPanelBar from './UnifiedPanelBar.vue';
 import UnifiedNavigationItems from './UnifiedNavigationItems.vue';
 import UnifiedViewSections from './UnifiedViewSections.vue';
 import './styles/unified-layout.css';
+import FrameContextMenu from '../navigation/FrameContextMenu.vue';
+import type {FrameMenuItem} from '../navigation/generalMenu';
+import {
+  buildLayoutMoveMenu,
+  runLayoutMoveMenu,
+  type LayoutMoveMenu,
+  type LayoutMoveTarget,
+} from './layoutMoveMenu';
 
 const props = defineProps<{
   /** One Frame owns registrations, geometry and interaction permissions. */
@@ -86,13 +94,17 @@ const statusInsets = computed(() => {
   }
   return result;
 });
-const chooser = ref<string>();
+
 const dockDropBehavior = ref<'split' | 'inside' | 'outside' | 'overlay'>(
   'split'
 );
-const chooserElement = ref<HTMLElement>();
-let chooserReturnFocus: HTMLElement | undefined;
+
 const message = ref('');
+const movementContext = shallowRef<{
+  anchor: HTMLElement;
+  point: {x: number; y: number};
+  menu: LayoutMoveMenu;
+}>();
 const preview = ref<{operation: PlacementOperation; rect: UnifiedRect}>();
 const floatingPreview = ref<{id: string; rect: UnifiedRect}>();
 const itemPreview = ref<{
@@ -108,13 +120,6 @@ const navPreview = ref<{
 }>();
 let observer: ResizeObserver | undefined;
 let gesture: PointerDrag | undefined;
-const sides: {side: LayoutSplitSide; label: string}[] = [
-  {side: 'before', label: 'Left of'},
-  {side: 'after', label: 'Right of'},
-  {side: 'above', label: 'Above'},
-  {side: 'below', label: 'Below'},
-];
-const edges: PlacementEdge[] = ['left', 'right', 'top', 'bottom'];
 
 /** Encodes domain identity without relying on CSS selectors or host aliases. */
 function key(surface: LayoutSurfaceRef): string {
@@ -409,12 +414,6 @@ const externalBars = computed(() => {
   visit(props.frame.placement.root.value);
   return bars;
 });
-const chosenDock = computed(() => {
-  const leaf = leaves.value.find(({node}) => node.id === chooser.value)?.node;
-  return leaf?.kind === 'surface' && leaf.surface.kind === 'dock'
-    ? props.frame.surfaces.docks.get(leaf.surface.id)
-    : undefined;
-});
 /** Enumerates typed non-dock anchors using actual local bar/content frames. */
 const attachmentTargets = computed(() => {
   const targets: {
@@ -624,9 +623,112 @@ function label(node: LayoutNode): string {
   if (node.kind === 'surface') {
     if (node.surface.kind === 'panel')
       return props.frame.panels.get(node.surface.id)?.label ?? node.surface.id;
-    return node.surface.id;
+    return (
+      (node.surface.kind === 'dock'
+        ? props.frame.surfaces.docks.get(node.surface.id)?.label
+        : props.frame.surfaces.navigationBars.get(node.surface.id)?.label) ??
+      node.surface.id
+    );
   }
   return node.kind === 'panelViewBar' ? `${node.panelId} selector` : node.id;
+}
+/** Builds one captured menu from visible regions and typed attachment anchors. */
+function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
+  const source = leaves.value.find(({node}) => node.id === sourceId);
+  if (source?.node.kind !== 'surface') return undefined;
+  const targets: LayoutMoveTarget[] = leaves.value.map(({node}) => ({
+    id: node.id,
+    nodeId: node.id,
+    label: label(node),
+    anchor:
+      node.kind === 'workspace'
+        ? {kind: 'workspace'}
+        : node.kind === 'panelViewBar'
+          ? {kind: 'panelViewBar', panelId: node.panelId, barId: node.barId}
+          : node.kind === 'surface' && node.surface.kind !== 'dock'
+            ? {kind: node.surface.kind, id: node.surface.id}
+            : undefined,
+  }));
+  for (const target of attachmentTargets.value) {
+    if (
+      !targets.some(
+        (item) =>
+          item.anchor &&
+          JSON.stringify(item.anchor) === JSON.stringify(target.target)
+      )
+    )
+      targets.push({id: target.id, label: target.label, anchor: target.target});
+  }
+  return buildLayoutMoveMenu(
+    props.frame.placement,
+    {id: sourceId, surface: source.node.surface, bounds: source.rect},
+    targets
+  );
+}
+/** Opens the shared themed menu without changing placement or focus ownership. */
+function openMovementMenu(
+  event: MouseEvent | KeyboardEvent,
+  sourceId: string
+): void {
+  const menu = movementMenu(sourceId);
+  if (!menu?.items.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const anchor = event.currentTarget as HTMLElement;
+  const bounds = anchor.getBoundingClientRect();
+  movementContext.value = {
+    anchor,
+    point: {
+      x: 'clientX' in event ? event.clientX : bounds.left,
+      y: 'clientY' in event ? event.clientY : bounds.top,
+    },
+    menu,
+  };
+}
+/** ContextMenu and Shift+F10 expose the same destination hierarchy. */
+function movementKey(event: KeyboardEvent, sourceId: string): void {
+  if (event.target !== event.currentTarget) return;
+  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
+    openMovementMenu(event, sourceId);
+  else if (
+    sourceId.startsWith('floating:') &&
+    props.frame.placement.canInteract('drag', 'move', sourceId)
+  )
+    floatingKey(event, sourceId);
+}
+/** Rechecks the captured operation and reports stale or denied selections. */
+function chooseMovement(item: FrameMenuItem): void {
+  const menu = movementContext.value?.menu;
+  if (!menu) return;
+  const result = runLayoutMoveMenu(props.frame.placement, menu, item.id);
+  if (result) message.value = result.ok ? 'Layout updated' : result.reason;
+}
+/** AnchoredMenu dismisses before emitting select; retain its capture that tick. */
+function closeMovementMenu(): void {
+  const opened = movementContext.value;
+  void nextTick(() => {
+    if (movementContext.value === opened) movementContext.value = undefined;
+  });
+}
+/** Background/header dragging leaves contributed controls and text inputs usable. */
+function surfacePointer(event: PointerEvent, node: LayoutNode): void {
+  if (event.button !== 0) return;
+  if (
+    node.kind !== 'surface' ||
+    !props.frame.placement.canInteract('drag', 'move', node.id)
+  )
+    return;
+  const target = event.target as HTMLElement;
+  if (
+    target.closest('.unified-layout') !== root.value ||
+    target.closest(
+      'button,a,input,select,textarea,[contenteditable="true"],[data-unified-view-id]'
+    )
+  )
+    return;
+  if (node.surface.kind === 'panel' && !target.closest('.unified-view-header'))
+    return;
+  startMove(event, node.id);
 }
 /** Resolves reserved and nonreserved moves through one typed operation. */
 function moveOperation(
@@ -705,57 +807,6 @@ function attachmentLane(
   }
   return lane;
 }
-/** Executes a chosen explicit attachment target through current user policies. */
-function attachDock(target: PlacementAnchor, edge: PlacementEdge): void {
-  if (!chosenDock.value) return;
-  const result = props.frame.placement.request(
-    attachmentOperation(chosenDock.value.ref, target, edge)
-  );
-  message.value = result.ok ? 'Dock attached' : result.reason;
-  if (result.ok) chooser.value = undefined;
-}
-/** Floats with a useful workspace-relative return point that survives removal. */
-function floatSurface(id: string): void {
-  const leaf = leaves.value.find(({node}) => node.id === id);
-  if (!leaf || leaf.node.kind !== 'surface') return;
-  const workspace = leaves.value.find(({node}) => node.kind === 'workspace');
-  const result = props.frame.placement.request({
-    kind: 'place',
-    surface: leaf.node.surface,
-    placement: {
-      mode: 'floating',
-      bounds: {...leaf.rect},
-      returnPlacement: {
-        mode: 'reserved',
-        target: workspace
-          ? {kind: 'node', id: workspace.node.id}
-          : {kind: 'boundary'},
-        side: 'after',
-      },
-    },
-  });
-  message.value = result.ok ? 'Region floating' : result.reason;
-  if (result.ok) chooser.value = undefined;
-}
-/** Returns floating content through its saved placement and current policies. */
-function dockFloating(id: string): void {
-  const leaf = leaves.value.find(({node}) => node.id === id);
-  if (!leaf || leaf.node.kind !== 'surface') return;
-  const floating = props.frame.placement.floating.value.find(
-    (entry) => key(entry.surface) === nodeKey(leaf.node)
-  );
-  const placement: PlacementRequest = floating?.returnPlacement ?? {
-    mode: 'edge',
-    edge: 'right',
-  };
-  const result = props.frame.placement.request({
-    kind: 'place',
-    surface: leaf.node.surface,
-    placement,
-  });
-  message.value = result.ok ? 'Region docked' : result.reason;
-  if (result.ok) chooser.value = undefined;
-}
 /** Bounded floating gesture uses preview-only geometry until pointer release. */
 function startFloating(event: PointerEvent, id: string, resizing = false): void {
   const leaf = leaves.value.find(({node}) => node.id === id);
@@ -804,6 +855,8 @@ function startFloating(event: PointerEvent, id: string, resizing = false): void 
     },
     drop() {
       if (!floatingPreview.value) return;
+      if (!resizing && !props.frame.placement.canInteract('drag', 'move', id))
+        return;
       if (!props.frame.placement.can(resizing ? 'resize' : 'move', surface.id))
         return;
       const result = props.frame.placement.request({
@@ -867,16 +920,17 @@ function floatingKey(event: KeyboardEvent, id: string, resizing = false): void {
   });
   message.value = result.ok ? 'Floating region updated' : result.reason;
 }
-/** Dispatches a policy-checked keyboard operation and reports denials accessibly. */
-function move(sourceId: string, targetId: string, side: LayoutSplitSide): void {
-  const result = props.frame.placement.request(
-    moveOperation(sourceId, targetId, side)
-  );
-  message.value = result.ok ? 'Layout updated' : result.reason;
-  if (result.ok) chooser.value = undefined;
-}
 /** Tracks exact instance-local targets with shared threshold and cancellation. */
 function startMove(event: PointerEvent, sourceId: string): void {
+  if (event.button !== 0) return;
+  if (!props.frame.placement.canInteract('drag', 'move', sourceId)) return;
+  const source = leaves.value.find(({node}) => node.id === sourceId)?.node;
+  dockDropBehavior.value =
+    source?.kind === 'surface' && source.surface.kind === 'dock'
+      ? (props.frame.placement.attachments.value.find(
+          (entry) => entry.surface.id === source.surface.id
+        )?.placement ?? 'split')
+      : 'split';
   if (sourceId.startsWith('floating:') && dockDropBehavior.value === 'split') {
     startFloating(event, sourceId);
     return;
@@ -993,6 +1047,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
     },
     drop() {
       if (!preview.value) return;
+      if (!props.frame.placement.canInteract('drag', 'move', sourceId)) return;
       const current =
         surface?.kind === 'dock'
           ? props.frame.surfaces.docks.get(surface.id)
@@ -1011,9 +1066,17 @@ function startMove(event: PointerEvent, sourceId: string): void {
     },
   });
 }
-/** Item moves use explicit handles and only this Frame's visible panel targets. */
+/** Direct item drags use only this Frame's visible panel targets. */
 function startViewDrag(id: string, event: PointerEvent): void {
-  if (!root.value) return;
+  if (event.button !== 0) return;
+  if (
+    !root.value ||
+    !(
+      props.frame.placement.canInteract('drag', 'moveViews') ||
+      props.frame.placement.canInteract('drag', 'reorder')
+    )
+  )
+    return;
   const source = props.frame.panels.getView(id);
   if (!source) return;
   gesture?.cancel();
@@ -1064,6 +1127,11 @@ function startViewDrag(id: string, event: PointerEvent): void {
     },
     drop() {
       const candidate = itemPreview.value;
+      if (!(
+        props.frame.placement.canInteract('drag', 'moveViews') ||
+        props.frame.placement.canInteract('drag', 'reorder')
+      ))
+        return;
       if (!candidate || props.frame.panels.getView(id) !== source) return;
       const moved = props.frame.panels.requestViewMove(
         id,
@@ -1101,7 +1169,9 @@ function startNavigationDrag(
   id: string,
   event: PointerEvent
 ): void {
-  if (!root.value) return;
+  if (event.button !== 0) return;
+  if (!root.value || !props.frame.placement.canInteract('drag', 'reorder'))
+    return;
   const bar = props.frame.surfaces.navigationBars.get(barId);
   const source = bar?.find(id);
   if (!bar || !source || source.draggable === false) return;
@@ -1144,6 +1214,7 @@ function startNavigationDrag(
     },
     drop() {
       const candidate = navPreview.value;
+      if (!props.frame.placement.canInteract('drag', 'reorder')) return;
       if (
         !candidate ||
         props.frame.surfaces.navigationBars.get(barId) !== bar ||
@@ -1228,13 +1299,6 @@ function resizeKey(event: KeyboardEvent, sash: UnifiedSash): void {
     });
   else resize(sash, sash.pixels + delta);
 }
-/** Restores focus to the invoking handle after closing the inline chooser. */
-function closeChooser(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    chooser.value = undefined;
-    event.preventDefault();
-  }
-}
 onMounted(() => {
   observer = new ResizeObserver((entries) => {
     const entry = entries.find((entry) => entry.target === root.value);
@@ -1264,20 +1328,6 @@ watch(
     });
   }
 );
-watch(chooser, (value) => {
-  if (value) {
-    chooserReturnFocus =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : undefined;
-    void nextTick(() =>
-      chooserElement.value
-        ?.querySelector<HTMLButtonElement>('button:not([disabled])')
-        ?.focus()
-    );
-  } else if (chooserReturnFocus?.isConnected)
-    chooserReturnFocus.focus({preventScroll: true});
-});
 watch(
   () => [
     props.frame.panels.items.value,
@@ -1357,15 +1407,25 @@ watch(
       ]),
       props.frame.placement.can('moveViews'),
       props.frame.placement.can('float'),
+      props.frame.placement.canInteract('drag'),
+      props.frame.placement.canInteract('drag', 'moveViews'),
+      props.frame.placement.canInteract('drag', 'reorder'),
+      props.frame.placement.canInteract('contextMenu'),
     ]),
   () => {
     gesture?.cancel();
     if (
-      chooser.value &&
-      (!leaves.value.some(({node}) => node.id === chooser.value) ||
-        !props.frame.placement.can('move', chooser.value))
+      movementContext.value &&
+      (!leaves.value.some(
+        ({node}) => node.id === movementContext.value?.menu.sourceId
+      ) ||
+        !props.frame.placement.canInteract(
+          'contextMenu',
+          'move',
+          movementContext.value.menu.sourceId
+        ))
     )
-      chooser.value = undefined;
+      movementContext.value = undefined;
   }
 );
 onBeforeUnmount(() => {
@@ -1399,9 +1459,28 @@ onBeforeUnmount(() => {
       :ref="(element) => host(hosts, nodeKey(leaf.node), element)"
       class="unified-layout-leaf"
       :data-layout-node="leaf.node.id"
+      :role="leaf.node.kind === 'surface' ? 'group' : undefined"
+      :aria-label="leaf.node.kind === 'surface' ? label(leaf.node) : undefined"
+      :data-surface-kind="
+        leaf.node.kind === 'surface' ? leaf.node.surface.kind : undefined
+      "
+      :tabindex="
+        frame.placement.canInteract('contextMenu', 'move', leaf.node.id) &&
+        leaf.node.kind === 'surface'
+          ? 0
+          : undefined
+      "
+      @contextmenu="openMovementMenu($event, leaf.node.id)"
+      @keydown="movementKey($event, leaf.node.id)"
+      @pointerdown="surfacePointer($event, leaf.node)"
       :class="{
         'unified-floating': leaf.node.id.startsWith('floating:'),
         'unified-attached': leaf.node.id.startsWith('attached:'),
+        'unified-can-drag': frame.placement.canInteract(
+          'drag',
+          'move',
+          leaf.node.id
+        ),
       }"
       :style="
         unifiedRectStyle(
@@ -1413,20 +1492,6 @@ onBeforeUnmount(() => {
     >
       <button
         v-if="
-          leaf.node.kind === 'surface' &&
-          leaf.node.surface.kind !== 'panel' &&
-          frame.placement.can('move', leaf.node.id)
-        "
-        class="unified-surface-handle"
-        type="button"
-        :aria-label="`Move ${label(leaf.node)}`"
-        @pointerdown="startMove($event, leaf.node.id)"
-        @keydown="floatingKey($event, leaf.node.id)"
-        @click="chooser = leaf.node.id"
-        >⠿</button
-      >
-      <button
-        v-if="
           leaf.node.id.startsWith('floating:') && frame.placement.can('resize')
         "
         type="button"
@@ -1434,8 +1499,7 @@ onBeforeUnmount(() => {
         aria-label="Resize floating region"
         @pointerdown="startFloating($event, leaf.node.id, true)"
         @keydown="floatingKey($event, leaf.node.id, true)"
-        >◢</button
-      >
+      ></button>
     </div>
     <div
       v-for="sash in geometry.sashes"
@@ -1486,20 +1550,20 @@ onBeforeUnmount(() => {
               node.surface.id === panel.id
           )?.node.id ?? ''
         "
+        :movement-menu="
+          () =>
+            movementMenu(
+              leaves.find(
+                ({node}) =>
+                  node.kind === 'surface' &&
+                  node.surface.kind === 'panel' &&
+                  node.surface.id === panel.id
+              )?.node.id ?? ''
+            )
+        "
         :content-insets="contentInsets(panel.id)"
         :bar-insets="barInsets(panel.id)"
         @view-drag="startViewDrag"
-        @move-key="
-          floatingKey(
-            $event,
-            leaves.find(
-              ({node}) =>
-                node.kind === 'surface' &&
-                node.surface.kind === 'panel' &&
-                node.surface.id === panel.id
-            )?.node.id ?? ''
-          )
-        "
         @content-host="anchorHost(`content:${panel.id}`, $event)"
         @bar-host="
           (id, element) =>
@@ -1509,25 +1573,6 @@ onBeforeUnmount(() => {
           externalBars
             .filter((bar) => bar.panelId === panel.id)
             .map((bar) => bar.barId)
-        "
-        @move="
-          startMove(
-            $event,
-            leaves.find(
-              ({node}) =>
-                node.kind === 'surface' &&
-                node.surface.kind === 'panel' &&
-                node.surface.id === panel.id
-            )?.node.id ?? ''
-          )
-        "
-        @customize="
-          chooser = leaves.find(
-            ({node}) =>
-              node.kind === 'surface' &&
-              node.surface.kind === 'panel' &&
-              node.surface.id === panel.id
-          )?.node.id
         "
       >
         <UnifiedViewSections
@@ -1562,6 +1607,17 @@ onBeforeUnmount(() => {
         :label="frame.panels.get(entry.panelId)!.label"
         :frame="frame"
         :panel-id="entry.panelId"
+        :movement-menu="
+          () =>
+            movementMenu(
+              leaves.find(
+                ({node}) =>
+                  node.kind === 'surface' &&
+                  node.surface.kind === 'panel' &&
+                  node.surface.id === entry.panelId
+              )?.node.id ?? ''
+            )
+        "
         @view-drag="startViewDrag"
     /></Teleport>
     <Teleport
@@ -1598,7 +1654,8 @@ onBeforeUnmount(() => {
                 : undefined
           "
           :can-reorder="
-            frame.placement.can(
+            frame.placement.canInteract(
+              'drag',
               'reorder',
               frame.placement.nodeFor(bar.ref) ?? bar.id
             ) && bar.permissions.reorder !== false
@@ -1621,84 +1678,15 @@ onBeforeUnmount(() => {
       class="unified-item-preview"
       :style="unifiedRectStyle(navPreview.rect)"
     ></div>
-    <section
-      v-if="chooser"
-      ref="chooserElement"
-      class="unified-layout-chooser"
-      role="dialog"
-      aria-label="Move region"
-      @keydown="closeChooser"
-    >
-      <label v-if="chosenDock" class="unified-drop-mode"
-        >Dock drop behavior
-        <select v-model="dockDropBehavior" aria-label="Dock drop behavior">
-          <option value="split">Split beside a region</option>
-          <option value="inside">Attach inside content</option>
-          <option value="outside">Attach outside frame</option>
-          <option value="overlay">Bounded overlay</option>
-        </select>
-      </label>
-      <button
-        v-if="frame.placement.can('float') && !chooser.startsWith('floating:')"
-        type="button"
-        @click="floatSurface(chooser)"
-        >Float region</button
-      >
-      <button
-        v-if="chooser.startsWith('floating:')"
-        type="button"
-        @click="dockFloating(chooser)"
-        >Return to docked placement</button
-      >
-      <header
-        ><strong>Move region</strong
-        ><button
-          type="button"
-          aria-label="Close move options"
-          @click="chooser = undefined"
-          >×</button
-        ></header
-      >
-      <template v-if="chosenDock && dockDropBehavior !== 'split'">
-        <div v-for="anchor in attachmentTargets" :key="anchor.id">
-          <span>{{ anchor.label }}</span>
-          <button
-            v-for="edge in edges"
-            :key="edge"
-            type="button"
-            :disabled="
-              !frame.placement.preview(
-                attachmentOperation(chosenDock.ref, anchor.target, edge),
-                {source: 'user'}
-              ).ok
-            "
-            @click="attachDock(anchor.target, edge)"
-            >{{ edge }}</button
-          >
-        </div>
-      </template>
-      <template
-        v-for="leaf in !chosenDock || dockDropBehavior === 'split'
-          ? leaves
-          : []"
-        :key="leaf.node.id"
-        ><div v-if="leaf.node.id !== chooser"
-          ><button
-            v-for="side in sides"
-            :key="side.side"
-            type="button"
-            :disabled="
-              !frame.placement.preview(
-                moveOperation(chooser, leaf.node.id, side.side),
-                {source: 'user'}
-              ).ok
-            "
-            @click="move(chooser, leaf.node.id, side.side)"
-            >{{ side.label }} {{ label(leaf.node) }}</button
-          ></div
-        ></template
-      >
-    </section>
+    <FrameContextMenu
+      v-if="movementContext"
+      :anchor="movementContext.anchor"
+      :point="movementContext.point"
+      :items="movementContext.menu.items"
+      label="Move surface"
+      @close="closeMovementMenu"
+      @select="chooseMovement"
+    />
     <span class="unified-announcement" role="status">{{ message }}</span>
     <div
       v-if="$slots.status"
