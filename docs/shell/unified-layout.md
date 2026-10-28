@@ -2,6 +2,16 @@
 
 `frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameShell`; applications do not need DOM queries or their own shell layout store.
 
+Panels keep the same visual presentation on every edge: an inset rounded
+container at default shell density, with the selected view's header and the
+shared view bar. The panel registration label is an accessible identity, not
+an additional visible title. Compact shell density removes the outer inset
+and rounding. View bars retain independent edge, icon/text, size, badge and
+separator preferences, overflow menus and context menus. Drag a view item
+directly to reorder or transfer it. Enable `layout.user.resize` for live,
+keyboard-accessible split resizing with the shared gutter grip; Escape cancels
+a pointer resize, and Home or double-click restores the host track default.
+
 ## Build an editor layout
 
 ```ts

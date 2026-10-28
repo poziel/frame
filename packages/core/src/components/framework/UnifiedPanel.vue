@@ -3,6 +3,7 @@ import {computed} from 'vue';
 import type {Frame} from '../../framework/frame';
 import type {PanelContainer} from '../../framework/views/panelContainer';
 import UnifiedPanelBar from './UnifiedPanelBar.vue';
+import FrameIconButton from '../actions/FrameIconButton.vue';
 
 const props = defineProps<{
   /** Owning Frame supplies the shared user-policy gate. */
@@ -55,26 +56,11 @@ function barStyle(id: string): Record<string, string> {
     paddingRight: `${inset?.right ?? 0}px`,
   };
 }
-/** Transfers through the same restrictive registry path as pointer actions. */
-function transfer(event: Event): void {
-  const target = event.target as HTMLSelectElement;
-  const view = props.panel.selectedViewId.value;
-  if (view && target.value)
-    props.frame.panels.requestViewMove(view, {panelId: target.value});
-  target.value = '';
-}
-/** Reorders the selected view without changing its registration or content. */
-function reorder(delta: number): void {
-  const id = props.panel.selectedViewId.value;
-  const views = props.panel.views.value;
-  const index = views.findIndex((view) => view.id === id);
-  if (!id || index < 0 || index + delta < 0 || index + delta >= views.length)
-    return;
-  props.frame.panels.requestViewMove(id, {
-    panelId: props.panel.id,
-    before: delta < 0 ? views[index - 1]!.id : views[index + 2]?.id,
-  });
-}
+const selectedView = computed(() =>
+  props.panel.views.value.find(
+    (view) => view.id === props.panel.selectedViewId.value
+  )
+);
 </script>
 
 <template>
@@ -83,76 +69,6 @@ function reorder(delta: number): void {
     :aria-label="panel.label"
     :data-unified-panel-id="panel.id"
   >
-    <header class="unified-panel-header">
-      <button
-        v-if="frame.placement.can('move', nodeId)"
-        type="button"
-        class="unified-move-handle"
-        :aria-label="`Move ${panel.label}`"
-        title="Drag to move; activate to choose a destination"
-        @pointerdown="$emit('move', $event)"
-        @keydown="$emit('moveKey', $event)"
-        @click="$emit('customize')"
-        >⠿</button
-      >
-      <span class="unified-panel-title">{{ panel.label }}</span>
-      <details
-        v-if="
-          frame.placement.can('moveViews') || frame.placement.can('reorder')
-        "
-        class="unified-view-options"
-      >
-        <summary aria-label="View options">⋯</summary>
-        <div class="unified-view-menu">
-          <label v-if="frame.placement.can('moveViews')"
-            >Move selected view to
-            <select
-              aria-label="Move selected view to panel"
-              :disabled="!panel.selectedViewId.value"
-              @change="transfer"
-            >
-              <option value="">Choose panel</option>
-              <option
-                v-for="destination in frame.panels.items.value.filter(
-                  (item) => item.id !== panel.id && item.available.value
-                )"
-                :key="destination.id"
-                :value="destination.id"
-                >{{ destination.label }}</option
-              >
-            </select>
-          </label>
-          <button
-            v-if="frame.placement.can('reorder')"
-            type="button"
-            @click="reorder(-1)"
-            >Move selected view earlier</button
-          >
-          <button
-            v-if="frame.placement.can('reorder')"
-            type="button"
-            @click="reorder(1)"
-            >Move selected view later</button
-          >
-        </div>
-      </details>
-      <button
-        v-if="
-          frame.placement.can('hide', nodeId) ||
-          frame.placement.can('close', nodeId)
-        "
-        type="button"
-        :aria-label="`${frame.placement.can('hide', nodeId) ? 'Hide' : 'Close'} ${panel.label}`"
-        @click="
-          frame.requestPresentation(
-            {kind: 'panel', id: panel.id},
-            false,
-            frame.placement.can('hide', nodeId) ? 'hide' : 'close'
-          )
-        "
-        >×</button
-      >
-    </header>
     <div class="unified-panel-grid">
       <div
         v-for="edge in edges"
@@ -183,6 +99,37 @@ function reorder(delta: number): void {
         :ref="(element) => $emit('contentHost', element)"
         class="unified-panel-content"
       >
+        <header v-if="selectedView" class="section-header unified-view-header">
+          <h2 class="side-title">{{ selectedView.label }}</h2>
+          <div class="unified-view-actions">
+            <FrameIconButton
+              v-if="frame.placement.can('move', nodeId)"
+              class="unified-panel-move"
+              :label="`Move ${panel.label}`"
+              icon="ellipsis"
+              :icon-size="15"
+              @pointerdown="$emit('move', $event)"
+              @keydown="$emit('moveKey', $event)"
+              @click="$emit('customize')"
+            />
+            <FrameIconButton
+              v-if="
+                frame.placement.can('hide', nodeId) ||
+                frame.placement.can('close', nodeId)
+              "
+              :label="`${frame.placement.can('hide', nodeId) ? 'Hide' : 'Close'} ${panel.label}`"
+              icon="layout-sidebar-right"
+              :icon-size="15"
+              @click="
+                frame.requestPresentation(
+                  {kind: 'panel', id: panel.id},
+                  false,
+                  frame.placement.can('hide', nodeId) ? 'hide' : 'close'
+                )
+              "
+            />
+          </div>
+        </header>
         <div
           class="unified-panel-inner"
           :style="{

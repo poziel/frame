@@ -21,7 +21,11 @@ async function unifiedLayoutInteractions(page) {
   const revision = await page.evaluate(
     () => window.unifiedFixture.frame.placement.revision
   );
-  await separator.press('ArrowRight');
+  await separator.press(
+    (await separator.getAttribute('aria-orientation')) === 'vertical'
+      ? 'ArrowRight'
+      : 'ArrowDown'
+  );
   assert(
     (await page.evaluate(
       () => window.unifiedFixture.frame.placement.revision
@@ -67,7 +71,7 @@ async function unifiedLayoutInteractions(page) {
   });
   if (await closeOptions.count()) await closeOptions.click();
   const viewHandle = await page
-    .getByRole('button', {name: 'Drag Layers view', exact: true})
+    .getByRole('button', {name: 'Layers', exact: true})
     .first()
     .boundingBox();
   const panel = await page

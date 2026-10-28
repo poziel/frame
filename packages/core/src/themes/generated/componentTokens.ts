@@ -714,7 +714,6 @@ export const componentTokenNames = [
   "--frame-pane-placeholder-img-width",
   "--frame-pane-placeholder-is-focused-img-opacity",
   "--frame-pane-placeholder-padding",
-  "--frame-panel",
   "--frame-panel-action-separator-height",
   "--frame-panel-action-separator-margin",
   "--frame-panel-action-separator-width",

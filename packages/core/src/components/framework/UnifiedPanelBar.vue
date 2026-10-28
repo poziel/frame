@@ -1,8 +1,25 @@
 <script setup lang="ts">
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 import type {PanelSelector} from '../../framework/views/panelSelector';
 import type {Frame} from '../../framework/frame';
+import type {FrameMenuItem} from '../navigation/generalMenu';
+import FrameIconButton from '../actions/FrameIconButton.vue';
+import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
+import FrameContextMenu from '../navigation/FrameContextMenu.vue';
+import BarItemContent from './BarItemContent.vue';
+import ViewBarSeparators from './ViewBarSeparators.vue';
+import './styles/bar-items.css';
+import './styles/view-bars.css';
 
-defineProps<{
+const props = defineProps<{
   /** Panel-owned selector; every bar shares its panel's selection. */
   bar: PanelSelector;
   /** Accessible owning panel name. */
@@ -12,92 +29,461 @@ defineProps<{
   /** Destination membership independent of bar orientation. */
   panelId: string;
 }>();
-defineEmits<{
-  /** Begins item movement from a dedicated handle. */
+const emit = defineEmits<{
+  /** The item itself is the movement target, retaining the existing bar UI. */
   viewDrag: [id: string, event: PointerEvent];
 }>();
-
-/** Moves keyboard focus between eligible selectors without changing selection. */
-function navigate(event: KeyboardEvent): void {
-  const root = event.currentTarget as HTMLElement;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
-  const index = buttons.indexOf(event.target as HTMLButtonElement);
-  let next = index;
-  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next++;
-  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next--;
-  else if (event.key === 'Home') next = 0;
-  else if (event.key === 'End') next = buttons.length - 1;
-  else return;
-  event.preventDefault();
-  buttons[(next + buttons.length) % buttons.length]?.focus();
+const root = ref<HTMLElement>();
+const measureRoot = ref<HTMLElement>();
+const overflowAnchor = shallowRef<HTMLElement>();
+const contextAnchor = shallowRef<HTMLElement>();
+const point = ref({x: 0, y: 0});
+const contextId = ref('');
+const shownIds = ref<string[]>([]);
+const horizontal = computed(() =>
+  ['top', 'bottom'].includes(props.bar.edge.value)
+);
+const shown = computed(() =>
+  props.bar.items.value.filter((view) => shownIds.value.includes(view.id))
+);
+const hidden = computed(() =>
+  props.bar.items.value.filter((view) => !shownIds.value.includes(view.id))
+);
+let observer: ResizeObserver | undefined;
+let measurementFrame: number | undefined;
+let disposed = false;
+/** Reserves an overflow target and keeps the selected contribution in view. */
+function measure(): void {
+  if (!root.value || !measureRoot.value) return;
+  const axis = horizontal.value ? 'width' : 'height';
+  const style = getComputedStyle(root.value);
+  const padding = horizontal.value
+    ? parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+    : parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const budget =
+    (horizontal.value ? root.value.clientWidth : root.value.clientHeight) -
+    padding;
+  const gap = parseFloat(getComputedStyle(measureRoot.value).gap) || 4;
+  const sizes = new Map(
+    [
+      ...measureRoot.value.querySelectorAll<HTMLElement>('[data-measure-id]'),
+    ].map((element) => [
+      element.dataset.measureId!,
+      element.getBoundingClientRect()[axis] + gap,
+    ])
+  );
+  for (const separator of measureRoot.value.querySelectorAll<HTMLElement>(
+    '[data-bar-separator-before]'
+  )) {
+    const before = separator.dataset.barSeparatorBefore!;
+    sizes.set(
+      before,
+      (sizes.get(before) ?? 0) + separator.getBoundingClientRect()[axis]
+    );
+  }
+  const items = props.bar.items.value;
+  let remaining = budget;
+  let ids = items.map((view) => view.id);
+  if (ids.reduce((sum, id) => sum + (sizes.get(id) ?? 0), 0) - gap > budget) {
+    remaining -= 30;
+    ids = [];
+    const active = items.find(
+      (view) => view.id === props.bar.selectedViewId.value
+    );
+    const ordered = active
+      ? [active, ...items.filter((view) => view !== active)]
+      : items;
+    for (const view of ordered) {
+      const size = sizes.get(view.id) ?? 0;
+      if (size <= remaining) {
+        ids.push(view.id);
+        remaining -= size;
+      }
+    }
+  }
+  if (JSON.stringify(ids) !== JSON.stringify(shownIds.value))
+    shownIds.value = ids;
 }
+/** Defers size-dependent writes beyond the ResizeObserver notification cycle. */
+function schedule(): void {
+  if (disposed || measurementFrame !== undefined) return;
+  measurementFrame = requestAnimationFrame(() => {
+    measurementFrame = undefined;
+    measure();
+  });
+}
+watch(
+  () => [
+    props.bar.items.value,
+    props.bar.display.value,
+    props.bar.size.value,
+    props.bar.edge.value,
+    props.bar.separators.value,
+    props.bar.selectedViewId.value,
+    props.frame.theme.current.value,
+  ],
+  schedule,
+  {deep: true, flush: 'post'}
+);
+onMounted(() => {
+  observer = new ResizeObserver(schedule);
+  if (root.value) observer.observe(root.value);
+  if (measureRoot.value) observer.observe(measureRoot.value);
+  schedule();
+  void document.fonts?.ready.then(schedule);
+});
+onBeforeUnmount(() => {
+  disposed = true;
+  observer?.disconnect();
+  if (measurementFrame !== undefined) cancelAnimationFrame(measurementFrame);
+});
+/** Uses the shared badge preference without duplicating host contribution data. */
+function badge(id: string) {
+  const state = props.bar.getItemState(id);
+  return state?.badgeVisible ? state.badge : undefined;
+}
+/** Opens the existing themed context menu for a view, separator or bar. */
+function openContext(event: MouseEvent | KeyboardEvent, id = ''): void {
+  event.preventDefault();
+  event.stopPropagation();
+  contextId.value = id;
+  contextAnchor.value = event.currentTarget as HTMLElement;
+  const rect = contextAnchor.value.getBoundingClientRect();
+  point.value = {
+    x: 'clientX' in event ? event.clientX : rect.left,
+    y: 'clientY' in event ? event.clientY : rect.bottom,
+  };
+  overflowAnchor.value = undefined;
+}
+/** Supports the native context-menu key without stealing ordinary navigation. */
+function contextKey(event: KeyboardEvent, id = ''): void {
+  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
+    openContext(event, id);
+}
+const contextItems = computed<FrameMenuItem[]>(() => {
+  const items: FrameMenuItem[] = [];
+  const view = props.frame.panels
+    .get(props.panelId)
+    ?.views.value.find((item) => item.id === contextId.value);
+  const separator = props.bar.separators.value.find(
+    (item) => item.id === contextId.value
+  );
+  if (view) {
+    items.push(
+      {id: 'hide', label: 'Hide'},
+      {
+        id: 'badge',
+        label: 'Show Badge',
+        checked: props.bar.getItemState(view.id)?.badgeVisible,
+      }
+    );
+    items.push({
+      id: 'move',
+      label: 'Move To',
+      children: props.frame.panels.items.value
+        .filter((panel) => panel.id !== props.panelId)
+        .map((panel) => ({
+          id: `move:${panel.id}`,
+          label: panel.label,
+          disabled: !props.frame.panels.canRequestViewMove(view.id, {
+            panelId: panel.id,
+          }),
+        })),
+    });
+    const views = props.frame.panels.get(props.panelId)!.views.value;
+    const at = views.findIndex((item) => item.id === view.id);
+    items.push(
+      {
+        id: 'earlier',
+        label: 'Move Earlier',
+        disabled: at <= 0 || !props.frame.placement.can('reorder'),
+      },
+      {
+        id: 'later',
+        label: 'Move Later',
+        disabled:
+          at >= views.length - 1 || !props.frame.placement.can('reorder'),
+      }
+    );
+  }
+  if (props.bar.allowAddSeparator.value)
+    items.push({id: 'separator:add', label: 'Add Separator'});
+  if (separator)
+    items.push({
+      id: 'separator:remove',
+      label: 'Remove Separator',
+      disabled: !separator.allowRemove,
+    });
+  if (items.length) items.push({id: 'items-divider', type: 'separator'});
+  for (const item of props.frame.panels.get(props.panelId)?.views.value ?? [])
+    items.push({
+      id: `view:${item.id}`,
+      label: item.label,
+      checked: props.bar.getItemState(item.id)?.visible,
+    });
+  items.push(
+    {id: 'settings-divider', type: 'separator'},
+    {
+      id: 'edge',
+      label: 'View Bar Position',
+      children: (['left', 'top', 'right', 'bottom'] as const).map((edge) => ({
+        id: `edge:${edge}`,
+        label: edge[0]!.toUpperCase() + edge.slice(1),
+        checked: props.bar.edge.value === edge,
+      })),
+    },
+    {
+      id: 'size',
+      label: 'View Bar Size',
+      children: [
+        {
+          id: 'size:default',
+          label: 'Default',
+          checked: props.bar.size.value === 'default',
+        },
+        {
+          id: 'size:compact',
+          label: 'Compact',
+          checked: props.bar.size.value === 'compact',
+        },
+      ],
+    },
+    {
+      id: 'display',
+      label: 'View Bar Display',
+      children: [
+        {
+          id: 'display:icons',
+          label: 'Icons Only',
+          checked: props.bar.display.value === 'icons',
+        },
+        {
+          id: 'display:text',
+          label: 'Text Only',
+          checked: props.bar.display.value === 'text',
+        },
+        {
+          id: 'display:both',
+          label: 'Icons and Text',
+          checked: props.bar.display.value === 'both',
+        },
+      ],
+    }
+  );
+  return items;
+});
+/** Routes membership actions through current permissions at activation time. */
+function choose(item: FrameMenuItem): void {
+  if (item.type === 'separator' || item.disabled) return;
+  const id = contextId.value;
+  const state = props.bar.getItemState(id);
+  if (item.id === 'hide') props.bar.setItemVisible(id, false);
+  else if (item.id === 'badge')
+    props.bar.setBadgeVisible(id, !state?.badgeVisible);
+  else if (item.id.startsWith('move:'))
+    props.frame.panels.requestViewMove(id, {panelId: item.id.slice(5)});
+  else if (item.id === 'earlier' || item.id === 'later') {
+    const views = props.frame.panels.get(props.panelId)?.views.value ?? [];
+    const at = views.findIndex((view) => view.id === id);
+    props.frame.panels.requestViewMove(id, {
+      panelId: props.panelId,
+      before: views[at + (item.id === 'earlier' ? -1 : 2)]?.id,
+    });
+  } else if (item.id === 'separator:add')
+    props.bar.addSeparator(state ? id : undefined);
+  else if (item.id === 'separator:remove') props.bar.removeSeparator(id);
+  else if (item.id.startsWith('view:')) {
+    const viewId = item.id.slice(5);
+    props.bar.setItemVisible(viewId, !props.bar.getItemState(viewId)?.visible);
+  } else if (item.id.startsWith('edge:'))
+    props.bar.setEdge(item.id.slice(5) as 'left' | 'right' | 'top' | 'bottom');
+  else if (item.id.startsWith('size:'))
+    props.bar.setSize(item.id.slice(5) as 'default' | 'compact');
+  else if (item.id.startsWith('display:'))
+    props.bar.setDisplay(item.id.slice(8) as 'icons' | 'text' | 'both');
+  void nextTick(focusSelected);
+}
+/** Restores focus after overflow selection or context customization. */
+function focusSelected(): void {
+  (
+    root.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+    root.value?.querySelector<HTMLButtonElement>('[aria-label="More Views"]')
+  )?.focus();
+}
+/** Uses orientation-aware arrows and Home/End across registered items. */
+async function navigate(event: KeyboardEvent): Promise<void> {
+  if (event.defaultPrevented) return;
+  const keys = horizontal.value
+    ? ['ArrowLeft', 'ArrowRight']
+    : ['ArrowUp', 'ArrowDown'];
+  if (![...keys, 'Home', 'End'].includes(event.key)) return;
+  const items = props.bar.items.value;
+  if (!items.length) return;
+  event.preventDefault();
+  const at = items.findIndex(
+    (view) => view.id === props.bar.selectedViewId.value
+  );
+  const next =
+    event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? items.length - 1
+        : (at + (event.key === keys[0] ? -1 : 1) + items.length) % items.length;
+  props.bar.select(items[next]!.id);
+  await nextTick();
+  measure();
+  await nextTick();
+  focusSelected();
+}
+const overflowItems = computed<FrameMenuItem[]>(() =>
+  hidden.value.map((view) => ({
+    id: view.id,
+    label: view.label,
+    checked: props.bar.selectedViewId.value === view.id,
+  }))
+);
 </script>
 
 <template>
-  <div
+  <nav
     v-if="bar.visible.value && bar.available.value"
-    class="unified-panel-bar"
-    :class="`unified-bar-${bar.edge.value}`"
+    ref="root"
+    class="unified-panel-bar view-bar"
+    :class="{
+      'view-bar-horizontal': horizontal,
+      'view-bar-compact': bar.size.value === 'compact',
+      [`view-bar-display-${bar.display.value}`]: true,
+      [`unified-bar-${bar.edge.value}`]: true,
+    }"
     :data-size="bar.size.value"
     :data-unified-panel-id="panelId"
+    :data-bar-axis="horizontal ? 'x' : 'y'"
     role="toolbar"
     :aria-label="`${label} views`"
-    :aria-orientation="
-      ['left', 'right'].includes(bar.edge.value) ? 'vertical' : 'horizontal'
-    "
-    @keydown="navigate"
+    :aria-orientation="horizontal ? 'horizontal' : 'vertical'"
+    @contextmenu="openContext($event)"
+    @keydown.self="contextKey($event)"
   >
-    <template v-for="view in bar.items.value" :key="view.id">
-      <hr
-        v-for="separator in bar.separators.value.filter(
-          (item) => item.before === view.id
-        )"
-        :key="separator.id"
+    <div
+      class="view-bar-items bar-drop-list"
+      :data-bar-axis="horizontal ? 'x' : 'y'"
+      @keydown="navigate"
+    >
+      <template v-for="(view, index) in shown" :key="view.id">
+        <ViewBarSeparators
+          :items="bar.separators.value"
+          :before="view.id"
+          :can-move="frame.placement.can('reorder')"
+          :move="
+            (id, before) =>
+              frame.placement.can('reorder') && bar.moveSeparator(id, before)
+          "
+          @context="openContext"
+        />
+        <span
+          class="bar-drop-gap"
+          :class="{'bar-drop-edge': index === 0}"
+          :data-bar-drop-before="view.id"
+          aria-hidden="true"
+        />
+        <span
+          class="unified-view-item"
+          :data-unified-view-id="view.id"
+          :data-unified-panel-id="panelId"
+        >
+          <FrameIconButton
+            class="rail-button"
+            :class="{selected: bar.selectedViewId.value === view.id}"
+            :label="view.label"
+            :aria-pressed="bar.selectedViewId.value === view.id"
+            :tabindex="bar.selectedViewId.value === view.id ? 0 : -1"
+            :draggable="false"
+            @pointerdown="emit('viewDrag', view.id, $event)"
+            @contextmenu="openContext($event, view.id)"
+            @keydown="contextKey($event, view.id)"
+            @click="bar.select(view.id)"
+          >
+            <BarItemContent
+              :label="view.label"
+              :icon="view.icon"
+              :badge="badge(view.id)"
+              :display="bar.display.value"
+            />
+          </FrameIconButton>
+        </span>
+      </template>
+      <ViewBarSeparators
+        :items="bar.separators.value"
+        :can-move="frame.placement.can('reorder')"
+        :move="
+          (id, before) =>
+            frame.placement.can('reorder') && bar.moveSeparator(id, before)
+        "
+        @context="openContext"
       />
       <span
-        class="unified-view-item"
-        :data-unified-view-id="view.id"
-        :data-unified-panel-id="panelId"
-      >
-        <button
-          v-if="
-            frame.placement.can('moveViews') || frame.placement.can('reorder')
-          "
-          type="button"
-          class="unified-view-drag-handle"
-          :aria-label="`Drag ${view.label} view`"
-          @pointerdown.stop="$emit('viewDrag', view.id, $event)"
-          >⠿</button
-        >
-        <button
-          type="button"
-          :aria-label="view.label"
-          :title="view.label"
-          :aria-pressed="bar.selectedViewId.value === view.id"
-          @click="bar.select(view.id)"
-        >
-          <component
-            :is="view.icon"
-            v-if="view.icon && bar.display.value !== 'text'"
-            class="unified-view-icon"
-          />
-          <span v-if="bar.display.value !== 'icons' || !view.icon">{{
-            view.label
-          }}</span>
-          <span
-            v-if="
-              bar.getItemState(view.id)?.badgeVisible &&
-              bar.getItemState(view.id)?.badge !== undefined
-            "
-            class="unified-view-badge"
-            >{{ bar.getItemState(view.id)?.badge }}</span
-          >
-        </button>
-      </span>
-    </template>
-    <hr
-      v-for="separator in bar.separators.value.filter((item) => !item.before)"
-      :key="separator.id"
+        class="bar-drop-gap bar-drop-edge"
+        data-bar-drop-before=""
+        aria-hidden="true"
+      />
+    </div>
+    <FrameIconButton
+      v-if="hidden.length"
+      label="More Views"
+      icon="ellipsis"
+      aria-haspopup="menu"
+      :aria-expanded="!!overflowAnchor"
+      @click="
+        contextAnchor = undefined;
+        overflowAnchor = overflowAnchor
+          ? undefined
+          : ($event.currentTarget as HTMLElement);
+      "
     />
-  </div>
+    <div ref="measureRoot" class="view-bar-measure" aria-hidden="true" inert>
+      <template v-for="view in bar.items.value" :key="view.id">
+        <ViewBarSeparators
+          :items="bar.separators.value"
+          :before="view.id"
+          :move="() => false"
+          measure
+        />
+        <button
+          class="frame-button rail-button"
+          :data-measure-id="view.id"
+          tabindex="-1"
+          ><BarItemContent
+            :label="view.label"
+            :icon="view.icon"
+            :badge="badge(view.id)"
+            :display="bar.display.value"
+        /></button>
+      </template>
+      <ViewBarSeparators
+        :items="bar.separators.value"
+        :move="() => false"
+        measure
+      />
+    </div>
+    <FrameDropdownMenu
+      v-if="overflowAnchor && hidden.length"
+      :anchor="overflowAnchor"
+      :items="overflowItems"
+      label="More Views"
+      @close="overflowAnchor = undefined"
+      @select="
+        bar.select($event.id);
+        nextTick(focusSelected);
+      "
+    />
+    <FrameContextMenu
+      v-if="contextAnchor"
+      :anchor="contextAnchor"
+      :point="point"
+      :items="contextItems"
+      label="View Bar"
+      @close="contextAnchor = undefined"
+      @select="choose"
+    />
+  </nav>
 </template>

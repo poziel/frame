@@ -34,9 +34,18 @@ import './examples/sample.css';
 import './docs.css';
 
 // The host application owns its contributions; Frame only renders and routes them.
-const frame = createFrame({navigation: true, layout: {user: {}}}).use(
-  editorModule
-);
+const frame = createFrame({
+  navigation: true,
+  layout: {
+    user: {
+      resize: true,
+      hide: true,
+      move: true,
+      moveViews: true,
+      reorder: true,
+    },
+  },
+}).use(editorModule);
 const navigationRegistration = frame.panels.register({
   id: 'docs.navigation',
   label: 'Documentation',

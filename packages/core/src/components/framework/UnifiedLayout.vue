@@ -59,6 +59,9 @@ const status = ref<HTMLElement>();
 const statusHeight = ref(0);
 const width = ref(0),
   height = ref(0);
+const resizePreview = ref<LayoutNode>();
+const resizingAxis = ref<'x' | 'y'>();
+const resizingBoundary = ref<string>();
 const hosts = shallowReactive(new Map<string, HTMLElement>());
 const viewHosts = shallowReactive(new Map<string, HTMLElement>());
 const anchorHosts = new Map<string, HTMLElement>();
@@ -156,14 +159,16 @@ const spacing = computed(() => {
   if (props.frame.layout.density === 'compact') return 0;
   const value = root.value
     ? parseFloat(
-        getComputedStyle(root.value).getPropertyValue('--frame-spacing-small')
+        getComputedStyle(root.value).getPropertyValue(
+          '--frame-workbench-body-gap'
+        )
       )
-    : 4;
-  return Number.isFinite(value) && value >= 0 ? value : 4;
+    : 6;
+  return Number.isFinite(value) && value >= 0 ? value : 6;
 });
 const geometry = computed(() =>
   unifiedGeometry(
-    props.frame.placement.root.value,
+    resizePreview.value ?? props.frame.placement.root.value,
     width.value,
     Math.max(
       0,
@@ -173,6 +178,7 @@ const geometry = computed(() =>
         statusInsets.value.bottom
     ),
     visible,
+    spacing.value,
     spacing.value
   )
 );
@@ -973,6 +979,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
             statusInsets.value.bottom
         ),
         visible,
+        spacing.value,
         spacing.value
       );
       const moved = solved.leaves.find(
@@ -1164,13 +1171,17 @@ function resize(sash: UnifiedSash, pixels: number, revision?: number): void {
   });
   message.value = result.ok ? 'Layout resized' : result.reason;
 }
-/** Commits the final pointer size only, so Escape leaves geometry untouched. */
+/** Previews live allocations; only release commits, so Escape retains geometry. */
 function startResize(event: PointerEvent, sash: UnifiedSash): void {
-  if (!root.value) return;
+  if (!root.value || event.button !== 0) return;
+  event.preventDefault();
+  (event.currentTarget as HTMLElement).focus();
   const origin = localPoint(event.clientX, event.clientY);
   const revision = props.frame.placement.revision;
   let pixels = sash.pixels;
   gesture?.cancel();
+  resizingAxis.value = sash.axis;
+  resizingBoundary.value = `${sash.nodeId}:${sash.index}`;
   gesture = new PointerDrag(event, {
     scope: root.value,
     move(point) {
@@ -1178,23 +1189,35 @@ function startResize(event: PointerEvent, sash: UnifiedSash): void {
       pixels =
         sash.pixels +
         (sash.axis === 'x' ? local.x - origin.x : local.y - origin.y);
+      const result = props.frame.placement.preview(
+        {
+          kind: 'resize',
+          nodeId: sash.nodeId,
+          index: sash.index,
+          pixels: Math.max(0, pixels),
+          revision,
+        },
+        {source: 'user'}
+      );
+      resizePreview.value = result.ok ? result.candidate?.root : undefined;
     },
     drop() {
-      resize(sash, pixels, revision);
+      resize(sash, Math.max(0, pixels), revision);
     },
     end() {
+      resizePreview.value = undefined;
+      resizingAxis.value = undefined;
+      resizingBoundary.value = undefined;
       gesture = undefined;
     },
   });
 }
 /** Uses familiar arrow/Home keys on a focusable ARIA separator. */
 function resizeKey(event: KeyboardEvent, sash: UnifiedSash): void {
-  if (
-    !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(
-      event.key
-    )
-  )
-    return;
+  if (!props.frame.placement.can('resize', sash.nodeId)) return;
+  const keys =
+    sash.axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  if (![...keys, 'Home'].includes(event.key)) return;
   event.preventDefault();
   const delta = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -10 : 10;
   if (event.key === 'Home')
@@ -1352,7 +1375,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="unified-layout">
+  <div
+    ref="root"
+    class="unified-layout"
+    :data-density="frame.layout.density"
+    :class="resizingAxis ? `unified-resizing-${resizingAxis}` : undefined"
+  >
     <div
       ref="boundary"
       aria-hidden="true"
@@ -1412,8 +1440,13 @@ onBeforeUnmount(() => {
     <div
       v-for="sash in geometry.sashes"
       :key="`${sash.nodeId}:${sash.index}`"
-      class="unified-layout-sash"
-      :class="`unified-sash-${sash.axis}`"
+      v-show="frame.placement.can('resize', sash.nodeId)"
+      class="unified-layout-sash resize-handle has-grip"
+      :class="[
+        `unified-sash-${sash.axis}`,
+        sash.axis === 'x' ? 'vertical' : 'horizontal',
+        {dragging: resizingBoundary === `${sash.nodeId}:${sash.index}`},
+      ]"
       :style="unifiedRectStyle(sash)"
       role="separator"
       :tabindex="frame.placement.can('resize', sash.nodeId) ? 0 : -1"
@@ -1424,6 +1457,13 @@ onBeforeUnmount(() => {
         frame.placement.can('resize', sash.nodeId) && startResize($event, sash)
       "
       @keydown="resizeKey($event, sash)"
+      @dblclick="
+        frame.placement.request({
+          kind: 'resizeReset',
+          nodeId: sash.nodeId,
+          index: sash.index,
+        })
+      "
     />
     <div ref="parking" class="unified-parking" hidden></div>
     <Teleport v-if="parking" :to="target('workspace')"

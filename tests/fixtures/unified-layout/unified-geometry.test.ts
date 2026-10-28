@@ -45,6 +45,25 @@ describe('unified shell geometry', () => {
     expect(solved.leaves[1]!.rect.x).toBe(84);
   });
 
+  test('insets default containers and centers a generous sash in the gutter', () => {
+    const solved = unifiedGeometry(root, 600, 400, () => true, 4, 4);
+    expect(solved.leaves[0]!.rect).toEqual({
+      x: 4,
+      y: 4,
+      width: 200,
+      height: 392,
+    });
+    expect(solved.leaves[1]!.rect).toEqual({
+      x: 208,
+      y: 4,
+      width: 388,
+      height: 392,
+    });
+    expect(solved.sashes[0]!.width).toBe(12);
+    expect(solved.sashes[0]!.x + solved.sashes[0]!.width / 2).toBe(206);
+    expect(root.children[0]!.size).toEqual({px: 200});
+  });
+
   test('propagates nested main and cross axis constraints', () => {
     const nested: LayoutNode = {
       id: 'vertical',

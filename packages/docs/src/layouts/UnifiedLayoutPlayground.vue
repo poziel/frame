@@ -85,7 +85,17 @@ const frame = createFrame({
   theme: frameMonokaiDark,
   settings: false,
   notifications: false,
-  layout: {root, user: {}},
+  layout: {
+    root,
+    user: {
+      move: true,
+      resize: true,
+      hide: true,
+      close: true,
+      moveViews: true,
+      reorder: true,
+    },
+  },
 });
 const parameters = frame.panels.register({
   id: 'parameters',
@@ -131,9 +141,11 @@ frame.surfaces.navigationBars.register({
   ],
 });
 frame.captureLayoutDefaults();
-const customize = ref(false);
+const customize = ref(true);
 const snapshot = ref('');
-const feedback = ref('Fixed layout: host actions remain available.');
+const feedback = ref(
+  'Drag a separator to resize, or drag a view to another panel.'
+);
 /** Toggles all supported user actions without changing host ownership. */
 function toggleCustomize() {
   customize.value = !customize.value;

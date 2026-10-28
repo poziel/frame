@@ -33,13 +33,18 @@ export interface UnifiedSash extends UnifiedRect {
   pixels: number;
 }
 
-/** Computes live geometry without rewriting the intended placement tree. */
+/**
+ * Computes live geometry without rewriting the intended placement tree.
+ * @param spacing - Reserved gutter between visible tracks.
+ * @param inset - Outer breathing room; compact shells supply zero.
+ */
 export function unifiedGeometry(
   root: LayoutNode,
   width: number,
   height: number,
   visible: (node: LayoutNode) => boolean,
-  spacing = 4
+  spacing = 4,
+  inset = 0
 ): {leaves: {node: LayoutNode; rect: UnifiedRect}[]; sashes: UnifiedSash[]} {
   const leaves: {node: LayoutNode; rect: UnifiedRect}[] = [];
   const sashes: UnifiedSash[] = [];
@@ -127,10 +132,10 @@ export function unifiedGeometry(
         if (tracks[position + 1]!.index === index + 1) {
           sashes.push({
             ...rect,
-            x: rect.x + (node.axis === 'x' ? offset : 0),
-            y: rect.y + (node.axis === 'y' ? offset : 0),
-            width: node.axis === 'x' ? 4 : rect.width,
-            height: node.axis === 'y' ? 4 : rect.height,
+            x: rect.x + (node.axis === 'x' ? offset + spacing / 2 - 6 : 0),
+            y: rect.y + (node.axis === 'y' ? offset + spacing / 2 - 6 : 0),
+            width: node.axis === 'x' ? 12 : rect.width,
+            height: node.axis === 'y' ? 12 : rect.height,
             nodeId: node.id,
             index,
             axis: node.axis,
@@ -143,10 +148,10 @@ export function unifiedGeometry(
   }
   const bounds = minimum(root);
   visit(root, {
-    x: 0,
-    y: 0,
-    width: Math.max(width, bounds.width),
-    height: Math.max(height, bounds.height),
+    x: inset,
+    y: inset,
+    width: Math.max(width - inset * 2, bounds.width),
+    height: Math.max(height - inset * 2, bounds.height),
   });
   return {leaves, sashes};
 }
