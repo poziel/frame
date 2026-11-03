@@ -657,7 +657,11 @@ onBeforeUnmount(() => {
       :active="drag.state.active"
       :x="drag.state.x"
       :y="drag.state.y"
-      :label="dragItem?.type === 'separator' ? undefined : dragItem?.label"
+      :label="
+        dragItem?.type === 'separator'
+          ? (dragItem.label ?? 'Separator')
+          : dragItem?.label
+      "
       :icon="
         dragItem && dragItem.type !== 'separator' ? dragItem.icon : undefined
       "

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
+import FrameDragPreview from '../overlays/FrameDragPreview.vue';
+import {PointerDrag} from '../../framework/layout/pointerDrag';
 import {
   computed,
   defineComponent,
@@ -99,6 +101,7 @@ const style = computed(() => {
 let previousFocus: HTMLElement | null = null;
 let observer: ResizeObserver | undefined;
 let stopGesture: (() => void) | undefined;
+const dragPoint = ref<{x: number; y: number}>();
 let initialized = false;
 function measure() {
   const requested = props.bounds?.getBoundingClientRect();
@@ -186,56 +189,51 @@ function begin(event: PointerEvent, edge?: ModalEdge) {
     return;
   event.preventDefault();
   stopGesture?.();
-  const element = event.currentTarget as HTMLElement;
-  element.setPointerCapture(event.pointerId);
   const origin = {...rect};
   const x = event.clientX,
     y = event.clientY;
-  function move(next: PointerEvent) {
-    if (next.pointerId !== event.pointerId) return;
-    Object.assign(
-      rect,
-      edge
-        ? resizeModal(
-            origin,
-            edge,
-            next.clientX - x,
-            next.clientY - y,
-            area,
-            props.minHeight
-          )
-        : fitModal(
-            {
-              ...origin,
-              x: origin.x + next.clientX - x,
-              y: origin.y + next.clientY - y,
-            },
-            area,
-            props.minHeight
-          )
-    );
-  }
-  function finish(next: PointerEvent) {
-    if (next.pointerId === event.pointerId) stopGesture?.();
-  }
-  function cancel() {
-    Object.assign(rect, origin);
-    stopGesture?.();
-  }
-  stopGesture = () => {
-    element.removeEventListener('pointermove', move);
-    element.removeEventListener('pointerup', finish);
-    element.removeEventListener('pointercancel', cancel);
-    element.removeEventListener('lostpointercapture', finish);
-    if (element.hasPointerCapture(event.pointerId))
-      element.releasePointerCapture(event.pointerId);
-    stopGesture = undefined;
-  };
-  element.addEventListener('pointermove', move);
-  element.addEventListener('pointerup', finish);
-  element.addEventListener('pointercancel', cancel);
-  element.addEventListener('lostpointercapture', finish);
+  let committed = false;
+  const gesture = new PointerDrag(event, {
+    scope: dialog.value,
+    move(next) {
+      if (!edge) dragPoint.value = next;
+      Object.assign(
+        rect,
+        edge
+          ? resizeModal(
+              origin,
+              edge,
+              next.x - x,
+              next.y - y,
+              area,
+              props.minHeight
+            )
+          : fitModal(
+              {
+                ...origin,
+                x: origin.x + next.x - x,
+                y: origin.y + next.y - y,
+              },
+              area,
+              props.minHeight
+            )
+      );
+    },
+    drop() {
+      committed = true;
+    },
+    end() {
+      if (!committed) Object.assign(rect, origin);
+      dragPoint.value = undefined;
+      stopGesture = undefined;
+    },
+  });
+  stopGesture = gesture.cancel;
 }
+watch(
+  () => [props.active, props.draggable, props.resizable],
+  () => stopGesture?.()
+);
 function headerKey(event: KeyboardEvent) {
   if (
     !props.active ||
@@ -391,6 +389,15 @@ onBeforeUnmount(() => {
                 @pointerdown="begin($event, edge)"
             /></template> </section></DialogContent></div
       ><OverlayScrollbars :root="dialog" /></Teleport
+    ><FrameDragPreview
+      v-if="dragPoint"
+      class="frame-modal-drag-preview"
+      :anchor="dialog"
+      :x="dragPoint.x"
+      :y="dragPoint.y"
+      ><slot name="drag-preview" :title="title">{{
+        title
+      }}</slot></FrameDragPreview
     ><FrameFocusOwner
   /></DialogRoot>
 </template>

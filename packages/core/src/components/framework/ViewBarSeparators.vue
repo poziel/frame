@@ -45,6 +45,7 @@ onBeforeUnmount(drag.cancel);
       emit('context', $event as unknown as MouseEvent, item.id)
     "
   /><BarDragOverlay
+    label="Separator"
     :active="drag.state.active"
     :x="drag.state.x"
     :y="drag.state.y"

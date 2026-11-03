@@ -25,15 +25,9 @@ import type {
   PlacementEdge,
 } from '../../framework/layout/placementLayout';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
+import {useDragFeedback} from './useDragFeedback';
 import {dragElementFromPoint} from '../../framework/layout/dragInteraction';
-import type {
-  DragPoint,
-  PointerDragHandlers,
-} from '../../framework/layout/pointerDrag';
-import type {
-  LayoutDragSource,
-  LayoutDragPreview,
-} from '../../framework/layout/dragPreview';
+import type {LayoutDragSource} from '../../framework/layout/dragPreview';
 import UnifiedDragPreview from './UnifiedDragPreview.vue';
 import {
   unifiedGeometry,
@@ -147,40 +141,11 @@ const navPreview = ref<{
 let observer: ResizeObserver | undefined;
 let gesture: PointerDrag | undefined;
 
-/** Transient source card, independent from valid destination markers. */
-const dragFeedback = shallowRef<{
-  source: Readonly<LayoutDragSource>;
-  preview: LayoutDragPreview;
-  point: DragPoint;
-  origin: DragPoint;
-  key: number;
-}>();
-let feedbackKey = 0;
-
-/** Shares activation, positioning and cleanup across every movement category. */
-function sourceFeedback(
-  source: LayoutDragSource | undefined
-): PointerDragHandlers['preview'] {
-  if (!source) return;
-  const captured = Object.freeze(source);
-  let resolved: LayoutDragPreview | false | undefined;
-  const key = ++feedbackKey;
-  return (point) => {
-    if (!point) {
-      if (dragFeedback.value?.key === key) dragFeedback.value = undefined;
-      return;
-    }
-    resolved ??= props.frame.placement.resolveDragPreview(captured);
-    if (resolved === false) return;
-    dragFeedback.value = {
-      source: captured,
-      preview: resolved,
-      point: localPoint(point.x, point.y),
-      origin: {x: root.value!.scrollLeft, y: root.value!.scrollTop},
-      key,
-    };
-  };
-}
+/** Source feedback uses the same lifecycle as workspace-tab previews. */
+const {feedback: dragFeedback, sourceFeedback} = useDragFeedback(
+  props.frame.placement,
+  (point) => localPoint(point.x, point.y)
+);
 
 /** Captures names and glyphs without cloning mounted content or controls. */
 function surfaceFeedback(node: LayoutNode): LayoutDragSource | undefined {
@@ -1353,7 +1318,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
       itemPreview.value = undefined;
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
-        !(hit instanceof HTMLElement) ||
+        !(hit instanceof Element) ||
         hit.closest('.unified-layout') !== root.value
       )
         return;
@@ -1456,7 +1421,7 @@ function startNavigationDrag(
       navPreview.value = undefined;
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
-        !(hit instanceof HTMLElement) ||
+        !(hit instanceof Element) ||
         hit.closest('.unified-layout') !== root.value
       )
         return;
@@ -1996,7 +1961,12 @@ onBeforeUnmount(() => {
       :source="dragFeedback.source"
       :preview="dragFeedback.preview"
       :point="dragFeedback.point"
-      :bounds="{...dragFeedback.origin, width, height}"
+      :bounds="{
+        x: root?.scrollLeft ?? 0,
+        y: root?.scrollTop ?? 0,
+        width,
+        height,
+      }"
     />
     <FrameContextMenu
       v-if="movementContext"

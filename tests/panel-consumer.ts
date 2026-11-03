@@ -42,6 +42,13 @@ const preview: import('@frame/core').LayoutDragPreview = {
   component: {render: () => null},
 };
 unified.placement.configure({dragPreview: () => preview});
+const tabSource: import('@frame/core').LayoutDragSource = {
+  kind: 'workspaceTab',
+  id: 'document',
+  label: 'Document',
+  paneId: 'pane-1',
+};
+unified.placement.resolveDragPreview(tabSource);
 const container = unified.panels.register({
   id: 'properties',
   label: 'Properties',

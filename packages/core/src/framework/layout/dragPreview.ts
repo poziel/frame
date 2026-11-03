@@ -23,7 +23,11 @@ export interface LayoutDragSource extends LayoutDragItem {
     | 'navigationBar'
     | 'panelBar'
     | 'panelItem'
-    | 'navigationItem';
+    | 'navigationItem'
+    | 'workspaceTab';
+
+  /** Owning workspace pane for a document-tab gesture. */
+  paneId?: string;
 
   /** Owning panel when dragging an item or its bar. */
   panelId?: string;

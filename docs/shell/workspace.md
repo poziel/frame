@@ -1,14 +1,8 @@
 # Workspace panes and Banner
 
-
-
 The workspace starts as a single pane. Splitting is optional: users can right-click a pane to split left/right/up/down, or run `Workspace: Split â€¦` in Quick actions. Each split can contain more splits. Dividers resize with pointer dragging or arrow keys; Home or double-click resets a split to 50/50. Closing a pane collapses its branch and retains the surviving panes. The last pane cannot be closed. Pane dividers never show three-dot grips.
 
-
-
 The original default `FrameShell` slot belongs to the initial pane. Its component instance survives splitting and resizing. Closing that pane deliberately removes its content. New panes use the `workspace-pane` slot, or a registered component supplied through the API:
-
-
 
 ```ts
 
@@ -22,8 +16,6 @@ frame.closeWorkspacePane(id);
 
 ```
 
-
-
 ```vue
 
 <FrameShell :frame="frame">
@@ -36,19 +28,11 @@ frame.closeWorkspacePane(id);
 
 ```
 
-
-
 Clicking or focusing a pane makes it the command target. `frame.workspace` exposes `panes`, `root`, and `activePane` refs plus `focus(id)` and `resize(splitId, ratio)`. Splitting keeps the original pane's component mounted; separate pane components have independent state. Host context menus inside a pane take precedence over the pane menu.
-
-
 
 ## Banner
 
-
-
 The Banner is a host-owned content region above the workspace. It is hidden by default and has no tab bar, view dragging, or resize grip. It can contain any Vue component, including host-owned dismiss buttons or actions.
-
-
 
 ```ts
 
@@ -66,23 +50,13 @@ remove();
 
 ```
 
-
-
 Only one banner may be registered at once. Customize Layout and Quick actions provide visibility and alignment controls. Alignment has the same physical meaning as the bottom panel: `left` extends over the left sidebar, `right` over the right sidebar, `center` spans only the workspace, and `justify` extends over both sidebars. The view bar remains full height and is excluded from the banner. Banner and bottom-panel alignment are independent, including when the primary sidebar swaps sides. Zen temporarily hides the banner and restores its previous visibility on exit. Banner component state survives hiding and alignment changes.
-
-
 
 Examples assume the named components and host callbacks are imported or defined. See [getting started](../guides/getting-started.md) for an initial shell.
 
-
-
 ## Optional workspace tabs
 
-
-
 Tabs are opt-in per pane. Frame owns selection, ordering, permissions, and presentation; applications supply document components and data. User creation, closing, and movement are disabled independently by default. Pane creation stays enabled by default for compatibility.
-
-
 
 ```ts
 
@@ -114,11 +88,7 @@ const unregister = w.registerTab(w.initialPaneId, {
 
 ```
 
-
-
 `splitWorkspace()` creates an empty pane on the right. Explicit left/right/up/down directions remain supported. Splitting never moves a tab. All split paths enforce pane creation permission and the limit; `canSplit()` supports host controls. A blocked legacy split throws before mutation. The final pane cannot close.
-
-
 
 | Workspace API | Behavior |
 
@@ -152,19 +122,11 @@ const unregister = w.registerTab(w.initialPaneId, {
 
 | `onDidChange(listener)` | Subscribe to registration, update, activation, close, pin, move, reset, and guarded pane-removal events; return unsubscribe. |
 
-
-
 `tabs` and `activeTabs` are readonly computed refs. `canCreateTab`, `canCloseTab`, and `canMoveTab` expose operation availability. Results are `{ ok: true, value }` or `{ ok: false, reason }`, with reasons `disabled`, `missing`, `limit`, `cancelled`, `stale`, `disposed`, `conflict`, or `invalid`. Invalid workspace configuration and registration throw.
-
-
 
 Moving into an empty plain pane converts it to tabs. A host component or slot counts as content even when its DOM is empty; moving cannot overwrite it. Moving between existing panes does not require pane-creation permission. Empty source panes remain open. When closing removes a pane's final tab, Frame closes that pane if another pane remains; the final pane returns to plain mode and shows its default workspace content. The keep-one policy still prevents final-tab closure. Closing an active tab selects its next surviving neighbor, then the previous neighbor.
 
-
-
 ### Host callbacks and rendering
-
-
 
 ```ts
 
@@ -188,15 +150,9 @@ w.configure({ tabs: {
 
 ```
 
-
-
 Callbacks receive `paneId`, `tabIds`, `source`, and an `AbortSignal`. Cancellation inserts no placeholder. Changed configuration, reset, disposal, or intervening tab mutations invalidate pending transactions; thrown callbacks cancel without committing. Bulk close validates all candidates before removal. Registration cleanup is explicit host disposal and bypasses user close guards; use `closeTabs` for guarded closing. Host-owned backend/document resources remain caller-owned.
 
-
-
 Tabs accept `showIcon`, `showTitle`, `showClose`, `closable`, and `movable` overrides. Global/per-pane `display` selects `icons`, `text`, or `both` (default). The tab context menu offers the same display choices. `showIcons`, `showTitles`, and `showClose` provide further presentation control. Close buttons use FrameIconButton and appear on the selected tab, on hover, or on keyboard focus. In icon-only mode the close control replaces the icon in the same fixed-width space. Hidden visual titles retain accessible names. Icons accept a Frame icon name or Vue component. Pinning replaces the close button with an unpin button, and bulk menu operations skip pinned tabs. `tabs.contextMenu(context, defaults)` customizes existing `FrameMenuItem` definitions; custom command items invoke registered Frame commands.
-
-
 
 ```vue
 
@@ -216,22 +172,19 @@ Tabs accept `showIcon`, `showTitle`, `showClose`, `closable`, and `movable` over
 
 ```
 
-
-
 The tab slot customizes the tab label; component content comes from the tab definition. Components remain mounted while inactive or transferred and unmount on close/unregister. Navigation restores surviving tab selections without resurrecting closed tabs or reversing transfers. Frame disposal releases owned presentations, pending operations, and subscriptions.
-
-
 
 ### User interactions
 
-
-
 Enabled creation supports Ctrl+T and double-clicking unused strip space. Enabled closing supports X, Ctrl+W, and middle-click. Shortcuts target the focused Frame workspace, respect host-prevented events, and do not run behind a Frame modal, Quick actions, or layout customization. Tabs support arrow-key navigation. Movement enables same-Frame drag reordering and transfer into eligible panes, with strip insertion markers and highlighted pane destinations. Overflowing tabs are grouped under More Tabs, keeping the selected tab visible. Each closable overflow row exposes a close control on hover; closing it does not select the tab or dismiss the menu while overflow remains. Tabbed panes do not show a separate Close pane button.
-
-
 
 The context menu offers Close, Close others, Close to the right/left, Close all, Pin/Unpin, directional empty-pane splits, and explicit move destinations. Menu/API operations provide alternatives to dragging.
 
+Tab dragging uses Frame's shared pointer lifecycle, source preview and
+background interaction shield. Customize its preview through
+`layout.dragPreview`; the source has `kind: 'workspaceTab'`, `id`, `label`,
+optional icon and owning `paneId`. Escape, blur, cancellation, feature disable
+and tab removal release the preview and shield without committing a move.
 
 See [creation options](../configuration/frame-options.md#workspace) for defaults and [shell contributions](README.md) for choosing workspace tabs versus sidebar/panel views.
 

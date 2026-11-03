@@ -20,7 +20,15 @@ import FrameIconButton from '../actions/FrameIconButton.vue';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
 
-const props = defineProps<{paneId: string}>();
+const props = defineProps<{
+  paneId: string;
+  /** Pointer destination supplied by the owning workspace presentation. */
+  pointerBefore?: string;
+}>();
+const emit = defineEmits<{
+  /** The workspace owns cross-pane pointer gestures and their cleanup. */
+  tabDrag: [tab: WorkspaceTab, event: PointerEvent];
+}>();
 const frame = useFrame();
 const w = frame.workspace;
 const tabMenu = new WorkspaceTabMenu(w);
@@ -346,7 +354,7 @@ defineSlots<{
               selected: active === tab.id,
               pinned: tab.pinned,
               dirty: dirty(tab),
-              'drop-before': dropBefore === tab.id,
+              'drop-before': (pointerBefore ?? dropBefore) === tab.id,
               'icon-only': display === 'icons',
               'has-close': closeVisible(tab),
             }"
@@ -358,9 +366,8 @@ defineSlots<{
                 : undefined
             "
             :data-tab-id="tab.id"
-            :draggable="
-              !!w.tabOptions(props.paneId).allowMove && tab.movable !== false
-            "
+            :draggable="false"
+            @pointerdown="emit('tabDrag', tab, $event)"
             @dragstart="start(tab, $event)"
             @dragend="
               w.endTabDrag();
@@ -442,7 +449,7 @@ defineSlots<{
             /></span>
           </div>
           <span
-            v-if="dropBefore === ''"
+            v-if="(pointerBefore ?? dropBefore) === ''"
             class="workspace-tab-drop-end"
             aria-hidden="true"
           />

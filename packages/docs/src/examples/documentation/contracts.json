@@ -2658,7 +2658,7 @@
     "packages/core/src/components/layout/ResizeHandle.vue": {
       "name": "ResizeHandle",
       "source": "packages/core/src/components/layout/ResizeHandle.vue",
-      "sourceHash": "c89d7d0bed7758b54fea882577e709a4cbf6a76b0e3443442d2b11caa9888350",
+      "sourceHash": "fd777f3623ba56a08f20ce7d745a2635b09b6f2f6ed6b2e76e1999638800dbc7",
       "props": [
         {
           "name": "label",
@@ -2672,7 +2672,7 @@
         },
         {
           "name": "axis",
-          "type": "\"x\" | \"y\"",
+          "type": "'x' | 'y'",
           "default": {
             "kind": "required"
           },
@@ -2783,7 +2783,7 @@
     "packages/core/src/components/framework/FrameModal.vue": {
       "name": "FrameModal",
       "source": "packages/core/src/components/framework/FrameModal.vue",
-      "sourceHash": "950824bcd21f924e20dc4c01876134dc78c2b68b1dc79a8bc62aa351370098cf",
+      "sourceHash": "a1f0811fec046dfc677bf6e04d581fe92efa89f8300fae9eacc1aa4e2c922b8a",
       "props": [
         {
           "name": "title",
@@ -2971,6 +2971,12 @@
           "parameters": "",
           "returns": "VNodeChild",
           "description": "Content rendered in the footer slot."
+        },
+        {
+          "name": "drag-preview",
+          "parameters": "title: unknown",
+          "returns": "VNodeChild",
+          "description": "Content rendered in the drag-preview slot."
         }
       ],
       "methods": [],
@@ -2996,6 +3002,8 @@
         "          template",
         "            div.modal-resize",
         "    OverlayScrollbars",
+        "  FrameDragPreview.frame-modal-drag-preview",
+        "    slot",
         "  FrameFocusOwner"
       ],
       "forwardsAttrs": true
@@ -3610,7 +3618,7 @@
     "packages/core/src/components/framework/WorkspacePanes.vue": {
       "name": "WorkspacePanes",
       "source": "packages/core/src/components/framework/WorkspacePanes.vue",
-      "sourceHash": "51e47ad6cdf543520f5e4099e0f72d7ec1e54be7a97584cfbf5ee4e6d663d9ae",
+      "sourceHash": "f161f47a646cf97dcbc7f4ce432c2b224a6a371e9df3dd5a6f50d68c0bbc61c3",
       "props": [],
       "emits": [],
       "slots": [
@@ -3670,6 +3678,8 @@
         "      div.workspace-tab-content",
         "        component",
         "        PanePlaceholder",
+        "  FrameDragPreview.unified-drag-preview",
+        "    DragPreviewContent",
         "  FrameContextMenu"
       ],
       "forwardsAttrs": true
@@ -3840,7 +3850,7 @@
     "packages/core/src/components/framework/NavigationBar.vue": {
       "name": "NavigationBar",
       "source": "packages/core/src/components/framework/NavigationBar.vue",
-      "sourceHash": "b45e650346700be63a6e4a310a38b000edfff3ce724c7acdca89318d64c0a833",
+      "sourceHash": "754da08ebbae8113385a8cae31cc73435d35187156c64ab202767eb9abc48526",
       "props": [],
       "emits": [],
       "slots": [],

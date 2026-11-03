@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
+import DragPreviewContent from './DragPreviewContent.vue';
 import type {
   LayoutDragSource,
   LayoutDragPreview,
@@ -18,12 +19,6 @@ const props = defineProps<{
 const root = ref<HTMLElement>();
 const size = ref({width: 0, height: 0});
 let observer: ResizeObserver | undefined;
-const items = computed(() =>
-  props.source.items?.length === 1 &&
-  props.source.items[0]?.label === props.preview.label
-    ? []
-    : (props.source.items ?? [])
-);
 const position = computed(() => {
   const coordinate = (point: number, extent: number, limit: number) =>
     Math.max(
@@ -59,37 +54,7 @@ onBeforeUnmount(() => observer?.disconnect());
     aria-hidden="true"
     inert
   >
-    <component
-      v-if="preview.component"
-      :is="preview.component"
-      v-bind="preview.props"
-      :source="source"
-    />
-    <template v-else>
-      <div class="unified-drag-label">
-        <component
-          :is="preview.icon"
-          v-if="preview.icon"
-          class="unified-item-icon"
-        />
-        <span>{{ preview.label }}</span>
-      </div>
-      <div v-if="items.length" class="unified-drag-items">
-        <span
-          v-for="item in items.slice(0, 3)"
-          :key="item.id"
-          class="unified-drag-label"
-        >
-          <component
-            :is="item.icon"
-            v-if="item.icon"
-            class="unified-item-icon"
-          />
-          <span>{{ item.label }}</span>
-        </span>
-        <span v-if="items.length > 3">+{{ items.length - 3 }}</span>
-      </div>
-    </template>
+    <DragPreviewContent :source="source" :preview="preview" />
   </div>
 </template>
 
@@ -111,22 +76,5 @@ onBeforeUnmount(() => observer?.disconnect());
 .unified-drag-preview,
 .unified-drag-preview :deep(*) {
   pointer-events: none !important;
-}
-.unified-drag-label,
-.unified-drag-items {
-  display: flex;
-  align-items: center;
-  gap: var(--frame-gap);
-  min-width: 0;
-}
-.unified-drag-label span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.unified-drag-items {
-  margin-top: var(--frame-spacing-small);
-  flex-wrap: wrap;
-  color: var(--frame-muted);
 }
 </style>

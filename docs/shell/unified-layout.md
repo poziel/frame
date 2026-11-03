@@ -130,6 +130,25 @@ their wrapper is inert, ignores pointer events, and stays within shell bounds.
 The callback resolves once per activated gesture. This policy and its transient
 preview are excluded from snapshots; disabling the card still blocks selection.
 
+The same lifecycle covers every content-movement path:
+
+| Movement                                           | Preview                                          | Interaction isolation                                     |
+| -------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| Panels, docks, nav bars and floating surfaces      | Label/icons through `layout.dragPreview`         | Shared pointer guard                                      |
+| Panel bar and nav bar items                        | Item identity through the same callback          | Shared pointer guard                                      |
+| Workspace document tabs                            | `kind: 'workspaceTab'`, with owning `paneId`     | Shared pointer guard; existing workspace move permissions |
+| Bar separators                                     | Separator label                                  | Shared pointer guard                                      |
+| `FrameReorderList` items                           | Existing `drag-preview` slot and selection count | Shared pointer guard; no Frame instance required          |
+| Movable dialogs                                    | Dialog title or its `drag-preview` slot          | Shared pointer guard                                      |
+| Layout and workspace dividers, dialog resize edges | Live geometry feedback                           | Shared pointer guard; Escape restores geometry            |
+
+Workspace tabs use pointer dragging rather than depending on native browser
+drag images. Same-Frame transfer, pinned ordering, destination validation and
+retained tab content still go through the workspace controller. Background
+hover remains blocked when crossing another Frame shell, and SVG icons are
+valid item hit targets. Preview content is always inert and ignores pointer
+events, including custom descendants.
+
 ## Snapshots and reset
 
 ```ts
