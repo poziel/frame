@@ -25,7 +25,7 @@ const panelRegistration = frame.panels.register({
   id: 'project', label: 'Project', placement: {edge: 'left'},
 });
 const project = panelRegistration.controller;
-const unregister = project.registerView({
+const unregister = project.registerItem({
   id: 'project.search',
   label: 'Search',
   component: SearchView,

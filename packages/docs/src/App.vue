@@ -41,7 +41,7 @@ const frame = createFrame({
       resize: true,
       hide: true,
       move: true,
-      moveViews: true,
+      moveItems: true,
       reorder: true,
     },
   },
@@ -129,7 +129,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: guidesViewId,
     label: 'Guides',
     icon: () => h(FrameIcon, {name: 'book', size: 20}),
@@ -137,7 +138,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: 'demo.layouts',
     label: 'Layouts',
     icon: () => h(FrameIcon, {name: 'layout', size: 20}),
@@ -145,7 +147,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: 'demo.components',
     label: 'Components',
     icon: () => h(FrameIcon, {name: 'symbol-class', size: 20}),
@@ -153,7 +156,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: apiViewId,
     label: 'API',
     icon: () => h(FrameIcon, {name: 'references', size: 20}),
@@ -161,7 +165,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: 'demo.accent-palette',
     label: 'Theming',
     icon: () => h(FrameIcon, {name: 'symbol-color', size: 20}),
@@ -169,7 +174,8 @@ cleanups.push(
   })
 );
 cleanups.push(
-  navigationPanel.registerView({
+  navigationPanel.registerItem({
+    padding: false,
     id: 'demo.features',
     label: 'Modules',
     icon: () => h(FrameIcon, {name: 'package', size: 20}),

@@ -124,7 +124,7 @@ if (props.variant === 'separators') choice.value = 'first-0';
 const items: FrameMenuItem[] = [
   {id: 'new', label: 'New item'},
   {
-    id: 'views',
+    id: 'items',
     label: 'Open view',
     children: [
       {id: 'outline', label: 'Outline'},
@@ -180,7 +180,7 @@ function openViews() {
     });
     disposers.push(registration);
     disposers.push(
-      registration.controller.registerView({
+      registration.controller.registerItem({
         id: viewId,
         label: 'Example collection',
         children: ['Outline', 'Details', 'History'].map((title, index) => ({
@@ -225,7 +225,7 @@ function addAction() {
     actionAdded = true;
   }
   report(
-    'A lightning action is now in the navigation bar. Click it without switching views; it is removed when you leave this example.'
+    'A lightning action is now in the navigation bar. Click it without switching items; it is removed when you leave this example.'
   );
 }
 onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
@@ -567,7 +567,7 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         ></div
       ><p>resetWorkspace returns to a single empty workspace.</p></template
     >
-    <template v-else-if="id === 'views'"
+    <template v-else-if="id === 'items'"
       ><FrameButton variant="secondary" @click="openViews"
         >Open a live collection in the secondary sidebar</FrameButton
       ></template

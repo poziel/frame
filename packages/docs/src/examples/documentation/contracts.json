@@ -3442,7 +3442,7 @@
     "packages/core/src/components/framework/FrameShell.vue": {
       "name": "FrameShell",
       "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "57baee7a3fc5a87acac3ce0d813cb1500c228f3bd30e28fdd282ab97cdbdb9ba",
+      "sourceHash": "78b075ab71f1843bed97a2890a3e2296a61506a4f1dfcc5bfc5ec1062f236e1b",
       "props": [
         {
           "name": "frame",

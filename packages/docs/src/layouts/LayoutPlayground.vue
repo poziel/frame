@@ -34,7 +34,7 @@ const frame = createFrame({
   theme: frameMonokaiDark,
   settings: false,
   notifications: false,
-  layout: {user: {move: true, resize: true, reorder: true, moveViews: true}},
+  layout: {user: {move: true, resize: true, reorder: true, moveItems: true}},
   workspace: {
     allowPaneCreation: isWorkspace,
     tabs: {
@@ -93,7 +93,7 @@ function addItem() {
   };
   let remove: (() => void) | undefined;
   if (panel) {
-    remove = panel.registerView({
+    remove = panel.registerItem({
       id,
       label: text,
       component: DockSample,

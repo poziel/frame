@@ -62,7 +62,7 @@ const demoActions = local.surfaces.navigationBars.register({
   placement: {edge: 'top'},
   visible: false,
 }).controller;
-demoPanel.registerView({
+demoPanel.registerItem({
   id: 'docs-demo-view',
   label: 'Example collection',
   children: [
@@ -377,9 +377,9 @@ async function runService() {
         local.workspace.activePane.value,
         options as unknown as Core.WorkspacePaneContent
       );
-    else if (name === 'frame.registerView') {
-      serviceCleanup = demoPanel.registerView(
-        options as unknown as Core.PanelViewDefinition
+    else if (name === 'frame.registerItem') {
+      serviceCleanup = demoPanel.registerItem(
+        options as unknown as Core.PanelItemDefinition
       );
       demoPanel.open(String(options.id));
     } else if (name === 'frame.registerNavigationItem') {

@@ -22,8 +22,8 @@ const parameters = frame.panels.register({
 const layers = frame.panels.register({
   id: 'layers', label: 'Layers',
 }).controller;
-parameters.registerView({id: 'parameters.content', label: 'Parameters', component: ParametersView});
-layers.registerView({id: 'layers.content', label: 'Layers', component: LayersView});
+parameters.registerItem({id: 'parameters.content', label: 'Parameters', component: ParametersView});
+layers.registerItem({id: 'layers.content', label: 'Layers', component: LayersView});
 parameters.open();
 layers.open();
 frame.placement.place({kind: 'panel', id: 'layers'}, {
@@ -44,13 +44,13 @@ frame.captureLayoutDefaults();
 
 Parameters and Layers occupy a vertical split on the right. Tools is independent content without a panel selector. The [live playground](#/layouts/unified-layout) also supports custom movement and snapshot round trips.
 
-For precise initial sizes, pass `layout.root` with a `LayoutNode`: workspace, surface, panelViewBar or split. A split has `axis: 'x' | 'y'` and tracks `{node, size: {px} | {weight}, min, max?}`. Exactly one workspace is required. Node IDs and surface placements must be unique. Repeated default placements on the same edge stack vertically on left/right and horizontally on top/bottom, preserving registration order. The owning track stores an optional `edgeGroup` marker so this behavior survives snapshot restore and intervening placements on other edges. Explicit relative movement leaves that default edge group. Unknown registrations are valid dormant references; they consume no visible space until registered. Alternatively use `layout.placements`, an ordered array of `{surface, edge}`. `root` and `placements` are mutually exclusive.
+For precise initial sizes, pass `layout.root` with a `LayoutNode`: workspace, surface, panelBar or split. A split has `axis: 'x' | 'y'` and tracks `{node, size: {px} | {weight}, min, max?}`. Exactly one workspace is required. Node IDs and surface placements must be unique. Repeated default placements on the same edge stack vertically on left/right and horizontally on top/bottom, preserving registration order. The owning track stores an optional `edgeGroup` marker so this behavior survives snapshot restore and intervening placements on other edges. Explicit relative movement leaves that default edge group. Unknown registrations are valid dormant references; they consume no visible space until registered. Alternatively use `layout.placements`, an ordered array of `{surface, edge}`. `root` and `placements` are mutually exclusive.
 
 ## Host operations and user requests
 
 Host `place(surface, placement)` and `move(surface, placement)` validate structure and availability while bypassing gesture locks. Placement accepts an edge shorthand, a relative reserved destination, a typed attachment, floating bounds or `{mode:'parked'}`. `resize(nodeId, index, pixels)` changes a track's preferred pixels within its min/max. `resizeReset` restores its host default. `nodeFor(ref)` resolves a current reserved leaf.
 
-User operations default to denied. Enable selected grants through `layout.user` or `frame.placement.configure({user})`: `move`, `resize`, `float`, `hide`, `close`, `moveViews` and `reorder`. Surface permissions can restrict a global grant. Availability and target acceptance apply to host operations too; restoring a snapshot never grants permission or enables a feature.
+User operations default to denied. Enable selected grants through `layout.user` or `frame.placement.configure({user})`: `move`, `resize`, `float`, `hide`, `close`, `moveItems` and `reorder`. Surface permissions can restrict a global grant. Availability and target acceptance apply to host operations too; restoring a snapshot never grants permission or enables a feature.
 
 `request(operation)` is the user path. `apply(operation)` is the host path. `validate` and `preview` build the same candidate without mutation; pass `{source:'user'}` for a user preview. `can(action, nodeId?)` controls affordances. An operation can include `revision` to reject a stale preview. Denied operations return `{ok:false, code, reason}` and do not partially publish geometry.
 
@@ -78,7 +78,7 @@ Enable either movement method, both, or neither independently of action grants:
 ```ts
 const frame = createFrame({
   layout: {
-    user: {move: true, resize: true, moveViews: true, reorder: true},
+    user: {move: true, resize: true, moveItems: true, reorder: true},
     interactions: {drag: true, contextMenu: true},
   },
 });
@@ -102,8 +102,8 @@ if (!result.ok) console.error(result.reason);
 frame.resetLayout();
 ```
 
-The Frame snapshot includes geometry and panel presentation, view membership, selection, expansion and selectors. Capture defaults after completing host registrations with `captureLayoutDefaults()`. `resetLayout()` restores those defaults. The host owns serialization, files, storage, synchronization and credentials; Frame performs no persistence I/O.
+The Frame snapshot includes geometry and panel presentation, item membership, selection, expansion and panel bars. Capture defaults after completing host registrations with `captureLayoutDefaults()`. `resetLayout()` restores those defaults. The host owns serialization, files, storage, synchronization and credentials; Frame performs no persistence I/O.
 
 For geometry alone, use `placement.exportSnapshot()`, `restore(data)`, `setDefault(data)` and `reset()`. The versioned geometry snapshot carries `root`, `attachments`, `floating` and `parked`. Unsupported versions, invalid bounds, duplicate placements and recursive attachment targets are rejected transactionally. Unknown surface references remain dormant. If floating is unavailable, a saved floating placement returns to a valid saved destination or parks.
 
-See [panels](views.md), [selectors](view-bars.md), [docks](docks.md) and [navigation bars](navigation-bar.md) for their registration contracts.
+See [panels](views.md), [panel bars](view-bars.md), [docks](docks.md) and [navigation bars](navigation-bar.md) for their registration contracts.

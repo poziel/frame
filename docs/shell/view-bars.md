@@ -1,23 +1,27 @@
-# Panel view bars
+# Panel bars
 
-A panel owns a collection and selection. Its view bars display that selection; they do not own separate views. Registering a panel creates one `main` bar by default. Pass `bars: []` for a selector-free panel.
+A panel owns its items and selection. **Panel bars** display that shared selection; each visible button is a panel bar item. Registering a panel creates one `main` bar by default. Pass `bars: []` for a bar-free panel.
 
 ```ts
-const registration = frame.panels.register({
+const inspector = frame.panels.register({
   id: 'inspector', label: 'Inspector', placement: {edge: 'right'},
-  bars: [{id: 'main', edge: 'top', display: 'both', size: 'compact'}],
-});
-const inspector = registration.controller;
-const main = inspector.bars.get('main');
-main?.setEdge('left');
-main?.setDisplay('icons');
-main?.setVisible(false);
+  bars: [{
+    id: 'main', edge: 'top', display: 'both', size: 'compact',
+    allowSizeChange: false, allowDisplayChange: true,
+  }],
+}).controller;
+const main = inspector.bars.get('main')!;
+main.setEdge('left');
+main.setDisplay('icons'); // Trusted host operation.
+main.requestSize('default'); // False: user size changes are locked.
 ```
 
-Bars have identities local to their panel. `bars.register(definition)` returns a disposer with its controller. `bars.items.value` lists the registered selectors. Additional bars mirror the same panel collection and selection; independent visibility, edge, density, badges and hidden-item preferences affect presentation.
+`PanelBar` is the public controller. IDs are local to their panel. `bars.register(definition)` returns a disposer with its controller; `bars.items.value` lists registered bars. Mirrored bars share selection and order but keep independent edge, density, display, visibility, badges, separators and hidden-item preferences.
 
-Use `setAvailable`, `setVisible`, `setDisplay`, `setSize` and `setEdge` on a selector. `setItemVisible` hides an item in that selector without removing the underlying view. Badge overrides and separators also belong to that selector. Disabling a panel makes its selectors unavailable; it does not overwrite each selector's own restriction.
+`allowSizeChange` and `allowDisplayChange` independently control user customization and default to true. Context menus use `requestSize` and `requestDisplay`, which recheck the grant. Trusted `setSize` and `setDisplay` remain available. Layout snapshots restore presentation values but cannot restore host permissions. Disposal makes all requests ineffective.
 
-The physical `edge` is local to the panel frame and remains meaningful after a move. A panel move gathers independently reserved selector rails back into its local frame. The panel's selected view and retained content survive relocation.
+Use `setAvailable`, `setVisible`, `setEdge` and `setItemVisible` for presentation. Hiding an item in one bar does not remove its content. `setBadge`, `setBadgeVisible` and separator registration affect only that bar. Disabling a panel makes bars unavailable without overwriting their own restrictions.
 
-Use a [dock](docks.md) for arbitrary content and a [navigation bar](navigation-bar.md) for application actions.
+Closing content keeps visible bars available to reopen it. Explicit bar visibility remains independent. An edge is local to the panel frame; a panel move gathers independently reserved bars back into the frame. Selection and contributed content survive relocation.
+
+Use a [dock](docks.md) for arbitrary shell content or a [navigation bar](navigation-bar.md) for application actions.

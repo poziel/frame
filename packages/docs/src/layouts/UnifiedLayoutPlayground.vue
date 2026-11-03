@@ -92,7 +92,7 @@ const frame = createFrame({
       resize: true,
       hide: true,
       close: true,
-      moveViews: true,
+      moveItems: true,
       reorder: true,
     },
   },
@@ -100,22 +100,60 @@ const frame = createFrame({
 const parameters = frame.panels.register({
   id: 'parameters',
   label: 'Parameters',
+  bars: [
+    {id: 'main', edge: 'top', allowSizeChange: false, allowDisplayChange: true},
+  ],
 }).controller;
 const layers = frame.panels.register({
   id: 'layers',
   label: 'Layers',
 }).controller;
-parameters.registerView({
+/** Fixed item regions are deliberately distinct from the shell Tools dock. */
+function fixedCaption(label: string) {
+  return defineComponent({
+    setup: () => () => h('small', {class: 'unified-example-fixed'}, label),
+  });
+}
+parameters.registerItem({
   id: 'parameters.content',
   label: 'Parameters',
+  padding: false,
+  maximizable: true,
+  titleColor: 'var(--frame-text)',
+  actions: [
+    {
+      id: 'parameters.inspect',
+      label: 'Inspect parameters',
+      run: () => {
+        feedback.value = 'Item header action invoked';
+      },
+    },
+  ],
+  fixed: {
+    top: {component: fixedCaption('Fixed top'), padding: true},
+    bottom: {component: fixedCaption('Fixed bottom'), padding: true},
+    left: {component: fixedCaption('L'), padding: true},
+    right: {component: fixedCaption('R'), padding: true},
+  },
   component: DockSample,
   props: {label: 'Parameters'},
 });
-layers.registerView({
+layers.registerItem({
   id: 'layers.content',
   label: 'Layers',
+  padding: false,
+  maximizable: true,
   component: DockSample,
   props: {label: 'Layers'},
+});
+layers.registerItem({
+  id: 'layers.headerless',
+  label: 'Headerless',
+  showHeader: false,
+  padding: true,
+  maximizable: true,
+  component: fixedCaption('No header; fixed top content is still visible.'),
+  fixed: {top: {component: fixedCaption('Fixed top without a header')}},
 });
 parameters.open();
 layers.open();
@@ -194,7 +232,7 @@ function toggleCustomize() {
       resize: customize.value,
       hide: customize.value,
       close: customize.value,
-      moveViews: customize.value,
+      moveItems: customize.value,
       reorder: customize.value,
     },
   });
@@ -259,7 +297,8 @@ onBeforeUnmount(() => frame.dispose());
     <div class="unified-example-legend" aria-label="Element types">
       <span>Nav bar: document actions across the top</span>
       <span>Dock: the Tools palette on the left</span>
-      <span>Panels: Parameters and Layers with view bars</span>
+      <span>Panels: Parameters and Layers with panel bars</span>
+      <span>Parameters demonstrates fixed content and a locked bar size.</span>
     </div>
     <div class="docs-frame-preview"
       ><FrameShell :frame="frame" title-text="Image editor" :show-search="false"

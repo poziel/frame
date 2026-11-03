@@ -10,7 +10,7 @@ const frame = createFrame({
   settings: true,
   notifications: true,
   layout: {
-    user: {move: true, resize: true, reorder: true, moveViews: true},
+    user: {move: true, resize: true, reorder: true, moveItems: true},
     floating: false,
     interactions: {drag: true, contextMenu: true},
   },
@@ -25,7 +25,7 @@ const inspector = frame.panels.register({
 
 `layout.root` accepts a validated reserved split tree. `layout.placements` accepts an ordered array of `{surface, edge}` records; choose one input, as they are mutually exclusive. Every surface reference has a kind (`panel`, `dock` or `navigationBar`) and a host-defined ID. Registrations can follow tree construction; unresolved leaves remain dormant.
 
-`layout.user` accepts partial boolean grants for `move`, `resize`, `float`, `hide`, `close`, `moveViews` and `reorder`. Every omitted grant is false. Surface `permissions` narrow global grants. Host construction and API operations bypass user interaction locks while respecting availability and structural acceptance.
+`layout.user` accepts partial boolean grants for `move`, `resize`, `float`, `hide`, `close`, `moveItems` and `reorder`. Every omitted grant is false. Surface `permissions` narrow global grants. Host construction and API operations bypass user interaction locks while respecting availability and structural acceptance.
 
 `layout.floating` explicitly enables floating geometry. A bounded dock overlay remains a different placement. Neither configuration nor registration creates native windows or starts backend work.
 

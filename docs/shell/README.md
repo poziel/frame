@@ -4,8 +4,8 @@ Create one stable `Frame` instance and pass it to `FrameShell`. Frame owns regis
 
 | Contribution                                       | Entry point                                           | Guide                                |
 | -------------------------------------------------- | ----------------------------------------------------- | ------------------------------------ |
-| Named panel with selectable views                  | `frame.panels.register`, then `panel.registerView`    | [Panels](views.md)                   |
-| Selectors sharing a panel's collection             | `panel.bars.register`                                 | [View bars](view-bars.md)            |
+| Named panel with selectable items                  | `frame.panels.register`, then `panel.registerItem`    | [Panels](views.md)                   |
+| Panel bars sharing a panel's collection            | `panel.bars.register`                                 | [Panel bars](view-bars.md)           |
 | Arbitrary retained content                         | `frame.surfaces.docks.register`                       | [Docks](docks.md)                    |
 | Independent action/link bars                       | `frame.surfaces.navigationBars.register`              | [Navigation bars](navigation-bar.md) |
 | Reserved splits, attachments and floating geometry | `frame.placement`                                     | [Unified layouts](unified-layout.md) |
@@ -14,7 +14,7 @@ Create one stable `Frame` instance and pass it to `FrameShell`. Frame owns regis
 | Documents and application screens                  | `frame.workspace`, `setWorkspacePane` and shell slots | [Workspace](workspace.md)            |
 | Settings, notifications, banners and dialogs       | Corresponding Frame services                          | [Services](services.md)              |
 
-Panel registration does not create a view or open its content. Opening reveals a presentation, closing retains it, and unregistering ends the registration. Availability and user permissions are independent. Every registration needs cleanup; `frame.dispose()` releases Frame-owned resources, while caller services require caller cleanup.
+Panel registration does not create an item or open its content. Opening reveals a presentation, closing retains it, and unregistering ends the registration. Availability and user permissions are independent. Every registration needs cleanup; `frame.dispose()` releases Frame-owned resources, while caller services require caller cleanup.
 
 Use `frame.placement` for live shell geometry and the registered controllers for visibility. Historical sidebar/bottom-panel registration and fixed layout properties are obsolete for `FrameShell`. Register named panels and surfaces for rendered shell contributions. There is no legacy rendering adapter.
 

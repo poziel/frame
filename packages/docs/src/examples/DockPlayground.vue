@@ -31,7 +31,7 @@ const inspectorRegistration = frame.panels.register({
   label: 'Inspector',
   placement: {edge: 'right'},
 });
-inspectorRegistration.controller.registerView({
+inspectorRegistration.controller.registerItem({
   id: 'dock.details',
   label: 'Details',
   component: DockSample,
