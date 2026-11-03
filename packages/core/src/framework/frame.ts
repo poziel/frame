@@ -98,6 +98,8 @@ export interface FrameOptions {
     user?: PlacementPolicies['user'];
     /** Enable dragging and movement context menus independently. */
     interactions?: PlacementPolicies['interactions'];
+    /** Source preview shared by all unified-shell movement gestures. */
+    dragPreview?: PlacementPolicies['dragPreview'];
     floating?: boolean;
   };
 
@@ -1057,6 +1059,7 @@ export class Frame {
           {
             user: options.layout?.user,
             interactions: options.layout?.interactions,
+            dragPreview: options.layout?.dragPreview,
             floating: options.layout?.floating,
           }
         )

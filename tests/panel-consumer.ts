@@ -32,7 +32,16 @@ frame.dispose();
 // @ts-expect-error Physical docking is limited to four positions.
 frame.panel.setPosition('floating');
 
-const unified = createFrame();
+const unified = createFrame({
+  layout: {
+    dragPreview: (source) =>
+      source.kind === 'dock' ? {label: `Move ${source.label}`} : undefined,
+  },
+});
+const preview: import('@frame/core').LayoutDragPreview = {
+  component: {render: () => null},
+};
+unified.placement.configure({dragPreview: () => preview});
 const container = unified.panels.register({
   id: 'properties',
   label: 'Properties',

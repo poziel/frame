@@ -1,4 +1,5 @@
 import {DragClickSuppression} from './dragClickSuppression';
+import {suppressDragSelection} from './dragSelection';
 
 /** Viewport position delivered to the owner of a pointer gesture. */
 export interface DragPoint {
@@ -15,6 +16,9 @@ export interface PointerDragHandlers {
 
   /** Workbench sharing at most one active pointer session. */
   scope?: HTMLElement;
+
+  /** Optional source feedback; undefined clears it when this session ends. */
+  preview?(point: DragPoint | undefined): void;
 
   /** Updates the preview after activation or viewport movement. */
   move(point: DragPoint): void;
@@ -53,6 +57,9 @@ export class PointerDrag {
 
   /** Latest coordinates reused when the viewport changes. */
   private point: DragPoint;
+
+  /** Releases the document-wide selection lock acquired at activation. */
+  private releaseSelection: (() => void) | undefined;
 
   /** Attaches a cancellable gesture for the primary button only. */
   constructor(event: PointerEvent, handlers: PointerDragHandlers) {
@@ -103,14 +110,29 @@ export class PointerDrag {
     if (!this.active) {
       this.active = true;
       this.handlers.scope?.classList?.add('frame-item-dragging');
+      const document = this.handlers.scope?.ownerDocument ?? this.bus?.document;
+      if (document) this.releaseSelection = suppressDragSelection(document);
     }
     next.preventDefault();
-    this.handlers.move(this.point);
+    this.publish();
   }
 
   /** Refreshes hit testing after scrolling or resizing. */
   private refresh(): void {
-    if (this.active) this.handlers.move(this.point);
+    if (this.active) {
+      this.publish();
+    }
+  }
+
+  /** A failing host preview must not strand listeners or selection locks. */
+  private publish(): void {
+    try {
+      this.handlers.preview?.(this.point);
+      this.handlers.move(this.point);
+    } catch (error) {
+      this.cancel();
+      throw error;
+    }
   }
 
   /** Commits the final target and always releases session resources. */
@@ -119,7 +141,7 @@ export class PointerDrag {
     try {
       if (this.active) {
         this.point = {x: next.clientX, y: next.clientY};
-        this.handlers.move(this.point);
+        this.publish();
         this.handlers.drop(this.point);
       }
     } finally {
@@ -158,6 +180,8 @@ export class PointerDrag {
     this.bus!.removeEventListener('blur', this.cancel);
     this.bus!.removeEventListener('scroll', this.refresh, true);
     this.bus!.removeEventListener('resize', this.refresh);
+    this.releaseSelection?.();
+    this.handlers.preview?.(undefined);
     this.handlers.end();
   }
 }

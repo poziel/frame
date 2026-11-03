@@ -93,6 +93,39 @@ affordances. Turning off a method cancels its in-progress gestures, and menu
 execution rechecks current grants and the captured revision. These host policies
 are not part of a layout snapshot.
 
+## Drag source feedback
+
+Shell movement uses a compact source card beside the pointer. Panels include
+their visible item labels and icons; individual panel/navigation items use
+their own identity. Destination highlights remain independent, so the source
+card stays visible over invalid targets. Text selection and native browser
+drags are blocked for the active pointer gesture and restored on completion,
+Escape, blur, cancellation and unmount. Ordinary clicks and text selection
+outside active dragging retain their normal behavior.
+
+Configure `layout.dragPreview` initially or through `frame.placement.configure`:
+
+```ts
+frame.placement.configure({
+  dragPreview: (source) => {
+    if (source.kind === 'dock') {
+      return {component: ToolDragPreview, props: {compact: true}};
+    }
+    return {label: source.label, icon: source.icon};
+  },
+});
+```
+
+The readonly `LayoutDragSource` identifies the source kind, ID, label, optional
+icon, owning panel/bar IDs and visible panel items. Return undefined for the
+default card, false to hide it, or a `LayoutDragPreview` with label/icon or a
+Vue component and props. Custom components additionally receive `source` and
+inherit the owning Frame's theme and injection context. They mount at drag
+activation and unmount when the gesture ends. Keep previews presentational:
+their wrapper is inert, ignores pointer events, and stays within shell bounds.
+The callback resolves once per activated gesture. This policy and its transient
+preview are excluded from snapshots; disabling the card still blocks selection.
+
 ## Snapshots and reset
 
 ```ts

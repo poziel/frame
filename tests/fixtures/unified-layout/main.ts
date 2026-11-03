@@ -1,8 +1,16 @@
-import {createApp, defineComponent, h, onMounted, reactive, ref} from 'vue';
-import {Frame, FrameShell} from '../../../packages/core/src/index';
+import {
+  createApp,
+  defineComponent,
+  h,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+} from 'vue';
+import {Frame, FrameShell, useFrame} from '../../../packages/core/src/index';
 
 const mounts = reactive<Record<string, number>>({});
-const actions = reactive({count: 0});
+const actions = reactive({count: 0, previewUnmounts: 0});
 
 /** Stateful controls make unintended remounts visible to browser assertions. */
 function content(id: string) {
@@ -228,7 +236,22 @@ isolated.registerItem({
   label: 'Isolated',
   component: content('isolated'),
 });
-Object.assign(window, {unifiedFixture: {frame, second, mounts, actions}});
+const previewComponent = defineComponent({
+  props: ['source', 'caption'],
+  setup(props) {
+    const owner = useFrame();
+    onUnmounted(() => actions.previewUnmounts++);
+    return () =>
+      h(
+        'div',
+        {class: 'custom-drag-feedback'},
+        `${props.caption} ${props.source.kind} ${props.source.label} ${owner === frame ? 'owned' : 'wrong owner'}`
+      );
+  },
+});
+Object.assign(window, {
+  unifiedFixture: {frame, second, mounts, actions, previewComponent},
+});
 const WorkspaceContent = content('workspace');
 createApp({
   render: () =>

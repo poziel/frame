@@ -6,6 +6,7 @@ import {
   FrameButton,
   FrameTextArea,
   type LayoutNode,
+  type LayoutDragSource,
 } from '@frame/core';
 import {frameMonokaiDark} from '@frame/themes';
 import DockSample from '../examples/DockSample.vue';
@@ -211,6 +212,29 @@ frame.captureLayoutDefaults();
 const customize = ref(true);
 const dragEnabled = ref(true);
 const menusEnabled = ref(true);
+const previewMode = ref<'Default' | 'Custom' | 'Off'>('Default');
+const customPreview = defineComponent({
+  props: ['source'],
+  setup(props) {
+    return () => h('strong', `Moving ${props.source.label}`);
+  },
+});
+/** Demonstrates the shared host extension without changing drop behavior. */
+function togglePreview(): void {
+  previewMode.value =
+    previewMode.value === 'Default'
+      ? 'Custom'
+      : previewMode.value === 'Custom'
+        ? 'Off'
+        : 'Default';
+  frame.placement.configure({
+    dragPreview:
+      previewMode.value === 'Default'
+        ? undefined
+        : (_source: Readonly<LayoutDragSource>) =>
+            previewMode.value === 'Off' ? false : {component: customPreview},
+  });
+}
 /** Demonstrates all four combinations without changing action permissions. */
 function toggleInput(method: 'drag' | 'contextMenu'): void {
   if (method === 'drag') dragEnabled.value = !dragEnabled.value;
@@ -284,6 +308,8 @@ onBeforeUnmount(() => frame.dispose());
         :disabled="!customize"
         @click="toggleInput('contextMenu')"
         >Movement menus: {{ menusEnabled ? 'On' : 'Off' }}</FrameButton
+      ><FrameButton @click="togglePreview"
+        >Drag preview: {{ previewMode }}</FrameButton
       ><FrameButton @click="moveLayers">Move Layers below workspace</FrameButton
       ><FrameButton @click="layers.toggle()">Toggle Layers</FrameButton
       ><FrameButton @click="frame.resetLayout()"

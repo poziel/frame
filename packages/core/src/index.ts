@@ -439,6 +439,11 @@ export {DockRegistry} from './framework/layout/docks';
 
 export {Workspace} from './framework/workspace/workspace';
 export {PlacementLayout} from './framework/layout/placementLayout';
+export type {
+  LayoutDragItem,
+  LayoutDragSource,
+  LayoutDragPreview,
+} from './framework/layout/dragPreview';
 export type {FrameLayoutSnapshot} from './framework/configuration/frameLayoutSnapshot';
 export type {
   SurfacePlacement,

@@ -8,7 +8,8 @@ test('shared pointer sessions threshold, filter pointers, cancel and restore cur
   Object.defineProperty(globalThis, 'window', {configurable: true, value: bus});
   let moves = 0,
     drops = 0,
-    ends = 0;
+    ends = 0,
+    previews = 0;
   const pointer = (type: string, x: number, pointerId = 1) => {
     const e = new Event(type, {cancelable: true});
     Object.assign(e, {clientX: x, clientY: 0, pointerId});
@@ -24,16 +25,26 @@ test('shared pointer sessions threshold, filter pointers, cancel and restore cur
     const begin = () =>
       new PointerDrag(
         {button: 0, pointerId: 1, clientX: 0, clientY: 0} as PointerEvent,
-        {scope, move: () => moves++, drop: () => drops++, end: () => ends++}
+        {
+          scope,
+          preview: (point) => {
+            if (point) previews++;
+          },
+          move: () => moves++,
+          drop: () => drops++,
+          end: () => ends++,
+        }
       ).cancel;
     const cancel = begin();
     pointer('pointermove', 3);
     expect(moves).toBe(0);
+    expect(previews).toBe(0);
     expect(classes.size).toBe(0);
     pointer('pointermove', 10, 2);
     expect(moves).toBe(0);
     pointer('pointermove', 10);
     expect(moves).toBe(1);
+    expect(previews).toBe(1);
     expect(classes.has('frame-item-dragging')).toBe(true);
     cancel();
     expect(classes.size).toBe(0);

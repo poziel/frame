@@ -2,6 +2,7 @@ import {computed, shallowRef, type ComputedRef, type ShallowRef} from 'vue';
 import type {LayoutNode, LayoutSurfaceRef} from './layoutTree';
 import {normalizeLayoutTree} from './layoutTree';
 import {moveLayoutNode} from './layoutTreeMove';
+import type {LayoutDragSource, LayoutDragPreview} from './dragPreview';
 import {
   freezePlacement,
   insertPlacementNode,
@@ -142,6 +143,16 @@ export class PlacementLayout {
       interactions: {...this.policies.interactions, ...policies.interactions},
     };
     this.invalidate();
+  }
+
+  /** Resolves transient source feedback without changing preferred geometry. */
+  resolveDragPreview(
+    source: Readonly<LayoutDragSource>
+  ): LayoutDragPreview | false {
+    const preview = this.policies.dragPreview?.(source);
+    return preview === false
+      ? false
+      : {label: source.label, icon: source.icon, ...preview};
   }
 
   /** Signals a registry or policy change to pending interactions. */

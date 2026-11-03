@@ -25,6 +25,15 @@ import type {
   PlacementEdge,
 } from '../../framework/layout/placementLayout';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
+import type {
+  DragPoint,
+  PointerDragHandlers,
+} from '../../framework/layout/pointerDrag';
+import type {
+  LayoutDragSource,
+  LayoutDragPreview,
+} from '../../framework/layout/dragPreview';
+import UnifiedDragPreview from './UnifiedDragPreview.vue';
 import {
   unifiedGeometry,
   unifiedRectStyle,
@@ -136,6 +145,74 @@ const navPreview = ref<{
 }>();
 let observer: ResizeObserver | undefined;
 let gesture: PointerDrag | undefined;
+
+/** Transient source card, independent from valid destination markers. */
+const dragFeedback = shallowRef<{
+  source: Readonly<LayoutDragSource>;
+  preview: LayoutDragPreview;
+  point: DragPoint;
+  origin: DragPoint;
+  key: number;
+}>();
+let feedbackKey = 0;
+
+/** Shares activation, positioning and cleanup across every movement category. */
+function sourceFeedback(
+  source: LayoutDragSource | undefined
+): PointerDragHandlers['preview'] {
+  if (!source) return;
+  const captured = Object.freeze(source);
+  let resolved: LayoutDragPreview | false | undefined;
+  const key = ++feedbackKey;
+  return (point) => {
+    if (!point) {
+      if (dragFeedback.value?.key === key) dragFeedback.value = undefined;
+      return;
+    }
+    resolved ??= props.frame.placement.resolveDragPreview(captured);
+    if (resolved === false) return;
+    dragFeedback.value = {
+      source: captured,
+      preview: resolved,
+      point: localPoint(point.x, point.y),
+      origin: {x: root.value!.scrollLeft, y: root.value!.scrollTop},
+      key,
+    };
+  };
+}
+
+/** Captures names and glyphs without cloning mounted content or controls. */
+function surfaceFeedback(node: LayoutNode): LayoutDragSource | undefined {
+  if (node.kind !== 'surface' && node.kind !== 'panelBar') return;
+  const panelId =
+    node.kind === 'panelBar'
+      ? node.panelId
+      : node.surface.kind === 'panel'
+        ? node.surface.id
+        : undefined;
+  const panel = panelId ? props.frame.panels.get(panelId) : undefined;
+  return {
+    kind: node.kind === 'panelBar' ? 'panelBar' : node.surface.kind,
+    id: node.kind === 'panelBar' ? node.barId : node.surface.id,
+    label: label(node),
+    icon: panel?.items.value.find(
+      (item) => item.id === panel.selectedItemId.value
+    )?.icon,
+    panelId,
+    barId: node.kind === 'panelBar' ? node.barId : undefined,
+    items: panel
+      ? Object.freeze(
+          panel.items.value
+            .filter(
+              (item) => item.visible !== false && item.available !== false
+            )
+            .map((item) =>
+              Object.freeze({id: item.id, label: item.label, icon: item.icon})
+            )
+        )
+      : undefined,
+  };
+}
 
 /** Encodes domain identity without relying on CSS selectors or host aliases. */
 function key(surface: LayoutSurfaceRef): string {
@@ -1003,6 +1080,7 @@ function startFloating(event: PointerEvent, id: string, resizing = false): void 
   gesture?.cancel();
   gesture = new PointerDrag(event, {
     scope: root.value,
+    preview: resizing ? undefined : sourceFeedback(surfaceFeedback(leaf.node)),
     move(point) {
       const local = localPoint(point.x, point.y);
       const dx = local.x - origin.x,
@@ -1130,6 +1208,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
   gesture?.cancel();
   gesture = new PointerDrag(event, {
     scope: root.value,
+    preview: source ? sourceFeedback(surfaceFeedback(source)) : undefined,
     move(point) {
       preview.value = undefined;
       const {x, y} = localPoint(point.x, point.y);
@@ -1262,6 +1341,13 @@ function startItemDrag(id: string, event: PointerEvent): void {
   gesture?.cancel();
   gesture = new PointerDrag(event, {
     scope: root.value,
+    preview: sourceFeedback({
+      kind: 'panelItem',
+      id,
+      label: source.label,
+      icon: source.icon,
+      panelId: props.frame.panels.getItemPanel(id)?.id,
+    }),
     move(point) {
       itemPreview.value = undefined;
       const hit = document.elementFromPoint(point.x, point.y);
@@ -1276,7 +1362,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
       const panel = props.frame.panels.get(panelId);
       if (!panel?.available.value || !panel.visible.value) return;
       const item = hit.closest<HTMLElement>('[data-unified-item-id]');
-      const targetId = item?.dataset.unifiedViewId;
+      const targetId = item?.dataset.unifiedItemId;
       const vertical =
         item
           ?.closest('[aria-orientation]')
@@ -1358,6 +1444,13 @@ function startNavigationDrag(
   gesture?.cancel();
   gesture = new PointerDrag(event, {
     scope: root.value,
+    preview: sourceFeedback({
+      kind: 'navigationItem',
+      id,
+      barId,
+      label: ('label' in source ? source.label : undefined) ?? id,
+      icon: 'icon' in source ? source.icon : undefined,
+    }),
     move(point) {
       navPreview.value = undefined;
       const hit = document.elementFromPoint(point.x, point.y);
@@ -1896,6 +1989,14 @@ onBeforeUnmount(() => {
       class="unified-item-preview"
       :style="unifiedRectStyle(navPreview.rect)"
     ></div>
+    <UnifiedDragPreview
+      v-if="dragFeedback"
+      :key="dragFeedback.key"
+      :source="dragFeedback.source"
+      :preview="dragFeedback.preview"
+      :point="dragFeedback.point"
+      :bounds="{...dragFeedback.origin, width, height}"
+    />
     <FrameContextMenu
       v-if="movementContext"
       :anchor="movementContext.anchor"

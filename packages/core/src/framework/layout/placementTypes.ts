@@ -1,5 +1,6 @@
 import type {LayoutNode, LayoutSurfaceRef} from './layoutTree';
 import type {LayoutSplitSide} from './layoutTreeMove';
+import type {LayoutDragSource, LayoutDragPreview} from './dragPreview';
 
 /** User gestures are locked unless explicitly granted by the host. */
 export type LayoutAction =
@@ -178,6 +179,11 @@ export interface PlacementSurfaceState {
 
 /** Live policies are re-evaluated on every operation. */
 export interface PlacementPolicies {
+
+  /** Custom pointer feedback; undefined uses defaults, false hides the card. */
+  dragPreview?: (
+    source: Readonly<LayoutDragSource>
+  ) => LayoutDragPreview | false | undefined;
 
   /** Independent movement affordances; omitted methods are enabled. */
   interactions?: {drag?: boolean; contextMenu?: boolean};
