@@ -4,6 +4,7 @@ import type {Frame} from '../../framework/frame';
 import type {PanelContainer} from '../../framework/views/panelContainer';
 import UnifiedPanelBar from './UnifiedPanelBar.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
+import PanelActions from './PanelActions.vue';
 import type {LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
@@ -31,7 +32,7 @@ defineEmits<{
   /** Measures independently anchored local selector frames. */
   barHost: [id: string, element: unknown];
   /** Routes item gestures through the shell's shared drag coordinator. */
-  viewDrag: [id: string, event: PointerEvent];
+  itemDrag: [id: string, event: PointerEvent];
 }>();
 defineSlots<{
   /** Stable retained content host. */
@@ -54,8 +55,8 @@ function barStyle(id: string): Record<string, string> {
   };
 }
 const selectedView = computed(() =>
-  props.panel.views.value.find(
-    (view) => view.id === props.panel.selectedViewId.value
+  props.panel.items.value.find(
+    (view) => view.id === props.panel.selectedItemId.value
   )
 );
 </script>
@@ -90,16 +91,35 @@ const selectedView = computed(() =>
             :frame="frame"
             :panel-id="panel.id"
             :movement-menu="movementMenu"
-            @view-drag="(id, event) => $emit('viewDrag', id, event)"
+            @item-drag="(id, event) => $emit('itemDrag', id, event)"
         /></div>
       </div>
       <div
+        v-if="panel.visible.value"
         :ref="(element) => $emit('contentHost', element)"
         class="unified-panel-content"
       >
-        <header v-if="selectedView" class="section-header unified-view-header">
-          <h2 class="side-title">{{ selectedView.label }}</h2>
-          <div class="unified-view-actions">
+        <header
+          v-if="selectedView && selectedView.showHeader !== false"
+          class="section-header unified-item-header"
+        >
+          <h2 class="side-title" :style="{color: selectedView.titleColor}">{{
+            selectedView.label
+          }}</h2>
+          <PanelActions
+            :actions="selectedView.actions"
+            :feature="panel.featureId"
+          />
+          <div class="unified-item-actions">
+            <FrameIconButton
+              v-if="panel.canMaximize.value"
+              :label="
+                panel.maximized.value ? 'Restore panel' : 'Maximize panel'
+              "
+              :icon="panel.maximized.value ? 'screen-normal' : 'screen-full'"
+              :icon-size="15"
+              @click="panel.toggleMaximized()"
+            />
             <FrameIconButton
               v-if="
                 frame.placement.can('hide', nodeId) ||

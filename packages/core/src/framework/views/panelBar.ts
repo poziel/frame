@@ -1,5 +1,5 @@
 import {computed, shallowReactive, shallowRef} from 'vue';
-import type {PanelBarDefinition, PanelSelectorSource} from './panelTypes';
+import type {PanelBarDefinition, PanelBarSource} from './panelTypes';
 import {BarSeparators} from '../layout/barSeparators';
 import type {BarSeparator} from '../layout/barSeparators';
 import type {ViewBadge} from '../layout/barTypes';
@@ -36,13 +36,19 @@ export interface PanelBarState {
 }
 
 /** Displays a panel's shared selection with independent bar preferences. */
-export class PanelSelector {
+export class PanelBar {
 
   /** Stable panel-local identity. */
   readonly id: string;
 
+  /** Host capability for user changes; never restored from presentation data. */
+  readonly allowSizeChange: boolean;
+
+  /** Independent host capability for icon/text customization. */
+  readonly allowDisplayChange: boolean;
+
   /** Owning selection controller, never duplicated by a bar. */
-  private readonly source: PanelSelectorSource;
+  private readonly source: PanelBarSource;
 
   /** Current physical edge. */
   private readonly currentEdge;
@@ -105,14 +111,16 @@ export class PanelSelector {
   readonly items;
 
   /** Shared selected view identity. */
-  readonly selectedViewId;
+  readonly selectedItemId;
 
   /** Feature availability inherited from the owning panel. */
   readonly available;
 
   /** Creates presentation state without creating content or a new selection. */
-  constructor(definition: PanelBarDefinition, source: PanelSelectorSource) {
+  constructor(definition: PanelBarDefinition, source: PanelBarSource) {
     this.id = definition.id;
+    this.allowSizeChange = definition.allowSizeChange !== false;
+    this.allowDisplayChange = definition.allowDisplayChange !== false;
     this.source = source;
     this.currentEdge = shallowRef(definition.edge ?? 'top');
     this.currentDisplay = shallowRef(definition.display ?? 'both');
@@ -123,7 +131,7 @@ export class PanelSelector {
     definition.hiddenBadges?.forEach((id) => this.hiddenBadges.add(id));
     this.separatorOwner = new BarSeparators(
       {...definition, separators: []},
-      (id) => this.source.views.value.some((view) => view.id === id)
+      (id) => this.source.items.value.some((view) => view.id === id)
     );
     for (const separator of definition.separators ?? [])
       this.registerSeparator(separator);
@@ -136,13 +144,13 @@ export class PanelSelector {
     this.items = computed(() =>
       Object.freeze(
         this.active.value
-          ? source.views.value.filter(
+          ? source.items.value.filter(
               (view) => view.available !== false && !this.hidden.has(view.id)
             )
           : []
       )
     );
-    this.selectedViewId = source.selectedViewId;
+    this.selectedItemId = source.selectedItemId;
     this.available = computed(
       () => this.active.value && this.enabled.value && source.available.value
     );
@@ -151,6 +159,18 @@ export class PanelSelector {
   /** Opens content through the owning panel. */
   select(id: string): boolean {
     return this.available.value && this.source.open(id);
+  }
+
+  /** Changes density only when current host authority permits the user action. */
+  requestSize(value: 'default' | 'compact'): boolean {
+    return this.available.value && this.allowSizeChange && this.setSize(value);
+  }
+
+  /** Changes icon/text treatment through the independent user grant. */
+  requestDisplay(value: NonNullable<PanelBarDefinition['display']>): boolean {
+    return (
+      this.available.value && this.allowDisplayChange && this.setDisplay(value)
+    );
   }
 
   /** Hides only this selector, leaving panel content untouched. */
@@ -192,7 +212,7 @@ export class PanelSelector {
 
   /** Reads independent selector and badge preferences. */
   getItemState(id: string) {
-    const view = this.source.views.value.find((view) => view.id === id);
+    const view = this.source.items.value.find((view) => view.id === id);
     return view
       ? {
           visible: !this.hidden.has(id),
@@ -302,7 +322,7 @@ export class PanelSelector {
   setItemVisible(id: string, visible: boolean): boolean {
     if (
       this.disposed ||
-      !this.source.views.value.some((view) => view.id === id)
+      !this.source.items.value.some((view) => view.id === id)
     )
       return false;
     if (visible) this.hidden.delete(id);

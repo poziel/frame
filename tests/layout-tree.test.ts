@@ -42,7 +42,7 @@ test('validates reserved geometry and linked panel bar leaves', () => {
       children: [
         track({
           id: 'rail',
-          kind: 'panelViewBar',
+          kind: 'panelBar',
           panelId: 'explorer',
           barId: 'main',
         }),

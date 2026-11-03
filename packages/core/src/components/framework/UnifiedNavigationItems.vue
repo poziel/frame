@@ -34,7 +34,7 @@ defineEmits<{
   itemKey: [id: string, event: KeyboardEvent];
 }>();
 const {target} = useOverlayBoundary();
-/** Navigation activity remains host state; action items never become views. */
+/** Navigation activity remains host state; action items never become items. */
 function active(item: NavigationItem): boolean {
   return (
     (item.type === 'action' || item.type === 'link') &&
@@ -84,13 +84,13 @@ function active(item: NavigationItem): boolean {
           ><component
             :is="item.icon"
             v-if="item.icon && display !== 'text'"
-            class="unified-view-icon"
+            class="unified-item-icon"
           /><span v-if="display !== 'icons' || !item.icon">{{
             item.label
           }}</span
           ><span
             v-if="badge?.(item.id) !== undefined"
-            class="unified-view-badge"
+            class="unified-item-badge"
             >{{ badge?.(item.id) }}</span
           ></DropdownMenuTrigger
         >
@@ -140,12 +140,12 @@ function active(item: NavigationItem): boolean {
           <component
             :is="item.icon"
             v-if="item.icon && display !== 'text'"
-            class="unified-view-icon"
+            class="unified-item-icon"
           />
           <span v-if="display !== 'icons' || !item.icon">{{ item.label }}</span>
           <span
             v-if="badge?.(item.id) !== undefined"
-            class="unified-view-badge"
+            class="unified-item-badge"
             >{{ badge?.(item.id) }}</span
           >
         </a>
@@ -160,12 +160,12 @@ function active(item: NavigationItem): boolean {
           <component
             :is="item.icon"
             v-if="item.icon && display !== 'text'"
-            class="unified-view-icon"
+            class="unified-item-icon"
           />
           <span v-if="display !== 'icons' || !item.icon">{{ item.label }}</span>
           <span
             v-if="badge?.(item.id) !== undefined"
-            class="unified-view-badge"
+            class="unified-item-badge"
             >{{ badge?.(item.id) }}</span
           >
         </button>

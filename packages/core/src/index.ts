@@ -457,13 +457,14 @@ export type {
 } from './framework/layout/layoutTree';
 export {PanelRegistry} from './framework/views/panelRegistry';
 export {PanelContainer} from './framework/views/panelContainer';
-export {PanelSelector} from './framework/views/panelSelector';
+export {PanelBar} from './framework/views/panelBar';
 export {PanelBars} from './framework/views/panelBars';
 export type {
   PanelContainerDefinition,
-  PanelViewDefinition,
+  PanelItemDefinition,
+  PanelItemContent,
   PanelBarDefinition,
-  PanelViewDestination,
+  PanelItemDestination,
   PanelRegistration,
 } from './framework/views/panelTypes';
 export {ShellSurfaces} from './framework/views/shellSurfaces';

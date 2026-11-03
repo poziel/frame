@@ -8,7 +8,7 @@ import {
   shallowRef,
   watch,
 } from 'vue';
-import type {PanelSelector} from '../../framework/views/panelSelector';
+import type {PanelBar} from '../../framework/views/panelBar';
 import type {Frame} from '../../framework/frame';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import FrameIconButton from '../actions/FrameIconButton.vue';
@@ -22,7 +22,7 @@ import {runLayoutMoveMenu, type LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
   /** Panel-owned selector; every bar shares its panel's selection. */
-  bar: PanelSelector;
+  bar: PanelBar;
   /** Accessible owning panel name. */
   label: string;
   /** Owning Frame gates optional user movement. */
@@ -34,7 +34,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   /** The item itself is the movement target, retaining the existing bar UI. */
-  viewDrag: [id: string, event: PointerEvent];
+  itemDrag: [id: string, event: PointerEvent];
 }>();
 const root = ref<HTMLElement>();
 const measureRoot = ref<HTMLElement>();
@@ -92,7 +92,7 @@ function measure(): void {
     remaining -= 30;
     ids = [];
     const active = items.find(
-      (view) => view.id === props.bar.selectedViewId.value
+      (view) => view.id === props.bar.selectedItemId.value
     );
     const ordered = active
       ? [active, ...items.filter((view) => view !== active)]
@@ -123,7 +123,7 @@ watch(
     props.bar.size.value,
     props.bar.edge.value,
     props.bar.separators.value,
-    props.bar.selectedViewId.value,
+    props.bar.selectedItemId.value,
     props.frame.theme.current.value,
   ],
   schedule,
@@ -169,7 +169,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
   const items: FrameMenuItem[] = [...(capturedMovementMenu.value?.items ?? [])];
   const view = props.frame.panels
     .get(props.panelId)
-    ?.views.value.find((item) => item.id === contextId.value);
+    ?.items.value.find((item) => item.id === contextId.value);
   const separator = props.bar.separators.value.find(
     (item) => item.id === contextId.value
   );
@@ -185,19 +185,19 @@ const contextItems = computed<FrameMenuItem[]>(() => {
     items.push({
       id: 'move',
       label: 'Move To',
-      disabled: !props.frame.placement.canInteract('contextMenu', 'moveViews'),
+      disabled: !props.frame.placement.canInteract('contextMenu', 'moveItems'),
       children: props.frame.panels.items.value
         .filter((panel) => panel.id !== props.panelId)
         .map((panel) => ({
           id: `move:${panel.id}`,
           label: panel.label,
-          disabled: !props.frame.panels.canRequestViewMove(view.id, {
+          disabled: !props.frame.panels.canRequestItemMove(view.id, {
             panelId: panel.id,
           }),
         })),
     });
-    const views = props.frame.panels.get(props.panelId)!.views.value;
-    const at = views.findIndex((item) => item.id === view.id);
+    const siblings = props.frame.panels.get(props.panelId)!.items.value;
+    const at = siblings.findIndex((item) => item.id === view.id);
     items.push(
       {
         id: 'earlier',
@@ -210,7 +210,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
         id: 'later',
         label: 'Move Later',
         disabled:
-          at >= views.length - 1 ||
+          at >= siblings.length - 1 ||
           !props.frame.placement.canInteract('contextMenu', 'reorder'),
       }
     );
@@ -224,7 +224,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
       disabled: !separator.allowRemove,
     });
   if (items.length) items.push({id: 'items-divider', type: 'separator'});
-  for (const item of props.frame.panels.get(props.panelId)?.views.value ?? [])
+  for (const item of props.frame.panels.get(props.panelId)?.items.value ?? [])
     items.push({
       id: `view:${item.id}`,
       label: item.label,
@@ -234,7 +234,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
     {id: 'settings-divider', type: 'separator'},
     {
       id: 'edge',
-      label: 'View Bar Position',
+      label: 'Panel Bar Position',
       children: (['left', 'top', 'right', 'bottom'] as const).map((edge) => ({
         id: `edge:${edge}`,
         label: edge[0]!.toUpperCase() + edge.slice(1),
@@ -243,7 +243,8 @@ const contextItems = computed<FrameMenuItem[]>(() => {
     },
     {
       id: 'size',
-      label: 'View Bar Size',
+      label: 'Panel Bar Size',
+      disabled: !props.bar.allowSizeChange,
       children: [
         {
           id: 'size:default',
@@ -259,7 +260,8 @@ const contextItems = computed<FrameMenuItem[]>(() => {
     },
     {
       id: 'display',
-      label: 'View Bar Display',
+      label: 'Panel Bar Display',
+      disabled: !props.bar.allowDisplayChange,
       children: [
         {
           id: 'display:icons',
@@ -284,7 +286,10 @@ const contextItems = computed<FrameMenuItem[]>(() => {
 /** Routes membership actions through current permissions at activation time. */
 function choose(item: FrameMenuItem): void {
   if (item.type === 'separator' || item.disabled) return;
-  if (capturedMovementMenu.value?.operations.has(item.id)) {
+  if (
+    capturedMovementMenu.value?.operations.has(item.id) ||
+    capturedMovementMenu.value?.presentations?.has(item.id)
+  ) {
     runLayoutMoveMenu(
       props.frame.placement,
       capturedMovementMenu.value,
@@ -299,16 +304,16 @@ function choose(item: FrameMenuItem): void {
     props.bar.setBadgeVisible(id, !state?.badgeVisible);
   else if (
     item.id.startsWith('move:') &&
-    props.frame.placement.canInteract('contextMenu', 'moveViews')
+    props.frame.placement.canInteract('contextMenu', 'moveItems')
   )
-    props.frame.panels.requestViewMove(id, {panelId: item.id.slice(5)});
+    props.frame.panels.requestItemMove(id, {panelId: item.id.slice(5)});
   else if (item.id === 'earlier' || item.id === 'later') {
     if (!props.frame.placement.canInteract('contextMenu', 'reorder')) return;
-    const views = props.frame.panels.get(props.panelId)?.views.value ?? [];
-    const at = views.findIndex((view) => view.id === id);
-    props.frame.panels.requestViewMove(id, {
+    const items = props.frame.panels.get(props.panelId)?.items.value ?? [];
+    const at = items.findIndex((view) => view.id === id);
+    props.frame.panels.requestItemMove(id, {
       panelId: props.panelId,
-      before: views[at + (item.id === 'earlier' ? -1 : 2)]?.id,
+      before: items[at + (item.id === 'earlier' ? -1 : 2)]?.id,
     });
   } else if (item.id === 'separator:add')
     props.bar.addSeparator(state ? id : undefined);
@@ -319,16 +324,18 @@ function choose(item: FrameMenuItem): void {
   } else if (item.id.startsWith('edge:'))
     props.bar.setEdge(item.id.slice(5) as 'left' | 'right' | 'top' | 'bottom');
   else if (item.id.startsWith('size:'))
-    props.bar.setSize(item.id.slice(5) as 'default' | 'compact');
+    props.bar.requestSize(item.id.slice(5) as 'default' | 'compact');
   else if (item.id.startsWith('display:'))
-    props.bar.setDisplay(item.id.slice(8) as 'icons' | 'text' | 'both');
+    props.bar.requestDisplay(item.id.slice(8) as 'icons' | 'text' | 'both');
   void nextTick(focusSelected);
 }
 /** Restores focus after overflow selection or context customization. */
 function focusSelected(): void {
   (
     root.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
-    root.value?.querySelector<HTMLButtonElement>('[aria-label="More Views"]')
+    root.value?.querySelector<HTMLButtonElement>(
+      '[aria-label="More panel items"]'
+    )
   )?.focus();
 }
 /** Uses orientation-aware arrows and Home/End across registered items. */
@@ -342,7 +349,7 @@ async function navigate(event: KeyboardEvent): Promise<void> {
   if (!items.length) return;
   event.preventDefault();
   const at = items.findIndex(
-    (view) => view.id === props.bar.selectedViewId.value
+    (view) => view.id === props.bar.selectedItemId.value
   );
   const next =
     event.key === 'Home'
@@ -360,7 +367,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   hidden.value.map((view) => ({
     id: view.id,
     label: view.label,
-    checked: props.bar.selectedViewId.value === view.id,
+    checked: props.bar.selectedItemId.value === view.id,
   }))
 );
 </script>
@@ -377,10 +384,11 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
       [`unified-bar-${bar.edge.value}`]: true,
     }"
     :data-size="bar.size.value"
+    :data-panel-bar-id="bar.id"
     :data-unified-panel-id="panelId"
     :data-bar-axis="horizontal ? 'x' : 'y'"
     role="toolbar"
-    :aria-label="`${label} views`"
+    :aria-label="`${label} items`"
     :aria-orientation="horizontal ? 'horizontal' : 'vertical'"
     @contextmenu="openContext($event)"
     @keydown.self="contextKey($event)"
@@ -408,18 +416,22 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
           aria-hidden="true"
         />
         <span
-          class="unified-view-item"
-          :data-unified-view-id="view.id"
+          class="unified-item-item"
+          :data-unified-item-id="view.id"
           :data-unified-panel-id="panelId"
         >
           <FrameIconButton
             class="rail-button"
-            :class="{selected: bar.selectedViewId.value === view.id}"
+            :class="{selected: bar.selectedItemId.value === view.id}"
             :label="view.label"
-            :aria-pressed="bar.selectedViewId.value === view.id"
-            :tabindex="bar.selectedViewId.value === view.id ? 0 : -1"
+            :style="{
+              color: view.titleColor,
+              '--unified-item-icon-color': view.iconColor,
+            }"
+            :aria-pressed="bar.selectedItemId.value === view.id"
+            :tabindex="bar.selectedItemId.value === view.id ? 0 : -1"
             :draggable="false"
-            @pointerdown="emit('viewDrag', view.id, $event)"
+            @pointerdown="emit('itemDrag', view.id, $event)"
             @contextmenu="openContext($event, view.id)"
             @keydown="contextKey($event, view.id)"
             @click="bar.select(view.id)"
@@ -450,7 +462,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
     </div>
     <FrameIconButton
       v-if="hidden.length"
-      label="More Views"
+      label="More panel items"
       icon="ellipsis"
       aria-haspopup="menu"
       :aria-expanded="!!overflowAnchor"
@@ -490,7 +502,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
       v-if="overflowAnchor && hidden.length"
       :anchor="overflowAnchor"
       :items="overflowItems"
-      label="More Views"
+      label="More panel items"
       @close="overflowAnchor = undefined"
       @select="
         bar.select($event.id);
@@ -502,7 +514,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
       :anchor="contextAnchor"
       :point="point"
       :items="contextItems"
-      label="View Bar"
+      label="Panel Bar"
       @close="contextAnchor = undefined"
       @select="choose"
     />

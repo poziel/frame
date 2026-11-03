@@ -3,7 +3,7 @@
 ## Unified panel migration
 
 The breaking migration adds internal `PanelRegistry`, `PanelContainer`,
-`PanelBars` and `PanelSelector` owners. Panels have host-defined IDs, one shared
+`PanelBars` and `PanelBar` owners. Panels have host-defined IDs, one shared
 selection, independently configured selectors and explicit view transfer/parking.
 Content definitions retain registration identity across transfers. Generated view
 commands use the existing command service through explicit root integration.

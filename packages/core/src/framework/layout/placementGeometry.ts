@@ -173,7 +173,7 @@ export function validatePlacementSnapshot(input: unknown): string[] {
         ![
           'panel',
           'workspace',
-          'panelViewBar',
+          'panelBar',
           'navigationBar',
           'statusBar',
         ].includes(target.kind)
@@ -185,7 +185,7 @@ export function validatePlacementSnapshot(input: unknown): string[] {
       )
         throw new Error('Invalid anchor identity');
       if (
-        target.kind === 'panelViewBar' &&
+        target.kind === 'panelBar' &&
         (!target.panelId?.trim() || !target.barId?.trim())
       )
         throw new Error('Invalid bar anchor');

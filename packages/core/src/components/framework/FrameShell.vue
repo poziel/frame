@@ -70,10 +70,10 @@ const menuItems = computed(() =>
         label: 'View',
         children: [
           {id: 'commands', label: 'Commands…', command: 'frame.commands'},
-          ...frame.panels.allViews.value.map((view) => ({
+          ...frame.panels.allItems.value.map((view) => ({
             id: view.id,
             label: view.label,
-            command: frame.panels.getViewCommand(view.id),
+            command: frame.panels.getItemCommand(view.id),
           })),
         ],
       },

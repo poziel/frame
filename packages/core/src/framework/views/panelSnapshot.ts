@@ -1,4 +1,4 @@
-import type {PanelBarState} from './panelSelector';
+import type {PanelBarState} from './panelBar';
 
 /** Plain requested presentation for one stable panel identity. */
 export interface PanelState {
@@ -10,17 +10,17 @@ export interface PanelState {
   visible: boolean;
 
   /** Selected root identity, retained while its registration is absent. */
-  selectedViewId: string | null;
+  selectedItemId: string | null;
 
   /** Ordered root membership. */
-  views: string[];
+  items: string[];
 
   /** Preferences for local selector identities. */
   bars: PanelBarState[];
 }
 
 /** Stable membership and presentation for a leaf or group registration. */
-export interface PanelViewState {
+export interface PanelItemState {
 
   /** Global view identity. */
   id: string;
@@ -51,7 +51,7 @@ export interface PanelPresentationSnapshot {
   panels: PanelState[];
 
   /** View hierarchy, membership and requested presentation. */
-  views: PanelViewState[];
+  items: PanelItemState[];
 }
 
 /** Narrows untrusted plain structured objects. */
@@ -84,25 +84,25 @@ export function validatePanelSnapshot(value: unknown): string[] {
   const errors: string[] = [];
   if (
     !record(value) ||
-    !fields(value, ['version', 'panels', 'views']) ||
+    !fields(value, ['version', 'panels', 'items']) ||
     value.version !== 1 ||
     !Array.isArray(value.panels) ||
-    !Array.isArray(value.views) ||
+    !Array.isArray(value.items) ||
     value.panels.length > 4096 ||
-    value.views.length > 4096
+    value.items.length > 4096
   )
     return ['Invalid panel presentation snapshot'];
   const panels = new Map<string, Record<string, unknown>>(),
-    views = new Map<string, Record<string, unknown>>();
+    items = new Map<string, Record<string, unknown>>();
   for (const panel of Array.from(value.panels)) {
     if (
       !record(panel) ||
-      !fields(panel, ['id', 'visible', 'selectedViewId', 'views', 'bars']) ||
+      !fields(panel, ['id', 'visible', 'selectedItemId', 'items', 'bars']) ||
       !id(panel.id) ||
       panels.has(panel.id) ||
       typeof panel.visible !== 'boolean' ||
-      !(panel.selectedViewId === null || id(panel.selectedViewId)) ||
-      !ids(panel.views) ||
+      !(panel.selectedItemId === null || id(panel.selectedItemId)) ||
+      !ids(panel.items) ||
       !Array.isArray(panel.bars) ||
       panel.bars.length > 4096
     ) {
@@ -168,14 +168,14 @@ export function validatePanelSnapshot(value: unknown): string[] {
           !id(separator.id) ||
           separators.has(separator.id) ||
           (separator.before !== undefined && !id(separator.before)) ||
-          (panel.views as string[]).includes(separator.id)
+          (panel.items as string[]).includes(separator.id)
         )
           errors.push('Invalid separator state');
         else separators.add(separator.id);
       }
     }
   }
-  for (const view of Array.from(value.views)) {
+  for (const view of Array.from(value.items)) {
     if (
       !record(view) ||
       !fields(view, [
@@ -187,7 +187,7 @@ export function validatePanelSnapshot(value: unknown): string[] {
         'collapsed',
       ]) ||
       !id(view.id) ||
-      views.has(view.id) ||
+      items.has(view.id) ||
       !(view.panelId === null || id(view.panelId)) ||
       !(view.parentId === null || id(view.parentId)) ||
       !ids(view.children) ||
@@ -197,12 +197,12 @@ export function validatePanelSnapshot(value: unknown): string[] {
       errors.push('Invalid or duplicate view state');
       continue;
     }
-    views.set(view.id, view);
+    items.set(view.id, view);
   }
   const assigned = new Set<string>();
   for (const panel of panels.values()) {
-    for (const root of panel.views as string[]) {
-      const view = views.get(root);
+    for (const root of panel.items as string[]) {
+      const view = items.get(root);
       if (
         !view ||
         view.panelId !== panel.id ||
@@ -213,18 +213,18 @@ export function validatePanelSnapshot(value: unknown): string[] {
       assigned.add(root);
     }
     if (
-      panel.selectedViewId !== null &&
-      !(panel.views as string[]).includes(panel.selectedViewId as string)
+      panel.selectedItemId !== null &&
+      !(panel.items as string[]).includes(panel.selectedItemId as string)
     )
       errors.push('Selection must reference a panel root');
   }
-  for (const view of views.values()) {
+  for (const view of items.values()) {
     if (view.panelId !== null && !panels.has(view.panelId as string))
       errors.push('Unknown panel membership');
-    if (view.parentId !== null && !views.has(view.parentId as string))
+    if (view.parentId !== null && !items.has(view.parentId as string))
       errors.push('Unknown parent membership');
     for (const child of view.children as string[]) {
-      const entry = views.get(child);
+      const entry = items.get(child);
       if (
         !entry ||
         entry.parentId !== view.id ||
@@ -245,10 +245,10 @@ export function validatePanelSnapshot(value: unknown): string[] {
       current =
         current.parentId === null
           ? undefined
-          : views.get(current.parentId as string);
+          : items.get(current.parentId as string);
     }
   }
-  for (const view of views.values())
+  for (const view of items.values())
     if (
       !assigned.has(view.id as string) &&
       (view.panelId !== null || view.parentId !== null)

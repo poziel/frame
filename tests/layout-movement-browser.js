@@ -6,11 +6,11 @@ async function layoutMovementMenus(page) {
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
   const layers = page.getByRole('region', {name: 'Layers', exact: true});
-  const header = layers.locator('.unified-view-header');
+  const header = layers.locator('.unified-item-header');
   assert(
     (await page
       .locator(
-        '.unified-surface-handle,.unified-panel-move,.unified-view-drag-handle,.unified-layout-chooser'
+        '.unified-surface-handle,.unified-panel-move,.unified-item-drag-handle,.unified-layout-chooser'
       )
       .count()) === 0,
     'Old movement controls are still rendered'
@@ -96,10 +96,11 @@ async function layoutMovementMenus(page) {
   await header.click({button: 'right'});
   assert(
     (await page
-      .getByRole('menu', {name: 'Move surface', exact: true})
+      .getByRole('menuitem', {name: 'Move this panel', exact: true})
       .count()) === 0,
-    'Menu-only policy ignored'
+    'Drag-only policy still offers movement menus'
   );
+  await page.keyboard.press('Escape');
   async function dragPanel() {
     const source = await header.boundingBox();
     const target = await page
@@ -157,10 +158,11 @@ async function layoutMovementMenus(page) {
   await header.click({button: 'right'});
   assert(
     (await page
-      .getByRole('menu', {name: 'Move surface', exact: true})
+      .getByRole('menuitem', {name: 'Move this panel', exact: true})
       .count()) === 0,
-    'Disabled menus still appear'
+    'Disabled movement menus still appear'
   );
+  await page.keyboard.press('Escape');
   revision = await page.evaluate(
     () => window.unifiedFixture.frame.placement.revision
   );

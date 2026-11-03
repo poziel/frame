@@ -53,7 +53,7 @@ async function unifiedLayoutInteractions(page) {
   );
   const source = await page
     .getByRole('region', {name: 'Layers', exact: true})
-    .locator('.unified-view-header')
+    .locator('.unified-item-header')
     .boundingBox();
   const workspace = await page
     .getByRole('main', {name: 'Workspace', exact: true})
@@ -94,7 +94,7 @@ async function unifiedLayoutInteractions(page) {
   await page.mouse.up();
   assert(
     (await page.evaluate(
-      () => window.unifiedFixture.frame.panels.getViewPanel('layers-view')?.id
+      () => window.unifiedFixture.frame.panels.getItemPanel('layers-view')?.id
     )) === 'parameters',
     'Pointer view transfer failed'
   );

@@ -13,21 +13,32 @@ function content(id: string) {
         mounts[id] = (mounts[id] ?? 0) + 1;
       });
       return () =>
-        h('div', {style: 'padding: 8px'}, [
-          h('label', [
-            `${id} draft`,
-            h('input', {'aria-label': `${id} draft`}),
-          ]),
-          h(
-            'button',
-            {
-              type: 'button',
-              'aria-label': `${id} counter`,
-              onClick: () => count.value++,
-            },
-            `Count ${count.value}`
-          ),
-        ]);
+        h(
+          'div',
+          {
+            style: id.startsWith('fixed-')
+              ? 'padding: 2px; width: 48px'
+              : 'padding: 8px',
+          },
+          [
+            h('label', [
+              id.startsWith('fixed-') ? id.slice(6) : `${id} draft`,
+              h('input', {
+                'aria-label': `${id} draft`,
+                style: id.startsWith('fixed-') ? 'width: 42px' : undefined,
+              }),
+            ]),
+            h(
+              'button',
+              {
+                type: 'button',
+                'aria-label': `${id} counter`,
+                onClick: () => count.value++,
+              },
+              `Count ${count.value}`
+            ),
+          ]
+        );
     },
   });
 }
@@ -40,7 +51,7 @@ const frame = new Frame({
       resize: true,
       float: true,
       hide: true,
-      moveViews: true,
+      moveItems: true,
       reorder: true,
     },
     root: {
@@ -129,17 +140,36 @@ const layers = frame.panels.register({
   label: 'Layers',
   bars: [{id: 'main'}, {id: 'mirror', edge: 'bottom'}],
 }).controller;
-parameters.registerView({
+parameters.registerItem({
   id: 'parameters-view',
   label: 'Parameters',
+  maximizable: true,
+  padding: false,
+  titleColor: 'rgb(80, 180, 240)',
+  iconColor: 'rgb(240, 140, 80)',
+  actions: [
+    {
+      id: 'fixture.header',
+      label: 'Header action',
+      run: () => {
+        actions.count++;
+      },
+    },
+  ],
+  fixed: {
+    top: {component: content('fixed-top'), padding: false},
+    bottom: {component: content('fixed-bottom'), padding: false},
+    left: {component: content('fixed-left'), padding: false},
+    right: {component: content('fixed-right'), padding: false},
+  },
   component: content('parameters'),
 });
-layers.registerView({
+layers.registerItem({
   id: 'layers-view',
   label: 'Layers',
   component: content('layers'),
 });
-layers.registerView({
+layers.registerItem({
   id: 'history-view',
   label: 'History',
   component: content('history'),
@@ -193,7 +223,7 @@ const isolated = second.panels.register({
   id: 'layers',
   label: 'Isolated layers',
 }).controller;
-isolated.registerView({
+isolated.registerItem({
   id: 'layers-view',
   label: 'Isolated',
   component: content('isolated'),

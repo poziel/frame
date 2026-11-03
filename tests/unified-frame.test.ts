@@ -10,7 +10,7 @@ test('Frame owns generic panels and shared placement with isolated disposal', ()
     label: 'Explorer',
     placement: {edge: 'left'},
   }).controller;
-  panel.registerView({
+  panel.registerItem({
     id: 'files',
     label: 'Files',
     component: {render: () => null},
@@ -34,7 +34,7 @@ test('full snapshots round trip without restoring grants or caller resources', (
     label: 'Layers',
     placement: {edge: 'right'},
   }).controller;
-  panel.registerView({id: 'v', label: 'View', component: {render: () => null}});
+  panel.registerItem({id: 'v', label: 'View', component: {render: () => null}});
   panel.open('v');
   const nav = frame.surfaces.navigationBars.register({
     id: 'main',
@@ -74,7 +74,7 @@ test('restore before registration retains late identities and feature gates', ()
     label: 'Panel',
     placement: {edge: 'left'},
   }).controller;
-  original.registerView({
+  original.registerItem({
     id: 'v',
     label: 'View',
     component: {render: () => null},
@@ -87,8 +87,8 @@ test('restore before registration retains late identities and feature gates', ()
     id: 'p',
     label: 'Panel',
   }).controller;
-  late.registerView({id: 'v', label: 'View', component: {render: () => null}});
-  expect(late.selectedViewId.value).toBe('v');
+  late.registerItem({id: 'v', label: 'View', component: {render: () => null}});
+  expect(late.selectedItemId.value).toBe('v');
   expect(late.visible.value).toBe(true);
   destination.features.setAvailable(late.featureId, false);
   expect(late.available.value).toBe(false);
@@ -126,7 +126,7 @@ test('restore rolls geometry back if synchronous observers revoke panel acceptan
   const definition = {
     id: 'target',
     label: 'Target',
-    acceptsViews: true,
+    acceptsItems: true,
     placement: {edge: 'left' as const},
   };
   const target = frame.panels.register(definition).controller;
@@ -135,25 +135,25 @@ test('restore rolls geometry back if synchronous observers revoke panel acceptan
     label: 'Source',
     placement: {edge: 'right'},
   }).controller;
-  target.registerView({
+  target.registerItem({
     id: 'v',
     label: 'View',
     component: {render: () => null},
   });
   const saved = frame.exportLayout();
-  frame.panels.moveView('v', {panelId: 'source'});
+  frame.panels.moveItem('v', {panelId: 'source'});
   frame.placement.place({kind: 'panel', id: 'target'}, {edge: 'bottom'});
   const before = frame.placement.exportSnapshot();
   const stop = watch(
     frame.placement.root,
     () => {
-      definition.acceptsViews = false;
+      definition.acceptsItems = false;
     },
     {flush: 'sync'}
   );
   expect(frame.restoreLayout(saved).ok).toBe(false);
   expect(frame.placement.exportSnapshot()).toEqual(before);
-  expect(source.views.value[0]?.id).toBe('v');
+  expect(source.items.value[0]?.id).toBe('v');
   stop();
   frame.dispose();
 });
@@ -306,7 +306,7 @@ test('user closing is independent from hiding and never unregisters content', ()
     label: 'P',
     placement: {edge: 'right'},
   }).controller;
-  panel.registerView({id: 'v', label: 'V', component: {render: () => null}});
+  panel.registerItem({id: 'v', label: 'V', component: {render: () => null}});
   panel.open();
   expect(
     frame.requestPresentation({kind: 'panel', id: 'p'}, false, 'hide')
@@ -315,6 +315,6 @@ test('user closing is independent from hiding and never unregisters content', ()
     frame.requestPresentation({kind: 'panel', id: 'p'}, false, 'close')
   ).toBe(true);
   expect(panel.visible.value).toBe(false);
-  expect(panel.views.value).toHaveLength(1);
+  expect(panel.items.value).toHaveLength(1);
   frame.dispose();
 });

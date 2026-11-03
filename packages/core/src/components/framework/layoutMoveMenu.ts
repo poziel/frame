@@ -49,6 +49,9 @@ export interface LayoutMoveMenu {
 
   /** Only operations generated for this particular opening are executable. */
   operations: Map<string, PlacementOperation>;
+
+  /** Panel lifecycle commands validate their live capability on activation. */
+  presentations?: Map<string, () => boolean>;
 }
 
 /** Builds destination/direction menus using the actual placement validator. */
@@ -195,6 +198,15 @@ export function runLayoutMoveMenu(
   menu: LayoutMoveMenu,
   id: string
 ): PlacementResult | undefined {
+  const present = menu.presentations?.get(id);
+  if (present)
+    return present()
+      ? {ok: true, revision: placement.revision}
+      : {
+          ok: false,
+          code: 'permission-denied',
+          reason: 'Panel presentation is unavailable',
+        };
   const operation = menu.operations.get(id);
   if (!operation) return undefined;
   if (!placement.canInteract('contextMenu', 'move', menu.sourceId))

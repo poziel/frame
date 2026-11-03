@@ -176,7 +176,7 @@ test('whole-panel moves gather reserved selector rails into local presentation',
       {
         node: {
           id: 'rail',
-          kind: 'panelViewBar',
+          kind: 'panelBar',
           panelId: 'layers',
           barId: 'main',
         },
@@ -208,10 +208,10 @@ test('whole-panel moves gather reserved selector rails into local presentation',
       side: 'below',
     }).ok
   ).toBe(true);
-  expect(JSON.stringify(layout.snapshot())).not.toContain('panelViewBar');
+  expect(JSON.stringify(layout.snapshot())).not.toContain('panelBar');
   const other = new PlacementLayout(structuredClone(railRoot) as never);
   expect(other.move(panel, {edge: 'bottom'}).ok).toBe(true);
-  expect(JSON.stringify(other.snapshot())).not.toContain('panelViewBar');
+  expect(JSON.stringify(other.snapshot())).not.toContain('panelBar');
 });
 
 test('occupied edges in both axes export and restore deterministically', () => {

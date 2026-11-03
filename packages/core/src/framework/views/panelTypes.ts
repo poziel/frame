@@ -5,9 +5,46 @@ import type {PlacementResult} from '../layout/placementLayout';
 import type {SurfacePlacement, LayoutAction} from '../layout/placementLayout';
 import type {BarSeparatorOptions} from '../layout/barSeparators';
 import type {ViewBadge} from '../layout/barTypes';
+import type {PanelAction} from './shellViewContainer';
+
+/** Retained item-owned content at one fixed edge of the main content. */
+export interface PanelItemContent {
+
+  /** Contributed Vue component, never recreated by geometry changes. */
+  component: Component;
+
+  /** Host-owned reactive properties forwarded to that component. */
+  props?: Record<string, unknown>;
+
+  /** Theme spacing, independently configurable for this fixed region. */
+  padding?: boolean;
+}
 
 /** Content contribution owned by a stable view registration. */
-export interface PanelViewBase {
+export interface PanelItemBase {
+
+  /** Shows the title/action row; fixed regions and panel bars remain separate. */
+  showHeader?: boolean;
+
+  /** Action buttons and menus displayed beside this item's title. */
+  actions?: readonly PanelAction[];
+
+  /** Adds theme content spacing; defaults to true. */
+  padding?: boolean;
+
+  /** Header and selector text color, without changing the background. */
+  titleColor?: string;
+
+  /** Selector and section glyph color, independent of title text. */
+  iconColor?: string;
+
+  /** Allows this selected item to fill the shell between title and status. */
+  maximizable?: boolean;
+
+  /** Stationary regions surrounding the independently scrolling main content. */
+  fixed?: Partial<
+    Record<'top' | 'bottom' | 'left' | 'right', PanelItemContent>
+  >;
 
   /** Unique identity across all panels of a Frame. */
   id: string;
@@ -41,14 +78,20 @@ export interface PanelViewBase {
 }
 
 /** Exactly one retained component or an ordered group of child registrations. */
-export type PanelViewDefinition = PanelViewBase &
+export type PanelItemDefinition = PanelItemBase &
   (
     | {component: Component; children?: never}
-    | {children: readonly PanelViewDefinition[]; component?: never}
+    | {children: readonly PanelItemDefinition[]; component?: never}
   );
 
 /** Panel-local selector presentation; selection always belongs to the panel. */
 export interface PanelBarDefinition extends BarSeparatorOptions {
+
+  /** Allows user density changes; trusted setters remain available. */
+  allowSizeChange?: boolean;
+
+  /** Allows user icon/text changes independently of density. */
+  allowDisplayChange?: boolean;
 
   /** Identity unique within the owning panel. */
   id: string;
@@ -96,15 +139,15 @@ export interface PanelContainerDefinition {
   /** Surface restrictions narrow globally granted user operations. */
   permissions?: Partial<Record<LayoutAction, boolean>>;
 
-  /** Structural acceptance enforced for all transferred views. */
-  acceptsViews?: boolean;
+  /** Structural acceptance enforced for all transferred items. */
+  acceptsItems?: boolean;
 }
 
 /** Exact-registration cleanup with convenient access to its controller. */
 export type PanelRegistration<T> = (() => void) & {readonly controller: T};
 
 /** Destination for an explicit view transfer or reordering. */
-export interface PanelViewDestination {
+export interface PanelItemDestination {
 
   /** Stable destination panel identity. */
   panelId: string;
@@ -122,6 +165,12 @@ export interface PanelViewDestination {
 /** Narrow registry services used by panel instances, with no placement storage. */
 export interface PanelContainerServices {
 
+  /** Returns whether this exact panel owns the maximized presentation. */
+  maximized?(panelId: string): boolean;
+
+  /** Updates shell-local presentation without mutating intended geometry. */
+  maximize?(panelId: string | null): boolean;
+
   /** Dynamic shell/feature gate supplied by the owning Frame. */
   available?(): boolean;
 
@@ -133,29 +182,29 @@ export interface PanelContainerServices {
   ): PlacementResult;
 
   /** Current view definitions in panel order. */
-  views(panelId: string): readonly PanelViewDefinition[];
+  items(panelId: string): readonly PanelItemDefinition[];
 
   /** Registers content and returns exact-registration cleanup. */
-  registerView(panel: PanelContainer, view: PanelViewDefinition): () => void;
+  registerItem(panel: PanelContainer, view: PanelItemDefinition): () => void;
 
   /** Tests whether a view can be selected in this panel. */
   selectable(panelId: string, viewId: string): boolean;
 
   /** Resolves a descendant to its selectable root in this panel. */
-  rootView(panelId: string, viewId: string): string | undefined;
+  rootItem(panelId: string, viewId: string): string | undefined;
 
   /** Changes retained group expansion without altering selection. */
-  setViewCollapsed(
+  setItemCollapsed(
     panelId: string,
     viewId: string,
     collapsed: boolean
   ): boolean;
 
   /** Reveals or hides a registered view. */
-  setViewVisible(panelId: string, viewId: string, visible: boolean): boolean;
+  setItemVisible(panelId: string, viewId: string, visible: boolean): boolean;
 
   /** Updates view availability without unregistering it. */
-  setViewAvailable(
+  setItemAvailable(
     panelId: string,
     viewId: string,
     available: boolean
@@ -163,16 +212,16 @@ export interface PanelContainerServices {
 }
 
 /** Shared panel selection projection supplied to its selector bars. */
-export interface PanelSelectorSource {
+export interface PanelBarSource {
 
   /** Effective availability of the owning panel. */
   available: ComputedRef<boolean>;
 
   /** Content owned by the panel, in authoritative order. */
-  views: ComputedRef<readonly PanelViewDefinition[]>;
+  items: ComputedRef<readonly PanelItemDefinition[]>;
 
   /** One selected view identity shared by every bar. */
-  selectedViewId: ComputedRef<string | null>;
+  selectedItemId: ComputedRef<string | null>;
 
   /** Activates through the owning content controller. */
   open(id?: string): boolean;

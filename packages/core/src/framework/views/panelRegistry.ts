@@ -1,4 +1,11 @@
-import {computed, effectScope, markRaw, shallowReactive, watch} from 'vue';
+import {
+  computed,
+  effectScope,
+  markRaw,
+  shallowReactive,
+  shallowRef,
+  watch,
+} from 'vue';
 import {PanelContainer} from './panelContainer';
 import type {LayoutNode} from '../layout/layoutTree';
 import type {LayoutSplitSide} from '../layout/layoutTreeMove';
@@ -13,13 +20,13 @@ import {
 export type {PanelPresentationSnapshot} from './panelSnapshot';
 import type {
   PanelContainerDefinition,
-  PanelViewDefinition,
-  PanelViewDestination,
+  PanelItemDefinition,
+  PanelItemDestination,
   PanelRegistration,
 } from './panelTypes';
 
 /** Live view ownership; definitions and registration tokens survive transfers. */
-interface PanelViewEntry {
+interface PanelItemEntry {
 
   /** Stable generated command identity for this exact registration. */
   commandId: string;
@@ -28,7 +35,7 @@ interface PanelViewEntry {
   removeCommand?: () => void;
 
   /** Immutable contributed content definition. */
-  definition: Readonly<PanelViewDefinition>;
+  definition: Readonly<PanelItemDefinition>;
 
   /** Current membership, or null while explicitly parked. */
   panelId: string | null;
@@ -61,10 +68,16 @@ export interface PanelRegistryServices {
 
 /**
  * Owns generic panel registrations and one Frame-wide view identity collection.
- * Position does not appear in membership. Removing a panel parks its views;
+ * Position does not appear in membership. Removing a panel parks its items;
  * registration cleanup remains attached to the original view token after moves.
  */
 export class PanelRegistry {
+
+  /** One maximized panel per Frame, separate from preferred geometry. */
+  private readonly maximizedId = shallowRef<string | null>(null);
+
+  /** Current shell-local maximization projection. */
+  readonly maximizedPanelId = computed(() => this.maximizedId.value);
 
   /** Shared placement authority; panel membership stores no geometry. */
   private readonly layout: PlacementLayout | undefined;
@@ -76,7 +89,7 @@ export class PanelRegistry {
   private readonly panels = shallowReactive(new Map<string, PanelContainer>());
 
   /** Content registrations, including explicitly parked ones. */
-  private readonly content = shallowReactive(new Map<string, PanelViewEntry>());
+  private readonly content = shallowReactive(new Map<string, PanelItemEntry>());
 
   /** Ordered memberships; there is no secondary view registry in a panel. */
   private readonly order = shallowReactive(
@@ -105,7 +118,7 @@ export class PanelRegistry {
   private defaults: PanelPresentationSnapshot | undefined;
 
   /** Restored identity preferences already consumed by live registrations. */
-  private readonly appliedViews = new Set<string>();
+  private readonly appliedItems = new Set<string>();
 
   /** Panel preferences already consumed by live registrations. */
   private readonly appliedPanels = new Set<string>();
@@ -116,19 +129,45 @@ export class PanelRegistry {
   /** Readonly ordered panel collection. */
   readonly items = computed(() => Object.freeze([...this.panels.values()]));
 
-  /** Retained component leaves include parked views; groups never mount content. */
-  readonly allViews = computed(() =>
-    Object.freeze(
-      [...this.content.values()]
-        .filter((entry) => entry.definition.component !== undefined)
-        .map((entry) => entry.definition)
-    )
+  /** All registered items, including groups, descendants and parked entries. */
+  readonly allItems = computed(() =>
+    Object.freeze([...this.content.values()].map((entry) => entry.definition))
   );
 
   /** Creates an isolated registration collection without side effects. */
   constructor(layout?: PlacementLayout, services: PanelRegistryServices = {}) {
     this.layout = layout;
     this.services = services;
+    this.scope.run(() =>
+      watch(
+        () => {
+          const id = this.maximizedId.value;
+          const panel = id ? this.panels.get(id) : undefined;
+          return (
+            !id ||
+            !!(
+              panel?.visible.value &&
+              panel.canMaximize.value &&
+              this.isPlaced(id)
+            )
+          );
+        },
+        (valid) => {
+          if (!valid) this.maximizedId.value = null;
+        },
+        {flush: 'sync'}
+      )
+    );
+  }
+
+  /** Prevents a parked presentation from capturing the shell. */
+  private isPlaced(id: string): boolean {
+    return !!(
+      this.layout?.nodeFor({kind: 'panel', id}) ||
+      this.layout?.floating.value.some(
+        (entry) => entry.surface.kind === 'panel' && entry.surface.id === id
+      )
+    );
   }
 
   /** Registers a container after validating its complete selector configuration. */
@@ -153,9 +192,25 @@ export class PanelRegistry {
     }
     let controller: PanelContainer;
     controller = new PanelContainer(definition, {
+      maximized: (id) => this.maximizedId.value === id,
+      maximize: (id) => {
+        if (this.disposed) return false;
+        const panel = id ? this.panels.get(id) : undefined;
+        if (
+          id &&
+          !(
+            panel?.visible.value &&
+            panel.canMaximize.value &&
+            this.isPlaced(id)
+          )
+        )
+          return false;
+        this.maximizedId.value = id;
+        return true;
+      },
       available: () => this.services.available?.(definition.id) ?? true,
       move: (panel, targetId, side) => this.movePanel(panel, targetId, side),
-      views: (id) =>
+      items: (id) =>
         Object.freeze(
           this.panels.get(id) === controller
             ? (this.order.get(id) ?? []).map(
@@ -163,22 +218,26 @@ export class PanelRegistry {
               )
             : []
         ),
-      registerView: (panel, view) => this.registerView(panel, view),
+      registerItem: (panel, view) => this.registerItem(panel, view),
       selectable: (panelId, viewId) => this.selectable(panelId, viewId),
-      rootView: (panelId, viewId) => this.rootView(panelId, viewId),
-      setViewCollapsed: (panelId, viewId, value) =>
-        this.updateView(panelId, viewId, {collapsed: value}),
-      setViewVisible: (panelId, viewId, value) =>
-        this.updateView(panelId, viewId, {visible: value}),
-      setViewAvailable: (panelId, viewId, value) =>
-        this.updateView(panelId, viewId, {available: value}),
+      rootItem: (panelId, viewId) => this.rootItem(panelId, viewId),
+      setItemCollapsed: (panelId, viewId, value) =>
+        this.updateItem(panelId, viewId, {collapsed: value}),
+      setItemVisible: (panelId, viewId, value) =>
+        this.updateItem(panelId, viewId, {visible: value}),
+      setItemAvailable: (panelId, viewId, value) =>
+        this.updateItem(panelId, viewId, {available: value}),
     });
     this.order.set(controller.id, []);
     this.panels.set(controller.id, controller);
     const detach = this.layout?.registerSurface(
       {kind: 'panel', id: controller.id},
       {
-        visible: () => controller.visible.value,
+        visible: () =>
+          controller.visible.value ||
+          controller.bars.items.value.some(
+            (bar) => bar.available.value && bar.visible.value
+          ),
         available: () => controller.available.value,
         allows: (action) => controller.permissions[action] !== false,
       }
@@ -215,7 +274,7 @@ export class PanelRegistry {
     const remove = () =>
       this.cleanup(() => {
         if (this.panels.get(controller.id) === controller)
-          this.remove(controller.id, {parkViews: true});
+          this.remove(controller.id, {parkItems: true});
       });
     return Object.assign(remove, {controller});
   }
@@ -226,12 +285,12 @@ export class PanelRegistry {
   }
 
   /** Reads registered content even while parked after panel removal. */
-  getView(id: string): Readonly<PanelViewDefinition> | undefined {
+  getItem(id: string): Readonly<PanelItemDefinition> | undefined {
     return this.content.get(id)?.definition;
   }
 
-  /** Resolves current membership; parked views deliberately have no owner. */
-  getViewPanel(id: string): PanelContainer | undefined {
+  /** Resolves current membership; parked items deliberately have no owner. */
+  getItemPanel(id: string): PanelContainer | undefined {
     const panelId = this.content.get(id)?.panelId;
     return panelId === null || panelId === undefined
       ? undefined
@@ -239,7 +298,7 @@ export class PanelRegistry {
   }
 
   /** Returns the root owning a leaf/group within one panel. */
-  private rootView(panelId: string, id: string): string | undefined {
+  private rootItem(panelId: string, id: string): string | undefined {
     let entry = this.content.get(id);
     if (!entry || entry.panelId !== panelId) return undefined;
     while (entry.parentId) {
@@ -274,9 +333,9 @@ export class PanelRegistry {
   }
 
   /** User movement combines global, both-panel and per-view restrictions. */
-  canRequestViewMove(id: string, destination: PanelViewDestination): boolean {
+  canRequestItemMove(id: string, destination: PanelItemDestination): boolean {
     const view = this.content.get(id),
-      source = this.getViewPanel(id),
+      source = this.getItemPanel(id),
       target = this.get(destination.panelId);
     if (
       this.disposed ||
@@ -284,7 +343,7 @@ export class PanelRegistry {
       !view ||
       !source?.available.value ||
       !target?.available.value ||
-      !target.acceptsViews ||
+      !target.acceptsItems ||
       !this.layout ||
       !this.canOpen(source.id, id)
     )
@@ -308,12 +367,12 @@ export class PanelRegistry {
       !destinationIds.includes(destination.before)
     )
       return false;
-    const action = source === target ? 'reorder' : 'moveViews';
+    const action = source === target ? 'reorder' : 'moveItems';
     if (
       !this.layout.can(action) ||
       source.permissions[action] === false ||
       target.permissions[action] === false ||
-      (action === 'moveViews'
+      (action === 'moveItems'
         ? view.definition.movable === false
         : view.definition.reorderable === false)
     )
@@ -322,25 +381,25 @@ export class PanelRegistry {
   }
 
   /** Commits user view movement after repeating current preview validation. */
-  requestViewMove(id: string, destination: PanelViewDestination): boolean {
+  requestItemMove(id: string, destination: PanelItemDestination): boolean {
     return (
-      this.canRequestViewMove(id, destination) && this.moveView(id, destination)
+      this.canRequestItemMove(id, destination) && this.moveItem(id, destination)
     );
   }
 
   /** Looks up generated command identity without tying it to current placement. */
-  getViewCommand(id: string): string | undefined {
+  getItemCommand(id: string): string | undefined {
     return this.content.get(id)?.commandId;
   }
 
   /** Exports current presentation plus dormant restored references as plain data. */
   exportState(): PanelPresentationSnapshot {
-    const views = new Map(
-      this.restored?.views.map((state) => [state.id, structuredClone(state)]) ??
+    const items = new Map(
+      this.restored?.items.map((state) => [state.id, structuredClone(state)]) ??
         []
     );
     for (const entry of this.content.values())
-      views.set(entry.definition.id, {
+      items.set(entry.definition.id, {
         id: entry.definition.id,
         panelId: entry.panelId,
         parentId: entry.parentId,
@@ -357,7 +416,7 @@ export class PanelRegistry {
     for (const panel of this.panels.values()) {
       const dormant = panels.get(panel.id);
       const roots = [...this.order.get(panel.id)!];
-      const savedOrder = dormant?.views ?? [];
+      const savedOrder = dormant?.items ?? [];
       for (let at = savedOrder.length - 1; at >= 0; at--) {
         const id = savedOrder[at]!;
         if (this.content.has(id) || roots.includes(id)) continue;
@@ -373,29 +432,29 @@ export class PanelRegistry {
         bars.set(bar.id, bar.exportState());
       const presentation = panel.presentationState();
       if (dormant && !this.appliedSelections.has(panel.id))
-        presentation.selectedViewId = dormant.selectedViewId;
+        presentation.selectedItemId = dormant.selectedItemId;
       panels.set(panel.id, {
         id: panel.id,
         ...presentation,
-        views: roots,
+        items: roots,
         bars: [...bars.values()],
       });
     }
     // A parked registration has no live container; preserve that distinction.
     for (const panel of panels.values())
-      panel.views = panel.views.filter(
+      panel.items = panel.items.filter(
         (id) =>
-          views.get(id)?.panelId === panel.id &&
-          views.get(id)?.parentId === null
+          items.get(id)?.panelId === panel.id &&
+          items.get(id)?.parentId === null
       );
-    for (const view of views.values())
+    for (const view of items.values())
       view.children = view.children.filter(
-        (id) => views.get(id)?.parentId === view.id
+        (id) => items.get(id)?.parentId === view.id
       );
     return {
       version: 1,
       panels: [...panels.values()],
-      views: [...views.values()],
+      items: [...items.values()],
     };
   }
 
@@ -404,24 +463,24 @@ export class PanelRegistry {
     const errors = validatePanelSnapshot(value);
     if (errors.length) return errors;
     const state = value as PanelPresentationSnapshot;
-    for (const view of state.views) {
+    for (const view of state.items) {
       const entry = this.content.get(view.id);
       if (entry?.definition.component && view.children.length)
-        errors.push('A component cannot own child views');
+        errors.push('A component cannot own child items');
       if (
         view.panelId &&
-        this.panels.get(view.panelId)?.acceptsViews === false &&
+        this.panels.get(view.panelId)?.acceptsItems === false &&
         entry?.panelId !== view.panelId
       )
-        errors.push('Panel rejects transferred views');
+        errors.push('Panel rejects transferred items');
     }
     for (const panel of state.panels) {
       const current = this.panels.get(panel.id);
       for (const bar of panel.bars)
         for (const separator of bar.separators)
           if (
-            current?.views.value.some((view) => view.id === separator.id) &&
-            !state.views.some(
+            current?.items.value.some((view) => view.id === separator.id) &&
+            !state.items.some(
               (view) => view.id === separator.id && view.panelId !== panel.id
             )
           )
@@ -436,8 +495,9 @@ export class PanelRegistry {
       return false;
     const snapshot = structuredClone(value as PanelPresentationSnapshot);
     return this.mutate(() => {
+      this.maximizedId.value = null;
       this.restored = snapshot;
-      this.appliedViews.clear();
+      this.appliedItems.clear();
       this.appliedPanels.clear();
       this.appliedSelections.clear();
       this.applyRestored();
@@ -460,9 +520,9 @@ export class PanelRegistry {
   /** Applies deferred references when their registrations arrive, once per ID. */
   private applyRestored(): void {
     if (!this.restored) return;
-    for (const state of this.restored.views) {
+    for (const state of this.restored.items) {
       const entry = this.content.get(state.id);
-      if (!entry || this.appliedViews.has(state.id)) continue;
+      if (!entry || this.appliedItems.has(state.id)) continue;
       if (entry.parentId && entry.parentId !== state.parentId) {
         const old = this.content.get(entry.parentId);
         if (old) old.children = old.children.filter((id) => id !== state.id);
@@ -477,18 +537,18 @@ export class PanelRegistry {
       entry.children = [
         ...state.children,
         ...entry.children.filter(
-          (id) => !this.restored!.views.some((view) => view.id === id)
+          (id) => !this.restored!.items.some((view) => view.id === id)
         ),
       ];
       entry.visible = state.visible;
       entry.collapsed = state.collapsed;
-      this.appliedViews.add(state.id);
+      this.appliedItems.add(state.id);
     }
     for (const panel of this.panels.values()) {
       const state = this.restored.panels.find((item) => item.id === panel.id);
       if (!state) continue;
       const current = [...(this.order.get(panel.id) ?? [])];
-      const restoredRoots = state.views.filter(
+      const restoredRoots = state.items.filter(
         (id) =>
           this.content.get(id)?.panelId === panel.id &&
           this.content.get(id)?.parentId === null
@@ -509,13 +569,13 @@ export class PanelRegistry {
       }
       if (
         !this.appliedSelections.has(panel.id) &&
-        (state.selectedViewId === null ||
-          panel.views.value.some((view) => view.id === state.selectedViewId))
+        (state.selectedItemId === null ||
+          panel.items.value.some((view) => view.id === state.selectedItemId))
       ) {
-        if (state.selectedViewId) panel.select(state.selectedViewId);
+        if (state.selectedItemId) panel.select(state.selectedItemId);
         this.appliedSelections.add(panel.id);
       }
-      if (state.selectedViewId !== null) panel.repairSelection();
+      if (state.selectedItemId !== null) panel.repairSelection();
     }
   }
 
@@ -570,7 +630,7 @@ export class PanelRegistry {
   }
 
   /** Transfers or reorders a view after validating all destination constraints. */
-  moveView(id: string, destination: PanelViewDestination): boolean {
+  moveItem(id: string, destination: PanelItemDestination): boolean {
     if (this.mutating) return false;
     const entry = this.content.get(id),
       target = this.panels.get(destination.panelId);
@@ -579,7 +639,7 @@ export class PanelRegistry {
       this.disposed ||
       !entry ||
       !target?.available.value ||
-      !target.acceptsViews ||
+      !target.acceptsItems ||
       !entry.available ||
       (source && !source.available.value)
     )
@@ -643,12 +703,12 @@ export class PanelRegistry {
   }
 
   /** Removes an empty panel, or explicitly parks its caller-owned content. */
-  remove(id: string, options: {parkViews?: boolean} = {}): boolean {
+  remove(id: string, options: {parkItems?: boolean} = {}): boolean {
     if (this.mutating) return false;
     const panel = this.panels.get(id);
     if (!panel) return false;
     const ids = this.order.get(id)!;
-    if (ids.length && !options.parkViews) return false;
+    if (ids.length && !options.parkItems) return false;
     return this.mutate(() => {
       for (const root of ids)
         for (const viewId of this.descendants(root))
@@ -671,6 +731,7 @@ export class PanelRegistry {
     if (this.disposed) return;
     this.mutate(() => {
       this.disposed = true;
+      this.maximizedId.value = null;
       this.panels.forEach((panel) => panel.dispose());
       this.panels.clear();
       this.releases.forEach((release) => release());
@@ -681,7 +742,7 @@ export class PanelRegistry {
       this.order.clear();
       this.restored = undefined;
       this.defaults = undefined;
-      this.appliedViews.clear();
+      this.appliedItems.clear();
       this.appliedPanels.clear();
       this.appliedSelections.clear();
     });
@@ -696,9 +757,9 @@ export class PanelRegistry {
   }
 
   /** Registers a validated hierarchy atomically with exact original tokens. */
-  private registerView(
+  private registerItem(
     panel: PanelContainer,
-    input: PanelViewDefinition
+    input: PanelItemDefinition
   ): () => void {
     if (this.disposed || this.mutating || this.panels.get(panel.id) !== panel)
       throw new Error('Invalid panel registration');
@@ -708,12 +769,12 @@ export class PanelRegistry {
       )
     )
       throw new Error('View ID collides with a panel selector separator');
-    const pending = new Map<string, PanelViewEntry>();
-    const visiting = new Set<PanelViewDefinition>();
+    const pending = new Map<string, PanelItemEntry>();
+    const visiting = new Set<PanelItemDefinition>();
     const copy = (
-      view: PanelViewDefinition,
+      view: PanelItemDefinition,
       parentId: string | null
-    ): PanelViewEntry => {
+    ): PanelItemEntry => {
       assertPanelIdentity(view.id);
       if (
         this.content.has(view.id) ||
@@ -727,7 +788,7 @@ export class PanelRegistry {
         );
       if (
         view.component &&
-        this.restored?.views.some(
+        this.restored?.items.some(
           (state) => state.id === view.id && state.children.length > 0
         )
       )
@@ -735,12 +796,55 @@ export class PanelRegistry {
           'Restored group identity cannot register component content'
         );
       visiting.add(view);
-      let entry: PanelViewEntry;
+      for (const name of ['showHeader', 'padding', 'maximizable'] as const)
+        if (view[name] !== undefined && typeof view[name] !== 'boolean')
+          throw new Error(`Invalid item ${name}`);
+      for (const key of Object.keys(view.fixed ?? {}))
+        if (!['top', 'bottom', 'left', 'right'].includes(key))
+          throw new Error('Invalid fixed item edge');
+      for (const region of Object.values(view.fixed ?? {}))
+        if (
+          !region?.component ||
+          (region.padding !== undefined && typeof region.padding !== 'boolean')
+        )
+          throw new Error('Invalid fixed item content');
+      let entry: PanelItemEntry;
       const definition = Object.freeze({
         ...view,
         get label() {
           return view.label;
         },
+        get actions() {
+          return view.actions;
+        },
+        get showHeader() {
+          return view.showHeader;
+        },
+        get titleColor() {
+          return view.titleColor;
+        },
+        get iconColor() {
+          return view.iconColor;
+        },
+        get padding() {
+          return view.padding;
+        },
+        get maximizable() {
+          return view.maximizable;
+        },
+        fixed: view.fixed
+          ? Object.freeze(
+              Object.fromEntries(
+                Object.entries(view.fixed).map(([edge, region]) => [
+                  edge,
+                  Object.freeze({
+                    ...region,
+                    component: markRaw(region!.component),
+                  }),
+                ])
+              )
+            )
+          : undefined,
         get visible() {
           return entry.visible;
         },
@@ -763,9 +867,9 @@ export class PanelRegistry {
                 })
               );
         },
-      }) as Readonly<PanelViewDefinition>;
+      }) as Readonly<PanelItemDefinition>;
       entry = shallowReactive({
-        commandId: `frame.views.open.${encodeURIComponent(view.id)}`,
+        commandId: `frame.items.open.${encodeURIComponent(view.id)}`,
         definition,
         panelId: panel.id as string | null,
         parentId,
@@ -785,7 +889,7 @@ export class PanelRegistry {
     };
     const thisRegistry = this;
     const root = copy(input, null);
-    const installed: PanelViewEntry[] = [];
+    const installed: PanelItemEntry[] = [];
     try {
       for (const entry of pending.values()) {
         entry.removeCommand = this.services.registerCommand?.({
@@ -793,7 +897,7 @@ export class PanelRegistry {
           label: entry.definition.label,
           scope: 'frame',
           feature: () =>
-            this.getViewPanel(entry.definition.id)?.featureId ?? 'shell',
+            this.getItemPanel(entry.definition.id)?.featureId ?? 'shell',
           enabled: () =>
             !this.disposed &&
             this.content.get(entry.definition.id) === entry &&
@@ -830,7 +934,7 @@ export class PanelRegistry {
     this.applyRestored();
     if (
       this.restored?.panels.find((state) => state.id === panel.id)
-        ?.selectedViewId !== null
+        ?.selectedItemId !== null
     )
       panel.repairSelection();
     const tokens = [...installed];
@@ -841,7 +945,7 @@ export class PanelRegistry {
           for (const entry of tokens) {
             const id = entry.definition.id;
             if (this.content.get(id) !== entry) continue;
-            const owner = this.getViewPanel(id);
+            const owner = this.getItemPanel(id);
             if (owner) {
               affected.add(owner);
               owner.bars.forget(id);
@@ -893,10 +997,10 @@ export class PanelRegistry {
   }
 
   /** Updates presentation flags and repairs affected panel selection. */
-  private updateView(
+  private updateItem(
     panelId: string,
     viewId: string,
-    patch: Partial<Pick<PanelViewEntry, 'visible' | 'available' | 'collapsed'>>
+    patch: Partial<Pick<PanelItemEntry, 'visible' | 'available' | 'collapsed'>>
   ): boolean {
     const entry = this.content.get(viewId);
     if (

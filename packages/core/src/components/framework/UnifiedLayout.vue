@@ -16,8 +16,8 @@ import type {
 } from '../../framework/layout/layoutTree';
 import type {LayoutSplitSide} from '../../framework/layout/layoutTreeMove';
 import type {
-  PanelViewDefinition,
-  PanelViewDestination,
+  PanelItemDefinition,
+  PanelItemDestination,
 } from '../../framework/views/panelTypes';
 import type {
   PlacementOperation,
@@ -34,8 +34,12 @@ import {
 import UnifiedPanel from './UnifiedPanel.vue';
 import UnifiedPanelBar from './UnifiedPanelBar.vue';
 import UnifiedNavigationItems from './UnifiedNavigationItems.vue';
-import UnifiedViewSections from './UnifiedViewSections.vue';
+import UnifiedPanelItem from './UnifiedPanelItem.vue';
 import './styles/unified-layout.css';
+import {
+  projectCollapsedLayout,
+  type CollapsedPanelBox,
+} from './collapsedPanelGeometry';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import {
@@ -72,6 +76,17 @@ const resizingAxis = ref<'x' | 'y'>();
 const resizingBoundary = ref<string>();
 const hosts = shallowReactive(new Map<string, HTMLElement>());
 const viewHosts = shallowReactive(new Map<string, HTMLElement>());
+const fixedHosts = shallowReactive(new Map<string, HTMLElement>());
+const fixedContent = computed(() =>
+  props.frame.panels.allItems.value.flatMap((item) =>
+    Object.entries(item.fixed ?? {}).map(([edge, content]) => ({
+      id: item.id,
+      edge,
+      content: content!,
+      key: JSON.stringify([item.id, edge]),
+    }))
+  )
+);
 const anchorHosts = new Map<string, HTMLElement>();
 const anchorRects = shallowReactive(new Map<string, UnifiedRect>());
 const dockSizes = shallowReactive(
@@ -80,6 +95,7 @@ const dockSizes = shallowReactive(
 const dockHosts = new Map<string, HTMLElement>();
 const statusInsets = computed(() => {
   const result = {top: 0, bottom: 0};
+  if (props.frame.panels.maximizedPanelId.value) return result;
   if (!statusHeight.value) return result;
   for (const attachment of props.frame.placement.attachments.value) {
     if (
@@ -110,7 +126,7 @@ const floatingPreview = ref<{id: string; rect: UnifiedRect}>();
 const itemPreview = ref<{
   rect: UnifiedRect;
   viewId: string;
-  destination: PanelViewDestination;
+  destination: PanelItemDestination;
 }>();
 const navPreview = ref<{
   rect: UnifiedRect;
@@ -129,7 +145,7 @@ function key(surface: LayoutSurfaceRef): string {
 function nodeKey(node: LayoutNode): string {
   if (node.kind === 'workspace') return 'workspace';
   if (node.kind === 'surface') return key(node.surface);
-  if (node.kind === 'panelViewBar')
+  if (node.kind === 'panelBar')
     return JSON.stringify(['bar', node.panelId, node.barId]);
   return node.id;
 }
@@ -141,7 +157,7 @@ function visible(node: LayoutNode): boolean {
       props.frame.features.isAvailable('workspace')
     );
   if (props.frame.layout.zenMode) return false;
-  if (node.kind === 'panelViewBar') {
+  if (node.kind === 'panelBar') {
     const panel = props.frame.panels.get(node.panelId);
     const bar = panel?.bars.get(node.barId);
     return !!(
@@ -157,7 +173,94 @@ function visible(node: LayoutNode): boolean {
       : node.surface.kind === 'dock'
         ? props.frame.surfaces.docks.get(node.surface.id)
         : props.frame.surfaces.navigationBars.get(node.surface.id);
+  if (node.surface.kind === 'panel') {
+    const panel = props.frame.panels.get(node.surface.id);
+    return !!(
+      panel?.available.value &&
+      (panel.visible.value ||
+        panel.bars.items.value.some(
+          (bar) =>
+            bar.available.value &&
+            bar.visible.value &&
+            !isExternalBar(panel.id, bar.id)
+        ))
+    );
+  }
   return !!(surface?.available.value && surface.visible.value);
+}
+/** Independent rails already reserve geometry outside the local panel frame. */
+function isExternalBar(panelId: string, barId: string): boolean {
+  function contains(node: LayoutNode): boolean {
+    return node.kind === 'panelBar'
+      ? node.panelId === panelId && node.barId === barId
+      : node.kind === 'split' &&
+          node.children.some((track) => contains(track.node));
+  }
+  return contains(props.frame.placement.root.value);
+}
+/** Collapsed content projects bars to a compact track; preferred sizes stay owned. */
+function collapsedBox(node: LayoutNode): CollapsedPanelBox | null {
+  if (node.kind !== 'surface' || node.surface.kind !== 'panel')
+    return visible(node) ? null : {width: 0, height: 0};
+  const panel = props.frame.panels.get(node.surface.id);
+  if (!panel?.available.value) return {width: 0, height: 0};
+  if (panel.visible.value) return null;
+  const bars = panel.bars.items.value.filter(
+    (bar) =>
+      bar.available.value &&
+      bar.visible.value &&
+      !isExternalBar(panel.id, bar.id)
+  );
+  const extent = (axis: 'x' | 'y') => {
+    const matching = bars.filter((bar) =>
+      axis === 'x'
+        ? ['left', 'right'].includes(bar.edge.value)
+        : ['top', 'bottom'].includes(bar.edge.value)
+    );
+    return matching.length
+      ? matching.reduce((sum, bar) => {
+          const rect = anchorRects.get(
+            JSON.stringify(['localbar', panel.id, bar.id])
+          );
+          return (
+            sum +
+            Math.max(28, rect ? (axis === 'x' ? rect.width : rect.height) : 38)
+          );
+        }, 2)
+      : bars.length
+        ? 40
+        : 0;
+  };
+  return {width: extent('x'), height: extent('y')};
+}
+const presentation = computed(() =>
+  projectCollapsedLayout(
+    props.frame.placement.root.value,
+    collapsedBox,
+    spacing.value
+  )
+);
+/** Floating collapse uses the same bar extents while preserving saved bounds. */
+function collapsedFloat(node: LayoutNode, rect: UnifiedRect): UnifiedRect {
+  if (node.kind !== 'surface' || node.surface.kind !== 'panel') return rect;
+  const panel = props.frame.panels.get(node.surface.id);
+  const box = collapsedBox(node);
+  if (!panel || !box) return rect;
+  const bars = panel.bars.items.value.filter(
+    (bar) =>
+      bar.available.value &&
+      bar.visible.value &&
+      !isExternalBar(panel.id, bar.id)
+  );
+  return {
+    ...rect,
+    width: bars.some((bar) => ['left', 'right'].includes(bar.edge.value))
+      ? Math.min(rect.width, box.width)
+      : rect.width,
+    height: bars.some((bar) => ['top', 'bottom'].includes(bar.edge.value))
+      ? Math.min(rect.height, box.height)
+      : rect.height,
+  };
 }
 const spacing = computed(() => {
   void props.frame.theme.current.value;
@@ -173,7 +276,7 @@ const spacing = computed(() => {
 });
 const geometry = computed(() =>
   unifiedGeometry(
-    resizePreview.value ?? props.frame.placement.root.value,
+    resizePreview.value ?? presentation.value.root,
     width.value,
     Math.max(
       0,
@@ -203,12 +306,12 @@ const leaves = computed(() => {
       h = Math.min(height.value, floating.bounds.height);
     result.push({
       node,
-      rect: {
+      rect: collapsedFloat(node, {
         x: Math.max(0, Math.min(width.value - w, floating.bounds.x)),
         y: Math.max(0, Math.min(height.value - h, floating.bounds.y)),
         width: w,
         height: h,
-      },
+      }),
     });
   }
   const used = new Map<
@@ -230,7 +333,7 @@ const leaves = computed(() => {
         attachment.target.id
       );
       if (!owner?.available.value || !owner.visible.value) continue;
-    } else if (attachment.target.kind === 'panelViewBar') {
+    } else if (attachment.target.kind === 'panelBar') {
       const target = attachment.target;
       const owner = props.frame.panels.get(target.panelId);
       const bar = owner?.bars.get(target.barId);
@@ -242,7 +345,7 @@ const leaves = computed(() => {
         continue;
       const external = result.some(
         ({node}) =>
-          node.kind === 'panelViewBar' &&
+          node.kind === 'panelBar' &&
           node.panelId === target.panelId &&
           node.barId === target.barId
       );
@@ -258,9 +361,9 @@ const leaves = computed(() => {
     const anchor = result.find(({node: candidate}) => {
       if (attachment.target.kind === 'workspace')
         return candidate.kind === 'workspace';
-      if (attachment.target.kind === 'panelViewBar')
+      if (attachment.target.kind === 'panelBar')
         return (
-          candidate.kind === 'panelViewBar' &&
+          candidate.kind === 'panelBar' &&
           candidate.panelId === attachment.target.panelId &&
           candidate.barId === attachment.target.barId
         );
@@ -278,7 +381,7 @@ const leaves = computed(() => {
             width: width.value,
             height: statusHeight.value,
           }
-        : attachment.target.kind === 'panelViewBar'
+        : attachment.target.kind === 'panelBar'
           ? anchorRects.get(
               JSON.stringify([
                 'localbar',
@@ -349,6 +452,22 @@ const leaves = computed(() => {
     }
     result.push({node, rect});
   }
+  const maximized = props.frame.panels.maximizedPanelId.value;
+  if (maximized) {
+    const selected = result.find(
+      ({node}) =>
+        node.kind === 'surface' &&
+        node.surface.kind === 'panel' &&
+        node.surface.id === maximized
+    );
+    if (selected)
+      selected.rect = {
+        x: 0,
+        y: 0,
+        width: width.value,
+        height: Math.max(0, height.value - statusHeight.value),
+      };
+  }
   return result;
 });
 /** Per-panel content-only reservations leave local selectors in place. */
@@ -383,7 +502,7 @@ function barInsets(panelId: string): Record<
   > = {};
   for (const attachment of props.frame.placement.attachments.value) {
     if (
-      attachment.target.kind !== 'panelViewBar' ||
+      attachment.target.kind !== 'panelBar' ||
       attachment.target.panelId !== panelId ||
       attachment.placement === 'overlay' ||
       !props.frame.surfaces.docks.get(attachment.surface.id)?.visible.value
@@ -406,7 +525,7 @@ function barInsets(panelId: string): Record<
 const externalBars = computed(() => {
   const bars: {panelId: string; barId: string; node: LayoutNode}[] = [];
   function visit(node: LayoutNode): void {
-    if (node.kind === 'panelViewBar')
+    if (node.kind === 'panelBar')
       bars.push({panelId: node.panelId, barId: node.barId, node});
     if (node.kind === 'split')
       node.children.forEach(({node: child}) => visit(child));
@@ -459,12 +578,12 @@ const attachmentTargets = computed(() => {
         target: {kind: node.surface.kind, id: node.surface.id},
         rect,
       });
-    } else if (node.kind === 'panelViewBar')
+    } else if (node.kind === 'panelBar')
       targets.push({
         id: node.id,
         label: label(node),
         target: {
-          kind: 'panelViewBar',
+          kind: 'panelBar',
           panelId: node.panelId,
           barId: node.barId,
         },
@@ -489,7 +608,7 @@ const attachmentTargets = computed(() => {
         targets.push({
           id: JSON.stringify(['localbar', panel.id, bar.id]),
           label: `${panel.label} ${bar.id} selector`,
-          target: {kind: 'panelViewBar', panelId: panel.id, barId: bar.id},
+          target: {kind: 'panelBar', panelId: panel.id, barId: bar.id},
           rect,
         });
     }
@@ -592,10 +711,11 @@ function target(id: string): HTMLElement | undefined {
 }
 /** Matches retained leaves through the selected root's visible expanded path. */
 function selectedContains(
-  view: Readonly<PanelViewDefinition>,
+  view: Readonly<PanelItemDefinition>,
   id: string
 ): boolean {
   if (view.visible === false || view.available === false) return false;
+  if (view.id === id) return true;
   if (view.children)
     return (
       !view.collapsed &&
@@ -605,9 +725,9 @@ function selectedContains(
 }
 /** Finds retained panel content's current owning selection. */
 function viewTarget(id: string): HTMLElement | undefined {
-  const panel = props.frame.panels.getViewPanel(id);
-  const selected = panel?.views.value.find(
-    (view) => view.id === panel.selectedViewId.value
+  const panel = props.frame.panels.getItemPanel(id);
+  const selected = panel?.items.value.find(
+    (view) => view.id === panel.selectedItemId.value
   );
   return panel &&
     selected &&
@@ -615,6 +735,19 @@ function viewTarget(id: string): HTMLElement | undefined {
     panel.visible.value &&
     panel.available.value
     ? (viewHosts.get(id) ?? parking.value)
+    : parking.value;
+}
+/** Fixed components follow the same expanded ownership path as their main item. */
+function fixedTarget(id: string, edge: string): HTMLElement | undefined {
+  const panel = props.frame.panels.getItemPanel(id);
+  const selected = panel?.items.value.find(
+    (item) => item.id === panel.selectedItemId.value
+  );
+  return panel?.visible.value &&
+    panel.available.value &&
+    selected &&
+    selectedContains(selected, id)
+    ? (fixedHosts.get(JSON.stringify([id, edge])) ?? parking.value)
     : parking.value;
 }
 /** Label for keyboard destination choices, independent of physical location. */
@@ -630,7 +763,7 @@ function label(node: LayoutNode): string {
       node.surface.id
     );
   }
-  return node.kind === 'panelViewBar' ? `${node.panelId} selector` : node.id;
+  return node.kind === 'panelBar' ? `${node.panelId} selector` : node.id;
 }
 /** Builds one captured menu from visible regions and typed attachment anchors. */
 function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
@@ -643,8 +776,8 @@ function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
     anchor:
       node.kind === 'workspace'
         ? {kind: 'workspace'}
-        : node.kind === 'panelViewBar'
-          ? {kind: 'panelViewBar', panelId: node.panelId, barId: node.barId}
+        : node.kind === 'panelBar'
+          ? {kind: 'panelBar', panelId: node.panelId, barId: node.barId}
           : node.kind === 'surface' && node.surface.kind !== 'dock'
             ? {kind: node.surface.kind, id: node.surface.id}
             : undefined,
@@ -659,11 +792,55 @@ function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
     )
       targets.push({id: target.id, label: target.label, anchor: target.target});
   }
-  return buildLayoutMoveMenu(
+  const preferred =
+    unifiedGeometry(
+      props.frame.placement.root.value,
+      width.value,
+      Math.max(0, height.value - statusHeight.value),
+      visible,
+      spacing.value,
+      spacing.value
+    ).leaves.find(({node}) => node.id === sourceId)?.rect ?? source.rect;
+  const menu = buildLayoutMoveMenu(
     props.frame.placement,
-    {id: sourceId, surface: source.node.surface, bounds: source.rect},
+    {id: sourceId, surface: source.node.surface, bounds: preferred},
     targets
   );
+  if (source.node.surface.kind === 'panel') {
+    const panel = props.frame.panels.get(source.node.surface.id);
+    if (panel) {
+      menu.presentations = new Map();
+      const action = (id: string, label: string, run: () => boolean) => {
+        menu.items.push({id, label});
+        menu.presentations!.set(
+          id,
+          () => props.frame.panels.get(panel.id) === panel && run()
+        );
+      };
+      if (panel.maximized.value || panel.canMaximize.value)
+        action(
+          'panel:maximum',
+          panel.maximized.value ? 'Restore panel' : 'Maximize panel',
+          () => panel.toggleMaximized()
+        );
+      if (!panel.visible.value)
+        action('panel:open', 'Open panel', () =>
+          props.frame.requestPresentation({kind: 'panel', id: panel.id}, true)
+        );
+      else if (
+        props.frame.placement.can('hide', sourceId) ||
+        props.frame.placement.can('close', sourceId)
+      )
+        action('panel:close', 'Close panel content', () =>
+          props.frame.requestPresentation(
+            {kind: 'panel', id: panel.id},
+            false,
+            props.frame.placement.can('hide', sourceId) ? 'hide' : 'close'
+          )
+        );
+    }
+  }
+  return menu;
 }
 /** Opens the shared themed menu without changing placement or focus ownership. */
 function openMovementMenu(
@@ -712,6 +889,7 @@ function closeMovementMenu(): void {
 }
 /** Background/header dragging leaves contributed controls and text inputs usable. */
 function surfacePointer(event: PointerEvent, node: LayoutNode): void {
+  if (props.frame.panels.maximizedPanelId.value) return;
   if (event.button !== 0) return;
   if (
     node.kind !== 'surface' ||
@@ -722,11 +900,11 @@ function surfacePointer(event: PointerEvent, node: LayoutNode): void {
   if (
     target.closest('.unified-layout') !== root.value ||
     target.closest(
-      'button,a,input,select,textarea,[contenteditable="true"],[data-unified-view-id]'
+      'button,a,input,select,textarea,[contenteditable="true"],[data-unified-item-id]'
     )
   )
     return;
-  if (node.surface.kind === 'panel' && !target.closest('.unified-view-header'))
+  if (node.surface.kind === 'panel' && !target.closest('.unified-item-header'))
     return;
   startMove(event, node.id);
 }
@@ -809,6 +987,7 @@ function attachmentLane(
 }
 /** Bounded floating gesture uses preview-only geometry until pointer release. */
 function startFloating(event: PointerEvent, id: string, resizing = false): void {
+  if (props.frame.panels.maximizedPanelId.value) return;
   const leaf = leaves.value.find(({node}) => node.id === id);
   if (!root.value || !leaf || leaf.node.kind !== 'surface') return;
   const surface = leaf.node.surface;
@@ -876,6 +1055,7 @@ function startFloating(event: PointerEvent, id: string, resizing = false): void 
 }
 /** Arrow keys move or resize a float without requiring a pointer gesture. */
 function floatingKey(event: KeyboardEvent, id: string, resizing = false): void {
+  if (props.frame.panels.maximizedPanelId.value) return;
   if (
     !id.startsWith('floating:') ||
     !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
@@ -1067,17 +1247,17 @@ function startMove(event: PointerEvent, sourceId: string): void {
   });
 }
 /** Direct item drags use only this Frame's visible panel targets. */
-function startViewDrag(id: string, event: PointerEvent): void {
+function startItemDrag(id: string, event: PointerEvent): void {
   if (event.button !== 0) return;
   if (
     !root.value ||
     !(
-      props.frame.placement.canInteract('drag', 'moveViews') ||
+      props.frame.placement.canInteract('drag', 'moveItems') ||
       props.frame.placement.canInteract('drag', 'reorder')
     )
   )
     return;
-  const source = props.frame.panels.getView(id);
+  const source = props.frame.panels.getItem(id);
   if (!source) return;
   gesture?.cancel();
   gesture = new PointerDrag(event, {
@@ -1095,7 +1275,7 @@ function startViewDrag(id: string, event: PointerEvent): void {
       if (!panelId) return;
       const panel = props.frame.panels.get(panelId);
       if (!panel?.available.value || !panel.visible.value) return;
-      const item = hit.closest<HTMLElement>('[data-unified-view-id]');
+      const item = hit.closest<HTMLElement>('[data-unified-item-id]');
       const targetId = item?.dataset.unifiedViewId;
       const vertical =
         item
@@ -1107,14 +1287,14 @@ function startViewDrag(id: string, event: PointerEvent): void {
         (vertical
           ? point.y >= rect.top + rect.height / 2
           : point.x >= rect.left + rect.width / 2);
-      const index = panel.views.value.findIndex((view) => view.id === targetId);
+      const index = panel.items.value.findIndex((view) => view.id === targetId);
       const before = targetId
         ? after
-          ? panel.views.value[index + 1]?.id
+          ? panel.items.value[index + 1]?.id
           : targetId
         : undefined;
-      const destination: PanelViewDestination = {panelId, before};
-      if (!props.frame.panels.canRequestViewMove(id, destination)) return;
+      const destination: PanelItemDestination = {panelId, before};
+      if (!props.frame.panels.canRequestItemMove(id, destination)) return;
       const marker = localRect(rect);
       if (!item || vertical) {
         marker.y += after || !item ? marker.height - 3 : 0;
@@ -1128,12 +1308,12 @@ function startViewDrag(id: string, event: PointerEvent): void {
     drop() {
       const candidate = itemPreview.value;
       if (!(
-        props.frame.placement.canInteract('drag', 'moveViews') ||
+        props.frame.placement.canInteract('drag', 'moveItems') ||
         props.frame.placement.canInteract('drag', 'reorder')
       ))
         return;
-      if (!candidate || props.frame.panels.getView(id) !== source) return;
-      const moved = props.frame.panels.requestViewMove(
+      if (!candidate || props.frame.panels.getItem(id) !== source) return;
+      const moved = props.frame.panels.requestItemMove(
         id,
         candidate.destination
       );
@@ -1331,15 +1511,18 @@ watch(
 watch(
   () => [
     props.frame.panels.items.value,
-    props.frame.panels.allViews.value,
+    props.frame.panels.allItems.value,
     props.frame.surfaces.docks.items.value,
     props.frame.surfaces.navigationBars.items.value,
   ],
   () => {
-    const views = new Set(
-      props.frame.panels.allViews.value.map((view) => view.id)
+    const items = new Set(
+      props.frame.panels.allItems.value.map((view) => view.id)
     );
-    for (const id of viewHosts.keys()) if (!views.has(id)) viewHosts.delete(id);
+    for (const id of viewHosts.keys()) if (!items.has(id)) viewHosts.delete(id);
+    for (const key of fixedHosts.keys())
+      if (!fixedContent.value.some((region) => region.key === key))
+        fixedHosts.delete(key);
     const docks = new Set(
       props.frame.surfaces.docks.items.value.map((dock) => dock.id)
     );
@@ -1384,7 +1567,7 @@ watch(
         panel.available.value,
         panel.visible.value,
       ]),
-      props.frame.panels.allViews.value.map((view) => [
+      props.frame.panels.allItems.value.map((view) => [
         view.id,
         view.available,
         view.visible,
@@ -1405,10 +1588,10 @@ watch(
         props.frame.placement.can('resize', node.id),
         props.frame.placement.can('reorder', node.id),
       ]),
-      props.frame.placement.can('moveViews'),
+      props.frame.placement.can('moveItems'),
       props.frame.placement.can('float'),
       props.frame.placement.canInteract('drag'),
-      props.frame.placement.canInteract('drag', 'moveViews'),
+      props.frame.placement.canInteract('drag', 'moveItems'),
       props.frame.placement.canInteract('drag', 'reorder'),
       props.frame.placement.canInteract('contextMenu'),
     ]),
@@ -1459,6 +1642,16 @@ onBeforeUnmount(() => {
       :ref="(element) => host(hosts, nodeKey(leaf.node), element)"
       class="unified-layout-leaf"
       :data-layout-node="leaf.node.id"
+      :inert="
+        frame.panels.maximizedPanelId.value &&
+        !(
+          leaf.node.kind === 'surface' &&
+          leaf.node.surface.kind === 'panel' &&
+          leaf.node.surface.id === frame.panels.maximizedPanelId.value
+        )
+          ? true
+          : undefined
+      "
       :role="leaf.node.kind === 'surface' ? 'group' : undefined"
       :aria-label="leaf.node.kind === 'surface' ? label(leaf.node) : undefined"
       :data-surface-kind="
@@ -1476,23 +1669,27 @@ onBeforeUnmount(() => {
       :class="{
         'unified-floating': leaf.node.id.startsWith('floating:'),
         'unified-attached': leaf.node.id.startsWith('attached:'),
-        'unified-can-drag': frame.placement.canInteract(
-          'drag',
-          'move',
-          leaf.node.id
-        ),
+        'unified-maximized':
+          leaf.node.kind === 'surface' &&
+          leaf.node.surface.kind === 'panel' &&
+          leaf.node.surface.id === frame.panels.maximizedPanelId.value,
+        'unified-can-drag':
+          !frame.panels.maximizedPanelId.value &&
+          frame.placement.canInteract('drag', 'move', leaf.node.id),
       }"
       :style="
         unifiedRectStyle(
           floatingPreview?.id === leaf.node.id
-            ? floatingPreview.rect
+            ? collapsedFloat(leaf.node, floatingPreview.rect)
             : leaf.rect
         )
       "
     >
       <button
         v-if="
-          leaf.node.id.startsWith('floating:') && frame.placement.can('resize')
+          !frame.panels.maximizedPanelId.value &&
+          leaf.node.id.startsWith('floating:') &&
+          frame.placement.can('resize')
         "
         type="button"
         class="unified-floating-resize"
@@ -1504,7 +1701,11 @@ onBeforeUnmount(() => {
     <div
       v-for="sash in geometry.sashes"
       :key="`${sash.nodeId}:${sash.index}`"
-      v-show="frame.placement.can('resize', sash.nodeId)"
+      v-show="
+        !frame.panels.maximizedPanelId.value &&
+        !presentation.lockedSashes.has(`${sash.nodeId}:${sash.index}`) &&
+        frame.placement.can('resize', sash.nodeId)
+      "
       class="unified-layout-sash resize-handle has-grip"
       :class="[
         `unified-sash-${sash.axis}`,
@@ -1561,40 +1762,57 @@ onBeforeUnmount(() => {
               )?.node.id ?? ''
             )
         "
-        :content-insets="contentInsets(panel.id)"
-        :bar-insets="barInsets(panel.id)"
-        @view-drag="startViewDrag"
+        :content-insets="panel.maximized.value ? {} : contentInsets(panel.id)"
+        :bar-insets="panel.maximized.value ? {} : barInsets(panel.id)"
+        @item-drag="startItemDrag"
         @content-host="anchorHost(`content:${panel.id}`, $event)"
         @bar-host="
           (id, element) =>
             anchorHost(JSON.stringify(['localbar', panel.id, id]), element)
         "
         :external-bars="
-          externalBars
-            .filter((bar) => bar.panelId === panel.id)
-            .map((bar) => bar.barId)
+          panel.maximized.value
+            ? []
+            : externalBars
+                .filter((bar) => bar.panelId === panel.id)
+                .map((bar) => bar.barId)
         "
       >
-        <UnifiedViewSections
-          v-for="view in panel.views.value.filter(
-            (item) => item.id === panel.selectedViewId.value
+        <UnifiedPanelItem
+          v-for="view in panel.items.value.filter(
+            (item) => item.id === panel.selectedItemId.value
           )"
           :key="view.id"
-          :view="view"
+          :item="view"
+          root
           :panel="panel"
           :host="(id, element) => host(viewHosts, id, element)"
+          :fixed-host="
+            (id, edge, element) =>
+              host(fixedHosts, JSON.stringify([id, edge]), element)
+          "
         />
-        <p v-if="!panel.selectedViewId.value" class="unified-empty"
+        <p v-if="!panel.selectedItemId.value" class="unified-empty"
           >No view selected</p
         >
       </UnifiedPanel>
     </Teleport>
     <Teleport
-      v-for="view in frame.panels.allViews.value"
+      v-for="view in frame.panels.allItems.value"
       v-if="parking"
       :key="view.id"
       :to="viewTarget(view.id)"
-      ><component :is="view.component" v-bind="view.props"
+      ><component
+        v-if="view.component"
+        :is="view.component"
+        v-bind="view.props"
+    /></Teleport>
+    <Teleport
+      v-for="region in fixedContent"
+      v-if="parking"
+      :key="region.key"
+      :to="fixedTarget(region.id, region.edge)"
+      ><component :is="region.content.component" v-bind="region.content.props"
     /></Teleport>
     <Teleport
       v-for="entry in externalBars"
@@ -1618,7 +1836,7 @@ onBeforeUnmount(() => {
               )?.node.id ?? ''
             )
         "
-        @view-drag="startViewDrag"
+        @item-drag="startItemDrag"
     /></Teleport>
     <Teleport
       v-for="dock in frame.surfaces.docks.items.value"

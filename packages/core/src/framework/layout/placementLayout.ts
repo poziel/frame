@@ -239,7 +239,7 @@ export class PlacementLayout {
             .get(placementKey(current.surface))
             ?.allows?.(action) !== false
         );
-      if (current.kind === 'panelViewBar')
+      if (current.kind === 'panelBar')
         return (
           this.surfaces.value
             .get(placementKey({kind: 'panel', id: current.panelId}))
@@ -386,7 +386,7 @@ export class PlacementLayout {
       ) {
         const target = operation.placement.target;
         const ref =
-          target.kind === 'panelViewBar'
+          target.kind === 'panelBar'
             ? {kind: 'panel' as const, id: target.panelId}
             : target.kind === 'panel' || target.kind === 'navigationBar'
               ? target
@@ -627,7 +627,7 @@ export class PlacementLayout {
   /** Returns separately reserved selector rails to their panel-local renderer. */
   private gatherBars(candidate: PlacementSnapshot, panelId: string): void {
     const bars = placementNodes(candidate.root).filter(
-      (node) => node.kind === 'panelViewBar' && node.panelId === panelId
+      (node) => node.kind === 'panelBar' && node.panelId === panelId
     );
     bars.forEach((bar) => {
       candidate.root = removePlacementNode(candidate.root, bar.id);
@@ -670,7 +670,7 @@ export class PlacementLayout {
       item.bounds = structuredClone(operation.bounds);
     } else if (operation.kind === 'move') {
       const source = placementNode(candidate.root, operation.sourceId);
-      if (source?.kind === 'panelViewBar')
+      if (source?.kind === 'panelBar')
         throw new Error(
           'Move the owning panel instead of an independent selector rail'
         );

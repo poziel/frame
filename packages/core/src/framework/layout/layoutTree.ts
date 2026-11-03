@@ -12,7 +12,7 @@ export interface LayoutSurfaceRef {
 export type LayoutNode =
   | {id: string; kind: 'workspace'}
   | {id: string; kind: 'surface'; surface: LayoutSurfaceRef}
-  | {id: string; kind: 'panelViewBar'; panelId: string; barId: string}
+  | {id: string; kind: 'panelBar'; panelId: string; barId: string}
   | {id: string; kind: 'split'; axis: 'x' | 'y'; children: LayoutTrack[]};
 
 /** Preferred allocation of one child, preserved across viewport clamping. */
@@ -96,16 +96,12 @@ export function validateLayoutTree(value: unknown): string[] {
         surfaces.add(key);
         break;
       }
-      case 'panelViewBar': {
+      case 'panelBar': {
         if (!identity(input.panelId) || !identity(input.barId)) {
           errors.push(`${path}: invalid panel bar reference`);
           break;
         }
-        const key = JSON.stringify([
-          'panelViewBar',
-          input.panelId,
-          input.barId,
-        ]);
+        const key = JSON.stringify(['panelBar', input.panelId, input.barId]);
         if (surfaces.has(key)) errors.push(`${path}: duplicate bar placement`);
         surfaces.add(key);
         break;

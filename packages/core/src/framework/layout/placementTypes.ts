@@ -3,7 +3,7 @@ import type {LayoutSplitSide} from './layoutTreeMove';
 
 /** User gestures are locked unless explicitly granted by the host. */
 export type LayoutAction =
-  'move' | 'resize' | 'float' | 'hide' | 'close' | 'moveViews' | 'reorder';
+  'move' | 'resize' | 'float' | 'hide' | 'close' | 'moveItems' | 'reorder';
 
 /** Logical edge within the shell or an attachment anchor. */
 export type PlacementEdge = 'left' | 'right' | 'top' | 'bottom';
@@ -12,7 +12,7 @@ export type PlacementEdge = 'left' | 'right' | 'top' | 'bottom';
 export type PlacementAnchor =
   | {kind: 'panel' | 'navigationBar'; id: string}
   | {kind: 'workspace' | 'statusBar'}
-  | {kind: 'panelViewBar'; panelId: string; barId: string};
+  | {kind: 'panelBar'; panelId: string; barId: string};
 
 /** Logical CSS-pixel bounds, independent from native windows. */
 export interface PlacementBounds {

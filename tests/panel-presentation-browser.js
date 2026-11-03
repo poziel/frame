@@ -21,7 +21,7 @@ async function panelPresentation(page) {
   );
   const bar = panel.locator('.unified-panel-bar').first();
   assert(
-    (await bar.locator('.unified-view-drag-handle').count()) === 0,
+    (await bar.locator('.unified-item-drag-handle').count()) === 0,
     'View items gained separate drag handles'
   );
   const sash = page
@@ -117,13 +117,16 @@ async function panelPresentation(page) {
     const panel = frame.panels.get('parameters');
     panel.bars.get('main').setEdge('top');
     for (let index = 0; index < 10; index++)
-      panel.registerView({
+      panel.registerItem({
         id: `extra-${index}`,
         label: `Additional view ${index}`,
-        component: frame.panels.getView('parameters-view').component,
+        component: frame.panels.getItem('parameters-view').component,
       });
   });
-  const more = panel.getByRole('button', {name: 'More Views', exact: true});
+  const more = panel.getByRole('button', {
+    name: 'More panel items',
+    exact: true,
+  });
   await more.click();
   await page.getByText('Additional view 9', {exact: true}).last().click();
   assert(
@@ -133,7 +136,7 @@ async function panelPresentation(page) {
   const selected = panel.locator('.rail-button[aria-pressed="true"]').first();
   await selected.click({button: 'right'});
   assert(
-    await page.getByText('View Bar Position', {exact: true}).isVisible(),
+    await page.getByText('Panel Bar Position', {exact: true}).isVisible(),
     'View bar customization menu is missing'
   );
   await page.keyboard.press('Escape');

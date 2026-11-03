@@ -47,7 +47,7 @@ async function unifiedLayoutBrowser(page) {
     'Closing content lost local input'
   );
   await page.evaluate(() =>
-    window.unifiedFixture.frame.panels.moveView('layers-view', {
+    window.unifiedFixture.frame.panels.moveItem('layers-view', {
       panelId: 'parameters',
     })
   );
@@ -115,7 +115,7 @@ async function unifiedLayoutBrowser(page) {
         move: false,
         resize: false,
         float: false,
-        moveViews: false,
+        moveItems: false,
         reorder: false,
         hide: false,
         close: false,
@@ -131,13 +131,13 @@ async function unifiedLayoutBrowser(page) {
     return (
       !result.ok &&
       before === JSON.stringify(f.placement.exportSnapshot()) &&
-      !f.panels.requestViewMove('layers-view', {panelId: 'parameters'})
+      !f.panels.requestItemMove('layers-view', {panelId: 'parameters'})
     );
   });
   assert(locked, 'Fixed layout user policies changed state');
   assert(
     (await page.evaluate(
-      () => window.unifiedFixture.second.panels.get('layers').views.value[0].id
+      () => window.unifiedFixture.second.panels.get('layers').items.value[0].id
     )) === 'layers-view',
     'Another Frame was mutated'
   );

@@ -5,7 +5,7 @@ import type {PlacementResult} from '../layout/placementLayout';
 import type {
   PanelContainerDefinition,
   PanelContainerServices,
-  PanelViewDefinition,
+  PanelItemDefinition,
 } from './panelTypes';
 
 /** Owns one position-independent panel presentation and shared selection. */
@@ -35,11 +35,11 @@ export class PanelContainer {
   /** Whether this registration has ended. */
   private disposed = false;
 
-  /** All views currently assigned to this panel in authoritative order. */
-  readonly views;
+  /** All items currently assigned to this panel in authoritative order. */
+  readonly items;
 
   /** Shared selection projection for every bar. */
-  readonly selectedViewId = computed(() => this.selected.value);
+  readonly selectedItemId = computed(() => this.selected.value);
 
   /** Requested panel content presentation. */
   readonly visible = computed(() => this.shown.value);
@@ -49,6 +49,25 @@ export class PanelContainer {
 
   /** Panel-local selectors sharing this content controller. */
   readonly bars;
+
+  /** Eligible selected content and current feature availability. */
+  readonly canMaximize = computed(
+    () =>
+      !this.disposed &&
+      this.available.value &&
+      this.items.value.some(
+        (item) =>
+          item.id === this.selectedItemId.value &&
+          item.visible !== false &&
+          item.available !== false &&
+          item.maximizable === true
+      )
+  );
+
+  /** Maximization is owned by the Frame-wide panel registry. */
+  readonly maximized = computed(
+    () => this.services.maximized?.(this.id) === true
+  );
 
   /** Creates only a container and its configured selectors, never demo content. */
   constructor(
@@ -63,11 +82,11 @@ export class PanelContainer {
     this.available = computed(
       () => this.enabled.value && (services.available?.() ?? true)
     );
-    this.views = computed(() => services.views(this.id));
+    this.items = computed(() => services.items(this.id));
     this.bars = new PanelBars({
       available: this.available,
-      views: this.views,
-      selectedViewId: this.selectedViewId,
+      items: this.items,
+      selectedItemId: this.selectedItemId,
       open: (id) => this.open(id),
     });
     for (const bar of definition.bars ?? [{id: 'main'}])
@@ -79,14 +98,33 @@ export class PanelContainer {
     return this.definition.label;
   }
 
+  /** Fills the shell content boundary without changing preferred geometry. */
+  maximize(): boolean {
+    return (
+      this.visible.value &&
+      this.canMaximize.value &&
+      (this.services.maximize?.(this.id) ?? false)
+    );
+  }
+
+  /** Restores all covered surfaces with their previous presentation untouched. */
+  restore(): boolean {
+    return this.maximized.value && (this.services.maximize?.(null) ?? false);
+  }
+
+  /** Header and context commands use the same presentation operation. */
+  toggleMaximized(): boolean {
+    return this.maximized.value ? this.restore() : this.maximize();
+  }
+
   /** User restrictions do not block trusted host placement operations. */
   get permissions(): NonNullable<PanelContainerDefinition['permissions']> {
     return this.definition.permissions ?? {};
   }
 
   /** Structural view acceptance is enforced even for trusted transfers. */
-  get acceptsViews(): boolean {
-    return this.definition.acceptsViews !== false;
+  get acceptsItems(): boolean {
+    return this.definition.acceptsItems !== false;
   }
 
   /** Moves the complete panel without changing view or selector registrations. */
@@ -97,9 +135,9 @@ export class PanelContainer {
   }
 
   /** Registers content; cleanup remains valid even after moving it elsewhere. */
-  registerView(view: PanelViewDefinition): () => void {
+  registerItem(view: PanelItemDefinition): () => void {
     if (this.disposed) throw new Error('Panel is disposed');
-    return this.services.registerView(this, view);
+    return this.services.registerItem(this, view);
   }
 
   /** Selects without opening presentation or changing view visibility. */
@@ -110,7 +148,7 @@ export class PanelContainer {
       !this.services.selectable(this.id, id)
     )
       return false;
-    this.selected.value = this.services.rootView(this.id, id) ?? id;
+    this.selected.value = this.services.rootItem(this.id, id) ?? id;
     return true;
   }
 
@@ -118,7 +156,7 @@ export class PanelContainer {
   open(id?: string): boolean {
     if (this.disposed || !this.available.value) return false;
     if (id !== undefined) {
-      if (!this.services.setViewVisible(this.id, id, true) || !this.select(id))
+      if (!this.services.setItemVisible(this.id, id, true) || !this.select(id))
         return false;
     } else this.repairSelection();
     this.shown.value = true;
@@ -138,35 +176,35 @@ export class PanelContainer {
   }
 
   /** Changes view visibility independently from selector item preferences. */
-  setViewVisible(id: string, value: boolean): boolean {
-    return !this.disposed && this.services.setViewVisible(this.id, id, value);
+  setItemVisible(id: string, value: boolean): boolean {
+    return !this.disposed && this.services.setItemVisible(this.id, id, value);
   }
 
   /** Changes feature availability for one registered view. */
-  setViewAvailable(id: string, value: boolean): boolean {
-    return !this.disposed && this.services.setViewAvailable(this.id, id, value);
+  setItemAvailable(id: string, value: boolean): boolean {
+    return !this.disposed && this.services.setItemAvailable(this.id, id, value);
   }
 
   /** Changes a group's expansion while retaining its child components. */
-  setViewCollapsed(id: string, value: boolean): boolean {
-    return !this.disposed && this.services.setViewCollapsed(this.id, id, value);
+  setItemCollapsed(id: string, value: boolean): boolean {
+    return !this.disposed && this.services.setItemCollapsed(this.id, id, value);
   }
 
   /** Reads requested visibility independently of effective availability. */
-  presentationState(): {visible: boolean; selectedViewId: string | null} {
-    return {visible: this.shown.value, selectedViewId: this.selected.value};
+  presentationState(): {visible: boolean; selectedItemId: string | null} {
+    return {visible: this.shown.value, selectedItemId: this.selected.value};
   }
 
   /** Applies validated registry presentation without changing host grants. */
   restorePresentation(
     state: {
     visible: boolean;
-    selectedViewId: string | null;
+    selectedItemId: string | null;
   }
   ): void {
     if (this.disposed) return;
-    this.selected.value = state.selectedViewId;
-    if (state.selectedViewId !== null) this.repairSelection();
+    this.selected.value = state.selectedItemId;
+    if (state.selectedItemId !== null) this.repairSelection();
     this.shown.value = state.visible && this.available.value;
   }
 
@@ -183,7 +221,7 @@ export class PanelContainer {
     return this.setAvailable(true);
   }
 
-  /** Disables presentation without disposing registered views. */
+  /** Disables presentation without disposing registered items. */
   disable(): boolean {
     return this.setAvailable(false);
   }
@@ -195,10 +233,10 @@ export class PanelContainer {
       this.services.selectable(this.id, this.selected.value)
     )
       return;
-    const views = this.views.value;
+    const items = this.items.value;
     const candidates = [
-      ...views.slice(index),
-      ...views.slice(0, index).reverse(),
+      ...items.slice(index),
+      ...items.slice(0, index).reverse(),
     ];
     this.selected.value =
       candidates.find((view) => this.services.selectable(this.id, view.id))
