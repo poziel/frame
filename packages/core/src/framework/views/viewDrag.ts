@@ -1,4 +1,5 @@
 import {PointerDrag} from '../layout/pointerDrag';
+import {dragElementFromPoint} from '../layout/dragInteraction';
 import {barGapAt, barGapMarker} from '../layout/barInsertion';
 import {reactive} from 'vue';
 import type {ViewDefinition, ViewRegion} from './shellViewContainer';
@@ -167,7 +168,8 @@ export class ViewDrag {
       }, delay);
     }
     function update() {
-      const hit = document.elementFromPoint(
+      const hit = dragElementFromPoint(
+        document,
         point.x,
         point.y
       ) as HTMLElement | null;

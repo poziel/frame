@@ -25,6 +25,7 @@ import type {
   PlacementEdge,
 } from '../../framework/layout/placementLayout';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
+import {dragElementFromPoint} from '../../framework/layout/dragInteraction';
 import type {
   DragPoint,
   PointerDragHandlers,
@@ -1350,7 +1351,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
     }),
     move(point) {
       itemPreview.value = undefined;
-      const hit = document.elementFromPoint(point.x, point.y);
+      const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof HTMLElement) ||
         hit.closest('.unified-layout') !== root.value
@@ -1453,7 +1454,7 @@ function startNavigationDrag(
     }),
     move(point) {
       navPreview.value = undefined;
-      const hit = document.elementFromPoint(point.x, point.y);
+      const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof HTMLElement) ||
         hit.closest('.unified-layout') !== root.value

@@ -1,5 +1,5 @@
 import {DragClickSuppression} from './dragClickSuppression';
-import {suppressDragSelection} from './dragSelection';
+import {acquireDragInteraction} from './dragInteraction';
 
 /** Viewport position delivered to the owner of a pointer gesture. */
 export interface DragPoint {
@@ -58,8 +58,8 @@ export class PointerDrag {
   /** Latest coordinates reused when the viewport changes. */
   private point: DragPoint;
 
-  /** Releases the document-wide selection lock acquired at activation. */
-  private releaseSelection: (() => void) | undefined;
+  /** Releases document-wide selection and interaction isolation. */
+  private releaseInteraction: (() => void) | undefined;
 
   /** Attaches a cancellable gesture for the primary button only. */
   constructor(event: PointerEvent, handlers: PointerDragHandlers) {
@@ -84,7 +84,8 @@ export class PointerDrag {
     this.bus!.addEventListener('pointermove', this.update, {passive: false});
     this.bus!.addEventListener('pointerup', this.finish);
     this.bus!.addEventListener('pointercancel', this.pointerCancel);
-    this.bus!.addEventListener('keydown', this.key);
+    this.bus!.addEventListener('keydown', this.key, true);
+    this.bus!.addEventListener('keyup', this.key, true);
     this.bus!.addEventListener('blur', this.cancel);
     this.bus!.addEventListener('scroll', this.refresh, true);
     this.bus!.addEventListener('resize', this.refresh);
@@ -111,7 +112,18 @@ export class PointerDrag {
       this.active = true;
       this.handlers.scope?.classList?.add('frame-item-dragging');
       const document = this.handlers.scope?.ownerDocument ?? this.bus?.document;
-      if (document) this.releaseSelection = suppressDragSelection(document);
+      if (document) {
+        const target = this.event.target as Element | null;
+        const cursor =
+          target?.nodeType === 1
+            ? document.defaultView?.getComputedStyle(target).cursor
+            : undefined;
+        this.releaseInteraction = acquireDragInteraction(
+          document,
+          this.event.pointerId,
+          cursor?.endsWith('-resize') ? cursor : 'grabbing'
+        );
+      }
     }
     next.preventDefault();
     this.publish();
@@ -149,12 +161,12 @@ export class PointerDrag {
     }
   }
 
-  /** Consumes Escape before cancelling the active gesture. */
+  /** Isolates keyboard input during movement; Escape ends the gesture. */
   private key(next: KeyboardEvent): void {
-    if (next.key !== 'Escape') return;
+    if (!this.active && next.key !== 'Escape') return;
     next.preventDefault();
     next.stopPropagation();
-    this.cancel();
+    if (next.key === 'Escape' && next.type === 'keydown') this.cancel();
   }
 
   /** Handles cancellation only for this session's pointer. */
@@ -176,11 +188,12 @@ export class PointerDrag {
     this.bus!.removeEventListener('pointermove', this.update);
     this.bus!.removeEventListener('pointerup', this.finish);
     this.bus!.removeEventListener('pointercancel', this.pointerCancel);
-    this.bus!.removeEventListener('keydown', this.key);
+    this.bus!.removeEventListener('keydown', this.key, true);
+    this.bus!.removeEventListener('keyup', this.key, true);
     this.bus!.removeEventListener('blur', this.cancel);
     this.bus!.removeEventListener('scroll', this.refresh, true);
     this.bus!.removeEventListener('resize', this.refresh);
-    this.releaseSelection?.();
+    this.releaseInteraction?.();
     this.handlers.preview?.(undefined);
     this.handlers.end();
   }

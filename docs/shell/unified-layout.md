@@ -98,8 +98,12 @@ are not part of a layout snapshot.
 Shell movement uses a compact source card beside the pointer. Panels include
 their visible item labels and icons; individual panel/navigation items use
 their own identity. Destination highlights remain independent, so the source
-card stays visible over invalid targets. Text selection and native browser
-drags are blocked for the active pointer gesture and restored on completion,
+card stays visible over invalid targets. A document-wide interaction shield
+prevents background hover effects, tooltips, menus, control activation and
+scrolling while the drag is active. Only Frame's explicit drop-target feedback
+responds to the pointer; hit testing looks through the shield without sending
+events to underlying controls. Text selection and native browser drags are
+also blocked for the active pointer gesture and restored on completion,
 Escape, blur, cancellation and unmount. Ordinary clicks and text selection
 outside active dragging retain their normal behavior.
 
