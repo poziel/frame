@@ -74,6 +74,21 @@ export class PanelContainer {
     definition: PanelContainerDefinition,
     services: PanelContainerServices
   ) {
+    this.registerItem = this.registerItem.bind(this);
+    this.open = this.open.bind(this);
+    this.close = this.close.bind(this);
+    this.toggle = this.toggle.bind(this);
+    this.select = this.select.bind(this);
+    this.maximize = this.maximize.bind(this);
+    this.restore = this.restore.bind(this);
+    this.toggleMaximized = this.toggleMaximized.bind(this);
+    this.setAvailable = this.setAvailable.bind(this);
+    this.enable = this.enable.bind(this);
+    this.disable = this.disable.bind(this);
+    this.setItemVisible = this.setItemVisible.bind(this);
+    this.setItemAvailable = this.setItemAvailable.bind(this);
+    this.setItemCollapsed = this.setItemCollapsed.bind(this);
+    this.dispose = this.dispose.bind(this);
     this.id = definition.id;
     this.featureId = `frame.panel.${encodeURIComponent(definition.id)}`;
     this.definition = definition;

@@ -59,7 +59,12 @@ function canHide(surface: LayoutSurfaceRef): boolean {
             ><input
               type="checkbox"
               :checked="bar.visible.value"
-              :disabled="!canHide({kind: 'panel', id: panel.id})"
+              :disabled="
+                !panel.available.value ||
+                !bar.available.value ||
+                panel.permissions.hide === false ||
+                !canHide({kind: 'panel', id: panel.id})
+              "
               @change="
                 bar.setVisible(($event.target as HTMLInputElement).checked)
               "
@@ -114,6 +119,92 @@ function canHide(surface: LayoutSurfaceRef): boolean {
           @click="frame.requestPresentation(bar.ref, false)"
           >Hide</button
         >
+        <details>
+          <summary>Presentation</summary>
+          <label>
+            Display
+            <select
+              :aria-label="`${bar.label} display`"
+              :value="bar.display.value"
+              :disabled="!bar.available.value"
+              @change="
+                bar.setDisplay(
+                  ($event.target as HTMLSelectElement).value as
+                    'icons' | 'text' | 'both'
+                )
+              "
+            >
+              <option value="icons">Icons</option>
+              <option value="text">Text</option>
+              <option value="both">Icons and text</option>
+            </select>
+          </label>
+          <label>
+            Size
+            <select
+              :aria-label="`${bar.label} size`"
+              :value="bar.size.value"
+              :disabled="!bar.available.value"
+              @change="
+                bar.setSize(
+                  ($event.target as HTMLSelectElement).value as
+                    'default' | 'compact'
+                )
+              "
+            >
+              <option value="default">Default</option>
+              <option value="compact">Compact</option>
+            </select>
+          </label>
+          <label>
+            Orientation
+            <select
+              :aria-label="`${bar.label} orientation`"
+              :value="bar.snapshot().orientation"
+              :disabled="!bar.available.value"
+              @change="
+                bar.setOrientation(
+                  ($event.target as HTMLSelectElement).value as
+                    'auto' | 'horizontal' | 'vertical'
+                )
+              "
+            >
+              <option value="auto">Follow placement</option>
+              <option value="horizontal">Horizontal</option>
+              <option value="vertical">Vertical</option>
+            </select>
+          </label>
+          <label>
+            Alignment
+            <select
+              :aria-label="`${bar.label} alignment`"
+              :value="bar.justification.value"
+              :disabled="!bar.available.value"
+              @change="
+                bar.setJustification(
+                  ($event.target as HTMLSelectElement).value as
+                    'left' | 'center' | 'right'
+                )
+              "
+            >
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              :aria-label="`${bar.label} collapsed`"
+              :checked="bar.collapsed.value"
+              :disabled="!bar.available.value || !bar.canCollapse.value"
+              @change="
+                bar.setCollapsed(($event.target as HTMLInputElement).checked)
+              "
+            />
+            Collapse to icons
+          </label>
+        </details>
       </div>
       <button type="button" @click="frame.resetLayout()"
         >Reset to host layout</button
@@ -122,16 +213,25 @@ function canHide(surface: LayoutSurfaceRef): boolean {
   </FrameQuickPanel>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .layout-settings {
   display: grid;
-  gap: var(--frame-spacing-small, 4px);
-  padding: var(--frame-spacing-normal, 10px);
+  /* Compact spacing between layout controls. @token --frame-spacing-small */
+  --_frame-default-spacing-small-unified: 4px;
+  gap: var(--frame-spacing-small, var(--_frame-default-spacing-small-unified));
+  /* Content spacing around layout settings. @token --frame-spacing-normal */
+  --_frame-default-spacing-normal-unified: 10px;
+  padding: var(
+    --frame-spacing-normal,
+    var(--_frame-default-spacing-normal-unified)
+  );
 }
 .layout-settings-row {
   display: flex;
   align-items: center;
-  gap: var(--frame-spacing-small, 4px);
+  /* Compact spacing between layout controls. @token --frame-spacing-small */
+  --_frame-default-spacing-small-unified: 4px;
+  gap: var(--frame-spacing-small, var(--_frame-default-spacing-small-unified));
   flex-wrap: wrap;
 }
 .layout-settings-row > span {
@@ -139,7 +239,13 @@ function canHide(surface: LayoutSurfaceRef): boolean {
 }
 h2 {
   font-size: inherit;
-  margin: var(--frame-spacing-normal, 10px) 0 0;
+  /* Content spacing around layout settings. @token --frame-spacing-normal */
+  --_frame-default-spacing-normal-unified: 10px;
+  margin: var(
+      --frame-spacing-normal,
+      var(--_frame-default-spacing-normal-unified)
+    )
+    0 0;
 }
 label {
   display: flex;

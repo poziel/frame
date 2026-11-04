@@ -1,11 +1,36 @@
-import {createFrame,type SecondaryViewBarDisplay,type SecondaryViewBarSize,type SecondaryViewBarOptions} from '@frame/core';
-const options:SecondaryViewBarOptions={display:'icons',size:'compact',hidden:['chat'],hiddenBadges:['chat']};
-const frame=createFrame({secondaryViewBar:options});
-frame.registerSecondaryTab({id:'chat',label:'Chat',badge:3,component:{render:()=>null}});
-const display:SecondaryViewBarDisplay=frame.secondaryViewBar.display.value;
-const size:SecondaryViewBarSize=frame.secondaryViewBar.size.value;
-frame.secondaryViewBar.setDisplay(display);frame.secondaryViewBar.setSize(size);
-frame.secondaryViewBar.setVisible('chat',false);frame.secondaryViewBar.setBadgeVisible('chat',false);frame.secondaryViewBar.setBadge('chat',0);frame.secondaryViewBar.moveSide('left');
-frame.openSecondaryPanel('chat');frame.dispose();
-// @ts-expect-error Display is a supported view-bar mode, not arbitrary CSS.
-frame.secondaryViewBar.setDisplay('flex');
+import {createFrame, type PanelBarDefinition} from '@frame/core';
+
+const options: PanelBarDefinition = {
+  id: 'main',
+  display: 'icons',
+  size: 'compact',
+  hidden: ['chat'],
+  hiddenBadges: ['chat'],
+};
+const frame = createFrame();
+const panel = frame.panels.register({
+  id: 'assistant',
+  label: 'Assistant',
+  placement: {edge: 'right'},
+  bars: [options],
+}).controller;
+const remove = panel.registerItem({
+  id: 'chat',
+  label: 'Chat',
+  badge: 3,
+  component: {render: () => null},
+});
+const bar = panel.bars.get('main')!;
+const display: NonNullable<PanelBarDefinition['display']> = bar.display.value;
+const size: NonNullable<PanelBarDefinition['size']> = bar.size.value;
+bar.setDisplay(display);
+bar.setSize(size);
+bar.setItemVisible('chat', false);
+bar.setBadgeVisible('chat', false);
+bar.setBadge('chat', 0);
+bar.setEdge('left');
+panel.open('chat');
+remove();
+frame.dispose();
+// @ts-expect-error Display is a closed set.
+bar.setDisplay('flex');

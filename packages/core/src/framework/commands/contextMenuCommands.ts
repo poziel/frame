@@ -71,15 +71,6 @@ export class ContextMenuCommands {
       if (item.children)
         return {...item, children: this.visit(item.children, seen)};
       if (item.command) return item;
-      const owner = this.feature();
-      const match = /^(display|size|position):(.+)$/.exec(item.id);
-      const builtin = match
-        ? `frame.${owner}.${match[1]}.${match[2]}`
-        : item.id === 'hide-panel'
-          ? 'frame.panel.close'
-          : undefined;
-      if (builtin && this.frame.commands.get(builtin))
-        return {...item, command: builtin};
       const id = `${this.namespace}.${item.id}`;
       seen.add(id);
       this.current.set(id, item);
@@ -91,19 +82,6 @@ export class ContextMenuCommands {
             label: item.label,
             feature: this.feature,
             quickInput: false,
-            available: () => {
-              const destination =
-                item.id === 'move-primary'
-                  ? 'primarySidebar'
-                  : item.id === 'move-secondary'
-                    ? 'secondarySidebar'
-                    : item.id === 'move-panel'
-                      ? 'panel'
-                      : undefined;
-              return (
-                !destination || this.frame.features.isAvailable(destination)
-              );
-            },
             enabled: () => {
               const entry = this.current.get(id);
               return !!entry && entry.type !== 'separator' && !entry.disabled;

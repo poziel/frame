@@ -1,42 +1,77 @@
-import {expect,test} from 'bun:test';
+import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
-import {defaultLayout,layoutGeometry,maximizedRegionBounds} from '../packages/core/src/framework/layout/layout';
-const component={render:()=>null};
+import type {PanelBarDefinition} from '../packages/core/src/framework/views/panelTypes';
 
-test('both sidebars toggle active selections only for vertical bars',()=>{
- const frame=createFrame();
- frame.registerSidePanel({id:'p',label:'Primary',component});frame.registerSecondaryTab({id:'s',label:'Secondary',component});
- for(const position of ['default','top','bottom'] as const){
-  frame.primaryViewBar.setPosition(position);frame.secondaryViewBar.setPosition(position);
-  frame.selectSideView('p');frame.selectSecondaryView('s');
-  expect(frame.layout.primarySidebarVisible).toBe(true);expect(frame.layout.secondarySidebarVisible).toBe(true);
-  frame.selectSideView('p');frame.selectSecondaryView('s');
-  expect(frame.layout.primarySidebarVisible).toBe(position!=='default');expect(frame.layout.secondarySidebarVisible).toBe(position!=='default');
-  expect(frame.layout.primaryViewBarVisible).toBe(true);expect(frame.layout.secondaryViewBarVisible).toBe(true);
-  frame.closeSidePanel();frame.closeSecondaryPanel();
- }
- frame.dispose();
+const component = {render: () => null};
+/** Registers an explicit panel with one independently configured selector. */
+function registerPanel(
+  frame: ReturnType<typeof createFrame>,
+  id: string,
+  definition: Omit<PanelBarDefinition, 'id'> = {}
+) {
+  const panel = frame.panels.register({
+    id,
+    label: id,
+    placement: {edge: id === 'secondary' ? 'right' : 'left'},
+    bars: [{id: 'main', ...definition}],
+  }).controller;
+  return {panel, bar: panel.bars.get('main')!};
+}
+
+test('both panel selectors open active content consistently at every physical edge', () => {
+  const frame = createFrame();
+  const first = registerPanel(frame, 'primary'),
+    second = registerPanel(frame, 'secondary');
+  first.panel.registerItem({id: 'p', label: 'Primary', component});
+  second.panel.registerItem({id: 's', label: 'Secondary', component});
+  for (const edge of ['left', 'top', 'bottom'] as const) {
+    first.bar.setEdge(edge);
+    second.bar.setEdge(edge);
+    expect(first.bar.select('p')).toBe(true);
+    expect(second.bar.select('s')).toBe(true);
+    expect(first.panel.visible.value).toBe(true);
+    expect(second.panel.visible.value).toBe(true);
+    first.bar.select('p');
+    second.bar.select('s');
+    expect(first.panel.visible.value).toBe(true);
+    expect(second.panel.visible.value).toBe(true);
+    first.panel.close();
+    second.panel.close();
+    expect(first.bar.visible.value).toBe(true);
+    expect(second.bar.visible.value).toBe(true);
+  }
+  frame.dispose();
 });
-
-test('hiding bar preferences leaves content visible; hidden horizontal sidebars reserve no bar',()=>{
- const frame=createFrame();frame.registerSidePanel({id:'p',label:'Primary',component});frame.registerSecondaryTab({id:'s',label:'Secondary',component});
- frame.primaryViewBar.setPosition('top');frame.secondaryViewBar.setPosition('bottom');frame.openSidePanel('p');frame.openSecondaryPanel('s');
- frame.primaryViewBar.setPosition('hidden');frame.secondaryViewBar.setPosition('hidden');
- expect(frame.layout.primarySidebarVisible).toBe(true);expect(frame.layout.secondarySidebarVisible).toBe(true);
- frame.closeSidePanel();frame.closeSecondaryPanel();frame.openSidePanel('p');frame.openSecondaryPanel('s');
- expect(frame.primaryViewBar.position.value).toBe('hidden');expect(frame.secondaryViewBar.position.value).toBe('hidden');
- frame.primaryViewBar.setPosition('top');frame.secondaryViewBar.setPosition('bottom');frame.closeSidePanel();frame.closeSecondaryPanel();
- const hidden=layoutGeometry(frame.layout,1200,800);expect(hidden.viewBarHeight).toBe(0);expect(hidden.secondaryViewBarHeight).toBe(0);expect(hidden.rail).toBe(0);expect(hidden.secondaryRail).toBe(0);
- frame.primaryViewBar.setPosition('default');frame.secondaryViewBar.setPosition('default');const vertical=layoutGeometry(frame.layout,1200,800);
- expect(vertical.rail).toBe(40);expect(vertical.secondaryRail).toBe(40);expect(vertical.left).toBe(40);expect(vertical.right).toBe(40);
- frame.dispose();
+test('hiding selector preferences leaves content and retained edge preferences intact', () => {
+  const frame = createFrame();
+  const first = registerPanel(frame, 'primary', {edge: 'top'}),
+    second = registerPanel(frame, 'secondary', {edge: 'bottom'});
+  for (const {panel, bar} of [first, second]) {
+    panel.registerItem({id: panel.id + '-view', label: 'View', component});
+    panel.open();
+    bar.setVisible(false);
+    expect(panel.visible.value).toBe(true);
+    panel.close();
+    panel.open();
+    expect(bar.visible.value).toBe(false);
+  }
+  expect(first.bar.edge.value).toBe('top');
+  expect(second.bar.edge.value).toBe('bottom');
+  frame.dispose();
 });
-
-test('vertical view bars support all three display modes and retain preferences',()=>{
- const frame=createFrame();
- for(const bar of [frame.primaryViewBar,frame.secondaryViewBar]){
-  bar.setPosition('default');expect(bar.setDisplay('both')).toBe(true);expect(bar.effectiveDisplay.value).toBe('both');
-  expect(bar.setDisplay('text')).toBe(true);expect(bar.effectiveDisplay.value).toBe('text');bar.setPosition('top');expect(bar.display.value).toBe('text');
- }
- frame.dispose();
+test('vertical selectors support three display modes and retain them after edge changes', () => {
+  const frame = createFrame();
+  for (const {bar} of [
+    registerPanel(frame, 'primary'),
+    registerPanel(frame, 'secondary'),
+  ]) {
+    bar.setEdge('left');
+    for (const mode of ['icons', 'text', 'both'] as const) {
+      expect(bar.setDisplay(mode)).toBe(true);
+      expect(bar.display.value).toBe(mode);
+    }
+    bar.setEdge('top');
+    expect(bar.display.value).toBe('both');
+  }
+  frame.dispose();
 });

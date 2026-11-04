@@ -116,7 +116,12 @@ const target = computed(
         : Core) as unknown as Record<string, Component>
     )[props.contract.name]
 );
-const service = computed(() => props.contract.name.startsWith('frame.'));
+const service = computed(
+  () =>
+    props.contract.name.startsWith('frame.') ||
+    props.contract.name === 'panel.registerItem' ||
+    props.contract.name === 'bar.registerItem'
+);
 const shell = computed(
   () =>
     service.value ||
@@ -124,9 +129,7 @@ const shell = computed(
       'FrameShell',
       'WorkspacePanes',
       'FrameSettings',
-      'ViewSections',
       'FrameNotifications',
-      'ViewBar',
     ].includes(props.contract.name)
 );
 const popup = computed(() =>
@@ -377,12 +380,12 @@ async function runService() {
         local.workspace.activePane.value,
         options as unknown as Core.WorkspacePaneContent
       );
-    else if (name === 'frame.registerItem') {
+    else if (name === 'panel.registerItem') {
       serviceCleanup = demoPanel.registerItem(
         options as unknown as Core.PanelItemDefinition
       );
       demoPanel.open(String(options.id));
-    } else if (name === 'frame.registerNavigationItem') {
+    } else if (name === 'bar.registerItem') {
       serviceCleanup = demoActions.registerItem(
         options as unknown as Core.NavigationItem
       );

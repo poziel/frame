@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
 $fixturePath = Join-Path $repositoryRoot "tests/fixtures/external-consumer"
-$artifactPath = Join-Path $repositoryRoot ".tmp"
+$artifactPath = Join-Path $repositoryRoot ".ai-workspace"
 $consumerPath = Join-Path ([IO.Path]::GetTempPath()) ("frame-external-consumer-" + [guid]::NewGuid().ToString("N"))
 
 function Assert-Exit([string]$Step) {
@@ -20,7 +20,7 @@ try {
     $packOutput = npm pack ./packages/core --pack-destination $artifactPath --json | Out-String
     Assert-Exit "Core archive creation"
     $archive = @($packOutput | ConvertFrom-Json)[0]
-    if (@($archive.files | Where-Object { ($_.path -match '(^src/|^node_modules/|^apps/)') -and $_.path -ne 'src/themes/generated/default.css' }).Count) {
+    if (@($archive.files | Where-Object { ($_.path -match '(^src/|^node_modules/|^apps/)') -and $_.path -ne 'src/themes/generated/default.css' -and $_.path -notmatch '^src/(?:.*/)?README\.md$' }).Count) {
         throw "Source, dependency, or application files leaked into the archive."
     }
     New-Item -ItemType Directory $consumerPath | Out-Null

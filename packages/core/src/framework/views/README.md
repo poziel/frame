@@ -1,83 +1,50 @@
 # Shell view controllers
 
-## Unified panel migration
+Frame owns registrations and coordinates their presentation; host applications
+own domain content, adapters and explicit persistence policy. Register named
+panels through `frame.panels`, then register retained component or group items
+through the returned panel controller. Register arbitrary docks and independent
+action bars through `frame.surfaces`. Every contribution delegates geometry to
+`frame.placement`.
 
-The breaking migration adds internal `PanelRegistry`, `PanelContainer`,
-`PanelBars` and `PanelBar` owners. Panels have host-defined IDs, one shared
-selection, independently configured selectors and explicit view transfer/parking.
-Content definitions retain registration identity across transfers. Generated view
-commands use the existing command service through explicit root integration.
-`PanelContainer.move` delegates reserved geometry to `PlacementLayout`.
+| Controller                         | Responsibility                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `PanelRegistry`                    | Global item identity, membership, transfers, generated commands and snapshots      |
+| `PanelContainer`                   | One named collection, shared selection, availability and content visibility        |
+| `PanelBars` / `PanelBar`           | Independent selectors sharing panel selection, badges, separators and presentation |
+| `SurfaceRegistry` / `SurfaceState` | Exact-registration ownership and availability for arbitrary surfaces               |
+| `NavigationBarSurface`             | Independent action tree, orientation, alignment, collapse, display and size        |
+| `NavigationItems`                  | Nested actions, links, ancestor gates, visibility, badges and ordering             |
+| `ShellNavigation` / `Navigation`   | Panel/workspace history without restoring contribution geometry                    |
+| `Status` / `StatusMenu`            | Status registrations, placement, persistent and temporary messages                 |
+| `Toolbar` / `ToolbarStatus`        | Shared customize control and registered actions in the title/status bars           |
+| `Notifications`                    | Transient delivery, timer pauses, actions and subscriptions                        |
+| `ShellPresentation`                | Common feature-guarded presentation used by shell chrome                           |
 
-Frame exposes these controllers through `frame.panels`; FrameShell renders them
-through UnifiedLayout. Views can contain components or groups, with globally
-stable identities, exact cleanup and transferable membership. Selectors share
-selection and root ordering while retaining independent visibility, density,
-badges and local separators. User transfers/reordering obey global, source,
-destination and per-view restrictions. Frame snapshots preserve presentation and
-dormant references without restoring feature or interaction grants.
+## Ownership and availability
 
-`frame.surfaces` owns independent arbitrary-content docks and navigation bars.
-All three surface kinds delegate geometry to `frame.placement`. The old region
-controllers below remain implementation support for independent legacy controls;
-they no longer describe the shell's rendered panel topology. No adapters map
-primary/secondary/bottom registrations into the new shell.
+Registration, availability and visibility are distinct. Closing retains component
+identity and selection. Disabling closes presentation and prevents reopening;
+enabling restores availability without opening content. Trusted controller APIs
+perform host operations. User requests additionally enforce declared layout and
+per-contribution restrictions. Panel-bar display/size requests honor their
+specific editing grants.
 
-This folder owns shell presentation behavior. The root Frame creates and
-coordinates these instances; Vue components render their reactive projections.
-Applications keep using the existing Frame registration and controller APIs.
-
-| Class                | Responsibility                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| `Navigation`         | Captured navigation history, host adapters, Back/Forward, and synchronous transactions |
-| `NavigationItems`    | Action/link/dropdown registrations, activation, visibility, badges, and root order     |
-| `NavigationBar`      | Navigation-item presentation, placement, collapse, display, and separators             |
-| `PrimaryViewBar`     | Primary bar visibility, display/size locks, badges, and separators                     |
-| `SecondaryViewBar`   | Secondary bar presentation and placement opposite the primary side                     |
-| `PanelViewBar`       | Panel selector presentation, visibility preferences, badges, and separators            |
-| `Panel`              | Docking and alignment through the existing Layout instance                             |
-| `ShellPresentation`  | Feature availability and open/close/toggle behavior shared by shell surfaces           |
-| `ShellViewContainer` | Shell presentation plus registration and selection of retained views                   |
-| `Status`             | Status registrations, side/badge preferences, persistent text, and temporary messages  |
-| `StatusMenu`         | Context-menu entries and edits for current status contributions                        |
-| `Toolbar`            | Toolbar control visibility and application-action title/status placement               |
-| `ToolbarStatus`      | Status registrations and placement observers for existing toolbar controls/actions     |
-| `Notifications`      | Transient notification registrations, timer pauses, actions, and delivery listeners    |
-| `ViewDrag`           | Pointer-session preview, hover reveal, cancellation, and delegated view moves          |
-
-## Ownership and composition
-
-Content registration, feature availability, and presentation visibility remain
-distinct. Hiding a view does not unregister it. Bar controllers read current
-registrations and write the existing Layout state; they do not create parallel
-view registries or layout stores.
-
-`withPresentation` composes specialized bar operations onto the existing
-`ShellPresentation` or `ShellViewContainer`. An internal symbol lists the public
-members to copy. Composition preserves method and getter descriptors, excludes
-private controller storage, and gates mutating operations through feature
-availability. The returned object remains the same shell presentation instance.
-
-Methods used as callbacks are bound to their owning instance. Built-in commands
-capture those public operations before shell command bindings replace the
-public setters, preserving one execution path and avoiding recursive dispatch.
+Navigation action commands are scoped by bar identity and follow shared command
+execution restrictions. Effective item visibility includes command restrictions,
+while `itemPresentationState` preserves requested preferences for snapshots.
+Layout restore never grants features or user permissions.
 
 ## Cleanup
 
-Returned registration cleanups address their original registration, so stale
-cleanup cannot remove a replacement with the same ID. Controller disposal
-releases owned registrations, timers, or gesture resources. Toolbar status
-bindings own placement watchers and release both watchers and status entries.
-Host navigation adapters and application-owned services are not disposed here.
+Registration disposers address their original tokens, so a stale disposer cannot
+remove a replacement with the same ID. Item cleanup remains valid after transfer.
+Removing a group retains independently registered children in the current owning
+panel. Frame disposal releases owned registrations, command bindings, observers
+and subscriptions. Host resources require their own cleanup unless an explicit
+integration transfers ownership.
 
-`Notifications.subscribe` retains its existing notification-delivery contract,
-including callback cleanup. This refactor does not migrate it to another event
-API or change notification-history ownership.
-
-## Pure helpers
-
-Pure helpers remain functions: `fitViewSizes` distributes preferred dimensions,
-`insertionBefore` calculates an insertion boundary, `normalizeNavigationItems`
-removes ineffective separators, and `validToolbarPlacement` checks placement
-data. `withPresentation` is a stateless composition operation. These functions
-need no artificial class instance or independent lifecycle.
+`Notifications.subscribe` retains its delivery and cleanup contract. Notification
+history owns its separate module resources. Pure functions such as
+`normalizeNavigationItems`, `validToolbarPlacement` and `fitViewSizes` remain in
+their focused implementation files rather than artificial static classes.

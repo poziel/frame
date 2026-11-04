@@ -40,6 +40,11 @@ export class PointerDrag {
   /** One session per workbench without retaining detached workbenches. */
   private static readonly owners = new WeakMap<HTMLElement, () => void>();
 
+  /** Cancels only the active pointer session owned by this workbench. */
+  static cancelFor(scope: HTMLElement): void {
+    PointerDrag.owners.get(scope)?.();
+  }
+
   /** Initiating pointer identity and movement origin. */
   private readonly event: PointerEvent;
 

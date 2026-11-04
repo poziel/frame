@@ -7,7 +7,7 @@ import {
   layoutGeometry,
   maximizedRegionBounds,
 } from '../packages/core/src/framework/layout/layout';
-import {DockRegistry} from '../packages/core/src/framework/layout/docks';
+import {ShellSurfaces} from '../packages/core/src/framework/views/shellSurfaces';
 import {BarSeparators} from '../packages/core/src/framework/layout/barSeparators';
 import {BarDrag} from '../packages/core/src/framework/layout/barDrag';
 import {PointerDrag} from '../packages/core/src/framework/layout/pointerDrag';
@@ -31,8 +31,8 @@ test('layout instances retain reactive geometry and independent preferred dimens
   expect(layout.primaryWidth).toBe(800);
   expect(other.primaryWidth).toBe(defaultLayout().primaryWidth);
   const frame = createFrame();
-  expect(frame.layout).toBeInstanceOf(Layout);
-  expect(frame.docks).toBeInstanceOf(DockRegistry);
+  expect(frame.layout.density).toBe('default');
+  expect(frame.surfaces).toBeInstanceOf(ShellSurfaces);
   frame.dispose();
 });
 
@@ -47,12 +47,7 @@ test('separator callbacks remain bound and composite bar APIs expose no controll
   disposeSeparators();
   expect(addSeparator()).toBeUndefined();
   const frame = createFrame();
-  for (const bar of [
-    frame.primaryViewBar,
-    frame.secondaryViewBar,
-    frame.panelViewBar,
-    frame.status,
-  ]) {
+  for (const bar of [frame.status]) {
     expect('entries' in bar).toBe(false);
     expect('owners' in bar).toBe(false);
     expect('options' in bar).toBe(false);

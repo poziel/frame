@@ -1,30 +1,93 @@
-import {expect,test} from 'bun:test';
+import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
-import type {ViewBarPosition,ViewBarSize} from '../packages/core/src/framework/views/primaryViewBar';
-const Blank={render:()=>null};
-test('activity placement, sizing and shell density remain independent per Frame',()=>{
- const first=createFrame({primaryViewBar:{position:'top',size:'compact'}}),second=createFrame();
- expect(first.primaryViewBar.position.value).toBe('top');expect(first.primaryViewBar.size.value).toBe('compact');
- expect(second.primaryViewBar.position.value).toBe('default');expect(second.primaryViewBar.size.value).toBe('default');
- first.layout.density='compact';
- expect(first.primaryViewBar.setSize('default')).toBe(true);expect(first.layout.density).toBe('compact');expect(first.primaryViewBar.position.value).toBe('top');
- expect(first.primaryViewBar.setPosition('bottom')).toBe(true);expect(first.primaryViewBar.size.value).toBe('default');
- expect(second.primaryViewBar.position.value).toBe('default');expect(second.primaryViewBar.size.value).toBe('default');
- first.dispose();second.dispose();
+import type {PanelBarDefinition} from '../packages/core/src/framework/views/panelTypes';
+
+const component = {render: () => null};
+/** Registers an explicit panel with one independently configured selector. */
+function registerPanel(
+  frame: ReturnType<typeof createFrame>,
+  id: string,
+  definition: Omit<PanelBarDefinition, 'id'> = {}
+) {
+  const panel = frame.panels.register({
+    id,
+    label: id,
+    placement: {edge: id === 'secondary' ? 'right' : 'left'},
+    bars: [{id: 'main', ...definition}],
+  }).controller;
+  return {panel, bar: panel.bars.get('main')!};
+}
+
+test('selector placement, sizing and shell density remain independent per Frame', () => {
+  const first = createFrame(),
+    second = createFrame();
+  const a = registerPanel(first, 'primary', {edge: 'top', size: 'compact'}),
+    b = registerPanel(second, 'primary', {edge: 'left'});
+  expect(a.bar.edge.value).toBe('top');
+  expect(a.bar.size.value).toBe('compact');
+  expect(b.bar.edge.value).toBe('left');
+  expect(b.bar.size.value).toBe('default');
+  first.layout.density = 'compact';
+  a.bar.setSize('default');
+  expect(first.layout.density).toBe('compact');
+  expect(a.bar.edge.value).toBe('top');
+  a.bar.setEdge('bottom');
+  expect(a.bar.size.value).toBe('default');
+  expect(b.bar.edge.value).toBe('left');
+  first.dispose();
+  second.dispose();
 });
-test('hidden shares Customize Layout visibility and preserves presentation and active view',()=>{
- const frame=createFrame({primaryViewBar:{position:'top',size:'compact'}});
- frame.registerView({id:'details',label:'Details',component:Blank},'primary');frame.openView('details');
- expect(frame.primaryViewBar.setPosition('hidden')).toBe(true);expect(frame.layout.primaryViewBarVisible).toBe(false);expect(frame.layout.primaryViewBarPosition).toBe('top');expect(frame.state.activeSidePanel).toBe('details');
- expect(frame.primaryViewBar.position.value).toBe('hidden');frame.layout.primaryViewBarVisible=true;expect(frame.primaryViewBar.position.value).toBe('top');
- frame.closeSidePanel();expect(frame.primaryViewBar.setPosition('bottom')).toBe(true);expect(frame.state.sidebarVisible).toBe(false);expect(frame.layout.primaryViewBarVisible).toBe(true);
- frame.primaryViewBar.setSize('default');frame.resetLayout();expect(frame.primaryViewBar.position.value).toBe('top');expect(frame.primaryViewBar.size.value).toBe('compact');
- frame.dispose();expect(frame.primaryViewBar.setPosition('default')).toBe(false);expect(frame.primaryViewBar.setSize('compact')).toBe(false);expect(frame.primaryViewBar.movePrimarySide('left')).toBe(false);
+test('hidden selector state preserves active content and resets through the layout snapshot', () => {
+  const frame = createFrame();
+  const {panel, bar} = registerPanel(frame, 'primary', {
+    edge: 'top',
+    size: 'compact',
+  });
+  panel.registerItem({id: 'details', label: 'Details', component});
+  panel.open('details');
+  frame.captureLayoutDefaults();
+  bar.setVisible(false);
+  expect(bar.visible.value).toBe(false);
+  expect(bar.edge.value).toBe('top');
+  expect(panel.selectedItemId.value).toBe('details');
+  bar.setVisible(true);
+  panel.close();
+  bar.setEdge('bottom');
+  expect(panel.visible.value).toBe(false);
+  expect(bar.visible.value).toBe(true);
+  bar.setSize('default');
+  frame.resetLayout();
+  expect(bar.edge.value).toBe('top');
+  expect(bar.size.value).toBe('compact');
+  frame.dispose();
+  expect(bar.setEdge('left')).toBe(false);
+  expect(bar.setSize('compact')).toBe(false);
 });
-test('moving the primary side and moving one view use distinct public controls',()=>{
- const frame=createFrame();frame.registerView({id:'details',label:'Details',component:Blank},'primary');frame.registerView({id:'fixed',label:'Fixed',component:Blank,movable:false},'primary');
- expect(frame.primaryViewBar.movePrimarySide('right')).toBe(true);expect(frame.layout.primarySide).toBe('right');expect(frame.sidePanels.value.some(view=>view.id==='details')).toBe(true);
- expect(frame.canMoveView('details','secondary')).toBe(true);expect(frame.moveView('details','secondary')).toBe(true);expect(frame.secondaryTabs.value.some(view=>view.id==='details')).toBe(true);
- expect(frame.canMoveView('fixed','secondary')).toBe(false);expect(frame.moveView('fixed','secondary')).toBe(false);
- expect(frame.primaryViewBar.setPosition('floating' as ViewBarPosition)).toBe(false);expect(frame.primaryViewBar.setSize('large' as ViewBarSize)).toBe(false);frame.dispose();
+test('moving a panel and transferring one item use distinct controls and permissions', () => {
+  const frame = createFrame({layout: {user: {moveItems: true}}});
+  const source = registerPanel(frame, 'primary'),
+    target = registerPanel(frame, 'secondary');
+  source.panel.registerItem({id: 'details', label: 'Details', component});
+  source.panel.registerItem({
+    id: 'fixed',
+    label: 'Fixed',
+    component,
+    movable: false,
+  });
+  expect(source.panel.move('workspace', 'after').ok).toBe(true);
+  expect(source.panel.items.value.some((item) => item.id === 'details')).toBe(
+    true
+  );
+  expect(
+    frame.panels.requestItemMove('details', {panelId: target.panel.id})
+  ).toBe(true);
+  expect(target.panel.items.value.some((item) => item.id === 'details')).toBe(
+    true
+  );
+  expect(
+    frame.panels.requestItemMove('fixed', {panelId: target.panel.id})
+  ).toBe(false);
+  expect(source.bar.setEdge('floating' as never)).toBe(false);
+  expect(source.bar.setSize('large' as never)).toBe(false);
+  frame.dispose();
 });

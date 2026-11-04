@@ -30,6 +30,9 @@ export interface NavigationLayoutState {
   /** Explicit orientation or automatic placement derivation. */
   orientation: 'horizontal' | 'vertical' | 'auto';
 
+  /** Horizontal alignment retained independently of bar placement. */
+  justification: 'left' | 'center' | 'right';
+
   /** Icon and text treatment. */
   display: 'icons' | 'text' | 'both';
 
@@ -100,6 +103,7 @@ export function validateSurfaceLayoutState(
       ids.has(bar.id) ||
       typeof bar.visible !== 'boolean' ||
       typeof bar.collapsed !== 'boolean' ||
+      !['left', 'center', 'right'].includes(bar.justification) ||
       !['icons', 'text', 'both'].includes(bar.display) ||
       !['default', 'compact'].includes(bar.size) ||
       !['horizontal', 'vertical', 'auto'].includes(bar.orientation) ||

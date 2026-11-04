@@ -1,6 +1,6 @@
 import {createApp, h, ref, onMounted, onUnmounted} from 'vue';
-import {createFrame, FrameShell} from '../../../packages/core/src/index';
-import '../../../packages/core/src/style.css';
+import {createFrame, FrameShell} from '@frame/core';
+import '../../../packages/core/src/styles/index.scss';
 
 const frame = createFrame({
   workspace: {

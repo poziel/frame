@@ -192,7 +192,7 @@ minimum; taller content scrolls inside the tab instead of leaving unused pane
 space or expanding the outer shell. This applies after splitting, transferring
 tabs and resizing the workspace as well.
 
-See [creation options](../configuration/frame-options.md#workspace) for defaults and [shell contributions](README.md) for choosing workspace tabs versus sidebar/panel views.
+See [creation options](../configuration/frame-options.md#other-instance-options) for defaults and [shell contributions](README.md) for choosing workspace tabs versus sidebar/panel views.
 
 Tabs without a content component show the centered, non-selectable Frame workspace logo by default. Supplying a component replaces that fallback.
 

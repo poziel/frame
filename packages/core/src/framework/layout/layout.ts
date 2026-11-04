@@ -1,8 +1,4 @@
-import type {ViewBarDisplay} from '../views/primaryViewBar';
-import type {
-  SecondaryViewBarDisplay,
-  SecondaryViewBarSize,
-} from '../views/secondaryViewBar';
+import type {BarDisplay, BarSize} from './barTypes';
 
 /** Physical edge occupied by the panel. */
 export type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -38,7 +34,7 @@ export interface LayoutState {
   primaryViewBarSize: 'default' | 'compact';
 
   /** Icon and text presentation for primaryViewBar. */
-  primaryViewBarDisplay: ViewBarDisplay;
+  primaryBarDisplay: BarDisplay;
 
   /** Presentation visibility for primarySidebar. */
   primarySidebarVisible: boolean;
@@ -53,10 +49,10 @@ export interface LayoutState {
   secondaryViewBarPosition: 'default' | 'top' | 'bottom';
 
   /** Icon and text presentation for secondaryViewBar. */
-  secondaryViewBarDisplay: SecondaryViewBarDisplay;
+  secondaryBarDisplay: BarDisplay;
 
   /** Default or compact presentation size for secondaryViewBar. */
-  secondaryViewBarSize: SecondaryViewBarSize;
+  secondaryViewBarSize: BarSize;
 
   /** Presentation visibility for panelViewBar. */
   panelViewBarVisible: boolean;
@@ -89,7 +85,7 @@ export interface LayoutState {
   panelPosition: PanelPosition;
 
   /** Icon and text presentation for panelViewBar. */
-  panelViewBarDisplay: PanelDisplay;
+  panelBarDisplay: PanelDisplay;
 
   /** Vertical placement of the command and choice picker. */
   quickInputPosition: 'top' | 'center';
@@ -148,7 +144,7 @@ export class Layout implements LayoutState {
   primaryViewBarSize: 'default' | 'compact' = 'default';
 
   /** Icon and text presentation for primaryViewBar. */
-  primaryViewBarDisplay: ViewBarDisplay = 'icons';
+  primaryBarDisplay: BarDisplay = 'icons';
 
   /** Presentation visibility for primarySidebar. */
   primarySidebarVisible: boolean = false;
@@ -163,10 +159,10 @@ export class Layout implements LayoutState {
   secondaryViewBarPosition: 'default' | 'top' | 'bottom' = 'top';
 
   /** Icon and text presentation for secondaryViewBar. */
-  secondaryViewBarDisplay: SecondaryViewBarDisplay = 'both';
+  secondaryBarDisplay: BarDisplay = 'both';
 
   /** Default or compact presentation size for secondaryViewBar. */
-  secondaryViewBarSize: SecondaryViewBarSize = 'default';
+  secondaryViewBarSize: BarSize = 'default';
 
   /** Presentation visibility for banner. */
   bannerVisible: boolean = false;
@@ -199,7 +195,7 @@ export class Layout implements LayoutState {
   panelPosition: PanelPosition = 'bottom';
 
   /** Icon and text presentation for panelViewBar. */
-  panelViewBarDisplay: PanelDisplay = 'both';
+  panelBarDisplay: PanelDisplay = 'both';
 
   /** Vertical placement of the command and choice picker. */
   quickInputPosition: 'top' | 'center' = 'top';

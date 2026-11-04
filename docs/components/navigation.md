@@ -1,0 +1,131 @@
+# Back And Forward
+
+Navigate through opened pages and registered views using title-bar arrows.
+
+## Features
+
+### Basic usage
+
+Enable navigation when creating your frame. Opening workspace content or a registered view records a destination. Back preserves the forward path until a different destination opens. Use Back and Forward after Status Bar in Customize Layout to hide the arrows while keeping history. History belongs to this frame instance and is cleared on disposal. It does not undo edits or workspace geometry.
+
+<!-- frame:example id="navigation.basic" -->
+
+```vue
+const frame = createFrame({ navigation: true });
+frame.setWorkspacePane(frame.workspace.activePane.value, { label: 'Page', component: Page });
+frame.navigation.back();
+frame.navigation.forward();
+frame.layout.navigationVisible = false;
+frame.navigation.clear();
+```
+
+### Composition and configuration
+
+Set titleText explicitly to override its default. The interactive demo exposes every public property.
+
+<!-- frame:example id="navigation.configured" -->
+
+```vue
+<script setup lang="ts">
+import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
+import { FrameShell } from '@frame/core';
+import { createFrame } from '@frame/core';
+const frame = createFrame();
+onBeforeUnmount(() => { frame.dispose(); });
+</script>
+<template>
+<FrameShell :frame="frame" :title-text="&quot;Example&quot;">
+  <template #default><span v-text="&quot;Example content&quot;" /></template>
+</FrameShell>
+</template>
+```
+
+## APIs
+
+<!-- frame:generated api="navigation" -->
+
+### FrameShell
+
+Source: `packages/core/src/components/framework/FrameShell.vue`
+
+#### Properties
+
+| Name         | Type                                    | Default             | Description                                                    |
+| ------------ | --------------------------------------- | ------------------- | -------------------------------------------------------------- |
+| `frame`      | `Frame`                                 | Required            | Stable owning application instance.                            |
+| `titleText`  | `string \| undefined`                   | "Frame (Workspace)" | Title displayed in the application chrome.                     |
+| `appIcon`    | `Component \| undefined`                | Omitted             | Host branding component.                                       |
+| `appName`    | `string \| undefined`                   | Omitted             | Accessible host application name.                              |
+| `showSearch` | `boolean \| undefined`                  | true                | Whether the command search affordance is displayed.            |
+| `menuItems`  | `readonly FrameMenuItem[] \| undefined` | Omitted             | Host menu contributions, resolved through the command service. |
+
+#### Events
+
+No declared entries.
+
+#### Slots
+
+| Name                     | Parameters                                                     | Return type  | Description                                                     |
+| ------------------------ | -------------------------------------------------------------- | ------------ | --------------------------------------------------------------- |
+| `default`                | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for the initial workspace pane.                   |
+| `workspace-pane`         | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for additional workspace panes.                   |
+| `workspace-tab`          | `{ tab: WorkspaceTab; active: boolean; }`                      | `VNodeChild` | Retained content for a document tab.                            |
+| `workspace-tab-empty`    | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Empty state for a tabbed pane without documents.                |
+| `workspace-tab-actions`  | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Extra actions beside a pane's document tab strip.               |
+| `status-leading-actions` | `None`                                                         | `VNodeChild` | Host controls preceding built-in status content.                |
+| `status-actions`         | `None`                                                         | `VNodeChild` | Host controls following built-in status content.                |
+| `overlays`               | `{ bounds: OverlayBounds; target: HTMLElement \| undefined; }` | `VNodeChild` | Host overlays rendered in the shell's retained portal boundary. |
+
+#### Exposed API
+
+No declared entries.
+
+<!-- /frame:generated -->
+
+## Styling
+
+Use the shared theme variables in application content. Component-specific declarations and their defaults are listed below.
+
+<!-- frame:generated styles="navigation" -->
+
+| CSS variable                                         | Theme path                                         | Default expression                                                            | Purpose                                                                                                                                                                                 | Context                                                                                           |
+| ---------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `--frame-workbench-not-compact-status-bar-font-size` | `frame.workbench.not.compact.status.bar.font.size` | `11px`                                                                        | Text size for .workbench:not(.compact) .status-bar.                                                                                                                                     | `.workbench:not(.compact) .status-bar`                                                            |
+| `--frame-preference-where-workbench-font-size`       | `frame.preference.where.workbench.font.size`       | `11px`                                                                        | Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.                                                                                                    | `.preference :where(.workbench, .frame-menu, .palette-backdrop) strong`                           |
+| `--frame-workbench-height`                           | `frame.workbench.height`                           | `100dvh`                                                                      | Height for .workbench.                                                                                                                                                                  | `.workbench`                                                                                      |
+| `--frame-bg`                                         | `frame.bg`                                         | No declared default; supplied by context.                                     | Base shell background behind its registered regions and content.                                                                                                                        | `.workbench`                                                                                      |
+| `--frame-workspace-banner-min-width`                 | `frame.workspace.banner.min.width`                 | `0`                                                                           | Minimum width for .workspace-banner.                                                                                                                                                    | `.workspace-banner`                                                                               |
+| `--frame-workspace-banner-min-height`                | `frame.workspace.banner.min.height`                | `0`                                                                           | Minimum height for .workspace-banner.                                                                                                                                                   | `.workspace-banner`                                                                               |
+| `--frame-workspace-banner-border-radius`             | `frame.workspace.banner.border.radius`             | `var(     --frame-radius-large   )`                                           | Corner radius for .workspace-banner.                                                                                                                                                    | `.workspace-banner`                                                                               |
+| `--frame-line`                                       | `frame.line`                                       | No declared default; supplied by context.                                     | Neutral divider color for content boundaries, tracks, and structural separators.                                                                                                        | `.workspace-banner`                                                                               |
+| `--frame-radius-large`                               | `frame.radius.large`                               | No declared default; supplied by context.                                     | Large shared corner radius used by panel and menu containers.                                                                                                                           | `.workspace-banner`                                                                               |
+| `--frame-surface`                                    | `frame.surface`                                    | No declared default; supplied by context.                                     | Neutral raised surface behind grouped content and control compositions.                                                                                                                 | `.workspace-banner`                                                                               |
+| `--frame-compact-workspace-banner-border-radius`     | `frame.compact.workspace.banner.border.radius`     | `0`                                                                           | Corner radius for .compact .workspace-banner.                                                                                                                                           | `.compact .workspace-banner`                                                                      |
+| `--frame-font-body`                                  | `frame.font.body`                                  | No declared default; supplied by context.                                     | Primary font family inherited by shell content and ordinary controls.                                                                                                                   | `:where(.frame-shell-text)`                                                                       |
+| `--frame-font-size-body`                             | `frame.font.size.body`                             | No declared default; supplied by context.                                     | Base text size inherited by shell content and ordinary controls.                                                                                                                        | `:where(.frame-shell-text)`                                                                       |
+| `--frame-text`                                       | `frame.text`                                       | No declared default; supplied by context.                                     | Primary foreground for readable text and icons across shell and application content.                                                                                                    | `:where(.frame-shell-text)`                                                                       |
+| `--frame-skip-link-padding`                          | `frame.skip.link.padding`                          | `10px`                                                                        | Internal spacing for .skip-link.                                                                                                                                                        | `.skip-link`                                                                                      |
+| `--frame-skip-link-color`                            | `frame.skip.link.color`                            | `#191b1d`                                                                     | Foreground for .skip-link.                                                                                                                                                              | `.skip-link`                                                                                      |
+| `--frame-accent`                                     | `frame.accent`                                     | No declared default; supplied by context.                                     | Shared interaction color for keyboard focus, active actions, and accent-filled controls.                                                                                                | `.skip-link`                                                                                      |
+| `--frame-where-workbench-border`                     | `frame.where.workbench.border`                     | `0`                                                                           | Border for :where(.workbench, .frame-menu, .palette-backdrop) button.                                                                                                                   | `:where(.frame-control-scope) button`                                                             |
+| `--frame-where-workbench-background`                 | `frame.where.workbench.background`                 | `none`                                                                        | Background for :where(.workbench, .frame-menu, .palette-backdrop) button.                                                                                                               | `:where(.frame-control-scope) button`                                                             |
+| `--frame-where-workbench-outline-offset`             | `frame.where.workbench.outline.offset`             | `-2px`                                                                        | Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.                                                                              | `:where(.frame-control-scope) :is(button, a, input):focus-visible`                                |
+| `--frame-accent`                                     | `frame.accent`                                     | No declared default; supplied by context.                                     | Shared interaction color for keyboard focus, active actions, and accent-filled controls.                                                                                                | `:where(.frame-control-scope) :is(button, a, input):focus-visible`                                |
+| `--frame-where-workbench-color`                      | `frame.where.workbench.color`                      | `#eee`                                                                        | Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).                                                                                          | `:where(.frame-control-scope) button:hover:not(:disabled)`                                        |
+| `--frame-where-workbench-margin`                     | `frame.where.workbench.margin`                     | `0`                                                                           | Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).                                                                                                    | `:where(.frame-control-scope) :is(h1, h2, p)`                                                     |
+| `--frame-where-workbench-font-weight`                | `frame.where.workbench.font.weight`                | `500`                                                                         | Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.                                                                                                              | `:where(.frame-control-scope) strong`                                                             |
+| `--frame-where-workbench-font-size`                  | `frame.where.workbench.font.size`                  | `10px`                                                                        | Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                                   | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-line-height`                | `frame.where.workbench.line.height`                | `15px`                                                                        | Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                            | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-color-2`                    | `frame.where.workbench.color.2`                    | `#b8bdc0`                                                                     | Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                                  | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-shortcut-border-color`                      | `frame.shortcut.border.color`                      | `#35393b`                                                                     | Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.                                                 | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-border-2`                   | `frame.where.workbench.border.2`                   | `1px solid     var(       --frame-shortcut-border-color,       #35393b     )` | Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                                      | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-border-radius`              | `frame.where.workbench.border.radius`              | `var(     --frame-radius-medium   )`                                          | Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                               | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-background-2`               | `frame.where.workbench.background.2`               | `#242729`                                                                     | Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                                  | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-padding`                    | `frame.where.workbench.padding`                    | `0 4px`                                                                       | Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.                                                                                            | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-radius-medium`                              | `frame.radius.medium`                              | No declared default; supplied by context.                                     | Medium shared corner radius used by ordinary controls.                                                                                                                                  | `:where(.frame-box-scope) kbd`                                                                    |
+| `--frame-where-workbench-width`                      | `frame.where.workbench.width`                      | `0`                                                                           | Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.  | `:where(.frame-scroll-scope)::-webkit-scrollbar, :where(.frame-scroll-scope) ::-webkit-scrollbar` |
+| `--frame-where-workbench-height`                     | `frame.where.workbench.height`                     | `0`                                                                           | Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar. | `:where(.frame-scroll-scope)::-webkit-scrollbar, :where(.frame-scroll-scope) ::-webkit-scrollbar` |
+
+Expressions are preserved as written; their computed values depend on the active theme and component state.
+
+<!-- /frame:generated -->

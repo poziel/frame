@@ -1,6 +1,7 @@
 import {expect, test} from 'bun:test';
 import {effectScope, reactive} from 'vue';
-import {Frame, createFrame} from '../packages/core/src/framework/frame';
+import {Frame} from '../packages/core/src/framework/frame';
+import {createPanelTestFrame as createFrame} from './helpers/panelFrame';
 
 test('Frame is the application owner for both constructor and factory entry points', () => {
   const frame = new Frame();
@@ -12,16 +13,21 @@ test('Frame is the application owner for both constructor and factory entry poin
   expect(frame.settings).not.toBe(other.settings);
   expect(frame.host).not.toBe(other.host);
   expect(Object.hasOwn(frame, 'commands')).toBe(true);
-  expect(typeof Frame.prototype.registerView).toBe('function');
-  const {registerSidePanel, openSidePanel, dispose} = frame;
-  registerSidePanel({
+  expect('primarySidebar' in frame).toBe(false);
+  const panel = frame.panels.register({
+    id: 'primary',
+    label: 'Tools',
+  }).controller;
+  const {registerItem, open} = panel;
+  const {dispose} = frame;
+  registerItem({
     id: 'tools',
     label: 'Tools',
     component: {render: () => null},
   });
-  openSidePanel('tools');
-  expect(frame.state.activeSidePanel).toBe('tools');
-  expect(other.sidePanels.value).toEqual([]);
+  open('tools');
+  expect(frame.panels.get('primary')!.selectedItemId.value).toBe('tools');
+  expect(other.panels.get('primary')!.items.value).toEqual([]);
   dispose();
   dispose();
   other.dispose();

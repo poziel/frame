@@ -21,20 +21,20 @@ Register the referenced sync command in your application. The returned `dismiss(
 
 ## Contribution fields
 
-| Field | Purpose |
-| --- | --- |
-| `id`, `kind`, `label` | Required identity, `'text'` or `'button'`, and accessible/context-menu name |
-| `text` | Visible text |
-| `icon` | Frame icon name or Vue component |
-| `tooltip` | Hover/focus description |
-| `shortcut`, `expanded`, `controls` | Optional shortcut hint and expanded/controlled-region accessibility state |
-| `side` | `'left'` (default) or `'right'` |
-| `order` | Lower values first within the side; registration order breaks ties |
-| `visible`, `badge` | Initial visibility and optional string/number badge |
-| `available` | Callback for availability independent of the user's visibility preference |
-| `showInStatusBar` | Callback for movable presentations that may belong elsewhere |
-| `onMove` | Callback receiving the new side |
-| `run`, `menu`, `disabled` | Button-only callback, menu factory returning `FrameMenuItem[]`, and disabled state |
+| Field                              | Purpose                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `id`, `kind`, `label`              | Required identity, `'text'` or `'button'`, and accessible/context-menu name        |
+| `text`                             | Visible text                                                                       |
+| `icon`                             | Frame icon name or Vue component                                                   |
+| `tooltip`                          | Hover/focus description                                                            |
+| `shortcut`, `expanded`, `controls` | Optional shortcut hint and expanded/controlled-region accessibility state          |
+| `side`                             | `'left'` (default) or `'right'`                                                    |
+| `order`                            | Lower values first within the side; registration order breaks ties                 |
+| `visible`, `badge`                 | Initial visibility and optional string/number badge                                |
+| `available`                        | Callback for availability independent of the user's visibility preference          |
+| `showInStatusBar`                  | Callback for movable presentations that may belong elsewhere                       |
+| `onMove`                           | Callback receiving the new side                                                    |
+| `run`, `menu`, `disabled`          | Button-only callback, menu factory returning `FrameMenuItem[]`, and disabled state |
 
 Text items cannot have button behavior. Duplicate/empty IDs are rejected. Registration returns an idempotent unregister function.
 
@@ -52,7 +52,7 @@ frame.status.setBarVisible(true);
 
 `set(text)` updates the persistent center status. `show(text, options)` temporarily replaces it; defaults are severity `'info'` and 4000 ms. Supported severities are `'info'`, `'success'`, `'warning'`, and `'error'`. Duration zero keeps the temporary message until dismissed or replaced. It must be finite and non-negative. `clear()` clears both messages. Disposal cancels timers and clears contributions.
 
-Use `status-leading-actions` or `status-actions` slots only for custom content that cannot use the standard registration model. Slot content does not automatically gain item visibility, badges, or side controls. See [initial status options](../configuration/frame-options.md#status).
+Use `status-leading-actions` or `status-actions` slots only for custom content that cannot use the standard registration model. Slot content does not automatically gain item visibility, badges, or side controls. See [initial status options](../configuration/frame-options.md#other-instance-options).
 
 ## Separators
 

@@ -3,8 +3,7 @@ import {
   createFrame,
   FrameKeycap,
   type SettingComponentProps,
-  type PresentationController,
-  type ViewContainerController,
+  type PanelContainer,
   type CommandPrefix,
 } from '@frame/core';
 
@@ -23,7 +22,13 @@ void customField;
 void FrameKeycap;
 import {editorModule} from '@frame/core/modules/editor';
 
-const frame = createFrame({features: {secondarySidebar: false}});
+const frame = createFrame();
+const panel = frame.panels.register({
+  id: 'details',
+  label: 'Details',
+  available: false,
+  placement: {edge: 'right'},
+}).controller;
 frame.commands.register({
   id: 'contextual.save',
   label: 'Contextual save',
@@ -81,30 +86,20 @@ const stopCommandHooks = frame.commands.hook(async (event) => {
 });
 stopCloseHook();
 stopCommandHooks();
-const controllers: readonly PresentationController[] = [
-  frame.primarySidebar,
-  frame.secondarySidebar,
-  frame.panel,
-  frame.primaryViewBar,
-  frame.secondaryViewBar,
-  frame.panelViewBar,
-];
-controllers.forEach((controller) => {
-  controller.disable();
-  controller.enable();
-  controller.setAvailable(false);
-  void controller.available;
-  void controller.visible.value;
-});
-const views: ViewContainerController = frame.secondarySidebar;
-views.register({
-  id: 'details',
+const views: PanelContainer = panel;
+views.disable();
+views.enable();
+views.setAvailable(false);
+void views.available.value;
+void views.visible.value;
+views.registerItem({
+  id: 'details.content',
   label: 'Details',
   component: {render: () => null},
 });
-views.open('details');
+views.open('details.content');
 views.close();
-views.select('details');
+views.select('details.content');
 const category: CommandPrefix = {prefix: '!', label: 'Artwork'};
 const removeCategory = frame.commands.prefixes.register(category);
 const remove = frame.commands.register({

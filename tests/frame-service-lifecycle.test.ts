@@ -13,7 +13,7 @@ test('modal activation and disposal cancel only their owning picker requests', a
       {id: 'second', label: 'Second'},
     ]);
     const {openModal} = first;
-    openModal({id: 'dialog', label: 'Dialog', component});
+    openModal({id: 'dialog', title: 'Dialog', component});
     expect(await firstRequest).toBeUndefined();
     expect(first.quickInput.value).toBeNull();
     expect(second.quickInput.value?.items?.[0]?.id).toBe('second');
@@ -31,15 +31,24 @@ test('extracted layout observers survive caller scope cleanup and stop on dispos
   const frame = caller.run(() => new Frame())!;
   try {
     caller.stop();
-    frame.layout.panelVisible = true;
-    frame.layout.maximizedRegion = 'bottom';
-    frame.layout.panelVisible = false;
-    expect(frame.layout.maximizedRegion).toBeNull();
-    frame.layout.panelVisible = true;
+    const panel = frame.panels.register({
+      id: 'tools',
+      label: 'Tools',
+      placement: {edge: 'right'},
+    }).controller;
+    panel.registerItem({id: 'one', label: 'One', maximizable: true, component});
+    panel.open('one');
+    panel.maximize();
+    expect(panel.maximized.value).toBe(true);
+    frame.features.disable(panel.featureId);
+    expect(panel.maximized.value).toBe(false);
+    expect(panel.visible.value).toBe(false);
+    frame.features.enable(panel.featureId);
+    panel.open('one');
+    expect(panel.maximize()).toBe(true);
     frame.dispose();
-    frame.layout.maximizedRegion = 'bottom';
-    frame.layout.panelVisible = false;
-    expect(frame.layout.maximizedRegion).toBe('bottom');
+    expect(panel.maximize()).toBe(false);
+    expect(frame.panels.items.value).toHaveLength(0);
   } finally {
     frame.dispose();
     caller.stop();

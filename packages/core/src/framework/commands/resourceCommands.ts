@@ -4,80 +4,64 @@ import type {CommandRegistry} from './commandRegistry';
 import type {CommandOptions as Command} from './command';
 import type {ComputedRef, ShallowReactive} from 'vue';
 import {computed, effectScope, shallowReactive} from 'vue';
-import type {ViewRegistry} from '../views/viewRegistry';
+import type {PanelRegistry} from '../views/panelRegistry';
 
-/** Narrow dependencies connected by the owning Frame instance. */
+/** Peer services connected by the owning Frame instance. */
 export interface ResourceCommandsServices {
 
-  /** Owns registered shell views, hierarchy, visibility, selection, and movement. */
-  readonly viewRegistry: ViewRegistry;
+  /** Registered panels and retained content. */
+  readonly panels: PanelRegistry;
 
-  /** Authoritative command registration, discovery, and guarded execution. */
+  /** Authoritative command registration and guarded execution. */
   readonly commands: CommandRegistry;
 
-  /** Theme selection, token application, and owned theme attachments. */
+  /** Theme selection and owned theme attachments. */
   readonly theme: FrameThemeController;
 
-  /** Workspace panes, tabs, focus, and content registration. */
+  /** Workspace panes, tabs and focus. */
   readonly workspace: Workspace;
 }
 
-/**
- * Owns resource-derived command definitions and their presentation labels.
- * The CommandRegistry remains the authority for live registration, restrictions, and execution.
- */
+/** Projects owned resources into the shared command discovery registry. */
 export class ResourceCommands {
 
-  /** Observers belong to this service rather than a caller's temporary scope. */
+  /** Observers owned independently from caller component scopes. */
   private readonly scope = effectScope(true);
 
-  /** Explicit peer services; domain state remains owned by this class. */
+  /** Peer services supplied by Frame. */
   private readonly services: ResourceCommandsServices;
 
-  /** Host command definitions awaiting registry projection. */
+  /** Registered host commands awaiting presentation projection. */
   readonly commandMap: ShallowReactive<Map<string, Command>>;
 
-  /** Reactive commands generated from registered resources and themes. */
+  /** Resource-derived commands. */
   readonly generatedCommands: ComputedRef<Command[]>;
 
-  /** Combined host and generated definitions supplied to the command registry. */
+  /** Combined host and generated definitions. */
   readonly commandDefinitions: ComputedRef<Command[]>;
 
-  /** Creates this service with explicit dependencies supplied by Frame. */
+  /** Connects resources without creating content or opening panels. */
   constructor(services: ResourceCommandsServices) {
     this.services = services;
     this.dispose = this.dispose.bind(this);
     this.registerCommandDefinition = this.registerCommandDefinition.bind(this);
-
     this.commandMap = shallowReactive(new Map<string, Command>());
     this.generatedCommands = this.scope.run(() =>
       computed<Command[]>(() => [
-        ...[...this.services.viewRegistry.viewMap.values()].map((view) => ({
-          id: `frame.view.select.${view.id}`,
-          label: `View: Select ${view.label}`,
-          feature: () =>
-            this.services.viewRegistry.regionFeature(
-              this.services.viewRegistry.viewRegion(view.id)
-            ),
-          quickInput: false,
-          enabled: () =>
-            this.services.commands.isEnabled(
-              this.services.viewRegistry.getViewCommand(view.id) ?? ''
-            ),
-          run: () => {
-            if (this.services.viewRegistry.getViewParent(view.id))
-              this.services.viewRegistry.openView(view.id);
-            else if (
-              this.services.viewRegistry.viewRegion(view.id) === 'primary'
-            )
-              this.services.viewRegistry.selectSideView(view.id);
-            else if (
-              this.services.viewRegistry.viewRegion(view.id) === 'secondary'
-            )
-              this.services.viewRegistry.selectSecondaryView(view.id);
-            else this.services.viewRegistry.openBottomPanel(view.id);
-          },
-        })),
+        ...this.services.panels.items.value.flatMap((panel) =>
+          (['open', 'close', 'toggle', 'maximize'] as const).map((action) => ({
+            id: `frame.panels.${encodeURIComponent(panel.id)}.${action}`,
+            label: `Panel: ${action} ${panel.label}`,
+            feature: panel.featureId,
+            scope: 'frame' as const,
+            enabled: () =>
+              panel.available.value &&
+              (action === 'maximize' ? panel.canMaximize.value : true),
+            run: () => {
+              panel[action === 'maximize' ? 'toggleMaximized' : action]();
+            },
+          }))
+        ),
         ...this.services.theme.available.value.map((definition) => ({
           id: `frame.theme.select.${definition.id}`,
           label: `Theme: ${definition.name}`,
@@ -100,54 +84,27 @@ export class ResourceCommands {
     )!;
     this.commandDefinitions = this.scope.run(() =>
       computed(() => {
-        const names = new Map<string, string[]>();
-        for (const view of this.services.viewRegistry.viewMap.values()) {
+        const names = new Map<string, number>();
+        for (const view of this.services.panels.allItems.value) {
           const name = view.label.trim().toLowerCase();
-          names.set(name, [...(names.get(name) ?? []), view.id]);
+          names.set(name, (names.get(name) ?? 0) + 1);
         }
         const presentations = new Map<
           string,
-          {
-            label: string;
-            icon?: import('vue').Component;
-          }
+          {label: string; icon?: import('vue').Component}
         >();
-        const regions = {
-          primary: 'Primary sidebar',
-          secondary: 'Secondary sidebar',
-          bottom: 'Panel',
-        };
-        for (const view of this.services.viewRegistry.viewMap.values()) {
-          const peers = names.get(view.label.trim().toLowerCase())!;
-          let suffix = '';
-          if (peers.length > 1) {
-            const region = this.services.viewRegistry.viewRegion(view.id)!;
-            let location = regions[region];
-            if (
-              peers.filter(
-                (id) => this.services.viewRegistry.viewRegion(id) === region
-              ).length > 1
-            ) {
-              const parents: string[] = [];
-              let parent = this.services.viewRegistry.viewParents.get(view.id);
-              while (parent) {
-                parents.unshift(
-                  this.services.viewRegistry.viewMap.get(parent)!.label
-                );
-                parent = this.services.viewRegistry.viewParents.get(parent);
-              }
-              // Include the parent path and stable ID for duplicates within one region.
-              location += ` / ${[...parents, view.id].join(' / ')}`;
-            }
-            suffix = ` (${location})`;
-          }
-          presentations.set(
-            this.services.viewRegistry.viewCommands.get(view.id)!,
-            {
+        for (const view of this.services.panels.allItems.value) {
+          const panel = this.services.panels.getItemPanel(view.id);
+          const suffix =
+            names.get(view.label.trim().toLowerCase())! > 1
+              ? ` (${panel?.label ?? 'Unassigned'} / ${view.id})`
+              : '';
+          const command = this.services.panels.getItemCommand(view.id);
+          if (command)
+            presentations.set(command, {
               label: `View: ${view.label}${suffix}`,
               icon: view.icon,
-            }
-          );
+            });
         }
         return [...this.commandMap.values()]
           .map((command) => ({...command, ...presentations.get(command.id)}))
@@ -160,7 +117,7 @@ export class ResourceCommands {
     )!;
   }
 
-  /** Adds a host command definition and returns exact-registration cleanup. */
+  /** Registers a host command with exact-registration cleanup. */
   registerCommandDefinition(command: Command) {
     if (this.commandMap.has(command.id))
       throw new Error(`Command already registered: ${command.id}`);
@@ -172,7 +129,7 @@ export class ResourceCommands {
     };
   }
 
-  /** Releases state and subscriptions owned by this service. */
+  /** Releases command definitions and owned subscriptions. */
   dispose(): void {
     this.commandMap.clear();
     this.scope.stop();

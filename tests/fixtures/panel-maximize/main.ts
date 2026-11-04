@@ -1,12 +1,42 @@
-import { createApp, h } from "vue";
-import { createFrame, FrameShell } from "@frame/core";
-import "../../../packages/core/src/style.css";
-const frame = createFrame();
-const content = { render: () => h("input", { "aria-label": "Retained input", value: "Original" }) };
-frame.registerView({ id: "primary", label: "Primary", component: content }, "primary");
-frame.registerView({ id: "secondary", label: "Secondary", component: content, actions: [{ id: "extra", label: "Extra action", run() {} }] }, "secondary");
-frame.registerView({ id: "bottom", label: "Bottom", component: content, actions: [{ id: "extra", label: "Extra action", run() {} }] }, "bottom");
-frame.registerView({ id: "empty", label: "No actions", component: content }, "bottom");
-frame.openSidePanel("primary"); frame.openSecondaryPanel("secondary"); frame.openBottomPanel("bottom");
-Object.assign(window, { fixtureFrame: frame });
-createApp({ render: () => h(FrameShell, { frame }) }).mount("#app");
+import {createShellFixture} from '../shellFixture';
+import {createApp, h} from 'vue';
+import {FrameShell} from '@frame/core';
+import '../../../packages/core/src/styles/index.scss';
+
+const {frame, primary, secondary, bottom} = createShellFixture();
+const content = {
+  render: () => h('input', {'aria-label': 'Retained input', value: 'Original'}),
+};
+primary.registerItem({
+  id: 'primary',
+  label: 'Primary',
+  component: content,
+  maximizable: true,
+});
+secondary.registerItem({
+  id: 'secondary',
+  label: 'Secondary',
+  component: content,
+  maximizable: true,
+  actions: [{id: 'extra', label: 'Extra action', run() {}}],
+});
+bottom.registerItem({
+  id: 'bottom',
+  label: 'Bottom',
+  component: content,
+  maximizable: true,
+  actions: [{id: 'extra', label: 'Extra action', run() {}}],
+});
+bottom.registerItem({
+  id: 'empty',
+  label: 'No actions',
+  component: content,
+  maximizable: true,
+});
+primary.open('primary');
+secondary.open('secondary');
+bottom.open('bottom');
+Object.assign(window, {fixtureFrame: frame});
+createApp({render: () => h(FrameShell, {frame})}).mount('#app');
+
+Object.assign(window, {shellFixture: {frame, primary, secondary, bottom}});

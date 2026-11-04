@@ -1,6 +1,6 @@
 # Core modules
 
-Optional modules ship in the same `@frame/core` package. Import only the modules your application uses. Each module owns its components, controllers, styles, and backend interfaces. Module entry points import their styles automatically. Monaco, PDF.js, and xterm are automatic package dependencies; no separate engine installation is required. The main `@frame/core` entry does not import modules. Monaco and PDF support load lazily when their surfaces are used.
+Optional modules ship in the same `@frame/core` package. Import only the modules your application uses. Each module owns its components, controllers, styles, and backend interfaces. Private styles travel with their Vue components; modules with shared presentation import their own style entry automatically. Monaco, PDF.js, and xterm are automatic package dependencies; no separate engine installation is required. The main `@frame/core` entry does not import modules. Monaco and PDF support load lazily when their surfaces are used.
 
 ## Shared module structure
 
@@ -17,19 +17,19 @@ public entry point, a local guide, and the responsibility folders below:
   integrations/
   types/
   styles/
-    index.css
+    index.scss
 ```
 
 | Location        | Responsibility                                                                               |
 | --------------- | -------------------------------------------------------------------------------------------- |
-| `index.ts`      | Supported public exports and the module's `styles/index.css` import                          |
+| `index.ts`      | Supported public exports and, when needed, the module's shared `styles/index.scss` import    |
 | `README.md`     | Module-specific file map, ownership, and integration notes                                   |
 | `components/`   | Vue surfaces and their private visual parts                                                  |
 | `controllers/`  | Stateful behavior and owned lifecycle, whether currently implemented as factories or classes |
 | `services/`     | Supporting operations such as engines, transports, parsing, and detection                    |
 | `integrations/` | Connections to Frame capabilities, views, settings, or other shell contributions             |
 | `types/`        | Contracts shared across module responsibilities and ambient declarations                     |
-| `styles/`       | Module-owned CSS; `index.css` is the common stylesheet entry                                 |
+| `styles/`       | Shared module SCSS and Sass tools, when needed; private styles stay in Vue components        |
 
 These are the standard root folder names for future modules. Create a folder
 when it has a meaningful responsibility; do not add empty directories or invent
@@ -137,19 +137,23 @@ const history = createAIChatHistory({
   applicationId: 'pixloom',
   createChat: () => createAIChat({ respond }), // Application-owned responder.
 });
-const remove = frame.secondarySidebar.register(createAIChatView({ id: 'assistant', history }));
-frame.secondarySidebar.open('assistant');
+const registration = frame.panels.register({
+  id: 'assistant.panel', label: 'Assistant', placement: {edge: 'right'},
+});
+const panel = registration.controller;
+const remove = panel.registerItem(createAIChatView({ id: 'assistant', history }));
+panel.open('assistant');
 // Remove presentation independently from conversation ownership:
 remove();
-if (!frame.secondarySidebar.views.value.length) frame.secondarySidebar.close();
+registration();
 history.dispose();
 ```
 
 History has no New conversation button or inline delete icons: submitting its prompt creates the conversation. Rows expose Rename, Pin/Unpin, Archive/Restore, and Delete through a right-click or Shift+F10 context menu. The same operations are available as `history.rename`, `pin`, `archive`, and `remove`. Archived conversations are retained; View archived conversations makes them available again. `AIHistory.contextActions` and `AIChat.historyActions` add host actions, reported through their action events. `AIView` and `AIChatHistory` remain compatibility aliases for `AIChat` and `AIHistory`.
 
-`createAIChatView` returns a `ViewDefinition`; it does not register or open a sidebar. The host chooses a container and owns cleanup. Removing the view does not dispose caller-owned chat/history. No import, constructor, or view creation starts requests or authentication.
+`createAIChatView` returns a `PanelItemDefinition`; it does not register or open a panel. The host chooses a container and owns cleanup. Removing the view does not dispose caller-owned chat/history. No import, constructor, or view creation starts requests or authentication.
 
-In the docs, open **Modules → AI → Prompt, Conversation, History, or Assistant**. Each uses the shared Features/API/Theming/Interactive demo page. The complete chat demo registers in the docs application's secondary sidebar and removes itself when leaving the demo. API signatures, controller members, template structure, classes, and consumed theme variables are regenerated by `bun run docs:contracts`.
+In the docs, open **Modules → AI → Prompt, Conversation, History, or Assistant**. Each uses the shared Features/API/Theming/Interactive demo page. The complete chat demo registers in the docs application's right panel and removes itself when leaving the demo. API signatures, controller members, template structure, classes, and consumed theme variables are regenerated by `bun run docs:contracts`.
 
 ## Universal viewer
 
@@ -257,7 +261,14 @@ const terminal = createTerminal({
   backend, // Application-owned TerminalBackend
   openUrl: frame.host.external?.openUrl,
 });
-frame.registerView(createTerminalView({ id: 'terminal', frame, terminal }), 'bottom');
+const registration = frame.panels.register({
+  id: 'terminal.panel', label: 'Terminal', placement: {edge: 'bottom'},
+});
+const removeItem = registration.controller.registerItem(
+  createTerminalView({id: 'terminal', frame, terminal}),
+);
+registration.controller.open('terminal');
+// On presentation teardown: removeItem(); registration();
 ```
 
 The host owns controller disposal. Hiding/moving a view retains sessions; closing a session terminates it through the backend. Call `await terminal.dispose()` on host teardown. Frame does not dispose externally supplied backend services.

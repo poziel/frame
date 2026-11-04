@@ -1,4 +1,4 @@
-import type {PanelAction} from './shellViewContainer';
+import type {PanelAction} from './panelAction';
 import type {ShallowReactive} from 'vue';
 import {reactive, readonly, shallowReactive} from 'vue';
 
@@ -37,15 +37,9 @@ export interface ToolbarAction extends PanelAction {
   showInToolbar?: () => boolean;
 }
 
-export type ToolbarControl =
-  | 'customize'
-  | 'primary'
-  | 'bottom'
-  | 'secondary'
-  | 'commandCenter'
-  | 'layoutControls';
+export type ToolbarControl = 'customize' | 'commandCenter' | 'layoutControls';
 
-export type ToolbarButton = 'customize' | 'primary' | 'bottom' | 'secondary';
+export type ToolbarButton = 'customize';
 
 export type ToolbarItemId = ToolbarButton | `action:${string}`;
 
@@ -73,7 +67,7 @@ export function validToolbarPlacement(value: ToolbarPlacement): boolean {
   );
 }
 
-const buttonIds = new Set(['customize', 'primary', 'bottom', 'secondary']);
+const buttonIds = new Set(['customize']);
 
 const samePlacement = (first: ToolbarPlacement, second: ToolbarPlacement) =>
   first.area === second.area &&
@@ -84,9 +78,6 @@ const samePlacement = (first: ToolbarPlacement, second: ToolbarPlacement) =>
 
 const defaults: Record<ToolbarControl, boolean> = {
   customize: true,
-  primary: false,
-  bottom: false,
-  secondary: false,
   commandCenter: true,
   layoutControls: true,
 };
@@ -109,20 +100,14 @@ export class Toolbar {
 
   /** Initial configuration retained for registration defaults and reset operations. */
   private readonly initial: {
-    bottom: boolean;
     customize: boolean;
-    primary: boolean;
-    secondary: boolean;
     commandCenter: boolean;
     layoutControls: boolean;
   };
 
   /** Reactive toolbar visibility preferences exposed to consumers. */
   private readonly sourceControls: {
-    bottom: boolean;
     customize: boolean;
-    primary: boolean;
-    secondary: boolean;
     commandCenter: boolean;
     layoutControls: boolean;
   };
@@ -140,10 +125,7 @@ export class Toolbar {
 
   /** Reactive toolbar visibility preferences exposed to consumers. */
   readonly controls: {
-    readonly bottom: boolean;
     readonly customize: boolean;
-    readonly primary: boolean;
-    readonly secondary: boolean;
     readonly commandCenter: boolean;
     readonly layoutControls: boolean;
   };

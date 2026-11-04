@@ -12,10 +12,15 @@ import {
 import type {NavigationMenuRootProps, NavigationMenuRootEmits} from 'reka-ui';
 import type {FrameNavigationItem} from './navigationMenuTypes';
 import FrameIcon from '../data-display/FrameIcon.vue';
-import '../shared/general-b.css';
+import './styles/navigation.scss';
 
 const props = defineProps<
-  NavigationMenuRootProps & {items?: FrameNavigationItem[]; label?: string}
+  NavigationMenuRootProps & {
+    /** Items rendered by the built-in composition; a default slot replaces that composition. */
+    items?: FrameNavigationItem[];
+    /** Accessible name for this component and its built-in control or region. */
+    label?: string;
+  }
 >();
 const emit = defineEmits<NavigationMenuRootEmits>();
 const root = computed(() => {
@@ -23,14 +28,23 @@ const root = computed(() => {
   return rest;
 });
 const forwarded = useForwardPropsEmits(root, emit);
+defineSlots<{
+  /** Replaces the built-in navigation list. */ default?(): unknown;
+  /** Replaces one submenu's generated child links. */ content?(
+    props: {
+    item: FrameNavigationItem;
+  }
+  ): unknown;
+}>();
 </script>
 <template>
   <NavigationMenuRoot
     v-bind="forwarded"
-    class="frame-navigation-menu"
+    class="frame-navigation-menu frame-navigation-text"
     :aria-label="label"
     ><slot
-      ><NavigationMenuList class="frame-navigation-list"
+      ><NavigationMenuList
+        class="frame-navigation-list frame-navigation-list-layout"
         ><NavigationMenuItem
           v-for="item in items"
           :key="item.value"
@@ -39,10 +53,11 @@ const forwarded = useForwardPropsEmits(root, emit);
           ><template v-if="item.children?.length"
             ><NavigationMenuTrigger
               :disabled="item.disabled"
-              class="frame-navigation-trigger"
+              class="frame-navigation-trigger frame-navigation-control frame-navigation-focus"
               >{{ item.label
               }}<FrameIcon name="chevron-down" /></NavigationMenuTrigger
-            ><NavigationMenuContent class="frame-navigation-content"
+            ><NavigationMenuContent
+              class="frame-navigation-content frame-navigation-surface frame-overlay-surface"
               ><slot name="content" :item="item"
                 ><NavigationMenuLink
                   v-for="child in item.children"
@@ -50,7 +65,7 @@ const forwarded = useForwardPropsEmits(root, emit);
                   :href="child.disabled ? undefined : child.href"
                   :aria-disabled="child.disabled || undefined"
                   :tabindex="child.disabled ? -1 : undefined"
-                  class="frame-navigation-link"
+                  class="frame-navigation-link frame-navigation-control frame-navigation-focus"
                   @click="child.disabled && $event.preventDefault()"
                   >{{ child.label }}</NavigationMenuLink
                 ></slot
@@ -61,7 +76,7 @@ const forwarded = useForwardPropsEmits(root, emit);
             :href="item.disabled ? undefined : item.href"
             :aria-disabled="item.disabled || undefined"
             :tabindex="item.disabled ? -1 : undefined"
-            class="frame-navigation-link"
+            class="frame-navigation-link frame-navigation-control frame-navigation-focus"
             @click="item.disabled && $event.preventDefault()"
             >{{ item.label }}</NavigationMenuLink
           ></NavigationMenuItem
@@ -70,3 +85,25 @@ const forwarded = useForwardPropsEmits(root, emit);
     ></NavigationMenuRoot
   >
 </template>
+
+<style lang="scss">
+.frame-navigation-item {
+  position: relative;
+}
+
+.frame-navigation-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+.frame-navigation-content > .frame-navigation-link {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.frame-navigation-list[data-orientation='vertical'] {
+  flex-direction: column;
+  align-items: stretch;
+}
+</style>

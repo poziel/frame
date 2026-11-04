@@ -6,9 +6,13 @@ import {PointerDrag} from '../../framework/layout/pointerDrag';
 
 const props = withDefaults(
   defineProps<{
+    /** Controlled value supplied by the parent; updates are emitted rather than mutating it. */
     modelValue: readonly string[];
+    /** Selected row IDs used for range selection and moving groups; defaults to an empty array. */
     selected?: readonly string[];
+    /** Prevents user selection and reordering while retaining rendered content. */
     disabled?: boolean;
+    /** Accessible name for this component and its built-in control or region. */
     label?: string;
   }>(),
   {selected: () => []}
@@ -16,7 +20,9 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [ids: string[]];
   'update:selected': [ids: string[]];
+  /** Emitted after an actual order change with moved IDs and the resulting complete order. */
   reorder: [value: {ids: string[]; order: string[]}];
+  /** Emitted when a row becomes the active selection target. */
   activate: [id: string];
 }>();
 const root = ref<HTMLElement>(),
@@ -266,7 +272,8 @@ function reset() {
     <slot name="empty" v-if="!modelValue.length" />
   </div>
 </template>
-<style scoped>
+
+<style lang="scss" scoped>
 .frame-reorder-list {
   position: relative;
   min-height: 100%;
@@ -288,7 +295,17 @@ function reset() {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--frame-reorder-indicator, var(--frame-accent, #409cff));
+  /* Background for .frame-reorder-indicator. @token --frame-accent */
+  --_frame-default-accent-e21b5fbd56: #409cff;
+  /* Background for .frame-reorder-indicator. @token --frame-reorder-indicator */
+  --_frame-default-reorder-indicator-42bb100095: var(
+    --frame-accent,
+    var(--_frame-default-accent-e21b5fbd56)
+  );
+  background: var(
+    --frame-reorder-indicator,
+    var(--_frame-default-reorder-indicator-42bb100095)
+  );
   z-index: 10;
   pointer-events: none;
   transform: translateY(-1px);

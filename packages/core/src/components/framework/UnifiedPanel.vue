@@ -152,3 +152,82 @@ const selectedView = computed(() =>
     </div>
   </section>
 </template>
+
+<style lang="scss">
+.unified-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.unified-item-header {
+  flex: none;
+}
+
+.unified-item-header .side-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unified-item-actions {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.unified-panel-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.unified-panel-content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  grid-area: 2 / 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.unified-panel-inner {
+  flex: 1;
+  overflow: auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+}
+
+.unified-panel-bars-edge {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.unified-panel-bars-edge.unified-bar-top,
+.unified-panel-bars-edge.unified-bar-bottom {
+  flex-direction: column;
+}
+
+.unified-panel-bar-frame {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+
+.unified-panel-bars-edge.unified-bar-left .unified-panel-bar-frame,
+.unified-panel-bars-edge.unified-bar-right .unified-panel-bar-frame {
+  height: 100%;
+}
+
+.unified-panel-bars-edge.unified-bar-top .unified-panel-bar-frame,
+.unified-panel-bars-edge.unified-bar-bottom .unified-panel-bar-frame {
+  width: 100%;
+}
+</style>

@@ -16,8 +16,8 @@ import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import BarItemContent from './BarItemContent.vue';
 import ViewBarSeparators from './ViewBarSeparators.vue';
-import './styles/bar-items.css';
-import './styles/view-bars.css';
+import './styles/bar-items.scss';
+import './styles/view-bars.scss';
 import {runLayoutMoveMenu, type LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
@@ -376,7 +376,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   <nav
     v-if="bar.visible.value && bar.available.value"
     ref="root"
-    class="unified-panel-bar view-bar"
+    class="unified-panel-bar view-bar frame-shell-label"
     :class="{
       'view-bar-horizontal': horizontal,
       'view-bar-compact': bar.size.value === 'compact',
@@ -520,3 +520,81 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
     />
   </nav>
 </template>
+
+<style lang="scss">
+.unified-panel-bar.view-bar {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  /* Inset around panel selector controls. @token --frame-view-rail-padding */
+  --_frame-default-view-rail-padding-unified: var(--frame-spacing-small);
+  padding: var(
+    --frame-view-rail-padding,
+    var(--_frame-default-view-rail-padding-unified)
+  );
+  /* Spacing between panel selector controls. @token --frame-view-rail-gap */
+  --_frame-default-view-rail-gap-unified: var(--frame-spacing-small);
+  gap: var(--frame-view-rail-gap, var(--_frame-default-view-rail-gap-unified));
+  overflow: hidden;
+}
+
+.unified-panel-bar.view-bar-horizontal {
+  width: 100%;
+  height: auto;
+}
+
+.unified-panel-bar.unified-bar-left {
+  border-right: 1px solid var(--frame-line);
+}
+
+.unified-panel-bar.unified-bar-right {
+  border-left: 1px solid var(--frame-line);
+}
+
+.unified-panel-bar.unified-bar-top {
+  border-bottom: 1px solid var(--frame-line);
+}
+
+.unified-panel-bar.unified-bar-bottom {
+  border-top: 1px solid var(--frame-line);
+}
+
+.unified-panel-bar .view-bar-items {
+  overflow: hidden;
+}
+
+.unified-panel-bar .view-bar-measure {
+  width: max-content;
+  height: max-content;
+}
+
+.unified-panel-bar .unified-item-item {
+  display: inline-flex;
+}
+
+.unified-panel-bar .rail-button {
+  touch-action: none;
+}
+
+.unified-panel-bar {
+  /* Text size for panel selectors at default density. @token --frame-view-font-size */
+  --_frame-default-view-font-size-unified: 14px;
+  font-size: var(
+    --frame-view-font-size,
+    var(--_frame-default-view-font-size-unified)
+  );
+}
+
+.unified-panel-bar[data-size='compact'] {
+  /* Text size for compact shell selectors. @token --frame-view-compact-font-size */
+  --_frame-default-view-compact-font-size-unified: 11px;
+  font-size: var(
+    --frame-view-compact-font-size,
+    var(--_frame-default-view-compact-font-size-unified)
+  );
+}
+
+.unified-panel-bar .bar-icon-slot {
+  color: var(--unified-item-icon-color, inherit);
+}
+</style>

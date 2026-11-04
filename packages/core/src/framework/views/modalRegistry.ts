@@ -2,14 +2,10 @@ import type {ModalDefinition} from '../../components/framework/modal';
 import type {ShallowReactive} from 'vue';
 import {markRaw, shallowReactive} from 'vue';
 import type {FrameOptions} from '../frame';
-import type {ViewRegistry} from './viewRegistry';
 import type {QuickInputController} from '../commands/quickInputController';
 
 /** Narrow dependencies connected by the owning Frame instance. */
 export interface ModalRegistryServices {
-
-  /** Owns registered shell views, hierarchy, visibility, selection, and movement. */
-  readonly viewRegistry: ViewRegistry;
 
   /** Owns command discovery and explicit picker requests. */
   readonly quickInputController: QuickInputController;
@@ -48,7 +44,6 @@ export class ModalRegistry {
 
   /** Opens or activates a modal, cancelling conflicting transient interactions. */
   openModal(modal: ModalDefinition) {
-    this.services.viewRegistry.viewDrag.cancel();
     this.services.quickInputController.closeQuickInput();
     let definition = this.modals.find((item) => item.id === modal.id);
     if (definition) {

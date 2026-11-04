@@ -7,17 +7,16 @@ command groups.
 
 ## Responsibility map
 
-| File                                  | Responsibility                                              | Example                                         |
-| ------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| `command.ts`                          | One live command and its operations                         | Execute or disable Save                         |
-| `commandRegistry.ts`                  | The per-Frame command collection and shared execution rules | Register Save, find it by ID, dispatch it       |
-| `commandPrefixes.ts`                  | Prefix-based discovery modes in the root picker             | `>` selects Frame commands                      |
-| `contextMenuCommands.ts`              | Connect a shell context menu to registered commands         | A panel's Hide or Move action                   |
-| `builtinCommands.ts`                  | Register the actions Frame supplies                         | Toggle panel, open settings, change bar display |
-| `shellCommandBindings.ts`             | Route shell presentation API calls through commands         | `panel.setPosition('left')`                     |
-| `commandCenter.ts`                    | Coordinate the root picker and nested choice screens        | Change background, then select White            |
-| `../shortcuts/shellShortcutRouter.ts` | Choose which mounted shell receives a keyboard event        | Two Frame shells on one document                |
-| `../shortcuts/shortcuts.ts`           | Pure shortcut matching, normalization, and capture          | Compare an event with `Ctrl+Shift+P`            |
+| File                                  | Responsibility                                              | Example                                      |
+| ------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| `command.ts`                          | One live command and its operations                         | Execute or disable Save                      |
+| `commandRegistry.ts`                  | The per-Frame command collection and shared execution rules | Register Save, find it by ID, dispatch it    |
+| `commandPrefixes.ts`                  | Prefix-based discovery modes in the root picker             | `>` selects Frame commands                   |
+| `contextMenuCommands.ts`              | Connect a shell context menu to registered commands         | A panel's Hide or Move action                |
+| `builtinCommands.ts`                  | Register shared shell actions                               | Open settings, reset layout, toggle Zen Mode |
+| `commandCenter.ts`                    | Coordinate the root picker and nested choice screens        | Change background, then select White         |
+| `../shortcuts/shellShortcutRouter.ts` | Choose which mounted shell receives a keyboard event        | Two Frame shells on one document             |
+| `../shortcuts/shortcuts.ts`           | Pure shortcut matching, normalization, and capture          | Compare an event with `Ctrl+Shift+P`         |
 
 ## Command and CommandRegistry
 
@@ -54,40 +53,40 @@ This is an internal adapter for actual menus attached to shell contributions,
 such as workspace tabs, view bars, and status items. It is not a picker
 category, command group, or Command Center submenu.
 
-For example, a panel context menu can contain Hide, Display icons, and Move to
-primary sidebar. `ContextMenuCommands.bind()` walks those entries:
+For example, a panel context menu can contain Hide, Display icons, and Move
+to another named panel. `ContextMenuCommands.bind()` walks those entries:
 
 1. Keep separators and explicit command references.
-2. Reuse a matching built-in command where one exists.
-3. Register remaining actions under a contribution-specific command ID, with
+2. Register contextual actions under a contribution-specific command ID, with
    `quickInput: false` so those contextual actions do not clutter root discovery.
-4. Resolve menu presentation through the command system, including disabled
+3. Resolve menu presentation through the command system, including disabled
    state and feature availability.
 
 Rebinding updates the actions used by existing registrations and unregisters
 entries that disappeared. `dispose()` removes registrations owned by this menu;
-it does not remove the built-in commands it reused.
+it preserves explicit caller-owned command references.
 
-## BuiltinCommands and ShellCommandBindings
+## Shared and resource-derived commands
 
-`BuiltinCommands.install()` registers the commands Frame supplies. These are
-ordinary commands with IDs, labels, feature ownership, context conditions, and
-callbacks. Examples include opening settings, toggling a panel, and changing a
-view bar's display mode.
+`BuiltinCommands.install()` registers shared shell actions such as opening
+settings, resetting layout, splitting the workspace and controlling the host
+window. These commands retain feature and context restrictions.
 
-`ShellCommandBindings.connect()` connects existing shell APIs to those commands.
-Here, presentation means shell visibility, placement, display mode, and size.
-It does not mean formatting a command's label or rendering picker rows.
+`ResourceCommands` derives commands from currently registered panels, themes
+and workspace tabs. A panel's commands use
+`frame.panels.<encoded-panel-id>.open`, `close`, `toggle` and `maximize`.
+Item commands come from `frame.panels.getItemCommand(itemId)` and follow the
+item's current owner after transfer. Duplicate labels include the panel label
+and stable item identity. Registrations supply exact cleanup.
 
-For example, the public call `frame.panel.setPosition('left')` is routed through
-`frame.layout.panel.position.left`. Disabling that command therefore also
-blocks the public setter, as it blocks execution from a menu or shortcut.
+Independent navigation bars register action commands under bar-specific IDs;
+read one through `bar.getItemCommand(itemId)`. Local item IDs can repeat in
+different bars. Surface disposal releases its owned action commands.
 
-Initialization order matters: built-in installation captures the original
-controller operations first; presentation routing then replaces the public
-methods with guarded entry points. The command callback invokes the captured
-operation rather than calling its routed public method recursively. This is
-an internal wiring adapter, not another command collection.
+Host controller APIs remain trusted operations. UI requests enforce declared
+user permissions, while command dispatch additionally checks command state and
+feature restrictions. Controller setters are not replaced with compatibility
+routing methods.
 
 ## CommandCenter, QuickPick, and nested choices
 

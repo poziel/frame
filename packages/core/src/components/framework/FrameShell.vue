@@ -11,7 +11,13 @@ import {
 } from 'vue';
 import type {Component} from 'vue';
 import type {Frame} from '../../framework/frame';
+import {PointerDrag} from '../../framework/layout/pointerDrag';
 import type {FrameMenuItem} from '../navigation/generalMenu';
+import type {
+  WorkspacePane,
+  WorkspaceTab,
+} from '../../framework/workspace/workspaceTypes';
+import type {OverlayBounds} from '../overlays/overlays';
 import {frameKey} from '../../framework/useFrame';
 import {useWindowControls} from '../../framework/configuration/useWindowControls';
 import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter';
@@ -30,7 +36,9 @@ import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 import WorkspaceUnsavedDialog from './WorkspaceUnsavedDialog.vue';
 import WorkspaceUnsavedActions from './WorkspaceUnsavedActions.vue';
 import PreferencesHeaderActions from './PreferencesHeaderActions.vue';
-import '../../style.css';
+import '../../styles/index.scss';
+// Preserve standalone canvas classes in the distributed shell stylesheet.
+import './WorkspaceCanvas.vue?vue&type=style&index=0&lang.scss';
 
 const props = withDefaults(
   defineProps<{
@@ -50,8 +58,38 @@ const props = withDefaults(
   {titleText: 'Frame (Workspace)', showSearch: true}
 );
 const frame = props.frame;
+defineSlots<{
+  /** Plain content for the initial workspace pane. */
+  default?(props: {pane: WorkspacePane}): unknown;
+  /** Plain content for additional workspace panes. */
+  'workspace-pane'?(props: {pane: WorkspacePane}): unknown;
+  /** Retained content for a document tab. */
+  'workspace-tab'?(props: {tab: WorkspaceTab; active: boolean}): unknown;
+  /** Empty state for a tabbed pane without documents. */
+  'workspace-tab-empty'?(props: {pane: WorkspacePane}): unknown;
+  /** Extra actions beside a pane's document tab strip. */
+  'workspace-tab-actions'?(props: {pane: WorkspacePane}): unknown;
+  /** Host controls preceding built-in status content. */
+  'status-leading-actions'?(): unknown;
+  /** Host controls following built-in status content. */
+  'status-actions'?(): unknown;
+  /** Host overlays rendered in the shell's retained portal boundary. */
+  overlays?(
+    props: {
+    bounds: OverlayBounds;
+    target: HTMLElement | undefined;
+  }
+  ): unknown;
+}>();
 provide(frameKey, frame);
 const root = ref<HTMLElement>();
+watch(
+  () => frame.modals.length,
+  (count) => {
+    if (count && root.value) PointerDrag.cancelFor(root.value);
+  },
+  {flush: 'sync'}
+);
 const body = ref<HTMLElement>();
 const overlayBoundary = ref<HTMLElement>();
 const overlayHost = ref<HTMLElement>();
@@ -187,7 +225,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="root"
-    class="workbench unified-frame-shell"
+    class="workbench unified-frame-shell frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
     :class="{compact: frame.layout.density === 'compact'}"
     :data-frame-overlay-host="overlayId"
     :inert="frame.modals.length > 0 || undefined"
@@ -195,10 +233,6 @@ onBeforeUnmount(() => {
   >
     <a class="skip-link" href="#workspace">Skip to workspace</a>
     <TitleBar
-      :sidebar-visible="false"
-      :secondary-visible="false"
-      :panel-visible="false"
-      :primary-side="'left'"
       :zen-mode="frame.layout.zenMode"
       :maximized="windowControls.maximized.value"
       :app-icon="appIcon"
@@ -214,7 +248,8 @@ onBeforeUnmount(() => {
       <UnifiedLayout :frame="frame" @boundary-host="overlayBoundary = $event">
         <template #workspace>
           <section
-            v-if="frame.workspaceBanner.value && frame.layout.bannerVisible"
+            v-if="frame.workspaceBanner.value"
+            v-show="frame.layout.bannerVisible"
             class="workspace-banner"
             :aria-label="frame.workspaceBanner.value.label"
             ><component
@@ -251,7 +286,7 @@ onBeforeUnmount(() => {
       ><div
         :id="overlayId"
         ref="overlayHost"
-        class="frame-overlay-host"
+        class="frame-overlay-host frame-shell-text"
         :style="overlayStyle"
     /></Teleport>
     <Teleport :to="overlayHost ?? 'body'">
@@ -321,7 +356,7 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .unified-frame-shell {
   display: grid;
   grid-template-rows: 34px minmax(0, 1fr);

@@ -228,10 +228,15 @@ function choose(item: FrameMenuItem) {
     frame.splitWorkspace(item.id as WorkspaceSplitDirection, menuPane);
 }
 defineSlots<{
+  /** Plain content for the initial workspace pane. */
   default(props: {pane: WorkspacePane}): unknown;
+  /** Plain content for additional workspace panes. */
   pane(props: {pane: WorkspacePane}): unknown;
+  /** Retained document body for a registered workspace tab. */
   tab(props: {tab: WorkspaceTab; active: boolean}): unknown;
+  /** Empty state for panes without document tabs. */
   empty(props: {pane: WorkspacePane}): unknown;
+  /** Extra actions beside a pane's document tab strip. */
   actions(props: {pane: WorkspacePane}): unknown;
 }>();
 </script>
@@ -239,7 +244,15 @@ defineSlots<{
   <main
     ref="workspaceRoot"
     id="workspace"
-    class="workspace workspace-panes"
+    class="workspace workspace-panes frame-workspace-surface"
+    :style="
+      frame.layout.centered
+        ? {
+            width: `${Math.max(0.3, Math.min(1, frame.layout.centeredRatio)) * 100}%`,
+            marginInline: 'auto',
+          }
+        : undefined
+    "
     tabindex="-1"
     aria-label="Workspace"
   >
@@ -369,3 +382,34 @@ defineSlots<{
     />
   </main>
 </template>
+
+<style lang="scss">
+.workspace-panes.frame-workspace-surface {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  --workspace-pane-gap: 1px;
+}
+
+.compact .workspace-panes {
+  --workspace-pane-gap: 1px;
+}
+</style>
+
+<style lang="scss">
+.workspace-tab-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 auto;
+  min-width: 0;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.workspace-tab-body > .pane-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+</style>

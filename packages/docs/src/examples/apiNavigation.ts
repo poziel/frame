@@ -32,7 +32,8 @@ export function openApiReference(
           props: {...pane.props, ...previousProps},
         }
       : undefined;
-  const previousView = frame.state.activeSidePanel;
+  const previousView =
+    frame.panels.get('docs.navigation')?.selectedItemId.value ?? undefined;
   showWorkspaceContent(frame, {
     label: name,
     component: TypeDocumentationPage,

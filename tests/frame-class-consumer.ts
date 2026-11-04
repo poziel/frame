@@ -32,17 +32,13 @@ const snapshot: FrameNavigationLocation = {
   panes: [],
   active: '',
   activeTabs: {},
-  primary: '',
-  secondary: '',
-  bottom: '',
-  primaryVisible: false,
-  secondaryVisible: false,
-  bottomVisible: false,
+  panels: {},
   collapsed: {},
 };
 void snapshot;
-first.dragState.active = false;
-// @ts-expect-error Public drag state retains its original precise type.
-first.dragState.active = 'no';
+const draggingAllowed: boolean = first.placement.canInteract('drag', 'move');
+void draggingAllowed;
+// @ts-expect-error Interaction names retain their precise closed set.
+first.placement.canInteract('unknown', 'move');
 first.dispose();
 second.dispose();

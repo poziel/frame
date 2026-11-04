@@ -21,13 +21,6 @@ export class FeatureRegistry {
   /** Subscribers notified after availability changes. */
   private listeners = new Set<() => void>();
 
-  /** Built-in view-bar dependencies on their owning content containers. */
-  private parents = new Map([
-    ['primaryViewBar', 'primarySidebar'],
-    ['secondaryViewBar', 'secondarySidebar'],
-    ['panelViewBar', 'panel'],
-  ]);
-
   /**
    * Initializes built-in features and host-supplied availability.
    *
@@ -35,14 +28,7 @@ export class FeatureRegistry {
    */
   constructor(initial: Readonly<Record<string, boolean>> = {}) {
     for (const id of [
-      'primarySidebar',
-      'secondarySidebar',
-      'panel',
-      'primaryViewBar',
-      'secondaryViewBar',
-      'panelViewBar',
       'menuBar',
-      'navigationBar',
       'statusBar',
       'navigation',
       'settings',
@@ -169,9 +155,7 @@ export class FeatureRegistry {
    * @returns Whether explicit state and built-in parent dependencies allow use.
    */
   isAvailable = (id: string): boolean =>
-    !this.disposed.value &&
-    (this.states.get(id) ?? true) &&
-    (!this.parents.has(id) || this.isAvailable(this.parents.get(id)!));
+    !this.disposed.value && (this.states.get(id) ?? true);
 
   /**
    * Updates availability and notifies shell presentation controllers.

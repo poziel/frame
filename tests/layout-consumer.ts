@@ -1,32 +1,37 @@
 import {
   createFrame,
-  Layout,
-  DockRegistry,
-  type DockController,
+  type LayoutNode,
+  type PlacementAnchor,
+  type DockSurface,
 } from '@frame/core';
 
 const frame = createFrame({
   layout: {user: {move: true}, interactions: {drag: false, contextMenu: true}},
 });
 frame.placement.configure({interactions: {drag: true}});
-const canUseMovementMenu: boolean = frame.placement.canInteract(
-  'contextMenu',
-  'move'
-);
-void canUseMovementMenu;
+const canMove: boolean = frame.placement.canInteract('contextMenu', 'move');
+void canMove;
 // @ts-expect-error Movement input methods are a closed set.
 frame.placement.canInteract('toolbar');
-const layout: Layout = frame.layout;
-layout.primaryWidth = 260;
-const geometry = layout.geometry(1200, 800);
-const maximized = layout.maximizedBounds(1200, 800);
-void geometry.center;
-void maximized?.width;
-const registry: DockRegistry = frame.docks;
-const controller: DockController = registry;
-controller.hide('tools');
-// @ts-expect-error Panel positions are a closed set of physical edges.
-layout.panelPosition = 'floating';
-// @ts-expect-error Dock registration storage is private.
-void registry.entries;
+const root: LayoutNode = frame.placement.root.value;
+void root;
+const registration = frame.surfaces.docks.register({
+  id: 'tools',
+  label: 'Tools',
+  component: {render: () => null},
+  placement: {edge: 'left'},
+});
+const dock: DockSurface = registration.controller;
+const target: PlacementAnchor = {kind: 'workspace'};
+frame.placement.move(dock.ref, {
+  mode: 'attached',
+  target,
+  edge: 'top',
+  placement: 'inside',
+});
+dock.hide();
+dock.show();
+// @ts-expect-error Placement edges are a closed set.
+frame.placement.move(dock.ref, {edge: 'floating'});
+registration();
 frame.dispose();

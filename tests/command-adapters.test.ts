@@ -28,14 +28,15 @@ test('context menu rebinds retained actions and releases removed registrations',
   frame.dispose();
 });
 
-test('view-bar built-ins belong to their feature and respect its availability', async () => {
+test('panel commands belong to their dynamic feature and respect availability', async () => {
   const frame = createFrame();
-  expect(frame.commands.get('frame.primaryViewBar.close')?.feature).toBe(
-    'primaryViewBar'
-  );
-  frame.features.setAvailable('primaryViewBar', false);
-  expect(frame.commands.isAvailable('frame.primaryViewBar.close')).toBe(false);
-  expect(frame.primaryViewBar.setDisplay('text')).toBe(false);
+  const panel = frame.panels.register({id: 'tools', label: 'Tools'}).controller;
+  const command = 'frame.panels.tools.open';
+  expect(frame.commands.get(command)?.feature).toBe(panel.featureId);
+  frame.features.setAvailable(panel.featureId, false);
+  expect(frame.commands.isAvailable(command)).toBe(false);
+  await frame.commands.execute(command);
+  expect(panel.visible.value).toBe(false);
   frame.dispose();
 });
 

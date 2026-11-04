@@ -3,7 +3,7 @@ import {
   FrameIcon,
   type Frame,
   type PanelAction,
-  type ViewDefinition,
+  type PanelItemDefinition,
 } from '../../../index';
 import TerminalView from '../components/TerminalView.vue';
 import type {
@@ -21,7 +21,7 @@ export function createTerminalView(
   autoStart?: boolean;
   sessionLayout?: TerminalSessionLayout;
 }
-): ViewDefinition {
+): PanelItemDefinition {
   const instance = shallowRef<InstanceType<typeof TerminalView>>();
   const terminal = options.terminal;
   let profile: string | undefined;
@@ -70,7 +70,7 @@ export function createTerminalView(
   return {
     id: options.id,
     label: options.label ?? 'Terminal',
-    padded: false,
+    padding: false,
     icon: markRaw(() => h(FrameIcon, {name: 'terminal'})),
     component: markRaw(
       defineComponent({

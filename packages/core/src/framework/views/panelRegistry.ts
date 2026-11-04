@@ -961,12 +961,17 @@ export class PanelRegistry {
                 owner.id,
                 this.order.get(owner.id)!.filter((child) => child !== id)
               );
-            // Children registered later are parked when their contributed parent ends.
+            // Independently registered children outlive the contributed group.
             for (const child of entry.children) {
               const orphan = this.content.get(child);
               if (orphan && !tokens.includes(orphan)) {
                 orphan.parentId = null;
-                orphan.panelId = null;
+                if (owner) {
+                  this.order.set(owner.id, [
+                    ...this.order.get(owner.id)!,
+                    child,
+                  ]);
+                } else orphan.panelId = null;
               }
             }
             this.content.delete(id);
@@ -1012,6 +1017,7 @@ export class PanelRegistry {
       return false;
     Object.assign(entry, patch);
     if (patch.visible === true) {
+      entry.collapsed = false;
       let parentId = entry.parentId;
       while (parentId) {
         const parent = this.content.get(parentId)!;

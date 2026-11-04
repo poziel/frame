@@ -5,19 +5,33 @@ import {PointerDrag} from '../../framework/layout/pointerDrag';
 
 const props = withDefaults(
   defineProps<{
+    /** Accessible name for this component and its built-in control or region. */
     label: string;
+    /** Resize axis: x changes width and y changes height. */
     axis: 'x' | 'y';
+    /** Current resize value reported through the separator accessibility state. */
     value: number;
+    /** Minimum allowed resize value. */
     min: number;
+    /** Maximum allowed resize value. */
     max: number;
+    /** Reverses pointer and keyboard resize direction. */
     reverse?: boolean;
+    /** Multiplier converting pointer movement into resize values; defaults to one. */
     scale?: number;
+    /** Keyboard arrow increment in resize units; defaults to 10. */
     step?: number;
+    /** Whether the resize separator displays its grip decoration. */
     grip?: boolean;
   }>(),
   {scale: 1, step: 10}
 );
-const emit = defineEmits<{change: [value: number]; reset: []}>();
+const emit = defineEmits<{
+  /** Reports the current preferred allocation while resizing. */
+  change: [value: number];
+  /** Requests restoration of the host's preferred allocation. */
+  reset: [];
+}>();
 const element = ref<HTMLElement>();
 const dragging = ref(false);
 let gesture: PointerDrag | undefined;

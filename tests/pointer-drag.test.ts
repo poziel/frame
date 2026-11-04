@@ -35,7 +35,7 @@ test('shared pointer sessions threshold, filter pointers, cancel and restore cur
           end: () => ends++,
         }
       ).cancel;
-    const cancel = begin();
+    begin();
     pointer('pointermove', 3);
     expect(moves).toBe(0);
     expect(previews).toBe(0);
@@ -46,7 +46,10 @@ test('shared pointer sessions threshold, filter pointers, cancel and restore cur
     expect(moves).toBe(1);
     expect(previews).toBe(1);
     expect(classes.has('frame-item-dragging')).toBe(true);
-    cancel();
+    PointerDrag.cancelFor({} as HTMLElement);
+    expect(ends).toBe(0);
+    PointerDrag.cancelFor(scope);
+    PointerDrag.cancelFor(scope);
     expect(classes.size).toBe(0);
     expect(ends).toBe(1);
     pointer('pointerup', 10);

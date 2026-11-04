@@ -10,8 +10,8 @@ import type {
 import {effectScope, watch} from 'vue';
 import {Navigation} from './navigation';
 import type {FrameOptions} from '../frame';
-import type {ViewRegistry} from './viewRegistry';
-import type {ShellLayout} from '../layout/shellLayout';
+import type {PanelRegistry} from './panelRegistry';
+import type {PanelContainer} from './panelContainer';
 
 /** Snapshot retained by Frame's navigation history, independent of presentation instances. */
 export interface FrameNavigationLocation {
@@ -25,25 +25,10 @@ export interface FrameNavigationLocation {
   /** Active tab identifier for each workspace pane. */
   activeTabs: Record<string, string | undefined>;
 
-  /** Selected primary sidebar view. */
-  primary: string;
+  /** Registered panel selections and visibility, independent of geometry. */
+  panels: Record<string, {visible: boolean; selectedItemId: string | null}>;
 
-  /** Selected secondary sidebar view. */
-  secondary: string;
-
-  /** Selected panel view. */
-  bottom: string;
-
-  /** Primary sidebar visibility at capture time. */
-  primaryVisible: boolean;
-
-  /** Secondary sidebar visibility at capture time. */
-  secondaryVisible: boolean;
-
-  /** Panel visibility at capture time. */
-  bottomVisible: boolean;
-
-  /** Retained collapse preferences for registered view sections. */
+  /** Retained expansion preferences for registered groups. */
   collapsed: Record<string, boolean>;
 }
 
@@ -60,10 +45,7 @@ export interface ShellNavigationServices {
   readonly workspace: Workspace;
 
   /** Owns registered shell views, hierarchy, visibility, selection, and movement. */
-  readonly viewRegistry: ViewRegistry;
-
-  /** Owns feature-gated layout state, Zen restoration, and presentation reset. */
-  readonly shellLayout: ShellLayout;
+  readonly panels: PanelRegistry;
 }
 
 /**
@@ -96,6 +78,9 @@ export class ShellNavigation {
   /** Releases feature-driven navigation history cleanup. */
   private readonly stopNavigationWatch: WatchHandle;
 
+  /** Tracks exact panel objects without retaining unregistered resources. */
+  private readonly trackedPanels = new WeakSet<PanelContainer>();
+
   /** Creates this service with explicit dependencies supplied by Frame. */
   constructor(services: ShellNavigationServices) {
     this.services = services;
@@ -112,12 +97,7 @@ export class ShellNavigation {
       equal: (a, b) =>
         a.active === b.active &&
         JSON.stringify(a.activeTabs) === JSON.stringify(b.activeTabs) &&
-        a.primary === b.primary &&
-        a.secondary === b.secondary &&
-        a.bottom === b.bottom &&
-        a.primaryVisible === b.primaryVisible &&
-        a.secondaryVisible === b.secondaryVisible &&
-        a.bottomVisible === b.bottomVisible &&
+        JSON.stringify(a.panels) === JSON.stringify(b.panels) &&
         a.panes.length === b.panes.length &&
         a.panes.every((pane, i) => {
           const other = b.panes[i];
@@ -155,23 +135,12 @@ export class ShellNavigation {
           )
             this.services.workspace.activateTab(tabId);
         this.services.workspace.focus(location.active);
-        if (this.services.viewRegistry.sideMap.has(location.primary))
-          this.services.viewRegistry.state.activeSidePanel = location.primary;
-        if (this.services.viewRegistry.secondaryMap.has(location.secondary))
-          this.services.viewRegistry.state.activeSecondaryTab =
-            location.secondary;
-        if (this.services.viewRegistry.tabMap.has(location.bottom))
-          this.services.viewRegistry.state.activeBottomTab = location.bottom;
-        this.services.shellLayout.layout.primarySidebarVisible =
-          location.primaryVisible;
-        this.services.shellLayout.layout.secondarySidebarVisible =
-          location.secondaryVisible;
-        this.services.shellLayout.layout.panelVisible = location.bottomVisible;
-        for (const id of Object.keys(location.collapsed))
-          if (this.services.viewRegistry.viewMap.has(id))
-            this.services.viewRegistry.menuState.collapsed[id] =
-              location.collapsed[id]!;
-        this.services.viewRegistry.repairSelections();
+        for (const [id, state] of Object.entries(location.panels))
+          this.services.panels.get(id)?.restorePresentation(state);
+        for (const [id, collapsed] of Object.entries(location.collapsed))
+          this.services.panels
+            .getItemPanel(id)
+            ?.setItemCollapsed(id, collapsed);
       },
     });
     this.setPane = this.services.workspace.setPane;
@@ -187,6 +156,27 @@ export class ShellNavigation {
         {flush: 'sync'}
       )
     )!;
+    this.scope.run(() =>
+      watch(
+        () => this.services.panels.items.value,
+        (panels) => {
+          for (const panel of panels) {
+            if (this.trackedPanels.has(panel)) continue;
+            this.trackedPanels.add(panel);
+            const open = panel.open.bind(panel);
+            const close = panel.close.bind(panel);
+            const select = panel.select.bind(panel);
+            const collapse = panel.setItemCollapsed.bind(panel);
+            panel.open = (id) => this.navigation.record(() => open(id));
+            panel.close = () => this.navigation.record(close);
+            panel.select = (id) => this.navigation.record(() => select(id));
+            panel.setItemCollapsed = (id, value) =>
+              this.navigation.record(() => collapse(id, value));
+          }
+        },
+        {flush: 'sync', immediate: true}
+      )
+    );
     this.services.workspace.activateTab = (id, source) =>
       this.navigation.record(() => this.activateWorkspaceTab(id, source));
     this.services.workspace.setPane = (id, content) =>
@@ -199,14 +189,18 @@ export class ShellNavigation {
       panes: [...this.services.workspace.panes.value],
       active: this.services.workspace.activePane.value,
       activeTabs: {...this.services.workspace.activeTabs.value},
-      primary: this.services.viewRegistry.state.activeSidePanel,
-      secondary: this.services.viewRegistry.state.activeSecondaryTab,
-      bottom: this.services.viewRegistry.state.activeBottomTab,
-      primaryVisible: this.services.shellLayout.layout.primarySidebarVisible,
-      secondaryVisible:
-        this.services.shellLayout.layout.secondarySidebarVisible,
-      bottomVisible: this.services.shellLayout.layout.panelVisible,
-      collapsed: {...this.services.viewRegistry.menuState.collapsed},
+      panels: Object.fromEntries(
+        this.services.panels.items.value.map((panel) => [
+          panel.id,
+          panel.presentationState(),
+        ])
+      ),
+      collapsed: Object.fromEntries(
+        this.services.panels.allItems.value.map((item) => [
+          item.id,
+          item.collapsed === true,
+        ])
+      ),
     };
   }
 

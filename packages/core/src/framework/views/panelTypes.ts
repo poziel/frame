@@ -5,7 +5,7 @@ import type {PlacementResult} from '../layout/placementLayout';
 import type {SurfacePlacement, LayoutAction} from '../layout/placementLayout';
 import type {BarSeparatorOptions} from '../layout/barSeparators';
 import type {ViewBadge} from '../layout/barTypes';
-import type {PanelAction} from './shellViewContainer';
+import type {PanelAction} from './panelAction';
 
 /** Retained item-owned content at one fixed edge of the main content. */
 export interface PanelItemContent {

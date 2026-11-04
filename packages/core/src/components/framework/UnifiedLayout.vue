@@ -39,7 +39,7 @@ import UnifiedPanel from './UnifiedPanel.vue';
 import UnifiedPanelBar from './UnifiedPanelBar.vue';
 import UnifiedNavigationItems from './UnifiedNavigationItems.vue';
 import UnifiedPanelItem from './UnifiedPanelItem.vue';
-import './styles/unified-layout.css';
+import './styles/unified-layout.scss';
 import {
   projectCollapsedLayout,
   type CollapsedPanelBox,
@@ -1920,6 +1920,7 @@ onBeforeUnmount(() => {
         :data-size="bar.size.value"
         :aria-label="bar.label"
         :data-unified-navigation="bar.id"
+        :data-justification="bar.justification.value"
         ><UnifiedNavigationItems
           :items="bar.items.value"
           :visible="(id) => !!bar.getItemState(id)?.visible"
@@ -1989,3 +1990,148 @@ onBeforeUnmount(() => {
     /></div>
   </div>
 </template>
+
+<style lang="scss">
+.unified-layout {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  color: var(--frame-text);
+  background: var(--frame-bg);
+  font-family: var(--frame-font-body);
+  font-size: var(--frame-font-size-body);
+}
+
+.unified-layout-leaf {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.unified-layout {
+  --unified-surface-radius: var(--frame-panel-radius);
+}
+
+.unified-layout[data-density='compact'] {
+  --unified-surface-radius: 0px;
+}
+
+.unified-workspace {
+  display: flex;
+  flex-direction: column;
+}
+
+.unified-empty {
+  padding: var(--frame-content-padding);
+  color: var(--frame-muted);
+}
+
+.unified-layout-sash {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+
+.unified-sash-x {
+  cursor: col-resize;
+}
+
+.unified-sash-y {
+  cursor: row-resize;
+}
+
+.unified-move-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.unified-drop-preview {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--frame-accent) 25%, transparent);
+  border: 2px solid var(--frame-accent);
+  box-sizing: border-box;
+}
+
+.unified-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.unified-parking {
+  display: none;
+}
+
+.unified-status {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.unified-floating {
+  z-index: 5;
+  border: 1px solid var(--frame-line);
+  box-shadow: var(--frame-overlay-shadow);
+  background: var(--frame-bg);
+}
+
+.unified-attached {
+  z-index: 6;
+}
+
+.unified-floating-resize {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 8;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.unified-dock-content {
+  display: flow-root;
+  min-width: 0;
+}
+
+.unified-item-preview {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  background: var(--frame-accent);
+}
+
+.unified-layout.unified-resizing-x,
+.unified-layout.unified-resizing-x * {
+  cursor: col-resize !important;
+}
+
+.unified-layout.unified-resizing-y,
+.unified-layout.unified-resizing-y * {
+  cursor: row-resize !important;
+}
+
+.unified-layout-leaf:focus-visible {
+  outline: 1px solid var(--frame-accent);
+  outline-offset: -1px;
+}
+
+.unified-floating-resize {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.unified-layout-leaf.unified-maximized {
+  z-index: 20;
+}
+</style>

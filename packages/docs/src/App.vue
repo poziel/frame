@@ -32,6 +32,7 @@ import {openLayout, resolveLayoutPageId} from './layouts/navigation';
 
 import './examples/sample.css';
 import './docs.css';
+import {openDocumentation} from './markdown/navigation';
 
 // The host application owns its contributions; Frame only renders and routes them.
 const frame = createFrame({
@@ -368,6 +369,15 @@ if (navigationNode && initialRoot.kind === 'split')
 frame.record('Documentation opened');
 if (!location.hash) openGuide(frame, 'overview', false);
 function loadTypeReference() {
+  const documentRoute = location.hash.match(/^#\/docs\/([^?]+)/);
+  if (documentRoute) {
+    try {
+      openDocumentation(frame, decodeURIComponent(documentRoute[1]!));
+    } catch {
+      /* Ignore malformed document URLs. */
+    }
+    return;
+  }
   const feature = location.hash.match(/^#\/(?:modules|features)\/([\w-]+)$/);
   if (feature && openFeaturePage(frame, feature[1]!)) {
     navigationPanel.open('demo.features');

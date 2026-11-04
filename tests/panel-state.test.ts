@@ -1,47 +1,98 @@
-import {test,expect} from 'bun:test';
-import {createFrame} from '../packages/core/src/framework/frame';
-const view=(id:string)=>({id,label:id,component:{render:()=>null}});
+import {test, expect} from 'bun:test';
+import {createPanelTestFrame} from './helpers/panelFrame';
 
-test('custom pane toolbars opt out of the header per view without affecting other instances or registrations',()=>{
- const frame=createFrame(),other=createFrame();
- frame.registerBottomTab({...view('matrix'),showHeader:false});
- frame.registerBottomTab(view('output'));other.registerBottomTab(view('matrix'));
- frame.openBottomPanel('matrix');
- expect(frame.bottomTabs.value.find(tab=>tab.id==='matrix')?.showHeader).toBe(false);
- expect(frame.bottomTabs.value.find(tab=>tab.id==='output')?.showHeader).toBeUndefined();
- expect(other.bottomTabs.value[0]?.showHeader).toBeUndefined();
- frame.moveView('matrix','secondary');frame.openView('matrix');
- expect(frame.secondaryTabs.value.find(tab=>tab.id==='matrix')?.showHeader).toBe(false);
- frame.closeSecondaryPanel();frame.openView('matrix');
- expect(frame.layout.secondarySidebarVisible).toBe(true);
- frame.dispose();other.dispose();
+const item = (id: string) => ({id, label: id, component: {render: () => null}});
+
+test('headerless content retains its policy through moving, closing and reopening', () => {
+  const frame = createPanelTestFrame(),
+    other = createPanelTestFrame();
+  const bottom = frame.panels.get('bottom')!,
+    right = frame.panels.get('secondary')!;
+  bottom.registerItem({...item('matrix'), showHeader: false});
+  bottom.registerItem(item('output'));
+  other.panels.get('bottom')!.registerItem(item('matrix'));
+  bottom.open('matrix');
+  expect(frame.panels.getItem('matrix')?.showHeader).toBe(false);
+  expect(frame.panels.getItem('output')?.showHeader).toBeUndefined();
+  expect(other.panels.getItem('matrix')?.showHeader).toBeUndefined();
+  frame.panels.moveItem('matrix', {panelId: right.id});
+  right.close();
+  right.open('matrix');
+  expect(right.visible.value).toBe(true);
+  expect(frame.panels.getItem('matrix')?.showHeader).toBe(false);
+  frame.dispose();
+  other.dispose();
 });
-test('panel position and alignment state is isolated and alignment is suspended, not lost, for side docking',()=>{
- const first=createFrame({panel:{position:'top',alignment:'justify'},panelViewBar:{display:'icons'}}),second=createFrame();
- expect(first.panel.position.value).toBe('top');expect(first.panelViewBar.display.value).toBe('icons');expect(second.panel.position.value).toBe('bottom');
- expect(first.panel.setPosition('right')).toBe(true);expect(first.panel.canAlign.value).toBe(false);
- expect(first.panel.setAlignment('left')).toBe(false);expect(first.panel.alignment.value).toBe('justify');
- first.panel.setPosition('bottom');expect(first.panel.canAlign.value).toBe(true);expect(first.panel.alignment.value).toBe('justify');
- expect(first.panelViewBar.setDisplay('text')).toBe(true);first.resetLayout();expect(first.panel.position.value).toBe('top');expect(first.panelViewBar.display.value).toBe('icons');
- first.dispose();second.dispose();expect(first.panel.setPosition('left')).toBe(false);
+
+test('placement and bar preferences reset to captured host defaults independently per instance', () => {
+  const frame = createPanelTestFrame(),
+    other = createPanelTestFrame();
+  const bottom = frame.panels.get('bottom')!;
+  const bar = bottom.bars.get('main')!;
+  bar.setDisplay('icons');
+  frame.captureLayoutDefaults();
+  const initial = frame.placement.exportSnapshot();
+  expect(
+    frame.placement.place({kind: 'panel', id: bottom.id}, {edge: 'right'}).ok
+  ).toBe(true);
+  bar.setDisplay('text');
+  expect(frame.placement.exportSnapshot()).not.toEqual(initial);
+  frame.resetLayout();
+  expect(frame.placement.exportSnapshot()).toEqual(initial);
+  expect(bar.display.value).toBe('icons');
+  expect(other.panels.get('bottom')!.bars.get('main')!.display.value).toBe(
+    'both'
+  );
+  frame.dispose();
+  expect(bar.setDisplay('text')).toBe(false);
+  other.dispose();
 });
-test('panel hides views without unregistering, repairs selection, and explicitly opening reveals the same registration',()=>{
- const frame=createFrame();const remove=frame.registerBottomTab(view('terminal'));frame.registerBottomTab(view('problems'));frame.openBottomPanel('terminal');
- const original=frame.bottomTabs.value[0];frame.panelViewBar.setVisible('terminal',false);expect(frame.state.activeBottomTab).toBe('problems');expect(frame.bottomTabs.value).toHaveLength(2);
- frame.openBottomPanel('terminal');expect(frame.panelViewBar.isVisible('terminal')).toBe(true);expect(frame.bottomTabs.value[0]).toBe(original);
- frame.setViewVisible('terminal',false);expect(frame.panelViewBar.isVisible('terminal')).toBe(false);
- frame.panelViewBar.setVisible('problems',false);expect(frame.state.activeBottomTab).toBe('');expect(frame.state.panelVisible).toBe(true);
- frame.openBottomPanel();expect(frame.state.activeBottomTab).toBe('terminal');
- frame.panelViewBar.setBadge('terminal',0);expect(frame.panelViewBar.items.value.find(item=>item.id==='terminal')?.badge).toBe(0);
- frame.panelViewBar.setBadgeVisible('terminal',false);expect(frame.panelViewBar.isBadgeVisible('terminal')).toBe(false);
- frame.moveView('terminal','secondary');frame.moveView('terminal','bottom');expect(frame.panelViewBar.isBadgeVisible('terminal')).toBe(false);
- remove();frame.registerBottomTab(view('terminal'));expect(frame.panelViewBar.isBadgeVisible('terminal')).toBe(true);expect(frame.panelViewBar.items.value.find(item=>item.id==='terminal')?.badge).toBeUndefined();
- frame.panel.hide();expect(frame.layout.panelVisible).toBe(false);frame.dispose();expect(frame.panelViewBar.items.value).toEqual([]);
+
+test('content hiding repairs selection while selector hiding preserves registration and presentation', () => {
+  const frame = createPanelTestFrame();
+  const panel = frame.panels.get('bottom')!,
+    bar = panel.bars.get('main')!;
+  const remove = panel.registerItem(item('terminal'));
+  panel.registerItem(item('problems'));
+  panel.open('terminal');
+  const original = frame.panels.getItem('terminal');
+  bar.setItemVisible('terminal', false);
+  expect(panel.selectedItemId.value).toBe('terminal');
+  expect(panel.visible.value).toBe(true);
+  panel.setItemVisible('terminal', false);
+  expect(panel.selectedItemId.value).toBe('problems');
+  expect(panel.items.value).toHaveLength(2);
+  panel.open('terminal');
+  expect(frame.panels.getItem('terminal')).toBe(original);
+  expect(frame.panels.getItem('terminal')?.visible).toBe(true);
+  bar.setBadge('terminal', 0);
+  bar.setBadgeVisible('terminal', false);
+  expect(bar.getItemState('terminal')?.badge).toBe(0);
+  expect(bar.getItemState('terminal')?.badgeVisible).toBe(false);
+  remove();
+  panel.registerItem(item('terminal'));
+  expect(bar.getItemState('terminal')?.badge).toBeUndefined();
+  expect(bar.getItemState('terminal')?.badgeVisible).toBe(true);
+  panel.close();
+  expect(panel.visible.value).toBe(false);
+  frame.dispose();
+  expect(bar.items.value).toEqual([]);
 });
-test('panel initial visibility and badges follow registered view ownership',()=>{
- const frame=createFrame({panelViewBar:{hidden:['hidden'],hiddenBadges:['hidden']}});
- frame.registerBottomTab({...view('hidden'),badge:4});frame.registerBottomTab(view('visible'));
- expect(frame.panelViewBar.isVisible('hidden')).toBe(false);expect(frame.state.activeBottomTab).toBe('visible');expect(frame.panelViewBar.isBadgeVisible('hidden')).toBe(false);
- expect(frame.panelViewBar.setVisible('missing',false)).toBe(false);expect(frame.panelViewBar.setBadge('missing',1)).toBe(false);
- frame.openBottomPanel('hidden');expect(frame.panelViewBar.isVisible('hidden')).toBe(true);frame.dispose();
+
+test('initial selector visibility and badges are local to each bar', () => {
+  const frame = createPanelTestFrame();
+  const panel = frame.panels.get('bottom')!;
+  const bar = panel.bars.register({
+    id: 'custom',
+    hidden: ['hidden'],
+    hiddenBadges: ['hidden'],
+  }).controller;
+  panel.registerItem({...item('hidden'), badge: 4});
+  panel.registerItem(item('visible'));
+  expect(bar.getItemState('hidden')?.visible).toBe(false);
+  expect(bar.getItemState('hidden')?.badgeVisible).toBe(false);
+  expect(panel.bars.get('main')!.getItemState('hidden')?.visible).toBe(true);
+  expect(bar.setItemVisible('missing', false)).toBe(false);
+  expect(bar.setBadge('missing', 1)).toBe(false);
+  frame.dispose();
 });

@@ -1,38 +1,26 @@
+import type {NavigationItem} from './views/navigationItems';
 import {navigateBrowserLink} from './views/navigationItems';
-import {isDockAnchorVisible} from './layout/docks';
 import {ManageMenu} from './views/manageMenu';
 import type {FramePickerRequest} from './commands/quickInputController';
 import type {FrameNavigationLocation} from './views/shellNavigation';
 import type {WorkspaceBannerDefinition} from './workspace/workspaceBanner';
 import type {ActivityEntry} from './configuration/activityLog';
 import {PreferenceLauncher} from './preferences/preferenceLauncher';
-import {ViewRegistry} from './views/viewRegistry';
 import {QuickInputController} from './commands/quickInputController';
 import {ShellLayout} from './layout/shellLayout';
 import {ResourceCommands} from './commands/resourceCommands';
 import {ShellNavigation} from './views/shellNavigation';
 import {ToolbarContributions} from './views/toolbarContributions';
-import {NavigationCommands} from './commands/navigationCommands';
 import {WorkspaceBanner} from './workspace/workspaceBanner';
 import {ModalRegistry} from './views/modalRegistry';
 import {ActivityLog} from './configuration/activityLog';
 import type {StatusOptions} from './views/status';
 import type {ModalOptions} from '../components/framework/modal';
 import type {WorkspaceOptions} from './workspace/workspaceTypes';
-import type {PanelViewBarOptions} from './views/panelViewBar';
-import type {NavigationBarOptions} from './views/navigationBar';
-import type {PanelOptions} from './views/panel';
-import type {SecondaryViewBarOptions} from './views/secondaryViewBar';
 import type {ToolbarOptions} from './views/toolbar';
-import type {PrimaryViewBarOptions} from './views/primaryViewBar';
 import type {NavigationOptions} from './views/navigation';
 import type {FrameMenuItem} from '../components/navigation/generalMenu';
 import type {CommandOptions as Command} from './commands/command';
-import type {
-  PanelDefinition,
-  SidePanelDefinition,
-  ViewRegion,
-} from './views/shellViewContainer';
 import type {
   QuickPickItem,
   QuickPickOptions,
@@ -47,31 +35,20 @@ import {ModuleRegistry, type FrameModule} from './configuration/moduleRegistry';
 import {CommandCenter} from './commands/commandCenter';
 import {PermissionRegistry} from './permissions/permissions';
 import {HostController} from './configuration/host';
-import {DockRegistry} from './layout/docks';
 import {effectScope, markRaw, watch} from 'vue';
-import {PanelViewBar} from './views/panelViewBar';
 import {FeatureRegistry} from './features/featureRegistry';
 import {ShellPresentation} from './views/shellPresentation';
-import {ShellViewContainer} from './views/shellViewContainer';
-import {withPresentation} from './views/withPresentation';
 import {CommandRegistry} from './commands/commandRegistry';
 import {BuiltinCommands} from './commands/builtinCommands';
-import {ShellCommandBindings} from './commands/shellCommandBindings';
-import {Panel} from './views/panel';
-import {SecondaryViewBar} from './views/secondaryViewBar';
-import {NavigationBar} from './views/navigationBar';
-import type {NavigationItem} from './views/navigationItems';
-import {PrimaryViewBar} from './views/primaryViewBar';
 import {Toolbar} from './views/toolbar';
 import {ToolbarStatus} from './views/toolbarStatus';
-import type {ViewDrag} from './views/viewDrag';
 import {Settings} from './settings/settings';
 import {SettingsCommands} from './settings/settingsCommands';
 import {Status} from './views/status';
 import {Notifications} from './views/notifications';
 import {Workspace} from './workspace/workspace';
 import type {Navigation} from './views/navigation';
-import type {Layout} from './layout/layout';
+import type {ShellLayoutState} from './layout/shellLayout';
 import {
   PlacementLayout,
   type PlacementPolicies,
@@ -120,29 +97,14 @@ export interface FrameOptions {
   /** Initial workspace creation, tab, and interaction policies. */
   workspace?: WorkspaceOptions;
 
-  /** Initial panel-selector bar presentation preferences. */
-  panelViewBar?: PanelViewBarOptions;
-
   /** Status contributions and separator interaction defaults. */
   status?: StatusOptions;
-
-  /** Enables navigation controls or supplies their initial presentation. */
-  navigationBar?: boolean | NavigationBarOptions;
 
   /** Manage button location. Default: bottom (status bar). */
   manageButtonPosition?: 'top' | 'bottom';
 
-  /** Initial panel placement and alignment. */
-  panel?: PanelOptions;
-
-  /** Initial secondary selector presentation and editing permissions. */
-  secondaryViewBar?: SecondaryViewBarOptions;
-
   /** Toolbar controls and initial contribution placement. */
   toolbar?: ToolbarOptions;
-
-  /** Initial primary selector presentation and editing permissions. */
-  primaryViewBar?: PrimaryViewBarOptions;
 
   /** Field definitions registered within this section. */
   settings?: boolean | import('./settings/settingsTypes').SettingsOptions;
@@ -207,9 +169,6 @@ export class Frame {
   /** Presentation requests for keyboard shortcut preferences. */
   private readonly keybindingsLauncher: PreferenceLauncher;
 
-  /** Owns registered shell views, hierarchy, visibility, selection, and movement. */
-  private readonly viewRegistry: ViewRegistry;
-
   /** Owns command discovery and explicit picker requests. */
   private readonly quickInputController: QuickInputController;
 
@@ -224,9 +183,6 @@ export class Frame {
 
   /** Owns application toolbar action registrations and their command/status bindings. */
   private readonly toolbarContributions: ToolbarContributions;
-
-  /** Binds navigation actions to the shared command execution and presentation gates. */
-  private readonly navigationCommands: NavigationCommands;
 
   /** Owns the host banner registration and its retained presentation lifecycle. */
   private readonly workspaceBannerController: WorkspaceBanner;
@@ -331,16 +287,6 @@ export class Frame {
     return this.modalRegistry.modals;
   }
 
-  /** Host-controlled interaction permissions for shell view movement. */
-  get interaction(): {
-    dragging: boolean;
-    primary: boolean;
-    secondary: boolean;
-    bottom: boolean;
-  } {
-    return this.viewRegistry.interaction;
-  }
-
   /** Registered toolbar contributions retained across presentation changes. */
   get toolbarActions(): ShallowReactive<ToolbarAction[]> {
     return this.toolbarContributions.toolbarActions;
@@ -350,68 +296,20 @@ export class Frame {
   readonly toolbar!: Toolbar;
 
   /** Reactive shell arrangement guarded by feature availability. */
-  get layout(): Layout {
+  get layout(): ShellLayoutState {
     return this.shellLayout.layout;
   }
 
   /** Status contributions, separators, and transient messages. */
   readonly status!: Status;
 
-  /** Reactive hidden, collapsed, and height preferences for registered views. */
-  get menuState(): {
-    hidden: Record<string, boolean>;
-    collapsed: Record<string, boolean>;
-    heights: Record<string, number>;
-  } {
-    return this.viewRegistry.menuState;
+  /** Shared activity and status projection; panel state belongs to its controller. */
+  get state(): {entries: ActivityEntry[]; message: string} {
+    return {
+      entries: this.activityLog.entries,
+      message: this.status.message.value.text,
+    };
   }
-
-  /** Mounted content hosts used to retain view identity across moves. */
-  get contentHosts(): ShallowReactive<Map<string, HTMLElement>> {
-    return this.viewRegistry.contentHosts;
-  }
-
-  /** Computed projection of all registered views. */
-  get views(): ComputedRef<SidePanelDefinition[]> {
-    return this.viewRegistry.views;
-  }
-
-  /** Primary view selection, display, and separator preferences. */
-  readonly primaryViewBar!: PrimaryViewBar & ShellPresentation;
-
-  /** Original navigation operations captured before command routing. */
-  private readonly rawNavigationBar!: NavigationBar;
-
-  /** Navigation contributions and shared presentation guards. */
-  readonly navigationBar!: NavigationBar & ShellPresentation;
-
-  /** Reactive active-view selections and local session log. */
-  get state(): {
-    sidebarVisible: boolean;
-    panelVisible: boolean;
-    activeSidePanel: string;
-    activeBottomTab: string;
-    activeSecondaryTab: string;
-    entries: ActivityEntry[];
-    message: string;
-  } {
-    return this.viewRegistry.state;
-  }
-
-  /** Panel selectors and their independent bar presentation. */
-  readonly panelViewBar!: PanelViewBar & ShellPresentation;
-
-  /** Panel views, placement, alignment, and retained presentation. */
-  readonly panel!: Panel & ShellViewContainer;
-
-  /** Secondary view selection, display, and separator preferences. */
-  readonly secondaryViewBar!: SecondaryViewBar & ShellPresentation;
-
-  /** Primary sidebar registration and retained presentation lifecycle. */
-  readonly primarySidebar!: ShellViewContainer;
-
-  /** Secondary sidebar registration and retained presentation lifecycle. */
-  readonly secondarySidebar!: ShellViewContainer;
 
   /** Menu-bar visibility and feature availability. */
   readonly menuBar!: ShellPresentation;
@@ -436,21 +334,6 @@ export class Frame {
     return this.resourceCommands.commandDefinitions;
   }
 
-  /** Computed primary root view definitions. */
-  get sidePanels(): ComputedRef<SidePanelDefinition[]> {
-    return this.viewRegistry.sidePanels;
-  }
-
-  /** Computed secondary root view definitions. */
-  get secondaryTabs(): ComputedRef<PanelDefinition[]> {
-    return this.viewRegistry.secondaryTabs;
-  }
-
-  /** Computed panel root view definitions. */
-  get bottomTabs(): ComputedRef<PanelDefinition[]> {
-    return this.viewRegistry.bottomTabs;
-  }
-
   /** Authoritative command registration, discovery, and guarded execution. */
   readonly commands!: CommandRegistry;
 
@@ -468,20 +351,6 @@ export class Frame {
     return this.quickInputController.quickInputItems;
   }
 
-  /** Owns interactive view dragging and its insertion preview. */
-  private get viewDrag(): ViewDrag {
-    return this.viewRegistry.viewDrag;
-  }
-
-  /** Bound view-drag entry point retaining its controller ownership. */
-  get beginViewDrag(): (
-    event: PointerEvent,
-    id: string,
-    region: ViewRegion
-  ) => void {
-    return this.viewRegistry.beginViewDrag;
-  }
-
   /** Bound registry execution path shared by picker and host calls. */
   readonly executeCommand!: (id: string) => Promise<void>;
 
@@ -489,9 +358,6 @@ export class Frame {
   get layoutCustomizerOpen(): ShallowRef<boolean> {
     return this.shellLayout.layoutCustomizerOpen;
   }
-
-  /** Dock registration and presentation tied to shell availability. */
-  readonly docks!: DockRegistry;
 
   /** Releases setting-field command bindings on disposal. */
   private readonly stopSettingsCommands!: () => void;
@@ -504,15 +370,6 @@ export class Frame {
 
   /** Shares the existing notifications.notify operation or state with the public shell API. */
   readonly notify!: Frame['notifications']['notify'];
-
-  /** Shares the existing viewDrag.state operation or state with the public shell API. */
-  readonly dragState!: ViewDrag['state'];
-
-  /** Shares the existing viewDrag.cancel operation or state with the public shell API. */
-  readonly cancelViewDrag!: ViewDrag['cancel'];
-
-  /** Shares the existing menuState operation or state with the public shell API. */
-  readonly viewState!: Frame['menuState'];
 
   /** Shares the existing workspaceBanner operation or state with the public shell API. */
   readonly banner!: Frame['workspaceBanner'];
@@ -528,12 +385,6 @@ export class Frame {
 
   /** Shares the existing toggleWorkspaceBanner operation or state with the public shell API. */
   readonly toggleBanner!: Frame['toggleWorkspaceBanner'];
-
-  /** Shares the existing registerView operation or state with the public shell API. */
-  readonly registerMenu!: Frame['registerView'];
-
-  /** Shares the existing openView operation or state with the public shell API. */
-  readonly openMenu!: Frame['openView'];
 
   /** Shares the existing workspace.split operation or state with the public shell API. */
   readonly splitWorkspace!: Frame['workspace']['split'];
@@ -570,41 +421,9 @@ export class Frame {
     this.closeModal = this.closeModal.bind(this);
     this.openModal = this.openModal.bind(this);
     this.registerToolbarAction = this.registerToolbarAction.bind(this);
-    this.getViewCommand = this.getViewCommand.bind(this);
-    this.getViewChildren = this.getViewChildren.bind(this);
-    this.isViewVisible = this.isViewVisible.bind(this);
-    this.setViewVisible = this.setViewVisible.bind(this);
-    this.getViewParent = this.getViewParent.bind(this);
-
-    this.viewRegion = this.viewRegion.bind(this);
-
-    this.registerNavigationItem = this.registerNavigationItem.bind(this);
-    this.canMoveView = this.canMoveView.bind(this);
-    this.moveView = this.moveView.bind(this);
-    this.viewKey = this.viewKey.bind(this);
-
-    this.dragView = this.dragView.bind(this);
-    this.dropView = this.dropView.bind(this);
     this.record = this.record.bind(this);
-
-    this.openView = this.openView.bind(this);
-    this.registerView = this.registerView.bind(this);
-    this.registerSidePanel = this.registerSidePanel.bind(this);
-    this.registerBottomTab = this.registerBottomTab.bind(this);
-    this.registerSecondaryTab = this.registerSecondaryTab.bind(this);
-    this.openSecondaryPanel = this.openSecondaryPanel.bind(this);
-    this.selectSecondaryView = this.selectSecondaryView.bind(this);
-    this.closeSecondaryPanel = this.closeSecondaryPanel.bind(this);
-    this.toggleSecondaryPanel = this.toggleSecondaryPanel.bind(this);
     this.setZenMode = this.setZenMode.bind(this);
     this.resetLayout = this.resetLayout.bind(this);
-    this.openSidePanel = this.openSidePanel.bind(this);
-    this.selectSideView = this.selectSideView.bind(this);
-    this.closeSidePanel = this.closeSidePanel.bind(this);
-    this.toggleSidePanel = this.toggleSidePanel.bind(this);
-    this.openBottomPanel = this.openBottomPanel.bind(this);
-    this.closeBottomPanel = this.closeBottomPanel.bind(this);
-    this.toggleBottomPanel = this.toggleBottomPanel.bind(this);
     this.closeQuickInput = this.closeQuickInput.bind(this);
     this.openQuickInput = this.openQuickInput.bind(this);
     this.openCommands = this.openCommands.bind(this);
@@ -661,9 +480,6 @@ export class Frame {
       },
     });
     this.modalRegistry = new ModalRegistry({
-      get viewRegistry() {
-        return owner.viewRegistry;
-      },
       get quickInputController() {
         return owner.quickInputController;
       },
@@ -672,41 +488,6 @@ export class Frame {
       },
     });
     this.activityLog = new ActivityLog();
-    this.viewRegistry = new ViewRegistry({
-      get commands() {
-        return owner.commands;
-      },
-      get shellLayout() {
-        return owner.shellLayout;
-      },
-      get status() {
-        return owner.status;
-      },
-      get activityLog() {
-        return owner.activityLog;
-      },
-      get features() {
-        return owner.features;
-      },
-      get primaryViewBar() {
-        return owner.primaryViewBar;
-      },
-      get shellNavigation() {
-        return owner.shellNavigation;
-      },
-      get resourceCommands() {
-        return owner.resourceCommands;
-      },
-      get secondaryViewBar() {
-        return owner.secondaryViewBar;
-      },
-      get panelViewBar() {
-        return owner.panelViewBar;
-      },
-      get registerCommand() {
-        return owner.registerCommand;
-      },
-    });
     this.toolbarContributions = new ToolbarContributions({
       get commands() {
         return owner.commands;
@@ -725,17 +506,8 @@ export class Frame {
       get features() {
         return owner.features;
       },
-      get rawNavigationBar() {
-        return owner.rawNavigationBar;
-      },
       get modalRegistry() {
         return owner.modalRegistry;
-      },
-      get navigationBar() {
-        return owner.navigationBar;
-      },
-      get panelViewBar() {
-        return owner.panelViewBar;
       },
       get options() {
         return owner.options;
@@ -746,15 +518,6 @@ export class Frame {
       get toolbar() {
         return owner.toolbar;
       },
-      get primaryViewBar() {
-        return owner.primaryViewBar;
-      },
-      get secondaryViewBar() {
-        return owner.secondaryViewBar;
-      },
-      get panel() {
-        return owner.panel;
-      },
     });
     this.status = this.scope.run(
       () =>
@@ -763,293 +526,6 @@ export class Frame {
         })
     )!;
     this.manageMenu.connect(this.status, this.layout, this.features);
-    this.resourceCommands = new ResourceCommands({
-      get viewRegistry() {
-        return owner.viewRegistry;
-      },
-      get commands() {
-        return owner.commands;
-      },
-      get theme() {
-        return owner.theme;
-      },
-      get workspace() {
-        return owner.workspace;
-      },
-    });
-    this.primaryViewBar = this.scope.run(() =>
-      withPresentation(
-        new PrimaryViewBar(
-          this.viewRegistry.primaryRegistrations,
-          this.options.primaryViewBar,
-          this.viewRegistry.onPrimaryVisibilityChange,
-          this.layout,
-          () => this.interaction.dragging && this.interaction.primary
-        ),
-        new ShellPresentation(
-          this.features,
-          'primaryViewBar',
-          () => this.layout.primaryViewBarVisible,
-          () => {
-            this.layout.primaryViewBarVisible = true;
-          },
-          () => {
-            this.layout.primaryViewBarVisible = false;
-          }
-        )
-      )
-    )!;
-    this.rawNavigationBar = this.scope.run(
-      () =>
-        new NavigationBar(
-          this.options.navigationBar,
-          {
-            navigate: navigateBrowserLink,
-            reportError(label, error) {
-              owner.status.show(`Could not run ${label}`, {severity: 'error'});
-              owner.record(
-                `${label}: ${error instanceof Error ? error.message : String(error)}`
-              );
-            },
-          },
-          () => this.features.isAvailable('navigationBar')
-        )
-    )!;
-    this.navigationBar = this.scope.run(() =>
-      withPresentation(
-        this.rawNavigationBar,
-        new ShellPresentation(
-          this.features,
-          'navigationBar',
-          () => this.rawNavigationBar.visible.value,
-          () => {
-            this.rawNavigationBar.setVisible(true);
-          },
-          () => {
-            this.rawNavigationBar.setVisible(false);
-          }
-        )
-      )
-    )!;
-    this.panelViewBar = this.scope.run(() =>
-      withPresentation(
-        new PanelViewBar(
-          () => this.bottomTabs.value,
-          this.isViewVisible,
-          this.setViewVisible,
-          this.layout,
-          this.options.panelViewBar,
-          () => this.interaction.dragging && this.interaction.bottom
-        ),
-        new ShellPresentation(
-          this.features,
-          'panelViewBar',
-          () => this.layout.panelViewBarVisible,
-          () => {
-            this.layout.panelViewBarVisible = true;
-          },
-          () => {
-            this.layout.panelViewBarVisible = false;
-          }
-        )
-      )
-    )!;
-    this.panel = this.scope.run(() =>
-      withPresentation(
-        new Panel(this.layout, this.options.panel),
-        new ShellViewContainer(
-          this.features,
-          'panel',
-          () => this.layout.panelVisible,
-          (id) => this.viewRegistry.openContainer('bottom', id),
-          () => {
-            void this.executeCommand('frame.panel.close');
-          },
-          () => this.bottomTabs.value,
-          this.registerBottomTab,
-          this.viewRegistry.executeViewCommand
-        )
-      )
-    )!;
-    this.secondaryViewBar = this.scope.run(() =>
-      withPresentation(
-        new SecondaryViewBar(
-          () => this.secondaryTabs.value,
-          this.isViewVisible,
-          this.setViewVisible,
-          this.layout,
-          this.options.secondaryViewBar,
-          () => this.interaction.dragging && this.interaction.secondary
-        ),
-        new ShellPresentation(
-          this.features,
-          'secondaryViewBar',
-          () => this.layout.secondaryViewBarVisible,
-          () => {
-            this.layout.secondaryViewBarVisible = true;
-          },
-          () => {
-            this.layout.secondaryViewBarVisible = false;
-          }
-        )
-      )
-    )!;
-    this.primarySidebar = this.scope.run(
-      () =>
-        new ShellViewContainer(
-          this.features,
-          'primarySidebar',
-          () => this.layout.primarySidebarVisible,
-          (id) => this.viewRegistry.openContainer('primary', id),
-          () => {
-            void this.executeCommand('frame.sidebar.close');
-          },
-          () => this.sidePanels.value,
-          this.registerSidePanel,
-          this.viewRegistry.executeViewCommand
-        )
-    )!;
-    this.secondarySidebar = this.scope.run(
-      () =>
-        new ShellViewContainer(
-          this.features,
-          'secondarySidebar',
-          () => this.layout.secondarySidebarVisible,
-          (id) => this.viewRegistry.openContainer('secondary', id),
-          () => {
-            void this.executeCommand('frame.secondary.close');
-          },
-          () => this.secondaryTabs.value,
-          this.registerSecondaryTab,
-          this.viewRegistry.executeViewCommand
-        )
-    )!;
-    this.menuBar = this.scope.run(
-      () =>
-        new ShellPresentation(
-          this.features,
-          'menuBar',
-          () => this.layout.menuBarVisible,
-          () => {
-            this.layout.menuBarVisible = true;
-          },
-          () => {
-            this.layout.menuBarVisible = false;
-          }
-        )
-    )!;
-    this.shellNavigation = new ShellNavigation({
-      get options() {
-        return owner.options;
-      },
-      get features() {
-        return owner.features;
-      },
-      get workspace() {
-        return owner.workspace;
-      },
-      get viewRegistry() {
-        return owner.viewRegistry;
-      },
-      get shellLayout() {
-        return owner.shellLayout;
-      },
-    });
-    this.quickInputController = new QuickInputController({
-      get commands() {
-        return owner.commands;
-      },
-      get features() {
-        return owner.features;
-      },
-      get executeCommand() {
-        return owner.executeCommand;
-      },
-    });
-    this.commands = this.scope.run(
-      () =>
-        new CommandRegistry(
-          this.commandDefinitions,
-          this.resourceCommands.registerCommandDefinition,
-          this.features,
-          (command, error) => {
-            this.status.show(`Could not run ${command.label}`, {
-              severity: 'error',
-            });
-            this.record(
-              `${this.state.message}: ${error instanceof Error ? error.message : String(error)}`
-            );
-          },
-          this.permissions
-        )
-    )!;
-    this.keybindings = this.scope.run(
-      () =>
-        new Keybindings(
-          this.commands,
-          typeof this.options.keybindings === 'object'
-            ? this.options.keybindings
-            : {}
-        )
-    )!;
-    void this.keybindings.load().catch(() => {});
-    this.commandCenter = this.scope.run(
-      () =>
-        new CommandCenter(
-          this.commands,
-          this.showQuickPick,
-          () => this.openQuickInput(),
-          this.closeQuickInput
-        )
-    )!;
-
-    this.registerCommand = this.commands.register;
-    this.navigationCommands = new NavigationCommands({
-      get navigationBar() {
-        return owner.navigationBar;
-      },
-      get commands() {
-        return owner.commands;
-      },
-    });
-    this.executeCommand = this.commands.execute;
-    this.docks = this.scope.run(
-      () =>
-        new DockRegistry(
-          (anchor) =>
-            this.features.isAvailable('shell') &&
-            this.features.isAvailable(anchor),
-          (anchor) =>
-            isDockAnchorVisible(
-              anchor,
-              this.layout,
-              this.navigationBar.visible.value,
-              this.features.isAvailable('workspace')
-            )
-        )
-    )!;
-    this.registerSettingsSection = this.settings.register;
-    this.notify = this.notifications.notify;
-    this.dragState = this.viewDrag.state;
-    this.cancelViewDrag = this.viewDrag.cancel;
-    this.viewState = this.menuState;
-    this.banner = this.workspaceBanner;
-    this.registerBanner = this.registerWorkspaceBanner;
-    this.openBanner = this.openWorkspaceBanner;
-    this.closeBanner = this.closeWorkspaceBanner;
-    this.toggleBanner = this.toggleWorkspaceBanner;
-    this.registerMenu = this.registerView;
-    this.openMenu = this.openView;
-    this.splitWorkspace = this.workspace.split;
-    this.closeWorkspacePane = this.workspace.close;
-    this.setWorkspacePane = this.workspace.setPane;
-    this.stopSettingsCommands = this.scope.run(
-      () => new SettingsCommands(this.settings, this.commands).dispose
-    )!;
-    new BuiltinCommands(this).install();
-    new ShellCommandBindings(this).connect();
-    this.toolbarStatus = this.scope.run(() => new ToolbarStatus(this))!;
-    this.modules = new ModuleRegistry(this);
     if (options.layout?.root && options.layout.placements)
       throw new Error('Configure root or placements, not both');
     this.placement = this.scope.run(
@@ -1078,6 +554,9 @@ export class Frame {
         new ShellSurfaces(
           this.placement,
           {
+            get commands() {
+              return owner.commands;
+            },
             navigate: navigateBrowserLink,
             reportError: (label, error) => {
               this.status.show(`Could not run ${label}`, {severity: 'error'});
@@ -1137,6 +616,114 @@ export class Frame {
         {flush: 'sync'}
       )
     );
+    this.resourceCommands = new ResourceCommands({
+      get panels() {
+        return owner.panels;
+      },
+      get commands() {
+        return owner.commands;
+      },
+      get theme() {
+        return owner.theme;
+      },
+      get workspace() {
+        return owner.workspace;
+      },
+    });
+    this.menuBar = this.scope.run(
+      () =>
+        new ShellPresentation(
+          this.features,
+          'menuBar',
+          () => this.layout.menuBarVisible,
+          () => {
+            this.layout.menuBarVisible = true;
+          },
+          () => {
+            this.layout.menuBarVisible = false;
+          }
+        )
+    )!;
+    this.shellNavigation = new ShellNavigation({
+      get options() {
+        return owner.options;
+      },
+      get features() {
+        return owner.features;
+      },
+      get workspace() {
+        return owner.workspace;
+      },
+      get panels() {
+        return owner.panels;
+      },
+    });
+    this.quickInputController = new QuickInputController({
+      get commands() {
+        return owner.commands;
+      },
+      get features() {
+        return owner.features;
+      },
+      get executeCommand() {
+        return owner.executeCommand;
+      },
+    });
+    this.commands = this.scope.run(
+      () =>
+        new CommandRegistry(
+          this.commandDefinitions,
+          this.resourceCommands.registerCommandDefinition,
+          this.features,
+          (command, error) => {
+            this.status.show(`Could not run ${command.label}`, {
+              severity: 'error',
+            });
+            this.record(
+              `${this.state.message}: ${error instanceof Error ? error.message : String(error)}`
+            );
+          },
+          this.permissions
+        )
+    )!;
+    this.keybindings = this.scope.run(
+      () =>
+        new Keybindings(
+          this.commands,
+          typeof this.options.keybindings === 'object'
+            ? this.options.keybindings
+            : {}
+        )
+    )!;
+    void this.keybindings.load().catch(() => {});
+    this.commandCenter = this.scope.run(
+      () =>
+        new CommandCenter(
+          this.commands,
+          this.showQuickPick,
+          () => this.openQuickInput(),
+          this.closeQuickInput
+        )
+    )!;
+
+    this.registerCommand = this.commands.register;
+    this.executeCommand = this.commands.execute;
+    this.registerSettingsSection = this.settings.register;
+    this.notify = this.notifications.notify;
+    this.banner = this.workspaceBanner;
+    this.registerBanner = this.registerWorkspaceBanner;
+    this.openBanner = this.openWorkspaceBanner;
+    this.closeBanner = this.closeWorkspaceBanner;
+    this.toggleBanner = this.toggleWorkspaceBanner;
+    this.splitWorkspace = this.workspace.split;
+    this.closeWorkspacePane = this.workspace.close;
+    this.setWorkspacePane = this.workspace.setPane;
+    this.stopSettingsCommands = this.scope.run(
+      () => new SettingsCommands(this.settings, this.commands).dispose
+    )!;
+    new BuiltinCommands(this).install();
+    this.toolbarStatus = this.scope.run(() => new ToolbarStatus(this))!;
+    this.modules = new ModuleRegistry(this);
     this.captureLayoutDefaults();
   }
 
@@ -1220,119 +807,9 @@ export class Frame {
     return this.toolbarContributions.registerToolbarAction(action);
   }
 
-  /** Returns the command assigned to a registered view. */
-  getViewCommand(id: string) {
-    return this.viewRegistry.getViewCommand(id);
-  }
-
-  /** Returns ordered registered children for a view. */
-  getViewChildren(id: string) {
-    return this.viewRegistry.getViewChildren(id);
-  }
-
-  /** Reads effective view visibility independently of registration. */
-  isViewVisible(id: string) {
-    return this.viewRegistry.isViewVisible(id);
-  }
-
-  /** Changes view visibility through its current owning region. */
-  setViewVisible(id: string, visible: boolean) {
-    return this.viewRegistry.setViewVisible(id, visible);
-  }
-
-  /** Returns the registered parent view, if any. */
-  getViewParent(id: string) {
-    return this.viewRegistry.getViewParent(id);
-  }
-
-  /** Resolves the current region of a root or nested view. */
-  viewRegion(id: string): ViewRegion | undefined {
-    return this.viewRegistry.viewRegion(id);
-  }
-
-  /** Registers command-backed navigation actions with complete cleanup. */
-  registerNavigationItem(input: NavigationItem) {
-    return this.navigationCommands.registerNavigationItem(input);
-  }
-
-  /** Checks feature, region, parent, and host movement restrictions. */
-  canMoveView(id: string, destination: ViewRegion, parentId?: string) {
-    return this.viewRegistry.canMoveView(id, destination, parentId);
-  }
-
-  /** Relocates a registered view while retaining its content and identity. */
-  moveView(
-    id: string,
-    destination: ViewRegion,
-    before?: string,
-    parentId?: string
-  ) {
-    return this.viewRegistry.moveView(id, destination, before, parentId);
-  }
-
-  /** Handles keyboard movement and activation for a registered view. */
-  async viewKey(event: KeyboardEvent, id: string, region: ViewRegion) {
-    return this.viewRegistry.viewKey(event, id, region);
-  }
-
-  /** Begins legacy drag-event integration through the existing view controller. */
-  dragView(event: DragEvent, id: string, region: ViewRegion) {
-    return this.viewRegistry.dragView(event, id, region);
-  }
-
-  /** Completes a permitted legacy drag-event view relocation. */
-  dropView(event: DragEvent, region: ViewRegion, before?: string) {
-    return this.viewRegistry.dropView(event, region, before);
-  }
-
   /** Appends a bounded session-log entry with a stable identity. */
   record(message: string) {
     return this.activityLog.record(message);
-  }
-
-  /** Reveals a view through its current region and ancestor hierarchy. */
-  openView(id: string) {
-    return this.viewRegistry.openView(id);
-  }
-
-  /** Registers a view tree, commands, and current region membership. */
-  registerView(input: SidePanelDefinition, region: ViewRegion) {
-    return this.viewRegistry.registerView(input, region);
-  }
-
-  /** Registers a root view in the primary sidebar. */
-  registerSidePanel(panel: SidePanelDefinition) {
-    return this.viewRegistry.registerSidePanel(panel);
-  }
-
-  /** Registers a root view in the panel. */
-  registerBottomTab(tab: PanelDefinition) {
-    return this.viewRegistry.registerBottomTab(tab);
-  }
-
-  /** Registers a root view in the secondary sidebar. */
-  registerSecondaryTab(tab: PanelDefinition) {
-    return this.viewRegistry.registerSecondaryTab(tab);
-  }
-
-  /** Reveals the secondary sidebar and selects an eligible view. */
-  openSecondaryPanel(id = this.state.activeSecondaryTab) {
-    return this.viewRegistry.openSecondaryPanel(id);
-  }
-
-  /** Selects a secondary view through navigation and presentation guards. */
-  selectSecondaryView(id: string) {
-    return this.viewRegistry.selectSecondaryView(id);
-  }
-
-  /** Hides the secondary sidebar without unregistering content. */
-  closeSecondaryPanel() {
-    return this.viewRegistry.closeSecondaryPanel();
-  }
-
-  /** Toggles the secondary sidebar through its existing presentation path. */
-  toggleSecondaryPanel() {
-    return this.viewRegistry.toggleSecondaryPanel();
   }
 
   /** Enters or leaves Zen mode while retaining the layout restoration snapshot. */
@@ -1409,12 +886,16 @@ export class Frame {
         pending?.items.map((item) => [item.id, structuredClone(item)]) ?? []
       );
       entries.forEach((item) =>
-        itemStates.set(item.id, {id: item.id, ...bar.getItemState(item.id)!})
+        itemStates.set(item.id, {
+          id: item.id,
+          ...bar.itemPresentationState(item.id)!,
+        })
       );
       navigationBars.set(bar.id, {
         id: bar.id,
         visible: snapshot.visible,
         orientation: snapshot.orientation,
+        justification: snapshot.justification,
         display: snapshot.display,
         size: snapshot.size,
         collapsed: snapshot.collapsed,
@@ -1526,6 +1007,7 @@ export class Frame {
             bar.setSize(state.size);
             bar.setCollapsed(state.collapsed);
             bar.setOrientation(state.orientation);
+            bar.setJustification(state.justification);
             this.appliedNavigationLayout.add(bar);
           }
           state.order.forEach((id) => bar.moveItem(id));
@@ -1546,41 +1028,6 @@ export class Frame {
     } finally {
       this.restoringLayout = false;
     }
-  }
-
-  /** Reveals the primary sidebar and selects an eligible view. */
-  openSidePanel(id = this.state.activeSidePanel) {
-    return this.viewRegistry.openSidePanel(id);
-  }
-
-  /** Selects a primary view through navigation and presentation guards. */
-  selectSideView(id: string) {
-    return this.viewRegistry.selectSideView(id);
-  }
-
-  /** Hides the primary sidebar while retaining its content. */
-  closeSidePanel() {
-    return this.viewRegistry.closeSidePanel();
-  }
-
-  /** Toggles the primary sidebar through its presentation path. */
-  toggleSidePanel() {
-    return this.viewRegistry.toggleSidePanel();
-  }
-
-  /** Reveals the panel and selects an eligible registered view. */
-  openBottomPanel(id = this.state.activeBottomTab) {
-    return this.viewRegistry.openBottomPanel(id);
-  }
-
-  /** Hides the panel without disposing its views. */
-  closeBottomPanel() {
-    return this.viewRegistry.closeBottomPanel();
-  }
-
-  /** Toggles the panel through its existing presentation path. */
-  toggleBottomPanel() {
-    return this.viewRegistry.toggleBottomPanel();
   }
 
   /** Cancels the current picker and resolves any pending selection. */
@@ -1659,7 +1106,6 @@ export class Frame {
     this.panels.dispose();
     this.surfaces.dispose();
     this.placement.dispose();
-    this.docks.dispose();
     this.toolbarStatus.dispose();
     this.stopSettingsCommands();
     this.keybindings.dispose();
@@ -1675,14 +1121,7 @@ export class Frame {
     this.shellNavigation.dispose();
     this.quickInputController.dispose();
     this.workspaceBannerController.dispose();
-    this.viewRegistry.dispose();
     this.workspace.dispose();
-    this.navigationCommands.dispose();
-    this.navigationBar.dispose();
-    this.primaryViewBar.dispose();
-    this.secondaryViewBar.dispose();
-    this.panel.dispose();
-    this.panelViewBar.dispose();
     this.settings.dispose();
     this.notifications.dispose();
     this.modalRegistry.dispose();

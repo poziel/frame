@@ -79,4 +79,4 @@ Notification history is optional and belongs to [Features](../../packages/core/s
 
 ## Custom overlays
 
-Use `FrameShell`'s `overlays` slot for custom floating content. It receives `{ bounds, target }`. Content is hosted within the shell's measured overlay boundary. If your component teleports its own popup, use `target` rather than `document.body`. See [overlay boundaries](../configuration/layout.md#overlay-boundary).
+Use `FrameShell`'s `overlays` slot for custom floating content. It receives `{ bounds, target }`. Content is hosted within the shell's measured overlay boundary. If your component teleports its own popup, use `target` rather than `document.body`. See [overlay boundaries](../configuration/layout.md).

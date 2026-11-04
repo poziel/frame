@@ -1,6 +1,6 @@
 import {expect, test} from 'bun:test';
 import {computed} from 'vue';
-import {createFrame} from '../packages/core/src/framework/frame';
+import {createPanelTestFrame as createFrame} from './helpers/panelFrame';
 import {Navigation} from '../packages/core/src/framework/views/navigation';
 import {Notifications} from '../packages/core/src/framework/views/notifications';
 import {Status} from '../packages/core/src/framework/views/status';
@@ -28,25 +28,30 @@ test('Frame owns independent view-service class instances', () => {
 test('composed bars preserve reactive state and block detached methods when unavailable', () => {
   const frame = createFrame();
   const other = createFrame();
-  const display = computed(() => frame.primaryViewBar.display.value);
-  const {setDisplay} = frame.primaryViewBar;
+  const display = computed(
+    () => frame.panels.get('primary')!.bars.get('main')!.display.value
+  );
+  const {requestDisplay: setDisplay} = frame.panels
+    .get('primary')!
+    .bars.get('main')!;
   expect(setDisplay('text')).toBe(true);
   expect(display.value).toBe('text');
-  expect(other.primaryViewBar.display.value).toBe('icons');
+  expect(other.panels.get('primary')!.bars.get('main')!.display.value).toBe(
+    'both'
+  );
   for (const bar of [
-    frame.primaryViewBar,
-    frame.secondaryViewBar,
-    frame.panelViewBar,
-    frame.navigationBar,
+    frame.panels.get('primary')!.bars.get('main')!,
+    frame.panels.get('secondary')!.bars.get('main')!,
+    frame.panels.get('bottom')!.bars.get('main')!,
   ]) {
     expect('registry' in bar).toBe(false);
     expect('options' in bar).toBe(false);
     expect('sourceAvailable' in bar).toBe(false);
   }
-  frame.features.setAvailable('primarySidebar', false);
+  frame.features.setAvailable(frame.panels.get('primary')!.featureId, false);
   expect(setDisplay('both')).toBe(false);
   expect(display.value).toBe('text');
-  frame.features.setAvailable('primarySidebar', true);
+  frame.features.setAvailable(frame.panels.get('primary')!.featureId, true);
   expect(setDisplay('both')).toBe(true);
   expect(display.value).toBe('both');
   frame.dispose();

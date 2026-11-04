@@ -15,7 +15,7 @@ const registration = frame.panels.register({
   id: 'project', label: 'Project', placement: {edge: 'left'},
 });
 const project = registration.controller;
-project.registerView({id: 'project.files', label: 'Files', component: ProjectTree});
+project.registerItem({id: 'project.files', label: 'Files', component: ProjectTree});
 project.open('project.files');
 frame.setWorkspacePane(frame.workspace.activePane.value, {
   label: 'Editor', component: EditorCanvas,

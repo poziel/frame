@@ -1,9 +1,37 @@
-import {test,expect} from 'bun:test';
-import {createFrame} from '../packages/core/src/framework/frame';
-test('fixed view slots preserve their components, props and independent padding across regions',()=>{
- const frame=createFrame(), top={render:()=>null}, bottom={render:()=>null}, middle={render:()=>null};
- const remove=frame.registerSidePanel({id:'slots',label:'Slots',component:middle,padded:false,top:{component:top,props:{label:'Search'},padded:false},bottom:{component:bottom}});
- for(const region of ['primary','secondary','bottom'] as const){frame.moveView('slots',region);frame.openView('slots');const view=frame.views.value.find(v=>v.id==='slots')!;expect(view.component).toBe(middle);expect(view.top?.component).toBe(top);expect(view.top?.props).toEqual({label:'Search'});expect(view.top?.padded).toBe(false);expect(view.bottom?.component).toBe(bottom);expect(view.bottom?.padded).toBeUndefined();expect(view.padded).toBe(false);}
- remove();expect(frame.views.value.find(v=>v.id==='slots')).toBeUndefined();frame.dispose();
-});
+import {test, expect} from 'bun:test';
+import {createPanelTestFrame} from './helpers/panelFrame';
 
+test('fixed content preserves components, props and padding across all panel edges', () => {
+  const frame = createPanelTestFrame(),
+    top = {render: () => null},
+    bottom = {render: () => null},
+    middle = {render: () => null};
+  const remove = frame.panels.get('primary')!.registerItem({
+    id: 'slots',
+    label: 'Slots',
+    component: middle,
+    padding: false,
+    fixed: {
+      top: {component: top, props: {label: 'Search'}, padding: false},
+      bottom: {component: bottom},
+      left: {component: top},
+      right: {component: bottom},
+    },
+  });
+  for (const panelId of ['primary', 'secondary', 'bottom']) {
+    frame.panels.moveItem('slots', {panelId});
+    const view = frame.panels.getItem('slots')!;
+    expect(view.component).toBe(middle);
+    expect(view.fixed?.top?.component).toBe(top);
+    expect(view.fixed?.top?.props).toEqual({label: 'Search'});
+    expect(view.fixed?.top?.padding).toBe(false);
+    expect(view.fixed?.bottom?.component).toBe(bottom);
+    expect(view.fixed?.bottom?.padding).toBeUndefined();
+    expect(view.fixed?.left?.component).toBe(top);
+    expect(view.fixed?.right?.component).toBe(bottom);
+    expect(view.padding).toBe(false);
+  }
+  remove();
+  expect(frame.panels.getItem('slots')).toBeUndefined();
+  frame.dispose();
+});

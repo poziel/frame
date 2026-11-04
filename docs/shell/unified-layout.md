@@ -53,7 +53,7 @@ frame.surfaces.navigationBars.register({
 frame.captureLayoutDefaults();
 ```
 
-Parameters and Layers occupy a vertical split on the right. Tools is independent content without a panel selector. The [live playground](#/layouts/unified-layout) also supports custom movement and snapshot round trips.
+Parameters and Layers occupy a vertical split on the right. Tools is independent content without a panel selector. The [live playground](../layouts/unified-layout.md) also supports custom movement and snapshot round trips.
 
 For precise initial sizes, pass `layout.root` with a `LayoutNode`: workspace, surface, panelBar or split. A split has `axis: 'x' | 'y'` and tracks `{node, size: {px} | {weight}, min, max?}`. Exactly one workspace is required. Node IDs and surface placements must be unique. Repeated default placements on the same edge stack vertically on left/right and horizontally on top/bottom, preserving registration order. The owning track stores an optional `edgeGroup` marker so this behavior survives snapshot restore and intervening placements on other edges. Explicit relative movement leaves that default edge group. Unknown registrations are valid dormant references; they consume no visible space until registered. Alternatively use `layout.placements`, an ordered array of `{surface, edge}`. `root` and `placements` are mutually exclusive.
 

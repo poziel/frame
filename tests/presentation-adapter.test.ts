@@ -1,66 +1,56 @@
 import {expect, test} from 'bun:test';
-import {FeatureRegistry} from '../packages/core/src/framework/features/featureRegistry';
-import {ShellPresentation} from '../packages/core/src/framework/views/shellPresentation';
-import {withPresentation} from '../packages/core/src/framework/views/withPresentation';
+import {reactive} from 'vue';
+import {createFrame} from '../packages/core/src/framework/frame';
 
-test('presentation adapter preserves identity, live descriptors, and owned visibility', () => {
-  const features = new FeatureRegistry();
-  let count = 0;
-  const presentation = new ShellPresentation(
-    features,
-    'tools',
-    () => true,
-    () => {},
-    () => {}
-  );
-  const combined = withPresentation(
-    {
-      visible: {value: false},
-      get count() {
-        return count;
-      },
-      setCount(value: number) {
-        count = value;
-        return true;
-      },
+test('panel presentation preserves identity, live labels and availability gates', () => {
+  const frame = createFrame();
+  const host = reactive({label: 'Tools'});
+  const panel = frame.panels.register({
+    id: 'tools',
+    get label() {
+      return host.label;
     },
-    presentation
-  );
-  expect(combined).toBe(presentation);
-  expect(combined.visible.value).toBe(true);
-  expect(combined.setCount(2)).toBe(true);
-  expect(combined.count).toBe(2);
-  features.setAvailable('tools', false);
-  expect(combined.visible.value).toBe(false);
-  expect(combined.setCount(3)).toBe(false);
-  expect(combined.count).toBe(2);
-  features.dispose();
+  }).controller;
+  panel.registerItem({
+    id: 'one',
+    label: 'One',
+    component: {render: () => null},
+  });
+  const bar = panel.bars.get('main')!;
+  expect(frame.panels.get('tools')).toBe(panel);
+  host.label = 'Inspector';
+  expect(panel.label).toBe('Inspector');
+  panel.open('one');
+  expect(panel.visible.value).toBe(true);
+  frame.features.setAvailable(panel.featureId, false);
+  expect(panel.open()).toBe(false);
+  expect(bar.select('one')).toBe(false);
+  expect(panel.available.value).toBe(false);
+  frame.features.setAvailable(panel.featureId, true);
+  expect(panel.open()).toBe(true);
+  expect(panel.bars.get('main')).toBe(bar);
+  frame.dispose();
 });
 
-test('presentation adapter blocks separator creation and resumes after feature restoration', () => {
-  const features = new FeatureRegistry();
-  let calls = 0;
-  const presentation = new ShellPresentation(
-    features,
-    'tools',
-    () => false,
-    () => {},
-    () => {}
-  );
-  const combined = withPresentation(
-    {
-      addSeparator() {
-        calls++;
-        return 'separator';
-      },
-    },
-    presentation
-  );
-  features.setAvailable('tools', false);
-  expect(combined.addSeparator()).toBeUndefined();
-  expect(calls).toBe(0);
-  features.setAvailable('tools', true);
-  expect(combined.addSeparator()).toBe('separator');
-  expect(calls).toBe(1);
-  features.dispose();
+test('selector presentation retains identity while feature availability changes', () => {
+  const frame = createFrame();
+  const panel = frame.panels.register({
+    id: 'tools',
+    label: 'Tools',
+    bars: [{id: 'main', allowAddSeparator: true}],
+  }).controller;
+  panel.registerItem({
+    id: 'one',
+    label: 'One',
+    component: {render: () => null},
+  });
+  const bar = panel.bars.get('main')!;
+  frame.features.setAvailable(panel.featureId, false);
+  expect(bar.requestDisplay('icons')).toBe(false);
+  frame.features.setAvailable(panel.featureId, true);
+  expect(bar.requestDisplay('icons')).toBe(true);
+  expect(bar.display.value).toBe('icons');
+  expect(bar.addSeparator()).toBeDefined();
+  expect(panel.bars.get('main')).toBe(bar);
+  frame.dispose();
 });

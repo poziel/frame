@@ -52,7 +52,7 @@ with consumer_server(), sync_playwright() as p:
     page.wait_for_load_state("networkidle")
     expect(page.get_by_test_id("consumer-sidebar")).to_have_text("Host navigation: shared Frame instance")
     expect(page.get_by_test_id("consumer-output")).to_have_text("Host output view")
-    checks.append("host sidebar/bottom view registration and useFrame injection")
+    checks.append("explicit host panel items and useFrame injection")
     expect(page.get_by_text("Sample tools", exact=True)).to_have_count(0)
     expect(page.get_by_text("Components", exact=True)).to_have_count(0)
     checks.append("no example app contributions")
@@ -84,8 +84,10 @@ with consumer_server(), sync_playwright() as p:
     checks.append("host transient notification and dismissal")
     page.keyboard.press("Escape")
     for action in ["Minimize window", "Maximize window", "Close window"]:
-        expect(page.get_by_role("button", name=action, exact=True)).to_be_disabled()
-    checks.append("native-only window buttons disabled in browser")
+        control = page.get_by_role("button", name=action, exact=True)
+        if control.count():
+            expect(control).to_be_disabled()
+    checks.append("unsupported native window buttons are absent or disabled in browser")
     background = page.locator(".workbench").evaluate("(el) => getComputedStyle(el).backgroundColor")
     assert background != "rgba(0, 0, 0, 0)", background
     expect(page.locator(".frame-button.primary")).to_have_css("background-color", "rgb(0, 120, 212)")
@@ -99,7 +101,7 @@ with consumer_server(), sync_playwright() as p:
     page.set_viewport_size({"width": 600, "height": 700})
     expect(page.get_by_role("button", name="Increment", exact=True)).to_be_visible()
     page.set_viewport_size({"width": 1180, "height": 780})
-    checks.append("sidebar keyboard toggle and narrow viewport")
+    checks.append("host navigation shortcut and narrow viewport")
 
     page.screenshot(path=str(output / "external-consumer-browser.png"), full_page=True)
     browser.close()

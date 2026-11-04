@@ -47,7 +47,7 @@ const items = computed(() =>
     </div>
   </template>
 </template>
-<style scoped>
+<style scoped lang="scss">
 .drag-source-label,
 .drag-source-items {
   display: flex;

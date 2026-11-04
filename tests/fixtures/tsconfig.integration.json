@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "shellFixture.ts",
+    "panel-controls/main.ts",
+    "panel-maximize/main.ts",
+    "secondary-view-bar/main.ts",
+    "view-bar-layout/main.ts",
+    "view-scrolling/main.ts",
+    "navigation-bar/main.ts",
+    "terminal/main.ts",
+    "shell-toolbar/main.ts",
+    "toolbar-placement/main.ts",
+    "manage-position/main.ts",
+    "shell-menu/main.ts",
+    "notification-panel/main.ts",
+    "panel-action-overflow/main.ts",
+    "../../packages/core/src/vite-env.d.ts"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@frame/core": ["../../packages/core/src/index.ts"],
+      "@frame/core/modules/*": ["../../packages/core/src/modules/*/index.ts"]
+    }
+  }
+}

@@ -86,3 +86,93 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
     </div>
   </section>
 </template>
+
+<style lang="scss">
+.unified-item-section {
+  min-height: 0;
+}
+
+.unified-section-toggle {
+  width: 100%;
+  text-align: left;
+}
+
+.unified-section-children {
+  padding-left: var(--frame-spacing-small);
+}
+
+.unified-panel-item {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.unified-panel-item.unified-root-item {
+  height: 100%;
+}
+
+.unified-item-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.unified-item-main {
+  grid-area: 2 / 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.unified-fixed-content {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.unified-fixed-top {
+  grid-area: 1 / 1 / 2 / 4;
+}
+
+.unified-fixed-bottom {
+  grid-area: 3 / 1 / 4 / 4;
+}
+
+.unified-fixed-left {
+  grid-area: 2 / 1;
+}
+
+.unified-fixed-right {
+  grid-area: 2 / 3;
+}
+
+.unified-item-padded {
+  /* Inset around contributed panel content. @token --frame-content-padding */
+  --_frame-default-content-padding-unified: var(--frame-spacing-normal);
+  padding: var(
+    --frame-content-padding,
+    var(--_frame-default-content-padding-unified)
+  );
+}
+
+.unified-item-section-header {
+  border-bottom: 1px solid var(--frame-line);
+  flex: none;
+}
+
+.unified-item-section-header h3 {
+  margin: 0;
+  font: inherit;
+}
+
+.unified-item-section-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+</style>

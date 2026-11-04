@@ -2,6 +2,8 @@ import {expect, mock, test} from 'bun:test';
 import {EventEmitter} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 import {FrameTailwindSources} from '../packages/tailwind/src/frameTailwindSources.js';
 
 const handlers = new Map<
@@ -13,7 +15,10 @@ const exposures: {key: string; bridge: Record<string, unknown>}[] = [];
 const invocations: unknown[][] = [];
 let currentWindow: unknown;
 let openedPath = '';
-mock.module('electron', () => ({
+const electronRequire = createRequire(
+  new URL('../packages/electron/dist/main.js', import.meta.url)
+);
+mock.module(electronRequire.resolve('electron'), () => ({
   BrowserWindow: {fromWebContents: () => currentWindow},
   ipcMain: {
     handle: (
@@ -79,17 +84,26 @@ const nativeWindow = {
   setFullscreen: async () => {},
   startDragging: async () => {},
 };
-mock.module('@tauri-apps/api/window', () => ({
+const tauriDirectory = fileURLToPath(
+  new URL('../packages/tauri/dist/', import.meta.url)
+);
+mock.module(Bun.resolveSync('@tauri-apps/api/window', tauriDirectory), () => ({
   getCurrentWindow: () => nativeWindow,
 }));
-mock.module('@tauri-apps/plugin-dialog', () => ({
-  open: async () => selections,
-}));
-mock.module('@tauri-apps/plugin-opener', () => ({
-  openUrl: async () => {},
-  openPath: async () => {},
-  revealItemInDir: async () => {},
-}));
+mock.module(
+  Bun.resolveSync('@tauri-apps/plugin-dialog', tauriDirectory),
+  () => ({
+    open: async () => selections,
+  })
+);
+mock.module(
+  Bun.resolveSync('@tauri-apps/plugin-opener', tauriDirectory),
+  () => ({
+    openUrl: async () => {},
+    openPath: async () => {},
+    revealItemInDir: async () => {},
+  })
+);
 
 const {ElectronHostInstallation, installElectronHost} =
   await import('../packages/electron/dist/main.js');

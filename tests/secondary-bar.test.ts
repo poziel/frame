@@ -1,57 +1,143 @@
-import {test,expect} from 'bun:test';
+import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
-const content={render:()=>null};
+import type {PanelBarDefinition} from '../packages/core/src/framework/views/panelTypes';
 
-test('secondary view-bar configuration and runtime presentation are isolated and resettable',()=>{
- const first=createFrame({secondaryViewBar:{display:'icons',size:'compact'}}),second=createFrame();
- expect(first.secondaryViewBar.display.value).toBe('icons');expect(first.secondaryViewBar.size.value).toBe('compact');
- expect(second.secondaryViewBar.display.value).toBe('both');expect(second.secondaryViewBar.size.value).toBe('default');
- expect(first.secondaryViewBar.moveSide('left')).toBe(true);expect(first.layout.primarySide).toBe('right');expect(first.secondaryViewBar.side.value).toBe('left');expect(second.layout.primarySide).toBe('left');
- expect(first.secondaryViewBar.setDisplay('text')).toBe(true);expect(first.secondaryViewBar.setSize('default')).toBe(true);
- first.resetLayout();expect(first.secondaryViewBar.display.value).toBe('icons');expect(first.secondaryViewBar.size.value).toBe('compact');expect(first.secondaryViewBar.side.value).toBe('right');
- expect(first.secondaryViewBar.setDisplay('invalid' as never)).toBe(false);expect(first.secondaryViewBar.setSize('large' as never)).toBe(false);expect(first.secondaryViewBar.moveSide('center' as never)).toBe(false);
- first.dispose();expect(first.secondaryViewBar.setDisplay('both')).toBe(false);expect(first.secondaryViewBar.moveSide('left')).toBe(false);second.dispose();
+const component = {render: () => null};
+/** Registers an explicit panel with one independently configured selector. */
+function registerPanel(
+  frame: ReturnType<typeof createFrame>,
+  id: string,
+  definition: Omit<PanelBarDefinition, 'id'> = {}
+) {
+  const panel = frame.panels.register({
+    id,
+    label: id,
+    placement: {edge: id === 'secondary' ? 'right' : 'left'},
+    bars: [{id: 'main', ...definition}],
+  }).controller;
+  return {panel, bar: panel.bars.get('main')!};
+}
+
+test('independent panel presentation is isolated, validated and resettable', () => {
+  const first = createFrame(),
+    second = createFrame();
+  const a = registerPanel(first, 'secondary', {
+      display: 'icons',
+      size: 'compact',
+    }),
+    b = registerPanel(second, 'secondary');
+  first.captureLayoutDefaults();
+  expect(a.bar.display.value).toBe('icons');
+  expect(a.bar.size.value).toBe('compact');
+  expect(b.bar.display.value).toBe('both');
+  expect(b.bar.size.value).toBe('default');
+  expect(a.panel.move('workspace', 'before').ok).toBe(true);
+  a.bar.setDisplay('text');
+  a.bar.setSize('default');
+  first.resetLayout();
+  expect(a.bar.display.value).toBe('icons');
+  expect(a.bar.size.value).toBe('compact');
+  expect(a.bar.setDisplay('invalid' as never)).toBe(false);
+  expect(a.bar.setSize('large' as never)).toBe(false);
+  first.dispose();
+  expect(a.bar.setDisplay('both')).toBe(false);
+  expect(a.panel.move('workspace', 'before').ok).toBe(false);
+  second.dispose();
 });
-
-test('hiding root secondary views repairs selection and explicit reopening retains registration and content',()=>{
- const frame=createFrame({secondaryViewBar:{hidden:['hidden']}});
- const removeFirst=frame.registerSecondaryTab({id:'first',label:'First',component:content,props:{draft:'keep me'}});
- frame.registerSecondaryTab({id:'second',label:'Second',component:content});
- frame.registerSecondaryTab({id:'hidden',label:'Hidden initially',component:content});
- const first=frame.secondaryTabs.value[0]!;
- frame.openSecondaryPanel('first');
- expect(frame.secondaryViewBar.setVisible('first',false)).toBe(true);expect(frame.state.activeSecondaryTab).toBe('second');
- expect(frame.isViewVisible('first')).toBe(false);expect(frame.secondaryTabs.value).toHaveLength(3);expect(frame.secondaryTabs.value[0]).toBe(first);expect(first.props?.draft).toBe('keep me');
- expect(frame.secondaryViewBar.isVisible('hidden')).toBe(false);expect(frame.secondaryViewBar.setVisible('missing',false)).toBe(false);
- frame.setViewVisible('second',false);expect(frame.state.activeSecondaryTab).toBe('');expect(frame.layout.secondarySidebarVisible).toBe(false);
- frame.openSecondaryPanel('first');expect(frame.secondaryViewBar.isVisible('first')).toBe(true);expect(frame.state.activeSecondaryTab).toBe('first');expect(frame.secondaryTabs.value[0]).toBe(first);
- removeFirst();expect(frame.secondaryViewBar.items.value.map(item=>item.id)).toEqual(['second','hidden']);
- expect(frame.secondaryViewBar.setVisible('first',true)).toBe(false);
- frame.openSecondaryPanel();expect(frame.state.activeSecondaryTab).toBe('second');expect(frame.secondaryViewBar.isVisible('second')).toBe(true);
- frame.dispose();expect(frame.secondaryViewBar.items.value).toHaveLength(0);expect(frame.secondaryViewBar.isVisible('second')).toBe(false);
+test('content visibility repairs selection while selector preferences remain independent', () => {
+  const frame = createFrame();
+  const {panel, bar} = registerPanel(frame, 'secondary', {hidden: ['hidden']});
+  const remove = panel.registerItem({
+    id: 'first',
+    label: 'First',
+    component,
+    props: {draft: 'keep me'},
+  });
+  panel.registerItem({id: 'second', label: 'Second', component});
+  panel.registerItem({id: 'hidden', label: 'Hidden initially', component});
+  const first = panel.items.value[0]!;
+  panel.open('first');
+  bar.setItemVisible('first', false);
+  expect(panel.selectedItemId.value).toBe('first');
+  expect(bar.getItemState('hidden')?.visible).toBe(false);
+  expect(bar.setItemVisible('missing', false)).toBe(false);
+  panel.setItemVisible('first', false);
+  expect(panel.selectedItemId.value).toBe('second');
+  expect(panel.items.value).toHaveLength(3);
+  expect(panel.items.value[0]!.props?.draft).toBe('keep me');
+  expect(panel.items.value[0]!.component).toBe(first.component);
+  panel.setItemVisible('second', false);
+  panel.setItemVisible('hidden', false);
+  expect(panel.selectedItemId.value).toBe(null);
+  panel.open('first');
+  expect(panel.selectedItemId.value).toBe('first');
+  remove();
+  expect(panel.items.value.map((item) => item.id)).toEqual([
+    'second',
+    'hidden',
+  ]);
+  expect(bar.setItemVisible('first', true)).toBe(false);
+  panel.open('second');
+  expect(panel.selectedItemId.value).toBe('second');
+  frame.dispose();
+  expect(bar.items.value).toHaveLength(0);
+  expect(bar.getItemState('second')).toBeUndefined();
 });
-
-test('secondary badges can be hidden or updated without changing availability and clean up on unregister',()=>{
- const frame=createFrame({secondaryViewBar:{hiddenBadges:['one']}}),other=createFrame();
- const remove=frame.registerSecondaryTab({id:'one',label:'One',component:content,badge:4});
- other.registerSecondaryTab({id:'one',label:'Other',component:content,badge:9});
- expect(frame.secondaryViewBar.items.value[0]!.badge).toBe(4);expect(frame.secondaryViewBar.isBadgeVisible('one')).toBe(false);expect(other.secondaryViewBar.isBadgeVisible('one')).toBe(true);
- expect(frame.secondaryViewBar.setBadgeVisible('one',true)).toBe(true);expect(frame.secondaryViewBar.setBadge('one',0)).toBe(true);expect(frame.secondaryViewBar.items.value[0]!.badge).toBe(0);expect(other.secondaryViewBar.items.value[0]!.badge).toBe(9);
- frame.secondaryViewBar.setBadgeVisible('one',false);expect(frame.secondaryViewBar.isVisible('one')).toBe(true);
- frame.moveView('one','bottom');expect(frame.secondaryViewBar.items.value).toHaveLength(0);expect(frame.viewRegion('one')).toBe('bottom');
- frame.moveView('one','secondary');expect(frame.secondaryViewBar.items.value[0]!.badge).toBe(0);expect(frame.secondaryViewBar.isBadgeVisible('one')).toBe(false);
- frame.secondaryViewBar.setBadge('one',undefined);expect(frame.secondaryViewBar.items.value[0]!.badge).toBeUndefined();
- remove();frame.registerSecondaryTab({id:'one',label:'Replacement',component:content,badge:2});expect(frame.secondaryViewBar.items.value[0]!.badge).toBe(2);expect(frame.secondaryViewBar.isBadgeVisible('one')).toBe(false);
- expect(frame.secondaryViewBar.setBadge('unknown',1)).toBe(false);expect(frame.secondaryViewBar.setBadgeVisible('unknown',true)).toBe(false);
- frame.dispose();expect(frame.secondaryViewBar.setBadge('one',1)).toBe(false);other.dispose();
+test('badge overrides are independent, clear on transfer, and clean up on unregister', () => {
+  const frame = createFrame(),
+    other = createFrame();
+  const a = registerPanel(frame, 'secondary', {hiddenBadges: ['one']}),
+    b = registerPanel(other, 'secondary'),
+    target = registerPanel(frame, 'bottom');
+  const remove = a.panel.registerItem({
+    id: 'one',
+    label: 'One',
+    component,
+    badge: 4,
+  });
+  b.panel.registerItem({id: 'one', label: 'Other', component, badge: 9});
+  expect(a.bar.getItemState('one')?.badge).toBe(4);
+  expect(a.bar.getItemState('one')?.badgeVisible).toBe(false);
+  expect(b.bar.getItemState('one')?.badgeVisible).toBe(true);
+  a.bar.setBadgeVisible('one', true);
+  a.bar.setBadge('one', 0);
+  expect(a.bar.getItemState('one')?.badge).toBe(0);
+  expect(b.bar.getItemState('one')?.badge).toBe(9);
+  a.bar.setBadgeVisible('one', false);
+  expect(a.bar.getItemState('one')?.visible).toBe(true);
+  frame.panels.moveItem('one', {panelId: target.panel.id});
+  expect(a.bar.items.value).toHaveLength(0);
+  frame.panels.moveItem('one', {panelId: a.panel.id});
+  expect(a.bar.getItemState('one')?.badge).toBe(4);
+  expect(a.bar.getItemState('one')?.badgeVisible).toBe(true);
+  a.bar.setBadge('one', 2);
+  a.bar.setBadge('one', undefined);
+  expect(a.bar.getItemState('one')?.badge).toBe(4);
+  remove();
+  a.panel.registerItem({id: 'one', label: 'Replacement', component, badge: 2});
+  expect(a.bar.getItemState('one')?.badge).toBe(2);
+  expect(a.bar.setBadge('unknown', 1)).toBe(false);
+  expect(a.bar.setBadgeVisible('unknown', true)).toBe(false);
+  frame.dispose();
+  expect(a.bar.setBadge('one', 1)).toBe(false);
+  other.dispose();
 });
-
-test('moving a hidden view into the secondary bar does not select an invisible tab',()=>{
- const frame=createFrame();
- frame.registerSecondaryTab({id:'visible',label:'Visible',component:content});
- frame.registerBottomTab({id:'hidden',label:'Hidden',component:content,visible:false});
- expect(frame.moveView('hidden','secondary')).toBe(true);
- expect(frame.secondaryViewBar.isVisible('hidden')).toBe(false);
- expect(frame.state.activeSecondaryTab).toBe('visible');
- frame.dispose();
+test('transferring hidden content without activation preserves destination selection', () => {
+  const frame = createFrame();
+  const source = registerPanel(frame, 'bottom'),
+    target = registerPanel(frame, 'secondary');
+  target.panel.registerItem({id: 'visible', label: 'Visible', component});
+  target.panel.open('visible');
+  source.panel.registerItem({
+    id: 'hidden',
+    label: 'Hidden',
+    component,
+    visible: false,
+  });
+  expect(
+    frame.panels.moveItem('hidden', {panelId: target.panel.id, activate: false})
+  ).toBe(true);
+  expect(frame.panels.getItem('hidden')?.visible).toBe(false);
+  expect(target.panel.selectedItemId.value).toBe('visible');
+  frame.dispose();
 });

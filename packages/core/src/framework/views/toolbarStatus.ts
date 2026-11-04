@@ -2,44 +2,13 @@ import {effectScope, watch} from 'vue';
 import type {Frame} from '../frame';
 import type {ToolbarAction} from './toolbar';
 import type {ToolbarButton, ToolbarItemId} from './toolbar';
-import {regionIcon} from '../layout/layoutIcons';
 
 export const toolbarStatusPrefix = 'frame.toolbar.';
-const builtins: {
-  id: ToolbarButton;
-  label: string;
-  command: string;
-  region?: 'primary' | 'secondary' | 'panel';
-  shortcut?: string;
-  controls?: string;
-}[] = [
+const builtins: {id: ToolbarButton; label: string; command: string}[] = [
   {
     id: 'customize',
     label: 'Customize layout',
     command: 'frame.layout.customize',
-  },
-  {
-    id: 'primary',
-    label: 'Toggle primary sidebar',
-    command: 'frame.sidebar.toggle',
-    region: 'primary',
-    shortcut: 'Ctrl+B',
-    controls: 'side-panel',
-  },
-  {
-    id: 'bottom',
-    label: 'Toggle panel',
-    command: 'frame.panel.toggle',
-    region: 'panel',
-    shortcut: 'Ctrl+J',
-    controls: 'bottom-panel',
-  },
-  {
-    id: 'secondary',
-    label: 'Toggle secondary sidebar',
-    command: 'frame.secondary.toggle',
-    region: 'secondary',
-    shortcut: 'Ctrl+Alt+B',
   },
 ];
 
@@ -69,37 +38,12 @@ export class ToolbarStatus {
     this.dispose = this.dispose.bind(this);
     this.removers = new Set<() => void>();
     for (const button of builtins) {
-      const expanded = () =>
-        button.region === 'primary'
-          ? owner.frame.layout.primarySidebarVisible
-          : button.region === 'secondary'
-            ? owner.frame.layout.secondarySidebarVisible
-            : button.region === 'panel'
-              ? owner.frame.layout.panelVisible
-              : undefined;
       const remove = owner.frame.status.register({
         id: toolbarStatusPrefix + button.id,
         kind: 'button',
         label: button.label,
-        get icon() {
-          return button.region
-            ? regionIcon(
-                button.region,
-                !!expanded(),
-                owner.frame.layout.primarySide
-              )
-            : 'layout';
-        },
-        get expanded() {
-          return expanded();
-        },
-        controls: button.controls,
-        shortcut: button.shortcut,
-        get tooltip() {
-          return button.region
-            ? `${expanded() ? 'Hide' : 'Show'} ${button.region === 'panel' ? 'panel' : button.region + ' sidebar'}`
-            : button.label;
-        },
+        icon: 'layout',
+        tooltip: button.label,
         get side() {
           return owner.placement(button.id)?.side ?? 'left';
         },

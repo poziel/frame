@@ -34,6 +34,8 @@ For independent sortable rows, see [reorder lists](shell/reorder-list.md).
 
 ## Configuration, styling, and packages
 
+- [Migrate to named panels](guides/panel-migration.md): replace the removed fixed sidebar and panel APIs.
+
 - [Documentation hosting](guides/documentation-pages.md): GitHub Pages deployment and the `frame.poziel.dev` custom domain.
 - [Component documentation](components/README.md): basic form controls, examples, API, behavior, and styling.
 - [Unified layouts](shell/unified-layout.md): named panels, split trees, attachments, permissions and snapshots.
@@ -53,6 +55,12 @@ Start with getting started, configuration, and the guide for the area being chan
 Create a stable Frame instance per shell. Use its controllers rather than DOM queries or a second layout store. Keep business data and persistence in the host. Registration, opening, hiding, and disposal are separate operations.
 
 The typed `.use(descriptor)` installer is available for implemented module descriptors. Other optional modules expose explicit components and factories. Individual controls have their own props/events/slots; these shell guides cover how to place and coordinate content rather than every control's interactions.
+
+The website displays the same Markdown files used by offline readers. Browse
+the [layout articles](layouts/README.md), [component articles](components/README.md)
+and [generated public API references](reference/api.md). Their live previews and
+Playground tabs remain Vue components. Website builds also publish complete raw
+Markdown and an LLM reading index.
 
 - [Local AI agent connectors](guides/agent-connectors.md): connect the AI chat to Codex, Claude, Gemini, Copilot, or OpenCode through a native host.
 

@@ -7,17 +7,6 @@ export {Frame, createFrame} from './framework/frame';
 export type {FrameNavigationLocation} from './framework/views/shellNavigation';
 export type {FramePickerRequest} from './framework/commands/quickInputController';
 export {useFrame} from './framework/useFrame';
-export {dockAnchors} from './framework/layout/docks';
-export type {
-  Dock,
-  DockDefinition,
-  DockUpdate,
-  DockAnchor,
-  DockEdge,
-  DockPlacement,
-  DockAppearance,
-  DockController,
-} from './framework/layout/docks';
 export type {
   CommandHookEvent,
   CommandHookListener,
@@ -55,11 +44,6 @@ export type {
 } from './framework/views/status';
 export type {CommandOptions} from './framework/commands/command';
 export type {
-  ViewContentSlot,
-  PanelDefinition,
-  SidePanelDefinition,
-} from './framework/views/shellViewContainer';
-export type {
   QuickPickItem,
   QuickPickOptions,
 } from './components/framework/quickPick';
@@ -67,27 +51,14 @@ export {default as FrameShell} from './components/framework/FrameShell.vue';
 export {default as FrameTooltip} from './components/overlays/FrameTooltip.vue';
 export {default as FrameQuickPick} from './components/framework/FrameQuickPick.vue';
 export {default as FrameQuickPanel} from './components/framework/FrameQuickPanel.vue';
-export {default as BottomPanel} from './components/framework/BottomPanel.vue';
-export {default as SidePanel} from './components/framework/SidePanel.vue';
-
-export {default as ViewBar} from './components/framework/ViewBar.vue';
 /** @deprecated Use FrameDropdownMenu; retained for existing anchored-menu consumers. */
 export {default as FrameMenu} from './components/navigation/AnchoredMenu.vue';
 export type {FrameMenuItem} from './components/navigation/generalMenu';
-export type {
-  LayoutState,
-  PanelAlignment,
-  PanelPosition,
-} from './framework/layout/layout';
 export {default as ResizeHandle} from './components/layout/ResizeHandle.vue';
 
 export {default as ContextMenu} from './components/navigation/ContextMenu.vue';
 export {default as PanelActions} from './components/framework/PanelActions.vue';
 export {default as VisibilityIndicator} from './components/framework/VisibilityIndicator.vue';
-export type {
-  PanelAction,
-  ViewRegion,
-} from './framework/views/shellViewContainer';
 export type {ToolbarAction} from './framework/views/toolbar';
 
 export {default as PanelSections} from './components/framework/PanelSections.vue';
@@ -102,11 +73,7 @@ export type {
   WorkspaceSplitDirection,
 } from './framework/workspace/workspaceTypes';
 
-export {default as ViewSections} from './components/framework/ViewSections.vue';
-export type {MenuDefinition} from './framework/views/shellViewContainer';
-
 export {default as FrameModal} from './components/framework/FrameModal.vue';
-export type {ViewDefinition} from './framework/views/shellViewContainer';
 
 export type {BannerDefinition} from './framework/workspace/workspaceBanner';
 export type {ModalDefinition} from './components/framework/modal';
@@ -145,15 +112,6 @@ export type {
   NavigationDropdownItem,
   NavigationSeparatorItem,
 } from './framework/views/navigationItems';
-export type {
-  NavigationBarOptions,
-  NavigationBarPosition,
-  NavigationBarJustification,
-} from './framework/views/navigationBar';
-export type {
-  PanelViewBarOptions,
-  PanelViewBarController,
-} from './framework/views/panelViewBar';
 
 export {default as FrameSlider} from './components/forms/FrameSlider.vue';
 export {default as FrameColorPicker} from './components/forms/colors/FrameColorPicker.vue';
@@ -279,16 +237,6 @@ export type {
   FrameMenubarItem,
 } from './components/navigation/menubarTypes';
 export type {FrameGeneralMenuItem} from './components/navigation/generalMenu';
-
-export type {
-  ViewBarPosition,
-  ViewBarSize,
-  ViewBarDisplay,
-  ViewBadge,
-  PrimaryViewBarOptions,
-  ViewItem,
-  PrimaryViewBarController,
-} from './framework/views/primaryViewBar';
 export type {
   ToolbarControl,
   ToolbarOptions,
@@ -298,20 +246,6 @@ export type {
 } from './framework/views/toolbar';
 
 export type {ToolbarActionFeature} from './framework/views/toolbar';
-
-export type {
-  SecondaryViewBarOptions,
-  SecondaryViewBarDisplay,
-  SecondaryViewBarSize,
-  SecondaryViewBarItem,
-  SecondaryViewBarController,
-} from './framework/views/secondaryViewBar';
-
-export type {
-  PanelOptions,
-  PanelDisplay,
-  PanelController,
-} from './framework/views/panel';
 
 export type {BarDisplay, BarSize} from './framework/layout/barTypes';
 
@@ -343,10 +277,10 @@ export {CommandPrefixes} from './framework/commands/commandPrefixes';
 export type {CommandPrefix} from './framework/commands/commandPrefixes';
 export {FeatureRegistry} from './framework/features/featureRegistry';
 export {ShellPresentation} from './framework/views/shellPresentation';
-export {ShellViewContainer} from './framework/views/shellViewContainer';
+
 export type {FeatureController} from './framework/features/feature';
 export type {PresentationController} from './framework/views/shellPresentation';
-export type {ViewContainerController} from './framework/views/shellViewContainer';
+
 export type {ModalOptions} from './components/framework/modal';
 
 export {default as FrameFileUpload} from './components/forms/FrameFileUpload.vue';
@@ -434,8 +368,7 @@ export {
   type HostWindowCommand,
 } from './framework/configuration/hostWindowController';
 
-export {Layout} from './framework/layout/layout';
-export {DockRegistry} from './framework/layout/docks';
+export type {ShellLayoutState} from './framework/layout/shellLayout';
 
 export {Workspace} from './framework/workspace/workspace';
 export {PlacementLayout} from './framework/layout/placementLayout';
@@ -479,3 +412,6 @@ export type {
   DockSurfaceDefinition,
   NavigationBarSurfaceDefinition,
 } from './framework/views/shellSurfaces';
+
+export type {PanelAction} from './framework/views/panelAction';
+export type {ViewBadge} from './framework/layout/barTypes';

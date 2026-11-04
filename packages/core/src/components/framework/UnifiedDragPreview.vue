@@ -58,7 +58,7 @@ onBeforeUnmount(() => observer?.disconnect());
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .unified-drag-preview {
   position: absolute;
   z-index: 30;
@@ -68,7 +68,12 @@ onBeforeUnmount(() => observer?.disconnect());
   overflow: hidden;
   padding: var(--frame-spacing-small);
   color: var(--frame-text);
-  background: var(--frame-menu-background, var(--frame-canvas));
+  /* Surface behind floating shell navigation and drag feedback. @token --frame-menu-background */
+  --_frame-default-menu-background-unified: var(--frame-canvas);
+  background: var(
+    --frame-menu-background,
+    var(--_frame-default-menu-background-unified)
+  );
   border: 1px solid var(--frame-line);
   border-radius: var(--frame-radius-medium);
   box-shadow: var(--frame-overlay-shadow);

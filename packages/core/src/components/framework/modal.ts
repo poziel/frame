@@ -1,5 +1,5 @@
 import type {Component} from 'vue';
-import type {PanelAction} from '../../framework/views/shellViewContainer';
+import type {PanelAction} from '../../framework/views/panelAction';
 import {clamp} from '../../framework/layout/layout';
 
 /** Shared sizing and interaction defaults applied to a shell modal. */

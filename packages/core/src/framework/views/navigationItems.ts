@@ -99,6 +99,9 @@ export type NavigationItem =
 /** Navigation Services contract used by its owning shell controller. */
 export interface NavigationServices {
 
+  /** Optional shared shell command authority for registered surface actions. */
+  commands?: import('../commands/commandRegistry').CommandRegistry;
+
   /** Delegates link activation to the host application. */
   navigate(href: string, target?: string, rel?: string): void | Promise<void>;
 

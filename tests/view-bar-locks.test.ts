@@ -1,18 +1,59 @@
-import {test,expect} from 'bun:test';
+import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
-test('view-bar size and display locks preserve configured defaults and hide editing commands',async()=>{
- const locked=createFrame({primaryViewBar:{position:'top',size:'compact',display:'icons',allowSizeChange:false,allowDisplayChange:false}}), free=createFrame();
- expect(locked.primaryViewBar.position.value).toBe('top');expect(locked.primaryViewBar.size.value).toBe('compact');expect(locked.primaryViewBar.display.value).toBe('icons');
- expect(locked.primaryViewBar.setSize('default')).toBe(false);expect(locked.primaryViewBar.setDisplay('both')).toBe(false);
- expect(locked.commands.isVisible('frame.primaryViewBar.size.default')).toBe(false);expect(locked.commands.isEnabled('frame.primaryViewBar.display.text')).toBe(false);
- await locked.commands.execute('frame.primaryViewBar.size.default');expect(locked.primaryViewBar.size.value).toBe('compact');
- locked.primaryViewBar.resetPresentation();expect(locked.primaryViewBar.size.value).toBe('compact');expect(locked.primaryViewBar.display.value).toBe('icons');
- expect(free.primaryViewBar.setSize('compact')).toBe(true);expect(free.primaryViewBar.setDisplay('both')).toBe(true);
- locked.dispose();free.dispose();
+import type {PanelBarDefinition} from '../packages/core/src/framework/views/panelTypes';
+
+const component = {render: () => null};
+/** Registers an explicit panel with one independently configured selector. */
+function registerPanel(
+  frame: ReturnType<typeof createFrame>,
+  id: string,
+  definition: Omit<PanelBarDefinition, 'id'> = {}
+) {
+  const panel = frame.panels.register({
+    id,
+    label: id,
+    placement: {edge: id === 'secondary' ? 'right' : 'left'},
+    bars: [{id: 'main', ...definition}],
+  }).controller;
+  return {panel, bar: panel.bars.get('main')!};
+}
+
+test('selector locks restrict user requests while trusted host setters remain available', () => {
+  const frame = createFrame();
+  const {panel, bar} = registerPanel(frame, 'locked', {
+    edge: 'top',
+    size: 'compact',
+    display: 'icons',
+    allowSizeChange: false,
+    allowDisplayChange: false,
+  });
+  expect(bar.edge.value).toBe('top');
+  expect(bar.size.value).toBe('compact');
+  expect(bar.display.value).toBe('icons');
+  expect(bar.requestSize('default')).toBe(false);
+  expect(bar.requestDisplay('both')).toBe(false);
+  expect(bar.size.value).toBe('compact');
+  expect(bar.display.value).toBe('icons');
+  expect(bar.setSize('default')).toBe(true);
+  expect(bar.setDisplay('both')).toBe(true);
+  panel.disable();
+  expect(bar.requestSize('compact')).toBe(false);
+  frame.dispose();
 });
-test('secondary view-bar presentation locks are independent',()=>{
- const frame=createFrame({secondaryViewBar:{size:'compact',display:'icons',allowSizeChange:false,allowDisplayChange:false}});
- expect(frame.secondaryViewBar.size.value).toBe('compact');expect(frame.secondaryViewBar.display.value).toBe('icons');
- expect(frame.secondaryViewBar.setSize('default')).toBe(false);expect(frame.secondaryViewBar.setDisplay('text')).toBe(false);
- expect(frame.primaryViewBar.setSize('compact')).toBe(true);frame.dispose();
+test('selector presentation locks are independent between panels', () => {
+  const frame = createFrame();
+  const locked = registerPanel(frame, 'secondary', {
+    size: 'compact',
+    display: 'icons',
+    allowSizeChange: false,
+    allowDisplayChange: false,
+  });
+  const free = registerPanel(frame, 'primary');
+  expect(locked.bar.requestSize('default')).toBe(false);
+  expect(locked.bar.requestDisplay('text')).toBe(false);
+  expect(free.bar.requestSize('compact')).toBe(true);
+  expect(free.bar.requestDisplay('text')).toBe(true);
+  expect(locked.bar.size.value).toBe('compact');
+  expect(locked.bar.display.value).toBe('icons');
+  frame.dispose();
 });

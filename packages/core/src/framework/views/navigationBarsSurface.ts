@@ -36,6 +36,9 @@ export interface NavigationBarSurfaceDefinition extends SurfaceDefinition {
   /** Initial icon and label presentation. */
   display?: BarDisplay;
 
+  /** Horizontal alignment retained independently from physical placement. */
+  justification?: 'left' | 'center' | 'right';
+
   /** Initial control density. */
   size?: BarSize;
 
@@ -49,9 +52,16 @@ export class NavigationBarSurface extends SurfaceState {
   /** Existing navigation owner preserves action and ancestor semantics. */
   private readonly registry: NavigationItems;
 
+  /** Shared command authority, when installed through Frame. */
+  private readonly services: NavigationServices;
+
+  /** Exact item cleanup also releases commands on surface disposal. */
+  private readonly itemReleases = new Set<() => void>();
+
   /** Presentation values separate from the shared placement authority. */
   private readonly presentation: {
     orientation: 'horizontal' | 'vertical' | 'auto';
+    justification: 'left' | 'center' | 'right';
     display: BarDisplay;
     size: BarSize;
     collapsed: boolean;
@@ -62,6 +72,9 @@ export class NavigationBarSurface extends SurfaceState {
 
   /** Effective orientation follows relocation unless explicitly overridden. */
   readonly orientation: ComputedRef<'horizontal' | 'vertical'>;
+
+  /** Horizontal alignment shared by horizontal and vertical presentations. */
+  readonly justification: ComputedRef<'left' | 'center' | 'right'>;
 
   /** Configured icon and label presentation. */
   readonly display: ComputedRef<BarDisplay>;
@@ -86,9 +99,11 @@ export class NavigationBarSurface extends SurfaceState {
     available?: (ref: LayoutSurfaceRef) => boolean
   ) {
     super('navigationBar', definition, placement, available);
+    this.services = services;
     this.registry = new NavigationItems(services);
     this.presentation = shallowReactive({
       orientation: definition.orientation ?? 'auto',
+      justification: definition.justification ?? 'left',
       display: definition.display ?? 'icons',
       size: definition.size ?? 'default',
       collapsed: definition.collapsed ?? false,
@@ -106,6 +121,7 @@ export class NavigationBarSurface extends SurfaceState {
         ? (reservedOrientation(this.placement.root.value, node) ?? 'horizontal')
         : 'horizontal';
     });
+    this.justification = computed(() => this.presentation.justification);
     this.display = computed(() => this.presentation.display);
     this.size = computed(() => this.presentation.size);
     this.collapsed = computed(() => this.presentation.collapsed);
@@ -121,17 +137,68 @@ export class NavigationBarSurface extends SurfaceState {
         : this.display.value
     );
     try {
-      definition.items?.forEach((item) => this.registry.register(item));
+      definition.items?.forEach((item) => this.registerItem(item));
     } catch (error) {
-      this.registry.dispose();
-      super.dispose();
+      this.dispose();
       throw error;
     }
   }
 
   /** Adds an item tree with cleanup scoped to that exact registration. */
   registerItem(item: NavigationItem): () => void {
-    return this.registry.register(item);
+    const commands = this.services.commands;
+    if (!commands) return this.registry.register(item);
+    const removers: (() => void)[] = [];
+    const visiting = new Set<NavigationItem>();
+    const bind = (entry: NavigationItem): NavigationItem => {
+      if (visiting.has(entry))
+        throw new Error('Navigation items must not contain cycles');
+      if (entry.type === 'dropdown') {
+        visiting.add(entry);
+        const result = {...entry, items: entry.items.map(bind)};
+        visiting.delete(entry);
+        return result;
+      }
+      if (entry.type !== 'action') return entry;
+      const command = this.commandId(entry.id);
+      removers.push(
+        commands.register({
+          id: command,
+          label: entry.label,
+          feature: this.featureId,
+          enabled: () => this.available.value && !entry.disabled,
+          run: entry.run,
+        })
+      );
+      return {...entry, run: () => commands.execute(command)};
+    };
+    try {
+      const removeItem = this.registry.register(bind(item));
+      const release = () => {
+        if (!this.itemReleases.delete(release)) return;
+        removeItem();
+        removers.forEach((remove) => remove());
+      };
+      this.itemReleases.add(release);
+      return release;
+    } catch (error) {
+      removers.forEach((remove) => remove());
+      throw error;
+    }
+  }
+
+  /** Returns the namespaced command for a registered action. */
+  getItemCommand(id: string): string | undefined {
+    return this.services.commands && this.find(id)?.type === 'action'
+      ? this.commandId(id)
+      : undefined;
+  }
+
+  /** Stable identity independent from shell placement and other action bars. */
+  private commandId(id: string): string {
+    const bar = encodeURIComponent(this.ref.id).replace(/\./g, '%2E');
+    const item = encodeURIComponent(id).replace(/\./g, '%2E');
+    return `frame.navigationBars.${bar}.items.${item}`;
   }
 
   /** Finds any registered root or descendant. */
@@ -141,12 +208,31 @@ export class NavigationBarSurface extends SurfaceState {
 
   /** Reads item preferences using the established navigation semantics. */
   getItemState(id: string) {
+    const state = this.registry.getItemState(id);
+    const command = this.getItemCommand(id);
+    return (
+      state && {
+        ...state,
+        visible:
+          state.visible &&
+          (!command || this.services.commands?.isVisible(command) !== false),
+      }
+    );
+  }
+
+  /** Reads requested preferences without persisting temporary command gates. */
+  itemPresentationState(id: string) {
     return this.registry.getItemState(id);
   }
 
   /** Requires an available visible bar and all item ancestor guards. */
   enabled(id: string): boolean {
-    return this.visible.value && this.registry.enabled(id);
+    const command = this.getItemCommand(id);
+    return (
+      this.visible.value &&
+      this.registry.enabled(id) &&
+      (!command || this.services.commands?.isEnabled(command) !== false)
+    );
   }
 
   /** Executes only explicit action/link behavior when the bar can interact. */
@@ -221,6 +307,14 @@ export class NavigationBarSurface extends SurfaceState {
     return true;
   }
 
+  /** Aligns action labels without relocating the bar or changing orientation. */
+  setJustification(value: 'left' | 'center' | 'right'): boolean {
+    if (this.disposed || !['left', 'center', 'right'].includes(value))
+      return false;
+    this.presentation.justification = value;
+    return true;
+  }
+
   /** Overrides orientation, or resumes derivation from shared placement. */
   setOrientation(value: 'horizontal' | 'vertical' | 'auto'): boolean {
     if (this.disposed || !['horizontal', 'vertical', 'auto'].includes(value))
@@ -237,6 +331,7 @@ export class NavigationBarSurface extends SurfaceState {
   /** Releases item subscriptions and prevents subsequent interaction. */
   override dispose(): void {
     super.dispose();
+    [...this.itemReleases].forEach((release) => release());
     this.registry.dispose();
   }
 }

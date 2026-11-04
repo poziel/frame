@@ -1,7 +1,7 @@
 import {shallowRef} from 'vue';
 import type {FrameMenuItem} from '../../components/navigation/generalMenu';
 import type {FeatureRegistry} from '../features/featureRegistry';
-import type {Layout} from '../layout/layout';
+import type {ShellLayoutState} from '../layout/shellLayout';
 import type {Status} from './status';
 
 /** Owns the Manage menu and its status-bar contribution for one shell. */
@@ -26,7 +26,11 @@ export class ManageMenu {
   private unregister?: () => void;
 
   /** Installs the status entry after Frame has constructed the status service. */
-  connect(status: Status, layout: Layout, features: FeatureRegistry): void {
+  connect(
+    status: Status,
+    layout: ShellLayoutState,
+    features: FeatureRegistry
+  ): void {
     this.unregister?.();
     this.unregister = status.register({
       id: 'frame.manage',
@@ -42,7 +46,7 @@ export class ManageMenu {
   }
 
   /** Restores Manage to its default placement when its status entry is removed. */
-  onStatusRemove(id: string, layout: Layout): void {
+  onStatusRemove(id: string, layout: ShellLayoutState): void {
     if (id === 'frame.manage') layout.manageButtonPosition = 'bottom';
   }
 

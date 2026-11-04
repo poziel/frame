@@ -118,6 +118,19 @@ export class PanelBar {
 
   /** Creates presentation state without creating content or a new selection. */
   constructor(definition: PanelBarDefinition, source: PanelBarSource) {
+    this.select = this.select.bind(this);
+    this.requestSize = this.requestSize.bind(this);
+    this.requestDisplay = this.requestDisplay.bind(this);
+    this.setDisplay = this.setDisplay.bind(this);
+    this.setSize = this.setSize.bind(this);
+    this.setVisible = this.setVisible.bind(this);
+    this.setEdge = this.setEdge.bind(this);
+    this.setAvailable = this.setAvailable.bind(this);
+    this.registerSeparator = this.registerSeparator.bind(this);
+    this.addSeparator = this.addSeparator.bind(this);
+    this.removeSeparator = this.removeSeparator.bind(this);
+    this.moveSeparator = this.moveSeparator.bind(this);
+    this.dispose = this.dispose.bind(this);
     this.id = definition.id;
     this.allowSizeChange = definition.allowSizeChange !== false;
     this.allowDisplayChange = definition.allowDisplayChange !== false;
