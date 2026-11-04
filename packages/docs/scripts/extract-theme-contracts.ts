@@ -37,7 +37,7 @@ const result: Record<
 > = {};
 for (const file of Object.keys(data.contracts)) {
   const files = [
-    ...(/FrameQuick(Pick|Panel)\.vue$/.test(file)
+    ...(/FrameQuick(Menu|Panel)\.vue$/.test(file)
       ? ['packages/core/src/components/framework/QuickOverlay.vue']
       : []),
     file,

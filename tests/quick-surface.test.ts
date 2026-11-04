@@ -1,7 +1,7 @@
 import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
 import {layoutChoices} from '../packages/core/src/components/framework/layoutChoices';
-import type {QuickPickItem} from '../packages/core/src/components/framework/quickPick';
+import type {QuickMenuItem} from '../packages/core/src/components/framework/quickPick';
 
 test('layout choices and every picker opening share one presentation slot', async () => {
   const frame = createFrame(),
@@ -55,9 +55,9 @@ test('layout choices preserve application controls and use validated surface act
     placement: {edge: 'top'},
   }).controller;
   const find = (
-    rows: readonly QuickPickItem[],
+    rows: readonly QuickMenuItem[],
     label: string
-  ): QuickPickItem | undefined => {
+  ): QuickMenuItem | undefined => {
     for (const row of rows) {
       if (row.label === label) return row;
       const child = row.items && find(row.items, label);
@@ -67,25 +67,44 @@ test('layout choices preserve application controls and use validated surface act
   let rows = layoutChoices(frame);
   find(rows, 'Menu bar')!.run!();
   expect(frame.layout.menuBarVisible).toBe(false);
-  find(find(rows, 'Layout density')!.items!, 'Compact')!.run!();
+  rows.find((row) => row.id === 'density:compact')!.run!();
   expect(frame.layout.density).toBe('compact');
-  const options = find(rows, 'Custom panel')!.items!;
+  const options = rows;
   expect(
     find(options, 'Move this panel')?.items?.some(
       (item) => item.label === 'Workspace'
     )
   ).toBe(true);
-  find(options, 'Close panel content')!.run!();
+  rows.find((row) => row.id === 'panel:custom:visibility')!.run!();
   expect(panel.visible.value).toBe(false);
   rows = layoutChoices(frame);
-  find(find(rows, 'Custom panel')!.items!, 'Open')!.run!();
+  rows.find((row) => row.id === 'panel:custom:visibility')!.run!();
   expect(panel.visible.value).toBe(true);
-  const dock = rows.find((row) => row.id === 'dock:tools')!;
-  expect(find(dock.items!, 'Attach outside content')).toBeDefined();
-  const navRows = rows.find((row) => row.id === 'navigation:actions')!.items!;
-  find(find(navRows, 'Display')!.items!, 'Text')!.run!();
+  expect(find(rows, 'Attach outside content')).toBeDefined();
+  rows.find((row) => row.id === 'navigation:actions:display:text')!.run!();
   expect(nav.display.value).toBe('text');
   frame.placement.configure({interactions: {contextMenu: false}});
   expect(find(layoutChoices(frame), 'Move this panel')).toBeUndefined();
+  frame.dispose();
+});
+
+test('customization uses flat icon rows, captions and independent visibility actions', () => {
+  const frame = createFrame();
+  const rows = layoutChoices(frame);
+  expect(rows.some((row) => row.type === 'heading')).toBe(false);
+  expect(rows.every((row) => typeof row.icon === 'string')).toBe(true);
+  const menu = rows.find((row) => row.id === 'menuBarVisible')!;
+  expect(menu.sectionLabel).toBe('Visibility');
+  expect(menu.actions?.[0]?.icon).toBe('eye');
+  menu.actions![0]!.run();
+  expect(frame.layout.menuBarVisible).toBe(false);
+  const normal = rows.find((row) => row.id === 'density:default')!;
+  const compact = rows.find((row) => row.id === 'density:compact')!;
+  expect(normal.separatorBefore).toBe(true);
+  expect(normal.sectionLabel).toBe('Layout density');
+  expect(compact.sectionLabel).toBeUndefined();
+  expect(compact.separatorBefore).toBe(false);
+  rows.find((row) => row.id === 'quick-position:center')!.run!();
+  expect(frame.layout.quickInputPosition).toBe('center');
   frame.dispose();
 });

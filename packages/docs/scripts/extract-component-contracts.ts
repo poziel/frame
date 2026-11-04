@@ -39,7 +39,7 @@ export const pageSources: Record<string, string[]> = {
     extra + 'notifications/components/NotificationPanel.vue',
     extra + 'notifications/components/NotificationIndicator.vue',
   ],
-  'quick-input': [core + 'FrameQuickPick.vue'],
+  'quick-input': [core + 'FrameQuickMenu.vue'],
   'quick-panel': [core + 'FrameQuickPanel.vue'],
   banner: [core + 'FrameShell.vue'],
   workspace: [core + 'WorkspacePanes.vue'],

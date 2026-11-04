@@ -17,8 +17,11 @@ presentation use the same validated actions as right-click menus, including
 dock attachment behaviors. Panel-bar and navigation-bar presentation choices
 retain their host permissions and availability restrictions.
 
-Nested categories use a title instead of search. Use Back or ArrowLeft to return
-to their parent, and Escape to dismiss the surface. Choices stay open while
+Customization uses flat icon rows, with a divider before each group and its
+caption at the right of the first choice. Visibility rows have independent eye
+actions, and Reset is in the title row. Movement destinations still open nested
+choices. Use Back or ArrowLeft to return to their parent, and Escape to dismiss
+the surface. Choices stay open while
 preferences change; Reset restores the captured host layout.
 
 Reserved layouts fill their available bounds at every edge, keeping the normal

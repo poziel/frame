@@ -59,7 +59,7 @@ These articles combine source-derived declarations and member tables with author
 - [PanelAction](api/PanelAction.md)
 - [PanelGroupStorage](api/PanelGroupStorage.md)
 - [PopoverContentProps](api/PopoverContentProps.md)
-- [QuickPickItem](api/QuickPickItem.md)
+- [QuickMenuItem](api/QuickMenuItem.md)
 - [QuickPickOptions](api/QuickPickOptions.md)
 - [ScrollType](api/ScrollType.md)
 - [SelectItem](api/SelectItem.md)

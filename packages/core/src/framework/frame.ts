@@ -22,7 +22,7 @@ import type {NavigationOptions} from './views/navigation';
 import type {FrameMenuItem} from '../components/navigation/generalMenu';
 import type {CommandOptions as Command} from './commands/command';
 import type {
-  QuickPickItem,
+  QuickMenuItem,
   QuickPickOptions,
 } from '../components/framework/quickPick';
 import type {ToolbarAction} from './views/toolbar';
@@ -347,7 +347,7 @@ export class Frame {
   readonly registerCommand!: (command: Command) => CommandRegistration;
 
   /** Live picker rows for the current category or explicit choice request. */
-  get quickInputItems(): ComputedRef<QuickPickItem[]> {
+  get quickInputItems(): ComputedRef<QuickMenuItem[]> {
     return this.quickInputController.quickInputItems;
   }
 
@@ -1081,7 +1081,7 @@ export class Frame {
   }
 
   /** Opens explicit typed choices and resolves selection or cancellation. */
-  showQuickPick<T extends QuickPickItem>(
+  showQuickPick<T extends QuickMenuItem>(
     items: readonly T[],
     options: QuickPickOptions = {}
   ): Promise<T | undefined> {

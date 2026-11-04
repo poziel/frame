@@ -1,12 +1,21 @@
-# Quick Pick
+# Quick Menu
 
-A searched list for choosing a command or application item.
+A configurable floating list for commands, settings, and application choices.
 
+Command Center and Customize Layout are configurations of `FrameQuickMenu`.
 For a title-only choice panel, set `searchable` to `false`. It uses the same
 surface and list styling as the search variant. Set `navigate` to `true` to
-navigate nested `QuickPickItem.items` collections locally, with a page title and
+navigate nested `QuickMenuItem.items` collections locally, with a page title and
 Back button. Leaf selections still emit `accept`; the host owns their effects.
 The `item` slot remains available for custom row content.
+
+Each `QuickMenuItem` supports an icon, label, selection check, supporting text,
+keyboard shortcut, right-aligned `sectionLabel`, and independent `actions`.
+Set `separatorBefore` on the first item of a group and put its caption in that
+item's `sectionLabel`, rather than adding a heading above it. All trailing
+fields can appear together. Actions can use `visibility: 'active'` to appear on
+hover, highlight, or keyboard focus. `headerActions` configures controls such as
+Reset independently of row acceptance.
 
 ## Features
 
@@ -19,7 +28,7 @@ Search command labels and details, then use the arrow keys and Enter to accept a
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameQuickPick, FrameButton } from '@frame/core';
+import { FrameQuickMenu, FrameButton } from '@frame/core';
 const demoItems = [
   {
     "id": "open",
@@ -43,7 +52,7 @@ function acceptQuick(id: string) { selected.value = id; quickOpen.value = false;
 </script>
 <template>
 <FrameButton @click="quickOpen = true">Choose an item</FrameButton>
-<FrameQuickPick v-if="quickOpen" :title="&quot;Choose a command&quot;" :placeholder="&quot;Find a command…&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"></FrameQuickPick>
+<FrameQuickMenu v-if="quickOpen" :title="&quot;Choose a command&quot;" :placeholder="&quot;Find a command…&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"></FrameQuickMenu>
 <p role="status">{{ selected }}</p>
 </template>
 ```
@@ -57,7 +66,7 @@ Center the same searched list when choosing a file is the main task. Matching de
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameQuickPick, FrameButton } from '@frame/core';
+import { FrameQuickMenu, FrameButton } from '@frame/core';
 const demoItems = [
   {
     "id": "src-app",
@@ -81,7 +90,7 @@ function acceptQuick(id: string) { selected.value = id; quickOpen.value = false;
 </script>
 <template>
 <FrameButton @click="quickOpen = true">Choose an item</FrameButton>
-<FrameQuickPick v-if="quickOpen" :title="&quot;Open file&quot;" :position="&quot;center&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"></FrameQuickPick>
+<FrameQuickMenu v-if="quickOpen" :title="&quot;Open file&quot;" :position="&quot;center&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"></FrameQuickMenu>
 <p role="status">{{ selected }}</p>
 </template>
 ```
@@ -95,7 +104,7 @@ The item slot receives each item and its active state. This example keeps the li
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameQuickPick, FrameButton } from '@frame/core';
+import { FrameQuickMenu, FrameButton } from '@frame/core';
 const demoItems = [
   {
     "id": "design",
@@ -114,7 +123,7 @@ function acceptQuick(id: string) { selected.value = id; quickOpen.value = false;
 </script>
 <template>
 <FrameButton @click="quickOpen = true">Choose an item</FrameButton>
-<FrameQuickPick v-if="quickOpen" :title="&quot;Choose a workspace&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"><template #item="{ item }"><div><span v-text="&quot;→ &quot;" /><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div></template></FrameQuickPick>
+<FrameQuickMenu v-if="quickOpen" :title="&quot;Choose a workspace&quot;" :items="demoItems" @close="quickOpen = false" @accept="acceptQuick"><template #item="{ item }"><div><span v-text="&quot;→ &quot;" /><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div></template></FrameQuickMenu>
 <p role="status">{{ selected }}</p>
 </template>
 ```
@@ -123,15 +132,15 @@ function acceptQuick(id: string) { selected.value = id; quickOpen.value = false;
 
 <!-- frame:generated api="quick-input" -->
 
-### FrameQuickPick
+### FrameQuickMenu
 
-Source: `packages/core/src/components/framework/FrameQuickPick.vue`
+Source: `packages/core/src/components/framework/FrameQuickMenu.vue`
 
 #### Properties
 
 | Name                | Type                                              | Default           | Description                                                                             |
 | ------------------- | ------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------- |
-| `items`             | `readonly QuickPickItem[]`                        | Required          | Available quick-pick entries; disabled, heading, and separator rows cannot be accepted. |
+| `items`             | `readonly QuickMenuItem[]`                        | Required          | Available quick-pick entries; disabled, heading, and separator rows cannot be accepted. |
 | `title`             | `string`                                          | Required          | Visible heading and accessible name for this presentation.                              |
 | `placeholder`       | `string \| undefined`                             | "Type to search…" | Prompt shown when the input is empty.                                                   |
 | `position`          | `"top" \| "center" \| undefined`                  | Omitted           | Preferred quick-input placement at the top or center of the owning shell.               |
@@ -141,6 +150,7 @@ Source: `packages/core/src/components/framework/FrameQuickPick.vue`
 | `initialQuery`      | `string \| undefined`                             | Omitted           | Initial input query for this picker presentation.                                       |
 | `initialSelectedId` | `string \| undefined`                             | Omitted           | Initial highlighted entry ID, repaired when unavailable in the filtered results.        |
 | `navigate`          | `boolean \| undefined`                            | false             | Navigates nested item collections locally; leaves still emit accept.                    |
+| `headerActions`     | `readonly QuickMenuAction[] \| undefined`         | Omitted           | Independent title-row actions, such as resetting the current feature.                   |
 | `categories`        | `readonly CommandPrefix[] \| undefined`           | Omitted           | Available command-prefix categories; defaults to the Frame commands category.           |
 
 #### Events
@@ -156,7 +166,7 @@ Source: `packages/core/src/components/framework/FrameQuickPick.vue`
 
 | Name   | Parameters                                  | Return type  | Description                                                                                    |
 | ------ | ------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
-| `item` | `{ item: QuickPickItem; active: boolean; }` | `VNodeChild` | Replaces one result row's content while retaining picker selection and accessibility behavior. |
+| `item` | `{ item: QuickMenuItem; active: boolean; }` | `VNodeChild` | Replaces one result row's content while retaining picker selection and accessibility behavior. |
 
 #### Exposed API
 
@@ -244,6 +254,10 @@ Use the shared theme variables in application content. Component-specific declar
 | `--frame-radius-large`                         | `frame.radius.large`                         | No declared default; supplied by context.                                     | Large shared corner radius used by panel and menu containers.                                                                                                                           | `.palette`                                                                                        |
 | `--frame-border`                               | `frame.border`                               | No declared default; supplied by context.                                     | border used by border in .picker-heading.                                                                                                                                               | `.picker-heading`                                                                                 |
 | `--frame-text-muted`                           | `frame.text.muted`                           | No declared default; supplied by context.                                     | text muted used by padding in .picker-heading.                                                                                                                                          | `.picker-heading`                                                                                 |
+| `--frame-spacing-unit`                         | `frame.spacing.unit`                         | No declared default; supplied by context.                                     | Spacing between the label, selection and supporting text.                                                                                                                               | `.quick-menu-label-area`                                                                          |
+| `--frame-spacing-unit`                         | `frame.spacing.unit`                         | No declared default; supplied by context.                                     | Spacing between independent trailing metadata and controls.                                                                                                                             | `.quick-menu-trailing`                                                                            |
+| `--frame-spacing-unit`                         | `frame.spacing.unit`                         | No declared default; supplied by context.                                     | Separation around a group boundary.                                                                                                                                                     | `.quick-menu-separator`                                                                           |
+| `--frame-line`                                 | `frame.line`                                 | No declared default; supplied by context.                                     | Structural divider between choice groups.                                                                                                                                               | `.quick-menu-separator`                                                                           |
 | `--frame-spacing-unit`                         | `frame.spacing.unit`                         | `4px`                                                                         | Space between children for .palette-input.                                                                                                                                              | `.palette-input`                                                                                  |
 | `--frame-input-bg`                             | `frame.input.bg`                             | `var(--frame-overlay-background)`                                             | Background for .quick-input-operator.                                                                                                                                                   | `.quick-input-operator`                                                                           |
 | `--frame-radius-small`                         | `frame.radius.small`                         | `3px`                                                                         | Corner radius for .quick-input-operator.                                                                                                                                                | `.quick-input-operator`                                                                           |

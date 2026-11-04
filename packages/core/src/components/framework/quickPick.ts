@@ -1,7 +1,35 @@
 import type {Component} from 'vue';
 
-/** One selectable choice, structural row, or nested submenu presented by QuickPick. */
-export interface QuickPickItem {
+/** Accessible secondary action independent of the containing menu row. */
+export interface QuickMenuAction {
+
+  /** Stable action identity within its row or header. */
+  id: string;
+
+  /** Accessible name and hover hint. */
+  label: string;
+
+  /** Optional glyph; omission displays the label. */
+  icon?: string;
+
+  /** Independent action availability, narrowed by the row's disabled state. */
+  disabled?: boolean;
+
+  /** Toggle state announced independently of the row's selection. */
+  pressed?: boolean;
+
+  /** Controls visual disclosure; keyboard focus always reveals the action. */
+  visibility?: 'always' | 'active';
+
+  /** Application-owned effect; never accepts the containing row. */
+  run: () => void | Promise<void>;
+}
+
+/** One configurable row or nested collection presented by FrameQuickMenu. */
+export interface QuickMenuItem {
+
+  /** Draws a separator before this row without introducing a heading row. */
+  separatorBefore?: boolean;
 
   /** Optional live availability for explicit command projections. */
   available?: () => boolean;
@@ -19,7 +47,7 @@ export interface QuickPickItem {
   selected?: boolean;
 
   /** Nested choices, opened by the Command Center. */
-  items?: readonly QuickPickItem[];
+  items?: readonly QuickMenuItem[];
 
   /** Whether this nested submenu offers text filtering. */
   searchable?: boolean;
@@ -28,16 +56,7 @@ export interface QuickPickItem {
   run?: () => void | Promise<void>;
 
   /** Independently accessible row actions. */
-  actions?: readonly {
-    /** Stable identity used to address this contribution. */
-    id: string;
-    /** Human-readable name displayed by the owning surface. */
-    label: string;
-    /** Optional icon rendered beside the contribution. */
-    icon?: string;
-    /** Application callback invoked when the action is activated. */
-    run: () => void | Promise<void>;
-  }[];
+  actions?: readonly QuickMenuAction[];
 
   /** Stable identity used to address this contribution. */
   id: string;

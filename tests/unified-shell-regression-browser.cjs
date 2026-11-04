@@ -186,21 +186,13 @@ async function verify(page) {
   await page
     .getByRole('button', {name: 'Customize layout', exact: true})
     .click();
-  await page.getByRole('option', {name: 'Navigation bar', exact: true}).click();
-  const choose = async (label, value) => {
-    await page.getByRole('option', {name: label, exact: true}).click();
-    await page
-      .getByRole('option', {name: new RegExp(`^${value}(?: Selected)?$`)})
-      .click();
-    await page.getByRole('button', {name: 'Back', exact: true}).click();
-  };
-  await choose('Display', 'Icons and text');
-  await choose('Size', 'Compact');
-  await choose('Orientation', 'Vertical');
-  await choose('Alignment', 'Right');
-  const collapsed = page.getByRole('option', {
-    name: /^Collapse to icons(?: Selected)?$/,
-  });
+  const setting = (id) =>
+    page.locator('[data-quick-menu-item="navigation:main:' + id + '"]');
+  await setting('display:both').click();
+  await setting('size:compact').click();
+  await setting('orientation:vertical').click();
+  await setting('alignment:right').click();
+  const collapsed = setting('collapse');
   await collapsed.click();
   const presentation = await page.evaluate(() =>
     window.shellFixture.navigation.snapshot()
@@ -213,26 +205,23 @@ async function verify(page) {
       presentation.collapsed,
     'Navigation presentation choices did not update their controller'
   );
-  await choose('Display', 'Text');
+  await setting('display:text').click();
   check(await collapsed.isDisabled(), 'Text-only navigation allowed collapse');
-  await choose('Display', 'Icons and text');
-  await choose('Orientation', 'Horizontal');
+  await setting('display:both').click();
+  await setting('orientation:horizontal').click();
   check(await collapsed.isDisabled(), 'Horizontal navigation allowed collapse');
   await page.evaluate(() => window.shellFixture.navigation.disable());
-  for (const label of [
-    'Display',
-    'Size',
-    'Orientation',
-    'Alignment',
-    'Collapse to icons',
-  ]) {
+  for (const id of [
+    'display:both',
+    'size:compact',
+    'orientation:auto',
+    'alignment:left',
+    'collapse',
+  ])
     check(
-      await page
-        .getByRole('option', {name: new RegExp(`^${label}(?: Selected)?$`)})
-        .isDisabled(),
-      'Unavailable navigation choice remained enabled'
+      await setting(id).isDisabled(),
+      'Unavailable choice remained enabled'
     );
-  }
   console.log(
     'Navigation settings: UI setters, collapse guards and unavailable controls passed'
   );

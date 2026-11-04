@@ -30,7 +30,7 @@ import UnifiedLayout from './UnifiedLayout.vue';
 import LayoutSettings from './LayoutSettings.vue';
 import WorkspacePanes from './WorkspacePanes.vue';
 import FrameModal from './FrameModal.vue';
-import FrameQuickPick from './FrameQuickPick.vue';
+import FrameQuickMenu from './FrameQuickMenu.vue';
 import FrameNotifications from '../feedback/FrameNotifications.vue';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 import WorkspaceUnsavedDialog from './WorkspaceUnsavedDialog.vue';
@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
         ><component :is="modal.footer" v-bind="modal.footerProps"
       /></template>
     </FrameModal>
-    <FrameQuickPick
+    <FrameQuickMenu
       v-if="quickInput"
       :key="quickInput.id"
       :items="quickInputItems"

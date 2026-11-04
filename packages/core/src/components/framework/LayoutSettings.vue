@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import type {Frame} from '../../framework/frame';
-import type {QuickPickItem} from './quickPick';
-import FrameQuickPick from './FrameQuickPick.vue';
+import type {QuickMenuItem} from './quickPick';
+import FrameQuickMenu from './FrameQuickMenu.vue';
 import {layoutChoices} from './layoutChoices';
 
 const props = defineProps<{frame: Frame}>();
@@ -10,7 +10,7 @@ defineEmits<{close: []}>();
 const items = computed(() => layoutChoices(props.frame));
 /** Executes the current live leaf, keeping the current choice page open. */
 function accept(id: string): void {
-  const find = (rows: readonly QuickPickItem[]): QuickPickItem | undefined => {
+  const find = (rows: readonly QuickMenuItem[]): QuickMenuItem | undefined => {
     for (const item of rows) {
       if (item.id === id) return item;
       const child = item.items && find(item.items);
@@ -22,11 +22,22 @@ function accept(id: string): void {
 }
 </script>
 <template>
-  <FrameQuickPick
-    title="Customize layout"
+  <FrameQuickMenu
+    title="Customize Layout"
     :items="items"
     :searchable="false"
     navigate
+    :header-actions="[
+      {
+        id: 'reset',
+        label: 'Reset layout',
+        icon: 'refresh',
+        run: () => {
+          frame.resetLayout();
+          frame.openLayoutCustomizer();
+        },
+      },
+    ]"
     :position="frame.layout.quickInputPosition"
     @accept="accept"
     @close="$emit('close')"

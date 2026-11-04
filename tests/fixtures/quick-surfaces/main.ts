@@ -3,7 +3,7 @@ import {
   createFrame,
   FrameShell,
   FrameButton,
-  FrameQuickPick,
+  FrameQuickMenu,
   FrameQuickPanel,
 } from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
@@ -13,8 +13,8 @@ const picker = [ref(false), ref(false)],
   panel = [ref(false), ref(false)],
   accepted = [ref('none'), ref('none')];
 const inputInstances = [
-  ref<InstanceType<typeof FrameQuickPick>>(),
-  ref<InstanceType<typeof FrameQuickPick>>(),
+  ref<InstanceType<typeof FrameQuickMenu>>(),
+  ref<InstanceType<typeof FrameQuickMenu>>(),
 ];
 const override = [ref<'top' | 'center'>(), ref<'top' | 'center'>()];
 const items = [
@@ -44,10 +44,10 @@ for (const [i, frame] of frames.entries()) {
         ),
         h('output', {id: 'accepted-' + i}, accepted[i]!.value),
         picker[i]!.value
-          ? h(FrameQuickPick, {
+          ? h(FrameQuickMenu, {
               ref: (value: unknown) =>
                 (inputInstances[i]!.value = value as InstanceType<
-                  typeof FrameQuickPick
+                  typeof FrameQuickMenu
                 >),
               title: title + ' picker',
               items,
@@ -125,7 +125,7 @@ createApp({
         )
       ),
       standalonePicker.value
-        ? h(FrameQuickPick, {
+        ? h(FrameQuickMenu, {
             title: 'Standalone picker',
             items,
             onAccept: (id: string) => {

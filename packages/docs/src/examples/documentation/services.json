@@ -895,7 +895,7 @@
         "name": "frame.showQuickPick",
         "kind": "method",
         "parameters": "items: readonly T[], options?: QuickPickOptions",
-        "signature": "<T extends QuickPickItem>(items: readonly T[], options?: QuickPickOptions): Promise<T | undefined>",
+        "signature": "<T extends QuickMenuItem>(items: readonly T[], options?: QuickPickOptions): Promise<T | undefined>",
         "returns": "Promise<T | undefined>",
         "description": "Opens explicit typed choices and resolves selection or cancellation."
       }

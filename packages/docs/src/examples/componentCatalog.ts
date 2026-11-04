@@ -112,7 +112,7 @@ const propertyTypes: Record<string, string[]> = {
   ],
   'notification-panel': ['NotificationHistory', 'Frame', 'number'],
   'quick-input': [
-    'readonly QuickPickItem[]',
+    'readonly QuickMenuItem[]',
     'string',
     'string',
     '"top" | "center"',
@@ -132,7 +132,7 @@ const propertyReferences: Record<string, Record<number, string>> = {
   notifications: {3: 'NotificationAction'},
   modals: {0: 'ModalDefinition', 1: 'PanelAction'},
   settings: {0: 'SettingsSection', 1: 'SettingValue'},
-  'quick-input': {0: 'QuickPickItem'},
+  'quick-input': {0: 'QuickMenuItem'},
   workspace: {0: 'WorkspaceSplitDirection', 1: 'WorkspacePaneContent'},
   views: {0: 'PanelItemDefinition'},
   select: {0: 'SelectItem'},
@@ -811,11 +811,11 @@ const history = createNotificationHistory(frame);
   ),
   example(
     'quick-input',
-    'Quick pick',
+    'Quick menu',
     'Overlays',
-    'A searched list for choosing a command or application item.',
-    "Mount FrameQuickPick when the picker is open. It always provides a search field, handles keyboard selection, and emits the accepted item ID. Close it on close or accept. Frame's showQuickPick API uses this same component.",
-    `import { FrameQuickPick } from '@frame/core';`,
+    'One configurable floating list for searched commands and titled choices.',
+    "Mount FrameQuickMenu with search enabled for commands or searchable: false for titled choices. Both variants share configurable icons, dividers, metadata, shortcuts and independent actions. Frame's Command Center and layout customization use this same component.",
+    `import { FrameQuickMenu } from '@frame/core';`,
     [
       [
         'items',

@@ -1,4 +1,7 @@
-import type {QuickPickItem, QuickPickOptions} from '../../components/framework/quickPick';
+import type {
+  QuickMenuItem,
+  QuickPickOptions,
+} from '../../components/framework/quickPick';
 import type {Command, CommandRegistration} from './command';
 import type {CommandRegistry} from './commandRegistry';
 
@@ -27,7 +30,7 @@ export interface CommandCenterSubmenuOptions extends QuickPickOptions {
   label: string;
 
   /** Registered commands, local choices, structural rows, and nested submenus. */
-  items: readonly (QuickPickItem | Command | CommandRegistration)[];
+  items: readonly (QuickMenuItem | Command | CommandRegistration)[];
 }
 
 /** Navigation state retained while visiting child submenus. */
@@ -69,7 +72,7 @@ export class CommandCenter {
    * @param items - Input supplied to this operation.
    * @param options - Initial registration data retained by the owning object.
    */
-  private readonly pick: <T extends QuickPickItem>(
+  private readonly pick: <T extends QuickMenuItem>(
     items: readonly T[],
     options?: QuickPickOptions
   ) => Promise<T | undefined>;
@@ -147,7 +150,7 @@ export class CommandCenter {
    */
   async open(
     submenuOrId?: CommandCenterSubmenuOptions | string
-  ): Promise<QuickPickItem | undefined> {
+  ): Promise<QuickMenuItem | undefined> {
     if (this.disposed) {
       return;
     }
@@ -277,9 +280,9 @@ export class CommandCenter {
    * command.
    */
   private resolve(
-    item: QuickPickItem | Command | CommandRegistration,
+    item: QuickMenuItem | Command | CommandRegistration,
     owner?: Command
-  ): QuickPickItem | undefined {
+  ): QuickMenuItem | undefined {
     const commands = this.commands;
     if (!('unregister' in item)) {
       return {

@@ -69,7 +69,7 @@
       "packages/core/src/modules/notifications/components/NotificationIndicator.vue"
     ],
     "quick-input": [
-      "packages/core/src/components/framework/FrameQuickPick.vue"
+      "packages/core/src/components/framework/FrameQuickMenu.vue"
     ],
     "quick-panel": [
       "packages/core/src/components/framework/FrameQuickPanel.vue"
@@ -3655,14 +3655,14 @@
       "forwardsAttrs": true,
       "diagnostics": []
     },
-    "packages/core/src/components/framework/FrameQuickPick.vue": {
-      "name": "FrameQuickPick",
-      "source": "packages/core/src/components/framework/FrameQuickPick.vue",
-      "sourceHash": "7778670c22e9ee85ac16a3d71e63d3df580146dc5c5ce48b8460f25271b85459",
+    "packages/core/src/components/framework/FrameQuickMenu.vue": {
+      "name": "FrameQuickMenu",
+      "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
+      "sourceHash": "a18dfcb79711103ec1e4cb6f07eee811b6f5d9519974ae5829cb01c6d4952393",
       "props": [
         {
           "name": "items",
-          "type": "readonly QuickPickItem[]",
+          "type": "readonly QuickMenuItem[]",
           "required": true,
           "default": {
             "kind": "required"
@@ -3670,7 +3670,7 @@
           "description": "Available quick-pick entries; disabled, heading, and separator rows cannot be accepted.",
           "control": "json",
           "references": [
-            "QuickPickItem"
+            "QuickMenuItem"
           ],
           "tags": []
         },
@@ -3795,6 +3795,20 @@
           "tags": []
         },
         {
+          "name": "headerActions",
+          "type": "readonly QuickMenuAction[] | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Independent title-row actions, such as resetting the current feature.",
+          "control": "json",
+          "references": [
+            "QuickMenuAction"
+          ],
+          "tags": []
+        },
+        {
           "name": "categories",
           "type": "readonly CommandPrefix[] | undefined",
           "required": false,
@@ -3842,7 +3856,7 @@
       "slots": [
         {
           "name": "item",
-          "parameters": "{ item: QuickPickItem; active: boolean; }",
+          "parameters": "{ item: QuickMenuItem; active: boolean; }",
           "returns": "VNodeChild",
           "description": "Replaces one result row's content while retaining picker selection and accessibility behavior.",
           "tags": []
@@ -3874,6 +3888,7 @@
         "QuickOverlay",
         "  template",
         "    QuickSurfaceHeader",
+        "      QuickMenuActionButton",
         "  component",
         "    div.quick-input-content",
         "      div.palette-input",
@@ -3882,24 +3897,25 @@
         "          FrameTextField",
         "      component.palette-results",
         "        template",
+        "          div.quick-menu-separator",
         "          div.picker-heading",
         "          component.command-result",
         "            slot",
         "              span.quick-input-icon",
         "                FrameIcon",
         "                component",
-        "              span.command-label",
-        "                QuickPickText",
-        "              small",
-        "                QuickPickText",
-        "              small",
-        "              small.picker-section",
-        "              span.quick-input-trailing",
-        "              span.quick-input-trailing",
-        "              button",
-        "                FrameIcon",
+        "              span.quick-menu-label-area",
+        "                span.command-label",
+        "                  QuickPickText",
+        "                span.quick-menu-selected",
+        "                small",
+        "                  QuickPickText",
+        "                small",
+        "              span.quick-menu-trailing",
+        "                QuickMenuActionButton",
+        "                kbd",
+        "                small.picker-section",
         "                span",
-        "              kbd",
         "        p.no-results"
       ],
       "forwardsAttrs": true,
@@ -3978,7 +3994,7 @@
     "packages/core/src/components/framework/FrameShell.vue": {
       "name": "FrameShell",
       "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "e05261d6f9121d3bdb9cd11628f7f072a1c3eeb41c4037f4e4eca4ee9f1b4075",
+      "sourceHash": "7cf8869f0e5930fc167149dfa3e053569e3a78898e2b393665d1c63b8235ec66",
       "props": [
         {
           "name": "frame",
@@ -4158,7 +4174,7 @@
         "    component",
         "    template",
         "      component",
-        "  FrameQuickPick",
+        "  FrameQuickMenu",
         "  LayoutSettings"
       ],
       "forwardsAttrs": true,

@@ -44,12 +44,13 @@ export type {
 } from './framework/views/status';
 export type {CommandOptions} from './framework/commands/command';
 export type {
-  QuickPickItem,
+  QuickMenuItem,
+  QuickMenuAction,
   QuickPickOptions,
 } from './components/framework/quickPick';
 export {default as FrameShell} from './components/framework/FrameShell.vue';
 export {default as FrameTooltip} from './components/overlays/FrameTooltip.vue';
-export {default as FrameQuickPick} from './components/framework/FrameQuickPick.vue';
+export {default as FrameQuickMenu} from './components/framework/FrameQuickMenu.vue';
 export {default as FrameQuickPanel} from './components/framework/FrameQuickPanel.vue';
 /** @deprecated Use FrameDropdownMenu; retained for existing anchored-menu consumers. */
 export {default as FrameMenu} from './components/navigation/AnchoredMenu.vue';

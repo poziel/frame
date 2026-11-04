@@ -1,7 +1,7 @@
 import type {FeatureRegistry} from '../features/featureRegistry';
 import type {CommandRegistry} from './commandRegistry';
 import type {
-  QuickPickItem,
+  QuickMenuItem,
   QuickPickOptions,
 } from '../../components/framework/quickPick';
 import type {ComputedRef, ShallowRef} from 'vue';
@@ -38,10 +38,10 @@ export interface FramePickerRequest {
   onStateChange?: QuickPickOptions['onStateChange'];
 
   /** Explicit choices; null uses live command discovery instead. */
-  items: readonly QuickPickItem[] | null;
+  items: readonly QuickMenuItem[] | null;
 
   /** Resolves selection or cancellation for this exact request. */
-  finish: (item?: QuickPickItem) => void;
+  finish: (item?: QuickMenuItem) => void;
 }
 
 /** Narrow dependencies connected by the owning Frame instance. */
@@ -76,10 +76,10 @@ export class QuickInputController {
   private requestId: number;
 
   /** Command discovery rows projected from current registry state. */
-  private readonly commandItems: ComputedRef<QuickPickItem[]>;
+  private readonly commandItems: ComputedRef<QuickMenuItem[]>;
 
   /** Live picker rows for the current category or explicit choice request. */
-  readonly quickInputItems: ComputedRef<QuickPickItem[]>;
+  readonly quickInputItems: ComputedRef<QuickMenuItem[]>;
 
   /** Creates this service with explicit dependencies supplied by Frame. */
   constructor(services: QuickInputControllerServices) {
@@ -95,7 +95,7 @@ export class QuickInputController {
     this.quickInput = shallowRef<FramePickerRequest | null>(null);
     this.requestId = 0;
     this.commandItems = this.scope.run(() =>
-      computed<QuickPickItem[]>(() =>
+      computed<QuickMenuItem[]>(() =>
         this.services.commands
           .list()
           .filter(
@@ -202,7 +202,7 @@ export class QuickInputController {
   }
 
   /** Opens explicit typed choices and resolves selection or cancellation. */
-  showQuickPick<T extends QuickPickItem>(
+  showQuickPick<T extends QuickMenuItem>(
     items: readonly T[],
     options: QuickPickOptions = {}
   ): Promise<T | undefined> {

@@ -9,7 +9,8 @@ import {
   ListboxContent,
   ListboxItem,
 } from 'reka-ui';
-import type {QuickPickItem} from './quickPick';
+import type {QuickMenuItem, QuickMenuAction} from './quickPick';
+import QuickMenuActionButton from './QuickMenuAction.vue';
 import FrameTextField from '../forms/FrameTextField.vue';
 import QuickPickText from './QuickPickText.vue';
 import FrameIcon from '../data-display/FrameIcon.vue';
@@ -19,7 +20,7 @@ import QuickSurfaceHeader from './QuickSurfaceHeader.vue';
 const props = withDefaults(
   defineProps<{
     /** Available quick-pick entries; disabled, heading, and separator rows cannot be accepted. */
-    items: readonly QuickPickItem[];
+    items: readonly QuickMenuItem[];
     /** Visible heading and accessible name for this presentation. */
     title: string;
     /** Prompt shown when the input is empty. */
@@ -38,6 +39,8 @@ const props = withDefaults(
     initialSelectedId?: string;
     /** Navigates nested item collections locally; leaves still emit accept. */
     navigate?: boolean;
+    /** Independent title-row actions, such as resetting the current feature. */
+    headerActions?: readonly QuickMenuAction[];
     /** Available command-prefix categories; defaults to the Frame commands category. */
     categories?: readonly import('../../framework/commands/commandPrefixes').CommandPrefix[];
   }>(),
@@ -106,6 +109,7 @@ const results = computed(() => {
       location.value.disabled ? {...item, disabled: true} : item
     );
 });
+const hasIcons = computed(() => results.value.some((item) => !!item.icon));
 const enabledResults = computed(() =>
   results.value.filter(
     (item) =>
@@ -212,7 +216,7 @@ defineExpose({
 defineSlots<{
   /** Replaces one result row's content while retaining picker selection and accessibility behavior. */ item?(
     props: {
-    item: QuickPickItem;
+    item: QuickMenuItem;
     active: boolean;
   }
   ): unknown;
@@ -231,7 +235,11 @@ defineSlots<{
         :back="navigate && path.length > 0"
         @back="back"
         @close="emit('close')"
-      />
+        ><QuickMenuActionButton
+          v-for="action in headerActions"
+          :key="action.id"
+          :action="action"
+      /></QuickSurfaceHeader>
     </template>
     <component
       :is="searchable === false ? ListboxRoot : ComboboxRoot"
@@ -281,6 +289,11 @@ defineSlots<{
         >
           <template v-for="item in results" :key="item.id">
             <div
+              v-if="item.separatorBefore"
+              role="separator"
+              class="quick-menu-separator"
+            />
+            <div
               v-if="item.type === 'separator' || item.type === 'heading'"
               :role="item.type === 'separator' ? 'separator' : 'presentation'"
               class="picker-heading"
@@ -291,6 +304,7 @@ defineSlots<{
               :is="searchable === false ? ListboxItem : ComboboxItem"
               v-else
               :value="item.id"
+              :data-quick-menu-item="item.id"
               :text-value="item.label"
               :disabled="item.disabled"
               :aria-disabled="item.disabled || undefined"
@@ -298,51 +312,54 @@ defineSlots<{
               :class="{active: selectedId === item.id, disabled: item.disabled}"
               @mousedown.prevent
             >
-              <slot name="item" :item="item" :active="selectedId === item.id"
-                ><span
-                  v-if="item.icon"
+              <slot name="item" :item="item" :active="selectedId === item.id">
+                <span
+                  v-if="item.icon || hasIcons"
                   class="quick-input-icon"
                   aria-hidden="true"
-                  ><FrameIcon
-                    v-if="typeof item.icon === 'string'"
-                    :name="item.icon"
-                    :size="16" /><component v-else :is="item.icon" /></span
-                ><span class="command-label"
-                  ><QuickPickText :text="item.label" :query="query" /></span
-                ><small v-if="item.detail"
-                  ><QuickPickText :text="item.detail" :query="query" /></small
-                ><small v-if="item.description">{{ item.description }}</small
-                ><small v-if="item.sectionLabel" class="picker-section">{{
-                  item.sectionLabel
-                }}</small
-                ><span
-                  v-if="item.selected"
-                  class="quick-input-trailing"
-                  aria-label="Selected"
-                  >✓</span
-                ><span
-                  v-if="item.items"
-                  class="quick-input-trailing"
-                  aria-hidden="true"
-                  >›</span
-                ><button
-                  v-for="action in item.actions"
-                  :key="action.id"
-                  type="button"
-                  :aria-label="action.label"
-                  :disabled="item.disabled"
-                  @mousedown.stop
-                  @keydown.enter.stop
-                  @keydown.space.stop
-                  @click.stop="!item.disabled && action.run()"
                 >
                   <FrameIcon
-                    v-if="action.icon"
-                    :name="action.icon"
-                    :size="16"
-                  /><span v-else>{{ action.label }}</span></button
-                ><kbd v-if="item.shortcut">{{ item.shortcut }}</kbd></slot
-              >
+                    v-if="typeof item.icon === 'string'"
+                    :name="item.icon"
+                    :size="14"
+                  /><component v-else-if="item.icon" :is="item.icon" />
+                </span>
+                <span class="quick-menu-label-area"
+                  ><span class="command-label"
+                    ><QuickPickText :text="item.label" :query="query" /></span
+                  ><span
+                    v-if="item.selected"
+                    class="quick-menu-selected"
+                    aria-label="Selected"
+                    >✓</span
+                  ><small v-if="item.detail"
+                    ><QuickPickText :text="item.detail" :query="query" /></small
+                  ><small v-if="item.description">{{
+                    item.description
+                  }}</small></span
+                >
+                <span
+                  v-if="
+                    item.actions?.length ||
+                    item.shortcut ||
+                    item.sectionLabel ||
+                    item.items
+                  "
+                  class="quick-menu-trailing"
+                >
+                  <QuickMenuActionButton
+                    v-for="action in item.actions"
+                    :key="action.id"
+                    :action="action"
+                    :disabled="item.disabled"
+                  />
+                  <kbd v-if="item.shortcut">{{ item.shortcut }}</kbd>
+                  <small v-if="item.sectionLabel" class="picker-section">{{
+                    item.sectionLabel
+                  }}</small>
+                  <span v-if="item.items" aria-hidden="true">›</span>
+                </span>
+              </slot>
             </component>
           </template>
           <p v-if="!results.length" class="no-results" role="status">
@@ -368,6 +385,50 @@ defineSlots<{
 }
 .picker-section {
   margin-left: auto;
+}
+.quick-menu-label-area {
+  display: flex;
+  align-items: center;
+  /* Spacing between the label, selection and supporting text. @token --frame-spacing-unit @context */
+  gap: var(--frame-spacing-unit);
+  min-width: 0;
+  flex: 1;
+}
+.quick-menu-label-area > .command-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+}
+.quick-menu-selected {
+  flex-shrink: 0;
+}
+.quick-menu-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  /* Spacing between independent trailing metadata and controls. @token --frame-spacing-unit @context */
+  gap: calc(var(--frame-spacing-unit) * 1.5);
+  min-width: 0;
+  max-width: 55%;
+  flex: 0 1 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.quick-menu-trailing > .picker-section {
+  flex: 0 1 auto;
+  margin-left: 0;
+}
+.command-result:is(:hover, .active, :focus-within)
+  :deep(.quick-menu-action-active) {
+  opacity: 1;
+}
+.quick-menu-separator {
+  /* Separation around a group boundary. @token --frame-spacing-unit @context */
+  margin: calc(var(--frame-spacing-unit) * 1.25) 0;
+  /* Structural divider between choice groups. @token --frame-line @context */
+  border-top: 1px solid var(--frame-line);
 }
 .palette-input {
   display: flex;
@@ -575,7 +636,7 @@ defineSlots<{
       var(--_frame-default-command-result-font-size-2-09450167b1)
     );
   }
-  .command-result small {
+  .command-result small:not(.picker-section) {
     display: none;
   }
   .command-label {

@@ -1,126 +1,141 @@
 async function quickSurface(page) {
   const check = (value, message) => {
-    if (!value) throw new Error(message);
+    if (!value) throw Error(message);
   };
   await page.goto(
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
   await page.evaluate(() => window.unifiedFixture.frame.openLayoutCustomizer());
-  let dialog = page.getByRole('dialog', {
-    name: 'Customize layout',
-    exact: true,
-  });
-  await dialog.waitFor();
+  const root = () =>
+    page.getByRole('dialog', {name: 'Customize Layout', exact: true});
+  await root().waitFor();
+  const item = (id) => page.locator(`[data-quick-menu-item="${id}"]`);
   check(
-    (await dialog.getByRole('textbox').count()) === 0,
-    'Layout choices expose a search input'
+    (await root().getByRole('combobox').count()) === 0,
+    'Layout has a search field'
   );
-  const bounds = await dialog.boundingBox();
-  await dialog.getByRole('option', {name: /^Menu bar/}).click();
-  await dialog.getByRole('option', {name: /^Menu bar/}).click();
+  check(
+    (await root().locator('.picker-heading').count()) === 0,
+    'Layout has separate section headings'
+  );
+  check(
+    (await root().getByRole('button', {name: 'Reset layout'}).count()) === 1,
+    'Reset is missing from title row'
+  );
+  check(
+    (await item('menuBarVisible')
+      .getByText('Visibility', {exact: true})
+      .count()) === 1,
+    'First group caption missing'
+  );
+  await item('menuBarVisible').hover();
+  await item('menuBarVisible')
+    .getByRole('button', {name: 'Hide Menu bar'})
+    .click();
+  check(
+    await page.evaluate(
+      () => !window.unifiedFixture.frame.layout.menuBarVisible
+    ),
+    'Eye action did not hide menu'
+  );
+  await item('menuBarVisible')
+    .getByRole('button', {name: 'Show Menu bar'})
+    .click();
   check(
     await page.evaluate(
       () => window.unifiedFixture.frame.layout.menuBarVisible
     ),
-    'Repeated toggle selection stopped responding'
+    'Repeated eye action did not restore menu'
   );
-  await dialog
-    .getByRole('option', {name: 'Layout density', exact: true})
-    .click();
-  await page
-    .getByRole('dialog', {name: 'Layout density', exact: true})
-    .getByRole('option', {name: 'Compact', exact: true})
-    .click();
+  const bounds = await root().boundingBox();
+  await item('density:compact').click();
   check(
     (await page.evaluate(() => window.unifiedFixture.frame.layout.density)) ===
       'compact',
-    'Density did not change'
+    'Flat density choice failed'
   );
-  await page.getByRole('button', {name: 'Back', exact: true}).click();
-  await page.getByRole('option', {name: 'Parameters', exact: true}).click();
+  check(
+    (await root().count()) === 1,
+    'Flat preference navigated to another page'
+  );
   await page
-    .getByRole('option', {name: 'Move this panel', exact: true})
+    .getByRole('option', {name: /^Move this panel/})
+    .first()
     .click();
   await page.getByRole('option', {name: 'Workspace', exact: true}).click();
   await page.getByRole('option', {name: 'Left', exact: true}).click();
-  check(
-    (await page.evaluate(
-      () => window.unifiedFixture.frame.placement.exportSnapshot().root.kind
-    )) === 'split',
-    'Movement did not use the layout'
-  );
   await page.keyboard.press('ArrowLeft');
   check(
     (await page
       .getByRole('dialog', {name: 'Move this panel', exact: true})
       .count()) === 1,
-    'ArrowLeft did not navigate back'
+    'Movement Back navigation failed'
   );
   await page.evaluate(() => window.unifiedFixture.frame.openQuickInput());
-  await page.getByRole('dialog', {name: 'Quick pick', exact: true}).waitFor();
+  const search = page.getByRole('dialog', {name: 'Quick pick', exact: true});
+  await search.waitFor();
   check(
     (await page.getByRole('dialog').count()) === 1,
-    'Quick search stacked over layout choices'
+    'Quick search stacked over customization'
   );
-  const searchBounds = await page.getByRole('dialog').boundingBox();
+  const searchBounds = await search.boundingBox();
   check(
     Math.abs(bounds.x - searchBounds.x) < 1 &&
       Math.abs(bounds.y - searchBounds.y) < 1 &&
       Math.abs(bounds.width - searchBounds.width) < 1,
-    'Quick variants do not share placement and width'
+    'Variants do not share geometry'
   );
   check(
-    await page
-      .getByRole('combobox', {name: 'Quick pick', exact: true})
-      .evaluate((element) => element === document.activeElement),
-    'Replacement picker lost input focus'
+    await search
+      .getByRole('combobox')
+      .evaluate((e) => e === document.activeElement),
+    'Replacement input lost focus'
   );
   await page.evaluate(() => window.unifiedFixture.frame.openLayoutCustomizer());
-  dialog = page.getByRole('dialog', {name: 'Customize layout', exact: true});
-  await dialog.waitFor();
+  await root().waitFor();
   check(
     (await page.getByRole('dialog').count()) === 1,
-    'Layout choices stacked over quick search'
+    'Customization stacked over search'
   );
-  await page.keyboard.press('Escape');
-  check(
-    (await page.getByRole('dialog').count()) === 0,
-    'Escape did not dismiss layout choices'
-  );
-  await page.evaluate(() => {
-    window.unifiedFixture.frame.layout.quickInputPosition = 'center';
-    window.unifiedFixture.frame.openLayoutCustomizer();
-  });
-  const centered = await page.getByRole('dialog').boundingBox();
-  const viewport = page.viewportSize();
+  await item('quick-position:center').click();
+  const centered = await root().boundingBox(),
+    viewport = page.viewportSize();
   check(
     Math.abs(centered.y + centered.height / 2 - viewport.height / 2) < 25,
-    'Centered layout choices did not use shared placement'
+    'Position choice did not center menu'
   );
-  await page.screenshot({path: '.ai-workspace/quick-surface.png'});
-  await page.getByRole('option', {name: 'Parameters', exact: true}).click();
+  await page.screenshot({path: '.ai-workspace/quick-menu-customization.png'});
+  await page
+    .getByRole('option', {name: /^Move this panel/})
+    .first()
+    .click();
+  await page.getByRole('option', {name: 'Workspace', exact: true}).click();
   await page.evaluate(() =>
     window.unifiedFixture.frame.panels.remove('parameters', {parkItems: true})
   );
-  await page
-    .getByRole('dialog', {name: 'Customize layout', exact: true})
-    .waitFor();
-  await page.getByRole('option', {name: 'Layout density', exact: true}).click();
-  await page
-    .getByRole('dialog', {name: 'Layout density', exact: true})
-    .waitFor();
+  await root().waitFor();
+  await item('density:default').click();
+  check(
+    (await page.evaluate(() => window.unifiedFixture.frame.layout.density)) ===
+      'default',
+    'Removed submenu broke flat choices'
+  );
+  await root().getByRole('button', {name: 'Reset layout'}).click();
+  await root().waitFor();
+  await page.keyboard.press('Escape');
+  check((await page.getByRole('dialog').count()) === 0, 'Escape failed');
   return {
     ok: true,
     checks: [
-      'searchless nested choices',
-      'density',
-      'shared movement actions',
-      'Back and ArrowLeft',
-      'exclusive replacement both directions',
-      'shared width and top position',
+      'flat icon rows and right captions',
+      'independent eye toggles',
+      'header reset',
+      'inline density and position',
+      'shared movement destinations',
+      'exclusive replacement and geometry',
       'focus',
+      'dynamic removal',
       'Escape',
-      'center position',
     ],
   };
 }

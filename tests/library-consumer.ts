@@ -617,10 +617,10 @@ left.bars.get('main')!.setDisplay('labels');
 matchingPanels.dispose();
 
 // Quick pick is always searched; custom content uses the separate quick panel.
-import {FrameQuickPick, FrameQuickPanel} from '@frame/core';
+import {FrameQuickMenu, FrameQuickPanel} from '@frame/core';
 
 void h(
-  FrameQuickPick,
+  FrameQuickMenu,
   {
     items: [{id: 'open', label: 'Open workspace'}],
     title: 'Choose command',
@@ -710,11 +710,36 @@ quickInputFrame.setQuickInputMode('frame');
 quickInputFrame.openCommands();
 quickInputFrame.openLayoutCustomizer();
 quickInputFrame.closeLayoutCustomizer();
-void h(FrameQuickPick, {
+void h(FrameQuickMenu, {
   title: 'Application choices',
   searchable: false,
   navigate: true,
-  items: [{id: 'group', label: 'Group', items: [{id: 'one', label: 'One'}]}],
+  items: [
+    {
+      id: 'group',
+      label: 'Group',
+      items: [
+        {
+          id: 'one',
+          label: 'One',
+          icon: 'layout',
+          separatorBefore: true,
+          sectionLabel: 'Visibility',
+          shortcut: 'Ctrl+K',
+          actions: [
+            {
+              id: 'eye',
+              label: 'Toggle visibility',
+              icon: 'eye',
+              pressed: true,
+              visibility: 'active',
+              run: () => {},
+            },
+          ],
+        },
+      ],
+    },
+  ],
   onAccept: (id: string) => {
     void id;
   },

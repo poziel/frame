@@ -5777,7 +5777,7 @@
     ],
     "tokens": []
   },
-  "packages/core/src/components/framework/FrameQuickPick.vue": {
+  "packages/core/src/components/framework/FrameQuickMenu.vue": {
     "classes": [
       {
         "name": ".command-result",
@@ -5828,6 +5828,26 @@
         "description": ""
       },
       {
+        "name": ".quick-menu-label-area",
+        "description": ""
+      },
+      {
+        "name": ".command-label",
+        "description": ""
+      },
+      {
+        "name": ".quick-menu-selected",
+        "description": ""
+      },
+      {
+        "name": ".quick-menu-trailing",
+        "description": ""
+      },
+      {
+        "name": ".quick-menu-separator",
+        "description": ""
+      },
+      {
         "name": ".quick-input-operator",
         "description": ""
       },
@@ -5836,19 +5856,11 @@
         "description": ""
       },
       {
-        "name": ".command-label",
-        "description": ""
-      },
-      {
         "name": ".no-results",
         "description": ""
       },
       {
         "name": ".quick-input-icon",
-        "description": ""
-      },
-      {
-        "name": ".quick-input-trailing",
         "description": ""
       }
     ],
@@ -6124,210 +6136,238 @@
         "value": "",
         "description": "border used by border in .picker-heading.",
         "selector": ".picker-heading",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-text-muted",
         "value": "",
         "description": "text muted used by padding in .picker-heading.",
         "selector": ".picker-heading",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
+      },
+      {
+        "name": "--frame-spacing-unit",
+        "value": "",
+        "description": "Spacing between the label, selection and supporting text.",
+        "selector": ".quick-menu-label-area",
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
+      },
+      {
+        "name": "--frame-spacing-unit",
+        "value": "",
+        "description": "Spacing between independent trailing metadata and controls.",
+        "selector": ".quick-menu-trailing",
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
+      },
+      {
+        "name": "--frame-spacing-unit",
+        "value": "",
+        "description": "Separation around a group boundary.",
+        "selector": ".quick-menu-separator",
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Structural divider between choice groups.",
+        "selector": ".quick-menu-separator",
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-spacing-unit",
         "value": "4px",
         "description": "Space between children for .palette-input.",
         "selector": ".palette-input",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-input-bg",
         "value": "var(--frame-overlay-background)",
         "description": "Background for .quick-input-operator.",
         "selector": ".quick-input-operator",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-radius-small",
         "value": "3px",
         "description": "Corner radius for .quick-input-operator.",
         "selector": ".quick-input-operator",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-text",
         "value": "",
         "description": "Primary foreground for readable text and icons across shell and application content.",
         "selector": ".quick-input-operator",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-overlay-background",
         "value": "color-mix(in srgb, var(--frame-overlay-surface) 83%, transparent)",
         "description": "Shared translucent fill for floating surfaces over the application canvas.",
         "selector": ".quick-input-operator",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-font-mono",
         "value": "",
         "description": "Monospace font family for code, terminal text, and fixed-width content.",
         "selector": ".quick-input-operator",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-palette-input-padding-bottom",
         "value": "5px",
         "description": "Bottom internal spacing for .palette-input.",
         "selector": ".palette-input",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-palette-results-min-height",
         "value": "0",
         "description": "Minimum height for .palette-results.",
         "selector": ".palette-results",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-gap",
         "value": "10px",
         "description": "Space between children for .command-result.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-min-height",
         "value": "23px",
         "description": "Minimum height for .command-result.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-padding",
         "value": "2px 7px",
         "description": "Internal spacing for .command-result.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
         "description": "Corner radius for .command-result.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-font-size",
         "value": "12px",
         "description": "Text size for .command-result.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-radius-medium",
         "value": "",
         "description": "Medium shared corner radius used by ordinary controls.",
         "selector": ".command-result",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-active-background",
         "value": "#344b57",
         "description": "Background for .command-result.active.",
         "selector": ".command-result.active",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-active-color",
         "value": "#f0f4f6",
         "description": "Foreground for .command-result.active.",
         "selector": ".command-result.active",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-small-min-width",
         "value": "0",
         "description": "Minimum width for .command-result small.",
         "selector": ".command-result small",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-small-font-size",
         "value": "10px",
         "description": "Text size for .command-result small.",
         "selector": ".command-result small",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-small-color",
         "value": "#8f9ba1",
         "description": "Foreground for .command-result small.",
         "selector": ".command-result small",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-kbd-font-size",
         "value": "9px",
         "description": "Text size for .command-result kbd.",
         "selector": ".command-result kbd",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-kbd-line-height",
         "value": "14px",
         "description": "Text line height for .command-result kbd.",
         "selector": ".command-result kbd",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-kbd-background",
         "value": "#ffffff08",
         "description": "Background for .command-result kbd.",
         "selector": ".command-result kbd",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-kbd-border-color",
         "value": "#ffffff10",
         "description": "Border color for .command-result kbd.",
         "selector": ".command-result kbd",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-disabled-color",
         "value": "#68747a",
         "description": "Foreground for .command-result.disabled.",
         "selector": ".command-result.disabled",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-no-results-color",
         "value": "#99a6ad",
         "description": "Foreground for .no-results.",
         "selector": ".no-results",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-no-results-font-size",
         "value": "12px",
         "description": "Text size for .no-results.",
         "selector": ".no-results",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-no-results-padding",
         "value": "10px 7px",
         "description": "Internal spacing for .no-results.",
         "selector": ".no-results",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       },
       {
         "name": "--frame-command-result-font-size-2",
         "value": "11px",
         "description": "Text size for .command-result.",
         "selector": "@media (max-width: 540px) { .command-result }",
-        "source": "packages/core/src/components/framework/FrameQuickPick.vue"
+        "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
       }
     ]
   },

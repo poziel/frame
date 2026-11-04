@@ -1,9 +1,10 @@
 import type {Frame} from '../../framework/frame';
+import {layoutMenuPresentation} from './layoutMenuPresentation';
 import type {
   LayoutNode,
   LayoutSurfaceRef,
 } from '../../framework/layout/layoutTree';
-import type {QuickPickItem} from './quickPick';
+import type {QuickMenuItem} from './quickPick';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import {
   addSurfacePresentation,
@@ -13,15 +14,15 @@ import {
 } from './layoutMoveMenu';
 
 /** Builds live, searchable-independent choices using the shell's own actions. */
-export function layoutChoices(frame: Frame): QuickPickItem[] {
-  const rows: QuickPickItem[] = [];
+export function layoutChoices(frame: Frame): QuickMenuItem[] {
+  const rows: QuickMenuItem[] = [];
   const action = (
     id: string,
     label: string,
     run: () => unknown,
     selected?: boolean,
     disabled = false
-  ): QuickPickItem => ({
+  ): QuickMenuItem => ({
     id,
     label,
     selected,
@@ -33,8 +34,8 @@ export function layoutChoices(frame: Frame): QuickPickItem[] {
   const group = (
     id: string,
     label: string,
-    items: QuickPickItem[]
-  ): QuickPickItem => ({id, label, items});
+    items: QuickMenuItem[]
+  ): QuickMenuItem => ({id, label, items});
   const choices = <T extends string>(
     id: string,
     label: string,
@@ -169,7 +170,7 @@ export function layoutChoices(frame: Frame): QuickPickItem[] {
           label: `${panel.label} · ${bar.id}`,
           anchor: {kind: 'panelBar', panelId: panel.id, barId: bar.id},
         });
-  function surfaceChoices(surface: LayoutSurfaceRef): QuickPickItem[] {
+  function surfaceChoices(surface: LayoutSurfaceRef): QuickMenuItem[] {
     const id =
       frame.placement.nodeFor(surface) ??
       `parked:${surface.kind}:${surface.id}`;
@@ -191,7 +192,7 @@ export function layoutChoices(frame: Frame): QuickPickItem[] {
       )
     );
     const prefix = JSON.stringify(surface);
-    const convert = (items: readonly FrameMenuItem[]): QuickPickItem[] =>
+    const convert = (items: readonly FrameMenuItem[]): QuickMenuItem[] =>
       items.map((item) =>
         item.type === 'separator'
           ? {id: `${prefix}:${item.id}`, label: '', type: 'separator'}
@@ -353,5 +354,5 @@ export function layoutChoices(frame: Frame): QuickPickItem[] {
     {id: 'reset-divider', label: '', type: 'separator'},
     action('reset', 'Reset to host layout', () => frame.resetLayout())
   );
-  return rows;
+  return layoutMenuPresentation(frame, rows);
 }

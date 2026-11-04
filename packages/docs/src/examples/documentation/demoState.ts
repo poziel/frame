@@ -615,15 +615,15 @@ export function serializeUsage(
     markup = `<FrameLabel ${attrs.filter((attr) => !attr.startsWith(':for=')).join(' ')} :for="${id}">${content || 'Project name'}</FrameLabel><FrameTextField :id="${id}" v-model="fieldValue" />`;
   }
   if (
-    contract.name === 'FrameQuickPick' ||
+    contract.name === 'FrameQuickMenu' ||
     contract.name === 'FrameQuickPanel'
   ) {
     imports.add('FrameButton');
     lines.push('const quickOpen = ref(false);');
     const label =
-      contract.name === 'FrameQuickPick' ? 'Choose an item' : 'Open panel';
+      contract.name === 'FrameQuickMenu' ? 'Choose an item' : 'Open panel';
     let body = content;
-    if (contract.name === 'FrameQuickPick') {
+    if (contract.name === 'FrameQuickMenu') {
       lines.push(
         'const selected = ref("");',
         'function acceptQuick(id: string) { selected.value = id; quickOpen.value = false; }'
@@ -640,7 +640,7 @@ export function serializeUsage(
             : `<template #${name}><span v-text="${escape(JSON.stringify(text))}" /></template>`
         )
         .join('\n');
-    markup = `<FrameButton @click="quickOpen = true">${label}</FrameButton>\n<${tag} v-if="quickOpen" ${attrs.join(' ')} @close="quickOpen = false"${contract.name === 'FrameQuickPick' ? ' @accept="acceptQuick"' : ''}>${body}</${tag}>${contract.name === 'FrameQuickPick' ? '\n<p role="status">{{ selected }}</p>' : ''}`;
+    markup = `<FrameButton @click="quickOpen = true">${label}</FrameButton>\n<${tag} v-if="quickOpen" ${attrs.join(' ')} @close="quickOpen = false"${contract.name === 'FrameQuickMenu' ? ' @accept="acceptQuick"' : ''}>${body}</${tag}>${contract.name === 'FrameQuickMenu' ? '\n<p role="status">{{ selected }}</p>' : ''}`;
   }
   if (fixtures.includes('anchor'))
     markup =

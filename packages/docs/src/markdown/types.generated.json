@@ -1248,9 +1248,9 @@
       }
     ]
   },
-  "QuickPickItem": {
+  "QuickMenuItem": {
     "description": "Public object contract exported by @frame/core.",
-    "code": "export interface QuickPickItem {\n  id: string;\n  label: string;\n  detail?: string;\n  shortcut?: string;\n  disabled?: boolean;\n}",
+    "code": "export interface QuickMenuItem {\n  id: string;\n  label: string;\n  detail?: string;\n  shortcut?: string;\n  disabled?: boolean;\n}",
     "properties": [
       {
         "name": "id",

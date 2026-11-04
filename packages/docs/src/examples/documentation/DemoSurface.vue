@@ -136,7 +136,7 @@ const popup = computed(() =>
   [
     'FrameMenu',
     'FrameModal',
-    'FrameQuickPick',
+    'FrameQuickMenu',
     'FrameQuickPanel',
     'NotificationPanel',
   ].includes(props.contract.name)
@@ -170,7 +170,7 @@ const liveProps = computed(() => {
         emit('update', event.name.slice(7), serializeDemoValue(args[0]));
       if (
         event.name === 'close' ||
-        (props.contract.name === 'FrameQuickPick' && event.name === 'accept')
+        (props.contract.name === 'FrameQuickMenu' && event.name === 'accept')
       )
         open.value = false;
       if (props.contract.name === 'ResizeHandle' && event.name === 'resize')
@@ -236,9 +236,9 @@ const Content = defineComponent({
           },
           () => props.slotValues!['header-actions']
         );
-    if (props.contract.name === 'FrameQuickPick' && props.slotValues?.item)
+    if (props.contract.name === 'FrameQuickMenu' && props.slotValues?.item)
       slots.item = (scope: Record<string, unknown> = {}) => {
-        const item = scope.item as Core.QuickPickItem;
+        const item = scope.item as Core.QuickMenuItem;
         return h('div', [
           h('span', props.slotValues!.item),
           h('strong', item.label),
