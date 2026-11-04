@@ -2,6 +2,12 @@
 
 A searched list for choosing a command or application item.
 
+For a title-only choice panel, set `searchable` to `false`. It uses the same
+surface and list styling as the search variant. Set `navigate` to `true` to
+navigate nested `QuickPickItem.items` collections locally, with a page title and
+Back button. Leaf selections still emit `accept`; the host owns their effects.
+The `item` slot remains available for custom row content.
+
 ## Features
 
 ### Find and choose a command
@@ -134,6 +140,7 @@ Source: `packages/core/src/components/framework/FrameQuickPick.vue`
 | `searchable`        | `boolean \| undefined`                            | false             | Enables filtering by the typed query unless explicitly false.                           |
 | `initialQuery`      | `string \| undefined`                             | Omitted           | Initial input query for this picker presentation.                                       |
 | `initialSelectedId` | `string \| undefined`                             | Omitted           | Initial highlighted entry ID, repaired when unavailable in the filtered results.        |
+| `navigate`          | `boolean \| undefined`                            | false             | Navigates nested item collections locally; leaves still emit accept.                    |
 | `categories`        | `readonly CommandPrefix[] \| undefined`           | Omitted           | Available command-prefix categories; defaults to the Frame commands category.           |
 
 #### Events

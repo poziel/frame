@@ -2,6 +2,25 @@
 
 `frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameShell`; applications do not need DOM queries or their own shell layout store.
 
+## Customize layout
+
+Call `frame.openLayoutCustomizer()` or execute `frame.layout.customize` to open
+the layout choice panel. `frame.closeLayoutCustomizer()` dismisses it. It shares
+the quick-input surface, width, and `frame.layout.quickInputPosition`; opening
+either presentation replaces the other and cancels a pending picker request.
+Separate Frame instances retain independent presentations.
+
+The application choices include available menu, status, navigation-history,
+and banner visibility, layout density, and workspace centering. Each registered
+panel, dock, and navigation bar has a live category. Surface movement and
+presentation use the same validated actions as right-click menus, including
+dock attachment behaviors. Panel-bar and navigation-bar presentation choices
+retain their host permissions and availability restrictions.
+
+Nested categories use a title instead of search. Use Back or ArrowLeft to return
+to their parent, and Escape to dismiss the surface. Choices stay open while
+preferences change; Reset restores the captured host layout.
+
 Reserved layouts fill their available bounds at every edge, keeping the normal
 theme inset and gutters. Pixel track sizes are preferences rather than maximum
 sizes: when no weighted track can grow, remaining space goes to a content track

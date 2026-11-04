@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickPick.vue": {
       "name": "FrameQuickPick",
       "source": "packages/core/src/components/framework/FrameQuickPick.vue",
-      "sourceHash": "0c208d530801cb80adc2a990c574289b24b19dd313aa39896924e2f47ee04e21",
+      "sourceHash": "7778670c22e9ee85ac16a3d71e63d3df580146dc5c5ce48b8460f25271b85459",
       "props": [
         {
           "name": "items",
@@ -3782,6 +3782,19 @@
           "tags": []
         },
         {
+          "name": "navigate",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Navigates nested item collections locally; leaves still emit accept.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "categories",
           "type": "readonly CommandPrefix[] | undefined",
           "required": false,
@@ -3859,6 +3872,8 @@
       ],
       "structure": [
         "QuickOverlay",
+        "  template",
+        "    QuickSurfaceHeader",
         "  component",
         "    div.quick-input-content",
         "      div.palette-input",
@@ -3879,8 +3894,8 @@
         "                QuickPickText",
         "              small",
         "              small.picker-section",
-        "              span",
-        "              span",
+        "              span.quick-input-trailing",
+        "              span.quick-input-trailing",
         "              button",
         "                FrameIcon",
         "                span",
@@ -3893,7 +3908,7 @@
     "packages/core/src/components/framework/FrameQuickPanel.vue": {
       "name": "FrameQuickPanel",
       "source": "packages/core/src/components/framework/FrameQuickPanel.vue",
-      "sourceHash": "ac7990adbaf4f092b872d4ffdd5d5ab67222595ea5dd8e436bc31d2502f87762",
+      "sourceHash": "94f0b21672f0238637b6d0e36acc7b7df146ef5583482fcd802f2afcfefb28ba",
       "props": [
         {
           "name": "title",
@@ -3953,11 +3968,8 @@
       "structure": [
         "QuickOverlay",
         "  template",
-        "    header.quick-panel-header",
-        "      span",
-        "      div.quick-panel-actions",
-        "        slot",
-        "        FrameIconButton",
+        "    QuickSurfaceHeader",
+        "      slot",
         "  slot"
       ],
       "forwardsAttrs": true,

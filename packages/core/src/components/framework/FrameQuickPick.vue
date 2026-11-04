@@ -14,6 +14,7 @@ import FrameTextField from '../forms/FrameTextField.vue';
 import QuickPickText from './QuickPickText.vue';
 import FrameIcon from '../data-display/FrameIcon.vue';
 import QuickOverlay from './QuickOverlay.vue';
+import QuickSurfaceHeader from './QuickSurfaceHeader.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -35,6 +36,8 @@ const props = withDefaults(
     initialQuery?: string;
     /** Initial highlighted entry ID, repaired when unavailable in the filtered results. */
     initialSelectedId?: string;
+    /** Navigates nested item collections locally; leaves still emit accept. */
+    navigate?: boolean;
     /** Available command-prefix categories; defaults to the Frame commands category. */
     categories?: readonly import('../../framework/commands/commandPrefixes').CommandPrefix[];
   }>(),
@@ -60,17 +63,48 @@ const input = ref<InstanceType<typeof FrameTextField>>();
 const combo = ref<{highlightItem: (value: string) => void}>();
 const query = ref(props.initialQuery ?? '');
 const selectedId = ref(props.initialSelectedId ?? '');
+const path = ref<string[]>([]);
+const location = computed(() => {
+  let items = props.items;
+  let title = props.title;
+  let disabled = false;
+  let depth = 0;
+  for (const id of path.value) {
+    const item = items.find((entry) => entry.id === id);
+    if (!item?.items) break;
+    disabled ||= item.disabled === true;
+    title = item.label;
+    items = item.items;
+    depth++;
+  }
+  return {items, title, disabled, depth};
+});
+watch(
+  () => location.value.depth,
+  (depth) => {
+    if (depth < path.value.length) path.value.splice(depth);
+  },
+  {flush: 'sync'}
+);
+function back(): void {
+  selectedId.value = path.value.pop() ?? '';
+  query.value = '';
+}
 watch([query, selectedId], () =>
   emit('state', {query: query.value, selectedId: selectedId.value})
 );
 const results = computed(() => {
   const text =
     props.searchable === false ? '' : query.value.trim().toLowerCase();
-  return props.items.filter((item) =>
-    `${item.label} ${item.detail ?? ''} ${item.description ?? ''}`
-      .toLowerCase()
-      .includes(text)
-  );
+  return location.value.items
+    .filter((item) =>
+      `${item.label} ${item.detail ?? ''} ${item.description ?? ''}`
+        .toLowerCase()
+        .includes(text)
+    )
+    .map((item) =>
+      location.value.disabled ? {...item, disabled: true} : item
+    );
 });
 const enabledResults = computed(() =>
   results.value.filter(
@@ -89,9 +123,17 @@ watch(
   {immediate: true}
 );
 function accept(value: unknown) {
+  if (location.value.disabled) return;
   const id = String(value);
+  const item = location.value.items.find((entry) => entry.id === id);
+  if (props.navigate && item?.items && !item.disabled) {
+    path.value.push(id);
+    query.value = '';
+    selectedId.value = '';
+    return;
+  }
   if (
-    props.items.some(
+    location.value.items.some(
       (item) =>
         item.id === id &&
         !item.disabled &&
@@ -120,6 +162,18 @@ watch(query, (value) => {
   }
 });
 function compositionKey(event: KeyboardEvent) {
+  if (
+    !event.isComposing &&
+    props.navigate &&
+    props.searchable === false &&
+    event.key === 'ArrowLeft' &&
+    path.value.length
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    back();
+    return;
+  }
   if (event.isComposing) {
     if (['Enter', 'Escape'].includes(event.key)) event.stopPropagation();
     return;
@@ -165,7 +219,20 @@ defineSlots<{
 }>();
 </script>
 <template>
-  <QuickOverlay :title="title" :position="position" @close="emit('close')">
+  <QuickOverlay
+    :title="location.title"
+    :position="position"
+    :panel="searchable === false"
+    @close="emit('close')"
+  >
+    <template v-if="searchable === false" #header>
+      <QuickSurfaceHeader
+        :title="location.title"
+        :back="navigate && path.length > 0"
+        @back="back"
+        @close="emit('close')"
+      />
+    </template>
     <component
       :is="searchable === false ? ListboxRoot : ComboboxRoot"
       ref="combo"
@@ -175,6 +242,7 @@ defineSlots<{
       :loop="true"
       :highlight-on-hover="true"
       :reset-search-term-on-select="false"
+      :model-value="null"
       @update:model-value="accept"
       @highlight="selectedId = String($event?.value ?? '')"
     >
@@ -208,7 +276,7 @@ defineSlots<{
           :tabindex="searchable === false ? 0 : undefined"
           :data-quick-autofocus="searchable === false ? '' : undefined"
           class="palette-results"
-          :aria-label="title"
+          :aria-label="location.title"
           @escape-key-down="escape"
         >
           <template v-for="item in results" :key="item.id">
@@ -225,6 +293,7 @@ defineSlots<{
               :value="item.id"
               :text-value="item.label"
               :disabled="item.disabled"
+              :aria-disabled="item.disabled || undefined"
               class="command-result"
               :class="{active: selectedId === item.id, disabled: item.disabled}"
               @mousedown.prevent
@@ -246,8 +315,16 @@ defineSlots<{
                 ><small v-if="item.sectionLabel" class="picker-section">{{
                   item.sectionLabel
                 }}</small
-                ><span v-if="item.selected" aria-label="Selected">✓</span
-                ><span v-if="item.items" aria-hidden="true">›</span
+                ><span
+                  v-if="item.selected"
+                  class="quick-input-trailing"
+                  aria-label="Selected"
+                  >✓</span
+                ><span
+                  v-if="item.items"
+                  class="quick-input-trailing"
+                  aria-hidden="true"
+                  >›</span
                 ><button
                   v-for="action in item.actions"
                   :key="action.id"
@@ -269,7 +346,11 @@ defineSlots<{
             </component>
           </template>
           <p v-if="!results.length" class="no-results" role="status">
-            No matching actions.
+            {{
+              searchable === false
+                ? 'No available choices.'
+                : 'No matching actions.'
+            }}
           </p>
         </component>
       </div>
@@ -512,6 +593,9 @@ defineSlots<{
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
+}
+.quick-input-trailing {
+  margin-left: auto;
 }
 
 .quick-input-icon > * {

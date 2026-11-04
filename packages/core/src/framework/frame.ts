@@ -425,6 +425,8 @@ export class Frame {
     this.setZenMode = this.setZenMode.bind(this);
     this.resetLayout = this.resetLayout.bind(this);
     this.closeQuickInput = this.closeQuickInput.bind(this);
+    this.openLayoutCustomizer = this.openLayoutCustomizer.bind(this);
+    this.closeLayoutCustomizer = this.closeLayoutCustomizer.bind(this);
     this.openQuickInput = this.openQuickInput.bind(this);
     this.openCommands = this.openCommands.bind(this);
     this.setQuickInputMode = this.setQuickInputMode.bind(this);
@@ -724,6 +726,22 @@ export class Frame {
     new BuiltinCommands(this).install();
     this.toolbarStatus = this.scope.run(() => new ToolbarStatus(this))!;
     this.modules = new ModuleRegistry(this);
+    this.scope.run(() => {
+      watch(
+        this.layoutCustomizerOpen,
+        (open) => {
+          if (open) this.closeQuickInput();
+        },
+        {flush: 'sync'}
+      );
+      watch(
+        this.quickInput,
+        (request) => {
+          if (request) this.closeLayoutCustomizer();
+        },
+        {flush: 'sync'}
+      );
+    });
     this.captureLayoutDefaults();
   }
 
@@ -799,6 +817,7 @@ export class Frame {
 
   /** Opens or activates a modal, cancelling conflicting transient interactions. */
   openModal(modal: ModalDefinition) {
+    this.closeLayoutCustomizer();
     return this.modalRegistry.openModal(modal);
   }
 
@@ -1030,6 +1049,17 @@ export class Frame {
     }
   }
 
+  /** Opens layout choices in the same exclusive slot as quick input. */
+  openLayoutCustomizer(): void {
+    if (!this.disposed && this.features.isAvailable('shell'))
+      this.layoutCustomizerOpen.value = true;
+  }
+
+  /** Dismisses layout choices without changing layout preferences. */
+  closeLayoutCustomizer(): void {
+    this.layoutCustomizerOpen.value = false;
+  }
+
   /** Cancels the current picker and resolves any pending selection. */
   closeQuickInput() {
     return this.quickInputController.closeQuickInput();
@@ -1103,6 +1133,7 @@ export class Frame {
 
   /** Releases shell services and retained registrations after module disposal. */
   private disposeServices() {
+    this.closeLayoutCustomizer();
     this.panels.dispose();
     this.surfaces.dispose();
     this.placement.dispose();

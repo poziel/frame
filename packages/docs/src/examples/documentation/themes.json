@@ -5846,6 +5846,10 @@
       {
         "name": ".quick-input-icon",
         "description": ""
+      },
+      {
+        "name": ".quick-input-trailing",
+        "description": ""
       }
     ],
     "tokens": [
@@ -6342,10 +6346,6 @@
         "description": ""
       },
       {
-        "name": ".quick-panel-header",
-        "description": ""
-      },
-      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
@@ -6363,10 +6363,6 @@
       },
       {
         "name": ".frame-scroll-scope",
-        "description": ""
-      },
-      {
-        "name": ".quick-panel-actions",
         "description": ""
       }
     ],
@@ -6411,27 +6407,6 @@
         "value": "",
         "description": "Border color around floating menus, independently overridable from control borders.",
         "selector": ".palette",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-quick-panel-header-padding",
-        "value": "0 2px 5px 8px",
-        "description": "Internal spacing for .quick-panel-header.",
-        "selector": ".quick-panel-header",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-quick-panel-header-min-height",
-        "value": "28px",
-        "description": "Minimum height for .quick-panel-header.",
-        "selector": ".quick-panel-header",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".quick-panel-header",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {

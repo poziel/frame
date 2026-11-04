@@ -48,6 +48,7 @@ import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import {
   buildLayoutMoveMenu,
+  addSurfacePresentation,
   runLayoutMoveMenu,
   type LayoutMoveMenu,
   type LayoutMoveTarget,
@@ -849,40 +850,7 @@ function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
     {id: sourceId, surface: source.node.surface, bounds: preferred},
     targets
   );
-  if (source.node.surface.kind === 'panel') {
-    const panel = props.frame.panels.get(source.node.surface.id);
-    if (panel) {
-      menu.presentations = new Map();
-      const action = (id: string, label: string, run: () => boolean) => {
-        menu.items.push({id, label});
-        menu.presentations!.set(
-          id,
-          () => props.frame.panels.get(panel.id) === panel && run()
-        );
-      };
-      if (panel.maximized.value || panel.canMaximize.value)
-        action(
-          'panel:maximum',
-          panel.maximized.value ? 'Restore panel' : 'Maximize panel',
-          () => panel.toggleMaximized()
-        );
-      if (!panel.visible.value)
-        action('panel:open', 'Open panel', () =>
-          props.frame.requestPresentation({kind: 'panel', id: panel.id}, true)
-        );
-      else if (
-        props.frame.placement.can('hide', sourceId) ||
-        props.frame.placement.can('close', sourceId)
-      )
-        action('panel:close', 'Close panel content', () =>
-          props.frame.requestPresentation(
-            {kind: 'panel', id: panel.id},
-            false,
-            props.frame.placement.can('hide', sourceId) ? 'hide' : 'close'
-          )
-        );
-    }
-  }
+  addSurfacePresentation(props.frame, source.node.surface, menu);
   return menu;
 }
 /** Opens the shared themed menu without changing placement or focus ownership. */

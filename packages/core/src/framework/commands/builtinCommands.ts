@@ -106,8 +106,7 @@ export class BuiltinCommands {
         id: 'frame.layout.customize',
         label: 'Layout: Customize layout',
         run: () => {
-          frame.closeQuickInput();
-          frame.layoutCustomizerOpen.value = true;
+          frame.openLayoutCustomizer();
         },
       },
       ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({

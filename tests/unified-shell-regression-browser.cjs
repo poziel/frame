@@ -186,22 +186,22 @@ async function verify(page) {
   await page
     .getByRole('button', {name: 'Customize layout', exact: true})
     .click();
-  const navigationSettings = page.locator('.layout-settings-row').filter({
-    has: page.getByText('Navigation bar', {exact: true}),
+  await page.getByRole('option', {name: 'Navigation bar', exact: true}).click();
+  const choose = async (label, value) => {
+    await page.getByRole('option', {name: label, exact: true}).click();
+    await page
+      .getByRole('option', {name: new RegExp(`^${value}(?: Selected)?$`)})
+      .click();
+    await page.getByRole('button', {name: 'Back', exact: true}).click();
+  };
+  await choose('Display', 'Icons and text');
+  await choose('Size', 'Compact');
+  await choose('Orientation', 'Vertical');
+  await choose('Alignment', 'Right');
+  const collapsed = page.getByRole('option', {
+    name: /^Collapse to icons(?: Selected)?$/,
   });
-  await navigationSettings.locator('summary').click();
-  const display = page.getByLabel('Navigation bar display', {exact: true});
-  const size = page.getByLabel('Navigation bar size', {exact: true});
-  const orientation = page.getByLabel('Navigation bar orientation', {
-    exact: true,
-  });
-  const alignment = page.getByLabel('Navigation bar alignment', {exact: true});
-  const collapsed = page.getByLabel('Navigation bar collapsed', {exact: true});
-  await display.selectOption('both');
-  await size.selectOption('compact');
-  await orientation.selectOption('vertical');
-  await alignment.selectOption('right');
-  await collapsed.check();
+  await collapsed.click();
   const presentation = await page.evaluate(() =>
     window.shellFixture.navigation.snapshot()
   );
@@ -211,18 +211,26 @@ async function verify(page) {
       presentation.orientation === 'vertical' &&
       presentation.justification === 'right' &&
       presentation.collapsed,
-    'Navigation presentation controls did not update their controller'
+    'Navigation presentation choices did not update their controller'
   );
-  await display.selectOption('text');
+  await choose('Display', 'Text');
   check(await collapsed.isDisabled(), 'Text-only navigation allowed collapse');
-  await display.selectOption('both');
-  await orientation.selectOption('horizontal');
+  await choose('Display', 'Icons and text');
+  await choose('Orientation', 'Horizontal');
   check(await collapsed.isDisabled(), 'Horizontal navigation allowed collapse');
   await page.evaluate(() => window.shellFixture.navigation.disable());
-  for (const control of [display, size, orientation, alignment, collapsed]) {
+  for (const label of [
+    'Display',
+    'Size',
+    'Orientation',
+    'Alignment',
+    'Collapse to icons',
+  ]) {
     check(
-      await control.isDisabled(),
-      'Unavailable navigation setting remained enabled'
+      await page
+        .getByRole('option', {name: new RegExp(`^${label}(?: Selected)?$`)})
+        .isDisabled(),
+      'Unavailable navigation choice remained enabled'
     );
   }
   console.log(

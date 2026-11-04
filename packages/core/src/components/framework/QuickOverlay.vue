@@ -69,6 +69,8 @@ onBeforeUnmount(() => {
           :class="{'quick-panel': panel}"
           :style="surfaceStyle"
           :aria-describedby="undefined"
+          :aria-label="title"
+          :aria-labelledby="undefined"
           aria-modal="true"
           @escape-key-down="escape"
           @pointer-down-outside.prevent

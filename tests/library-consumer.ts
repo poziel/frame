@@ -708,6 +708,17 @@ quickInputFrame.registerCommand({
 quickInputFrame.openQuickInput('application');
 quickInputFrame.setQuickInputMode('frame');
 quickInputFrame.openCommands();
+quickInputFrame.openLayoutCustomizer();
+quickInputFrame.closeLayoutCustomizer();
+void h(FrameQuickPick, {
+  title: 'Application choices',
+  searchable: false,
+  navigate: true,
+  items: [{id: 'group', label: 'Group', items: [{id: 'one', label: 'One'}]}],
+  onAccept: (id: string) => {
+    void id;
+  },
+});
 const availableThemes: readonly FrameTheme[] =
   quickInputFrame.theme.available.value;
 const removeQuickTheme: () => void =

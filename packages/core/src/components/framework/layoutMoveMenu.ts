@@ -1,4 +1,5 @@
 import type {FrameMenuItem} from '../navigation/generalMenu';
+import type {Frame} from '../../framework/frame';
 import type {LayoutSurfaceRef} from '../../framework/layout/layoutTree';
 import type {
   PlacementAnchor,
@@ -52,6 +53,61 @@ export interface LayoutMoveMenu {
 
   /** Panel lifecycle commands validate their live capability on activation. */
   presentations?: Map<string, () => boolean>;
+}
+
+/** Shared lifecycle choices for context menus and layout customization. */
+export function addSurfacePresentation(
+  frame: Frame,
+  surface: LayoutSurfaceRef,
+  menu: LayoutMoveMenu
+): LayoutMoveMenu {
+  const controller =
+    surface.kind === 'panel'
+      ? frame.panels.get(surface.id)
+      : surface.kind === 'dock'
+        ? frame.surfaces.docks.get(surface.id)
+        : frame.surfaces.navigationBars.get(surface.id);
+  if (!controller) return menu;
+  menu.presentations = new Map();
+  const action = (id: string, label: string, run: () => boolean) => {
+    menu.items.push({id, label, disabled: !controller.available.value});
+    menu.presentations!.set(id, () => {
+      const current =
+        surface.kind === 'panel'
+          ? frame.panels.get(surface.id)
+          : surface.kind === 'dock'
+            ? frame.surfaces.docks.get(surface.id)
+            : frame.surfaces.navigationBars.get(surface.id);
+      return current === controller && run();
+    });
+  };
+  const panel =
+    surface.kind === 'panel' ? frame.panels.get(surface.id) : undefined;
+  if (panel && (panel.maximized.value || panel.canMaximize.value))
+    action(
+      'panel:maximum',
+      panel.maximized.value ? 'Restore panel' : 'Maximize panel',
+      () => panel.toggleMaximized()
+    );
+  const hide =
+    controller.permissions.hide !== false &&
+    frame.placement.can('hide', menu.sourceId);
+  const close =
+    controller.permissions.close !== false &&
+    frame.placement.can('close', menu.sourceId);
+  const nextVisible = !controller.visible.value;
+  if (hide || close)
+    action(
+      'surface:visibility',
+      controller.visible.value
+        ? surface.kind === 'panel'
+          ? 'Close panel content'
+          : 'Hide'
+        : 'Open',
+      () =>
+        frame.requestPresentation(surface, nextVisible, hide ? 'hide' : 'close')
+    );
+  return menu;
 }
 
 /** Builds destination/direction menus using the actual placement validator. */
