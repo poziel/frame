@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {defineComponent, h, onBeforeUnmount, ref} from 'vue';
+import {defineComponent, h, onBeforeUnmount, reactive, ref, watch} from 'vue';
 import {
   createFrame,
   FrameShell,
@@ -10,6 +10,8 @@ import {
 } from '@frame/core';
 import {frameMonokaiDark} from '@frame/themes';
 import DockSample from '../examples/DockSample.vue';
+import UnifiedWorkspaceSample from './UnifiedWorkspaceSample.vue';
+import UnifiedDialogSample from './UnifiedDialogSample.vue';
 import './playground.css';
 
 const root: LayoutNode = {
@@ -86,6 +88,11 @@ const frame = createFrame({
   theme: frameMonokaiDark,
   settings: false,
   notifications: false,
+  workspace: {
+    newPaneMode: 'tabs',
+    maxPanes: 3,
+    tabs: {allowMove: true, allowClose: false, showSingleTab: true},
+  },
   layout: {
     root,
     user: {
@@ -98,6 +105,32 @@ const frame = createFrame({
     },
   },
 });
+const movement = reactive({disabled: false});
+frame.workspace.setPaneMode(frame.workspace.initialPaneId, 'tabs');
+for (const tab of [
+  {
+    id: 'canvas',
+    label: 'Canvas',
+    icon: 'edit',
+    items: ['Background', 'Shapes', 'Highlights'],
+  },
+  {id: 'notes', label: 'Notes', icon: 'note'},
+  {
+    id: 'assets',
+    label: 'Assets',
+    icon: 'files',
+    items: ['Palette', 'Textures', 'Exports'],
+  },
+]) {
+  frame.workspace.registerTab(frame.workspace.initialPaneId, {
+    id: tab.id,
+    title: tab.label,
+    icon: tab.icon,
+    component: UnifiedWorkspaceSample,
+    props: {label: tab.label, items: tab.items, movement},
+  });
+}
+frame.workspace.activateTab('canvas');
 const parameters = frame.panels.register({
   id: 'parameters',
   label: 'Parameters',
@@ -212,6 +245,41 @@ frame.captureLayoutDefaults();
 const customize = ref(true);
 const dragEnabled = ref(true);
 const menusEnabled = ref(true);
+watch(
+  [customize, dragEnabled],
+  ([customization, dragging]) => {
+    movement.disabled = !customization || !dragging;
+    frame.workspace.configure({tabs: {allowMove: !movement.disabled}});
+  },
+  {flush: 'sync'}
+);
+/** Creates a visible destination for dragging document tabs between panes. */
+function splitWorkspace(): void {
+  const paneId = frame.workspace.split('right');
+  const label = `Reference ${frame.workspace.panes.value.length}`;
+  frame.workspace.registerTab(paneId, {
+    id: paneId + '.reference',
+    title: label,
+    icon: 'split-horizontal',
+    component: UnifiedWorkspaceSample,
+    props: {label, movement},
+  });
+  feedback.value =
+    'Drag a tab into the new pane. Its draft and layer order stay with it.';
+}
+/** Opens one retained dialog without replacing it on repeated button clicks. */
+function openDialog(): void {
+  frame.openModal({
+    id: 'unified.example-dialog',
+    title: 'Draggable dialog',
+    component: UnifiedDialogSample,
+    width: 440,
+    height: 280,
+    draggable: true,
+    resizable: true,
+    maximizable: true,
+  });
+}
 const previewMode = ref<'Default' | 'Custom' | 'Off'>('Default');
 const customPreview = defineComponent({
   props: ['source'],
@@ -261,7 +329,7 @@ function toggleCustomize() {
     },
   });
   feedback.value = customize.value
-    ? 'Movement enabled. Right-click a surface, drag its header/background, or drag a view item.'
+    ? 'Movement enabled. Drag a surface, panel item, workspace tab or layer row.'
     : 'User customization locked; host actions remain available.';
 }
 /** Moves the entire registered panel while its view component stays retained. */
@@ -310,6 +378,11 @@ onBeforeUnmount(() => frame.dispose());
         >Movement menus: {{ menusEnabled ? 'On' : 'Off' }}</FrameButton
       ><FrameButton @click="togglePreview"
         >Drag preview: {{ previewMode }}</FrameButton
+      ><FrameButton
+        :disabled="frame.workspace.panes.value.length >= 3"
+        @click="splitWorkspace"
+        >Split workspace</FrameButton
+      ><FrameButton @click="openDialog">Open draggable dialog</FrameButton
       ><FrameButton @click="moveLayers">Move Layers below workspace</FrameButton
       ><FrameButton @click="layers.toggle()">Toggle Layers</FrameButton
       ><FrameButton @click="frame.resetLayout()"
@@ -325,18 +398,22 @@ onBeforeUnmount(() => frame.dispose());
       <span>Dock: the Tools palette on the left</span>
       <span>Panels: Parameters and Layers with panel bars</span>
       <span>Parameters demonstrates fixed content and a locked bar size.</span>
+      <span
+        >Workspace: drag Canvas, Notes or Assets tabs; split to test pane
+        transfers.</span
+      >
+      <span
+        >Canvas and Assets: reorder layers, with a preview of selected
+        rows.</span
+      >
     </div>
-    <div class="docs-frame-preview"
-      ><FrameShell :frame="frame" title-text="Image editor" :show-search="false"
-        ><main class="canvas"
-          ><h2>Canvas</h2
-          ><p
-            >Tools remain independent. Parameters sits above Layers. Edit a
-            draft before moving or hiding its panel.</p
-          ></main
-        ></FrameShell
-      ></div
-    >
+    <div class="docs-frame-preview">
+      <FrameShell
+        :frame="frame"
+        title-text="Image editor"
+        :show-search="false"
+      />
+    </div>
     <label class="snapshot"
       >Host-owned snapshot JSON<FrameTextArea v-model="snapshot" :rows="8"
     /></label>
@@ -369,10 +446,6 @@ onBeforeUnmount(() => frame.dispose());
 .unified-playground :deep(.unified-example-tools [aria-pressed='true']) {
   background: var(--frame-menu-hover);
   outline: 1px solid var(--frame-line);
-}
-.canvas {
-  padding: var(--frame-spacing-large);
-  color: var(--frame-text);
 }
 .snapshot {
   display: grid;
