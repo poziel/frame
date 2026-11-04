@@ -3618,7 +3618,7 @@
     "packages/core/src/components/framework/WorkspacePanes.vue": {
       "name": "WorkspacePanes",
       "source": "packages/core/src/components/framework/WorkspacePanes.vue",
-      "sourceHash": "f161f47a646cf97dcbc7f4ce432c2b224a6a371e9df3dd5a6f50d68c0bbc61c3",
+      "sourceHash": "cc1b35114b6d7339b5f58324808d5550a3cd4058c59d0de03ee6f2ad9d313ee7",
       "props": [],
       "emits": [],
       "slots": [
@@ -3676,8 +3676,9 @@
         "          PanePlaceholder",
         "    Teleport",
         "      div.workspace-tab-content",
-        "        component",
-        "        PanePlaceholder",
+        "        div.workspace-tab-body",
+        "          component",
+        "          PanePlaceholder",
         "  FrameDragPreview.unified-drag-preview",
         "    DragPreviewContent",
         "  FrameContextMenu"

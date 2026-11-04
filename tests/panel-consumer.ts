@@ -49,6 +49,14 @@ const tabSource: import('@frame/core').LayoutDragSource = {
   paneId: 'pane-1',
 };
 unified.placement.resolveDragPreview(tabSource);
+const pairResize: import('@frame/core').PlacementOperation = {
+  kind: 'resize',
+  nodeId: 'split',
+  index: 0,
+  pixels: 320,
+  pairPixels: 800,
+};
+unified.placement.preview(pairResize);
 const container = unified.panels.register({
   id: 'properties',
   label: 'Properties',

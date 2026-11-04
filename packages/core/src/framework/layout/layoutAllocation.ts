@@ -17,12 +17,15 @@ export interface LayoutAllocationResult {
  * Fits preferences to a main-axis extent, preserving input data. Flexible tracks
  * share extra space above their minima by weight. Preferred tracks shrink toward
  * minima proportionally when necessary. Insufficient space produces overflow;
- * it never hides surfaces. Finite maxima may intentionally leave unused space.
+ * it never hides surfaces. Preferred pixel tracks absorb remaining space when
+ * flexible tracks cannot; unused space remains only when every maximum is met.
+ * @param fillIndex - Preferred fallback recipient when weighted growth is exhausted.
  */
 export function allocateLayoutTracks(
   tracks: readonly LayoutAllocation[],
   available: number,
-  gap: number
+  gap: number,
+  fillIndex = tracks.length - 1
 ): LayoutAllocationResult {
   if (
     !Number.isFinite(available) ||
@@ -98,6 +101,20 @@ export function allocateLayoutTracks(
       active = active.filter(
         (index) => sizes[index]! < (tracks[index]!.max ?? Infinity)
       );
+    }
+    // Pixel sizes are preferences, not hard caps. Keep reserved layouts full
+    // after gestures have replaced their last flexible track with pixels.
+    const preferred = [fillIndex, ...tracks.map((_, index) => index).reverse()];
+    for (const index of new Set(preferred)) {
+      if (remainder <= 0.000001) break;
+      const track = tracks[index];
+      if (!track) continue;
+      const addition = Math.min(
+        remainder,
+        (track.max ?? Infinity) - sizes[index]!
+      );
+      sizes[index]! += addition;
+      remainder -= addition;
     }
   }
   // Integer allocations conserve extent when possible; fractional hard bounds

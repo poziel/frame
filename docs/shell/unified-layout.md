@@ -2,6 +2,17 @@
 
 `frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameShell`; applications do not need DOM queries or their own shell layout store.
 
+Reserved layouts fill their available bounds at every edge, keeping the normal
+theme inset and gutters. Pixel track sizes are preferences rather than maximum
+sizes: when no weighted track can grow, remaining space goes to a content track
+before navigation thickness. Explicit maximum constraints remain authoritative.
+Resizing a divider exchanges space between its two adjacent tracks, preserving
+their outside edges. Resetting that divider restores both host defaults.
+
+Host calls can use `placement.resize(nodeId, index, pixels, pairPixels)` or a
+`resize` operation with `pairPixels` to preserve the two tracks' combined solved
+size, excluding the gutter. Omit it to change only one preferred track size.
+
 Panels keep the same visual presentation on every edge: an inset rounded
 container at default shell density, with the selected view's header and the
 shared view bar. The panel registration label is an accessible identity, not

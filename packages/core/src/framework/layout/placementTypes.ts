@@ -94,6 +94,8 @@ export type PlacementOperation =
       nodeId: string;
       index: number;
       pixels: number;
+      /** Combined allocated pixels of this boundary's two tracks, excluding the gutter. */
+      pairPixels?: number;
       revision?: number;
     };
 

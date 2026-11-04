@@ -31,6 +31,9 @@ export interface UnifiedSash extends UnifiedRect {
 
   /** First adjacent track's solved size. */
   pixels: number;
+
+  /** Adjacent allocation retained as part of the same resize boundary. */
+  adjacentPixels: number;
 }
 
 /**
@@ -52,6 +55,15 @@ export function unifiedGeometry(
     return node.kind === 'split'
       ? node.children.some((track) => shown(track.node))
       : visible(node);
+  }
+  /** Content absorbs spare space before preferred navigation/bar thicknesses. */
+  function content(node: LayoutNode): boolean {
+    return (
+      node.kind === 'workspace' ||
+      (node.kind === 'surface' && node.surface.kind === 'panel') ||
+      (node.kind === 'split' &&
+        node.children.some((track) => shown(track.node) && content(track.node)))
+    );
   }
   /** Propagates subtree constraints through both axes before allocation. */
   function minimum(node: LayoutNode): {width: number; height: number} {
@@ -109,7 +121,11 @@ export function unifiedGeometry(
         ),
       })),
       node.axis === 'x' ? rect.width : rect.height,
-      spacing
+      spacing,
+      tracks.reduce(
+        (selected, {track}, index) => (content(track.node) ? index : selected),
+        -1
+      )
     );
     let offset = 0;
     tracks.forEach(({track, index}, position) => {
@@ -140,6 +156,7 @@ export function unifiedGeometry(
             index,
             axis: node.axis,
             pixels,
+            adjacentPixels: allocation.sizes[position + 1]!,
           });
         }
         offset += spacing;

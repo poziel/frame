@@ -1477,6 +1477,7 @@ function resize(sash: UnifiedSash, pixels: number, revision?: number): void {
     nodeId: sash.nodeId,
     index: sash.index,
     pixels,
+    pairPixels: sash.pixels + sash.adjacentPixels,
     revision,
   });
   message.value = result.ok ? 'Layout resized' : result.reason;
@@ -1505,6 +1506,7 @@ function startResize(event: PointerEvent, sash: UnifiedSash): void {
           nodeId: sash.nodeId,
           index: sash.index,
           pixels: Math.max(0, pixels),
+          pairPixels: sash.pixels + sash.adjacentPixels,
           revision,
         },
         {source: 'user'}

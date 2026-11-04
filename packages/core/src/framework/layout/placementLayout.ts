@@ -292,12 +292,20 @@ export class PlacementLayout {
     return this.place(surface, placement);
   }
 
-  /** Host preferred-size mutation, clamped to declared track bounds. */
-  resize(nodeId: string, index: number, pixels: number): PlacementResult {
-    return this.apply({kind: 'resize', nodeId, index, pixels});
+  /**
+   * Changes preferred size within declared bounds. Supplying pairPixels exchanges
+   * space with the next track while preserving their combined allocation.
+   */
+  resize(
+    nodeId: string,
+    index: number,
+    pixels: number,
+    pairPixels?: number
+  ): PlacementResult {
+    return this.apply({kind: 'resize', nodeId, index, pixels, pairPixels});
   }
 
-  /** Restores the host default allocation, including flexible track weights. */
+  /** Restores both sides of a boundary, including host flexible track weights. */
   resizeReset(nodeId: string, index: number): PlacementResult {
     return this.apply({kind: 'resizeReset', nodeId, index});
   }
@@ -715,6 +723,10 @@ export class PlacementLayout {
       if (!originalTrack)
         throw new Error('No host default for this split track');
       track.size = structuredClone(originalTrack.size);
+      const next = node.children[operation.index + 1];
+      const originalNext =
+        next && original.children.find((item) => item.node.id === next.node.id);
+      if (next && originalNext) next.size = structuredClone(originalNext.size);
     } else if (operation.kind === 'resize') {
       const node = placementNode(candidate.root, operation.nodeId);
       if (
@@ -726,6 +738,20 @@ export class PlacementLayout {
       )
         throw new Error('Invalid split resize');
       const track = node.children[operation.index];
+      if (operation.pairPixels !== undefined) {
+        const next = node.children[operation.index + 1];
+        const total = operation.pairPixels;
+        if (!next || !Number.isFinite(total) || total < 0)
+          throw new Error('Invalid adjacent resize extent');
+        const minimum = Math.max(track.min, total - (next.max ?? Infinity));
+        const maximum = Math.min(track.max ?? Infinity, total - next.min);
+        if (minimum > maximum)
+          throw new Error('Adjacent resize constraints cannot fit');
+        const pixels = Math.max(minimum, Math.min(maximum, operation.pixels));
+        track.size = {px: pixels};
+        next.size = {px: total - pixels};
+        return candidate;
+      }
       track.size = {
         px: Math.max(
           track.min,

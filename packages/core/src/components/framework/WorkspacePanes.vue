@@ -336,12 +336,13 @@ defineSlots<{
           :aria-label="tab.title"
           class="workspace-tab-content"
           :data-tab-content="tab.id"
-          ><component
-            v-if="tab.component"
-            :is="tab.component"
-            v-bind="tab.props" /><PanePlaceholder
-            v-else
-            :active="activePane === tab.paneId" /></div
+          ><div class="workspace-tab-body"
+            ><component
+              v-if="tab.component"
+              :is="tab.component"
+              v-bind="tab.props" /><PanePlaceholder
+              v-else
+              :active="activePane === tab.paneId" /></div></div
       ></Teleport>
     </template>
     <FrameDragPreview

@@ -186,6 +186,12 @@ background interaction shield. Customize its preview through
 optional icon and owning `paneId`. Escape, blur, cancellation, feature disable
 and tab removal release the preview and shield without committing a move.
 
+Tab content fills at least the space remaining below its tab bar. Its retained
+body stretches contributed components by default and can grow beyond that
+minimum; taller content scrolls inside the tab instead of leaving unused pane
+space or expanding the outer shell. This applies after splitting, transferring
+tabs and resizing the workspace as well.
+
 See [creation options](../configuration/frame-options.md#workspace) for defaults and [shell contributions](README.md) for choosing workspace tabs versus sidebar/panel views.
 
 Tabs without a content component show the centered, non-selectable Frame workspace logo by default. Supplying a component replaces that fallback.

@@ -40,6 +40,10 @@
   border-radius: var(--unified-surface-radius);
   background: var(--frame-surface);
 }
+.unified-workspace {
+  display: flex;
+  flex-direction: column;
+}
 .unified-panel {
   display: flex;
   flex-direction: column;
