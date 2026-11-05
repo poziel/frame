@@ -527,13 +527,17 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   height: 100%;
   max-width: 100%;
   /* Inset around panel selector controls. @token --frame-view-rail-padding */
-  --_frame-default-view-rail-padding-unified: var(--frame-spacing-small);
+  --_frame-default-view-rail-padding-unified: calc(
+    var(--frame-spacing-small) * var(--_frame-density-factor, 1)
+  );
   padding: var(
     --frame-view-rail-padding,
     var(--_frame-default-view-rail-padding-unified)
   );
   /* Spacing between panel selector controls. @token --frame-view-rail-gap */
-  --_frame-default-view-rail-gap-unified: var(--frame-spacing-small);
+  --_frame-default-view-rail-gap-unified: calc(
+    var(--frame-spacing-small) * var(--_frame-density-factor, 1)
+  );
   gap: var(--frame-view-rail-gap, var(--_frame-default-view-rail-gap-unified));
   overflow: hidden;
 }

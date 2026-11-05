@@ -855,7 +855,7 @@
     "packages/core/src/components/actions/FrameButton.vue": {
       "name": "FrameButton",
       "source": "packages/core/src/components/actions/FrameButton.vue",
-      "sourceHash": "ef4e65d5c941f0d64120dd3668507fb845d57a658e9808148f477f88c21f1238",
+      "sourceHash": "8aa9abdf1f7cfe78dcedd8c7c7a664f51d40372fc0fed5eaa6b760417113b054",
       "props": [
         {
           "name": "tooltip",
@@ -1291,7 +1291,7 @@
     "packages/core/src/components/forms/FrameTextField.vue": {
       "name": "FrameTextField",
       "source": "packages/core/src/components/forms/FrameTextField.vue",
-      "sourceHash": "a5caebade1cd05eb5dbbb5338eb547c5a4262dd134e64feeb1360917602dbb84",
+      "sourceHash": "ca392a71cd8ab70180685a20a61ab252f0af66722724dfae54fcd6aad58fd174",
       "props": [
         {
           "name": "tooltip",
@@ -1568,7 +1568,7 @@
     "packages/core/src/components/forms/FrameSelect.vue": {
       "name": "FrameSelect",
       "source": "packages/core/src/components/forms/FrameSelect.vue",
-      "sourceHash": "3dd86a4bad257d22718f32ca1327ccf1e33ac53b52a9461b5a78a2bad5282a74",
+      "sourceHash": "e5328335a125a355166513d062f63b62f7a164bd3c179c4c1d33062ede85d457",
       "props": [
         {
           "name": "tooltip",
@@ -1882,7 +1882,7 @@
     "packages/core/src/components/forms/colors/FrameColorPicker.vue": {
       "name": "FrameColorPicker",
       "source": "packages/core/src/components/forms/colors/FrameColorPicker.vue",
-      "sourceHash": "0ec0b388e3768365073f6f588e24392d539d7fcba2f731282a1a0345d67f4c79",
+      "sourceHash": "f886e6bc0a7532ee5752b4501cad01f1756af22c2c831e7f7934de898ee6232e",
       "props": [
         {
           "name": "modelValue",
@@ -1976,7 +1976,7 @@
     "packages/core/src/components/forms/FrameTextArea.vue": {
       "name": "FrameTextArea",
       "source": "packages/core/src/components/forms/FrameTextArea.vue",
-      "sourceHash": "412fda1fe5b92e79a8505286c092c9c70fc7d7053765b4916af25bba35c93bba",
+      "sourceHash": "6acf676c4ad52a77269169ed0c4e2936fe766866478c3443d1f1f6540abc1bd3",
       "props": [
         {
           "name": "tooltip",
@@ -2310,7 +2310,7 @@
     "packages/core/src/components/overlays/FrameTooltip.vue": {
       "name": "FrameTooltip",
       "source": "packages/core/src/components/overlays/FrameTooltip.vue",
-      "sourceHash": "a437b2d49be02dfd862e1de5544892787f91fc51cd49c24b0450cde32bc19a55",
+      "sourceHash": "1c8c07dbb1ddb2d0e5de01c0dca0ef1abf76f31c9132d9fb536307964f720947",
       "props": [
         {
           "name": "delayDuration",
@@ -2527,7 +2527,7 @@
       "name": "FrameDropdownMenu",
       "source": "packages/core/src/components/navigation/FrameDropdownMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "af56824285972c179c1f21ec487602931af9ff32a419c4c94e472dd63adae118",
+      "sourceHash": "b41804b57beb98bafbdce0ff0a4c4de68e59f9917cf2215ebd819c61cd5e2f6d",
       "props": [
         {
           "name": "defaultOpen",
@@ -3207,7 +3207,7 @@
     "packages/core/src/components/framework/FrameModal.vue": {
       "name": "FrameModal",
       "source": "packages/core/src/components/framework/FrameModal.vue",
-      "sourceHash": "baaec6c55ccb2fff127443de149ce5fea2ca39e41584a89de39aad578a781328",
+      "sourceHash": "2213c69f9e66b8d3acb4ee5011ba1c02b3cfe18211c23310822e8e9ed40ad175",
       "props": [
         {
           "name": "title",
@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "fdb97d155a4c003cbc37bd307bc759f0d838d6af842c54372ccdc6c9542be18d",
+      "sourceHash": "975e832fe849a282fa6c26b71c398084d29fa37a17b6e788c0c717a31ad4b5bf",
       "props": [
         {
           "name": "items",
@@ -4007,7 +4007,7 @@
     "packages/core/src/components/framework/FrameShell.vue": {
       "name": "FrameShell",
       "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "d75f5a4f9a3b566799fdcb9c7fda7790ec813cefefb9fefb00696fa12ec8eb07",
+      "sourceHash": "3c774965fc9e0071027d3e1e3c181e71c9c523ef520999754139be909c0fc346",
       "props": [
         {
           "name": "frame",
@@ -4149,46 +4149,47 @@
       ],
       "methods": [],
       "structure": [
-        "div.workbench.unified-frame-shell.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
-        "  a.skip-link",
-        "  TitleBar",
-        "  div.unified-frame-body",
-        "    UnifiedLayout",
+        "div.frame-viewport.frame-box-scope",
+        "  div.workbench.unified-frame-shell.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "    a.skip-link",
+        "    TitleBar",
+        "    div.unified-frame-body",
+        "      UnifiedLayout",
+        "        template",
+        "          section.workspace-banner",
+        "            component",
+        "          WorkspacePanes",
+        "            template",
+        "              slot",
+        "            template",
+        "              slot",
+        "            template",
+        "              slot",
+        "            template",
+        "              slot",
+        "            template",
+        "              slot",
+        "        template",
+        "          StatusBar",
+        "            template",
+        "              slot",
+        "            template",
+        "              slot",
+        "    Teleport",
+        "      div.frame-overlay-host.frame-shell-text",
+        "    Teleport",
+        "      FrameNotifications",
+        "      div.frame-custom-overlays",
+        "        slot",
+        "    OverlayScrollbars",
+        "    FrameModal",
         "      template",
-        "        section.workspace-banner",
-        "          component",
-        "        WorkspacePanes",
-        "          template",
-        "            slot",
-        "          template",
-        "            slot",
-        "          template",
-        "            slot",
-        "          template",
-        "            slot",
-        "          template",
-        "            slot",
-        "      template",
-        "        StatusBar",
-        "          template",
-        "            slot",
-        "          template",
-        "            slot",
-        "  Teleport",
-        "    div.frame-overlay-host.frame-shell-text",
-        "  Teleport",
-        "    FrameNotifications",
-        "    div.frame-custom-overlays",
-        "      slot",
-        "  OverlayScrollbars",
-        "  FrameModal",
-        "    template",
-        "      PreferencesHeaderActions",
-        "    component",
-        "    template",
+        "        PreferencesHeaderActions",
         "      component",
-        "  FrameQuickMenu",
-        "  LayoutSettings"
+        "      template",
+        "        component",
+        "    FrameQuickMenu",
+        "    LayoutSettings"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -9407,7 +9408,7 @@
     "packages/core/src/components/forms/FrameCombobox.vue": {
       "name": "FrameCombobox",
       "source": "packages/core/src/components/forms/FrameCombobox.vue",
-      "sourceHash": "dc5810bd1f33694b12fa28a3f77b7d76b21acce8367be189a3292fc2e2c2d461",
+      "sourceHash": "79430a3b437a2f9dbe6370487dd815b89468b4c42b5234730bf5289ea311d2e0",
       "props": [
         {
           "name": "modelValue",
@@ -12024,7 +12025,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDatePicker.vue": {
       "name": "FrameDatePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDatePicker.vue",
-      "sourceHash": "9a86b70756887b6d714031906d453fa16795dc2b3dbf6143111027e86e9bc328",
+      "sourceHash": "2f80e3e440ddb24d91e7d9ee62056c2f772a28dedf2823ecc0a43dc3e40c6b98",
       "props": [
         {
           "name": "modelValue",
@@ -12883,7 +12884,7 @@
     "packages/core/src/components/forms/dates-and-times/FrameDateRangePicker.vue": {
       "name": "FrameDateRangePicker",
       "source": "packages/core/src/components/forms/dates-and-times/FrameDateRangePicker.vue",
-      "sourceHash": "9ce122c9d1102742f614540544db43ed531392c52a2ab9170a5d7140e82f0c3d",
+      "sourceHash": "be4b59294a6e126dfce4fff9a48fbe90ca02e1da80cd69e5492a4e59dc41deba",
       "props": [
         {
           "name": "modelValue",
@@ -19328,7 +19329,7 @@
     "packages/core/src/components/overlays/FramePopover.vue": {
       "name": "FramePopover",
       "source": "packages/core/src/components/overlays/FramePopover.vue",
-      "sourceHash": "cd4339e3edf33ffc90e4783820144dfbca7af3d2b8c2754f083d7b2a70565861",
+      "sourceHash": "22c8be17f965a93998eace6d880f636f1e925a9d27acaaf2bd66e663c59b5e0b",
       "props": [
         {
           "name": "triggerLabel",
@@ -19495,7 +19496,7 @@
     "packages/core/src/components/overlays/FrameHoverCard.vue": {
       "name": "FrameHoverCard",
       "source": "packages/core/src/components/overlays/FrameHoverCard.vue",
-      "sourceHash": "1e6eeede9842d86ab72fb92fd76846973e24d81baa87a27ac3df173683c31c89",
+      "sourceHash": "51038bb9516a265d96809ff44f62b43f38e9923e6bcf01560d468168f6079da9",
       "props": [
         {
           "name": "triggerLabel",
@@ -19631,7 +19632,7 @@
       "name": "FrameContextMenu",
       "source": "packages/core/src/components/navigation/FrameContextMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "896221ccc58ff2d398b9f7a4b9ae0eb6bc2969c7fecb5385dbaa3cd33dbf1f84",
+      "sourceHash": "37fcf1fcdba8c0abc983a44e9acd8db1438acaff4dd98772b885b733291e053e",
       "props": [
         {
           "name": "pressOpenDelay",

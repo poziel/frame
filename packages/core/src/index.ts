@@ -370,6 +370,8 @@ export {
 } from './framework/configuration/hostWindowController';
 
 export type {ShellLayoutState} from './framework/layout/shellLayout';
+export type {LayoutDensity} from './framework/layout/shellAppearance';
+export {UI_ZOOM_LEVELS} from './framework/layout/shellAppearance';
 
 export {Workspace} from './framework/workspace/workspace';
 export {PlacementLayout} from './framework/layout/placementLayout';

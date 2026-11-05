@@ -1,5 +1,6 @@
 import type {Frame} from '../../framework/frame';
 import type {QuickMenuItem} from './quickPick';
+import {UI_ZOOM_LEVELS} from '../../framework/layout/shellAppearance';
 
 /** Presents captioned surface groups with nested presentation choices. */
 export function layoutMenuPresentation(
@@ -74,6 +75,18 @@ export function layoutMenuPresentation(
   group('Visibility', visibility);
   const density = find('density');
   if (density?.items) group('Layout density', density.items);
+  group(
+    'UI zoom',
+    UI_ZOOM_LEVELS.map((zoom) => ({
+      id: `zoom:${zoom}`,
+      label: `${Math.round(zoom * 100)}%`,
+      icon: 'zoom-in',
+      selected: frame.layout.zoom === zoom,
+      run: () => {
+        frame.layout.zoom = zoom;
+      },
+    }))
+  );
   group(
     'Quick menu position',
     (['top', 'center'] as const).map((value) => ({

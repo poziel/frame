@@ -751,3 +751,21 @@ const removeQuickTheme: () => void =
   quickInputFrame.theme.register(authoredTheme);
 void [availableThemes, removeQuickTheme];
 quickInputFrame.dispose();
+
+// Shell density and zoom are independent typed instance preferences.
+import {
+  createFrame as createAppearanceFrame,
+  UI_ZOOM_LEVELS,
+  type LayoutDensity,
+} from '@frame/core';
+
+const comfortableDensity: LayoutDensity = 'comfortable';
+const appearanceConsumer = createAppearanceFrame({
+  layout: {density: comfortableDensity, zoom: 1.25},
+});
+appearanceConsumer.layout.zoom = UI_ZOOM_LEVELS[0];
+const appearanceSnapshot = appearanceConsumer.exportLayout();
+const appearanceVersion: 2 = appearanceSnapshot.version;
+void appearanceVersion;
+appearanceConsumer.restoreLayout(appearanceSnapshot);
+appearanceConsumer.dispose();

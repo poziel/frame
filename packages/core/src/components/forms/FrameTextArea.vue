@@ -81,7 +81,9 @@ defineSlots<{
   );
   resize: vertical;
   /* Internal spacing for .frame-text-area. @token --frame-text-area-padding */
-  --_frame-default-text-area-padding-82a79339c2: 8px;
+  --_frame-default-text-area-padding-82a79339c2: calc(
+    8px * var(--_frame-density-factor, 1)
+  );
   padding: var(
     --frame-text-area-padding,
     var(--_frame-default-text-area-padding-82a79339c2)

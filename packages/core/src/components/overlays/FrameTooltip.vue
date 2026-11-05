@@ -51,7 +51,7 @@ const child = ref<{$el: HTMLElement | Text | Comment}>();
 const id = useId(),
   visible = ref(props.open ?? props.defaultOpen ?? false),
   anchor = ref<HTMLElement>();
-const {target, bounds} = useOverlayBoundary(() => {
+const {target, layoutBounds: bounds} = useOverlayBoundary(() => {
   const node = props.asChild ? child.value?.$el : anchor.value;
   return node instanceof HTMLElement
     ? node
@@ -72,8 +72,8 @@ const collisionBoundary = computed(() =>
 );
 const limits = computed(() => ({
   position: 'relative' as const,
-  maxWidth: `min(${Math.max(0, bounds.value.width - 16)}px, var(--reka-tooltip-content-available-width))`,
-  maxHeight: `min(${Math.max(0, bounds.value.height - 16)}px, var(--reka-tooltip-content-available-height))`,
+  maxWidth: `min(${Math.max(0, bounds.value.width - 16)}px, calc(var(--reka-tooltip-content-available-width) / var(--_frame-ui-zoom, 1)))`,
+  maxHeight: `min(${Math.max(0, bounds.value.height - 16)}px, calc(var(--reka-tooltip-content-available-height) / var(--_frame-ui-zoom, 1)))`,
   overflow: 'hidden',
 }));
 watch(

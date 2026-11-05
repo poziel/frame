@@ -7,6 +7,8 @@ command-center row: 34px by default. Compact density reduces the status bar to
 24px while leaving the header unchanged. Themes can set `--frame-titlebar-height`
 for the shared normal height, `--frame-status-bar-height` for an independent
 normal status height, and `--frame-compact-status-bar-height` for compact height.
+Comfortable density increases both normal bars to 42px by default, without
+increasing their text size. UI zoom scales the resulting bar heights uniformly.
 
 ```ts
 const removeConnection = frame.status.register({

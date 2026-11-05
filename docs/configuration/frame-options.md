@@ -10,6 +10,8 @@ const frame = createFrame({
   settings: true,
   notifications: true,
   layout: {
+    density: 'comfortable', // 'default', 'compact', or 'comfortable'
+    zoom: 1.1, // UI scale multiplier, 0.8 through 1.5
     user: {move: true, resize: true, reorder: true, moveItems: true},
     floating: false,
     interactions: {drag: true, contextMenu: true},
@@ -22,6 +24,18 @@ const inspector = frame.panels.register({
 ```
 
 ## Layout configuration
+
+Density and UI zoom are independent per-instance preferences. Comfortable keeps
+Normal typography with roomier controls, panel bars, navigation, menu rows, and
+shell chrome. Zoom scales all shell and workspace UI, including owned portals.
+It does not change an application's document or canvas zoom model.
+
+Update `frame.layout.density` and `frame.layout.zoom` directly. Invalid density
+names and non-finite or out-of-range zoom factors throw before changing state.
+`frame.resetLayout()` restores the configured initial preferences. Customize
+Layout offers all three densities and 80%, 90%, 100%, 110%, 125%, and 150% zoom.
+Command Center includes zoom in, zoom out, reset zoom, and individual presets.
+No storage is written automatically; persistence remains host-owned.
 
 `layout.root` accepts a validated reserved split tree. `layout.placements` accepts an ordered array of `{surface, edge}` records; choose one input, as they are mutually exclusive. Every surface reference has a kind (`panel`, `dock` or `navigationBar`) and a host-defined ID. Registrations can follow tree construction; unresolved leaves remain dormant.
 

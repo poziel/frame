@@ -1,5 +1,6 @@
 import type {Frame} from '../frame';
 import type {CommandOptions as Command} from './command';
+import {stepUIZoom, UI_ZOOM_LEVELS} from '../layout/shellAppearance';
 
 /**
  * Installs Frame-owned actions with feature and context guards.
@@ -215,7 +216,7 @@ export class BuiltinCommands {
           frame.layout.quickInputPosition = value;
         },
       });
-    for (const value of ['default', 'compact'] as const)
+    for (const value of ['default', 'compact', 'comfortable'] as const)
       builtins.push({
         id: `frame.layout.density.${value}`,
         label: `Layout: Use ${value} density`,
@@ -223,6 +224,37 @@ export class BuiltinCommands {
           frame.layout.density = value;
         },
       });
+    for (const value of UI_ZOOM_LEVELS)
+      builtins.push({
+        id: `frame.layout.zoom.${Math.round(value * 100)}`,
+        label: `Layout: Set UI zoom to ${Math.round(value * 100)}%`,
+        run: () => {
+          frame.layout.zoom = value;
+        },
+      });
+    builtins.push(
+      {
+        id: 'frame.layout.zoom.in',
+        label: 'Layout: Zoom UI in',
+        run: () => {
+          frame.layout.zoom = stepUIZoom(frame.layout.zoom, 1);
+        },
+      },
+      {
+        id: 'frame.layout.zoom.out',
+        label: 'Layout: Zoom UI out',
+        run: () => {
+          frame.layout.zoom = stepUIZoom(frame.layout.zoom, -1);
+        },
+      },
+      {
+        id: 'frame.layout.zoom.reset',
+        label: 'Layout: Reset UI zoom',
+        run: () => {
+          frame.layout.zoom = 1;
+        },
+      }
+    );
     for (const command of builtins)
       this.register({
         ...command,

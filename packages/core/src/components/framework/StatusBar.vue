@@ -109,7 +109,9 @@ function context(event: MouseEvent, id?: string) {
 .status-bar {
   display: grid;
   /* Normal status bar matches the shell header height. @token --frame-titlebar-height */
-  --_frame-default-titlebar-height: 34px;
+  --_frame-default-titlebar-height: calc(
+    34px + (var(--_frame-density-factor, 1) - 1) * 16px
+  );
   /* Minimum height of the normal-density status bar. @token --frame-status-bar-height */
   --_frame-default-status-bar-height: var(
     --frame-titlebar-height,

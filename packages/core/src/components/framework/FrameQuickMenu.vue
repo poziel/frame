@@ -504,7 +504,9 @@ defineSlots<{
     var(--_frame-default-command-result-gap-120997ed78)
   );
   /* Minimum height for .command-result. @token --frame-command-result-min-height */
-  --_frame-default-command-result-min-height-b94eac5173: 23px;
+  --_frame-default-command-result-min-height-b94eac5173: calc(
+    23px * var(--_frame-density-factor, 1)
+  );
   min-height: var(
     --frame-command-result-min-height,
     var(--_frame-default-command-result-min-height-b94eac5173)

@@ -94,7 +94,7 @@ defineSlots<{
       :side-offset="4"
       :style="{
         maxWidth: boundary.bounds.value.width + 'px',
-        maxHeight: boundary.bounds.value.height + 'px',
+        maxHeight: boundary.layoutBounds.value.height + 'px',
       }"
     >
       <DateRangePickerCalendar

@@ -81,13 +81,18 @@ button.frame-button {
     --frame-button-frame-button-gap,
     var(--_frame-default-button-frame-button-gap)
   ); /* Minimum height of an ordinary button. @token --frame-button-frame-button-min-height */
-  --_frame-default-button-frame-button-min-height: 28px;
+  --_frame-default-button-frame-button-min-height: calc(
+    28px * var(--_frame-density-factor, 1)
+  );
   min-height: var(
     --frame-button-frame-button-min-height,
     var(--_frame-default-button-frame-button-min-height)
   ); /* Vertical inset inside ordinary controls and text-entry surfaces. @token --frame-control-padding-y @context */
   /* Horizontal inset inside ordinary controls and text-entry surfaces. @token --frame-control-padding-x @context */
-  padding: var(--frame-control-padding-y) var(--frame-control-padding-x); /* Resting button border, including its width and style. @token --frame-button-frame-button-border */
+  padding: calc(
+      var(--frame-control-padding-y) * var(--_frame-density-factor, 1)
+    )
+    calc(var(--frame-control-padding-x) * var(--_frame-density-factor, 1)); /* Resting button border, including its width and style. @token --frame-button-frame-button-border */
   --_frame-default-button-frame-button-border: 1px solid transparent;
   border: var(
     --frame-button-frame-button-border,

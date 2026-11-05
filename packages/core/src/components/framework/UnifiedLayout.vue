@@ -332,7 +332,10 @@ const spacing = computed(() => {
       style?.getPropertyValue('--frame-spacing-small') ||
       '4'
   );
-  return Number.isFinite(value) && value >= 0 ? value : 4;
+  return (
+    (Number.isFinite(value) && value >= 0 ? value : 4) *
+    (props.frame.layout.density === 'comfortable' ? 1.5 : 1)
+  );
 });
 const geometry = computed(() =>
   unifiedGeometry(

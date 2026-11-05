@@ -29,13 +29,19 @@
   --_frame-default-control-padding-y-6f187fc61a: 5px;
   /* Internal spacing for .frame-control-surface. @token --frame-control-padding-x */
   --_frame-default-control-padding-x-a7f84e125c: 10px;
-  padding: var(
-      --frame-control-padding-y,
-      var(--_frame-default-control-padding-y-6f187fc61a)
+  padding: calc(
+      var(
+          --frame-control-padding-y,
+          var(--_frame-default-control-padding-y-6f187fc61a)
+        ) *
+        var(--_frame-density-factor, 1)
     )
-    var(
-      --frame-control-padding-x,
-      var(--_frame-default-control-padding-x-a7f84e125c)
+    calc(
+      var(
+          --frame-control-padding-x,
+          var(--_frame-default-control-padding-x-a7f84e125c)
+        ) *
+        var(--_frame-density-factor, 1)
     );
 }
 .frame-form-input {

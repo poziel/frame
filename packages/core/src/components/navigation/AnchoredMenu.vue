@@ -61,7 +61,7 @@ const parts = computed(() =>
       }
 );
 const owner = useId();
-const {target, bounds} = useOverlayBoundary(() => props.anchor);
+const {target, layoutBounds: bounds} = useOverlayBoundary(() => props.anchor);
 const content = ref<{$el: HTMLElement}>();
 const surface = computed(
   () =>
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
           maxHeight:
             'min(' +
             Math.max(0, bounds.height - 12) +
-            'px, var(--reka-popper-available-height))',
+            'px, calc(var(--reka-popper-available-height) / var(--_frame-ui-zoom, 1)))',
         }"
         loop
         @open-auto-focus="autofocus"

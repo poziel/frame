@@ -1,6 +1,7 @@
 import type {PlacementSnapshot} from '../layout/placementLayout';
 import type {PanelPresentationSnapshot} from '../views/panelSnapshot';
 import type {ViewBadge} from '../layout/barTypes';
+import {validAppearance, type LayoutDensity} from '../layout/shellAppearance';
 
 /** Serializable item preferences; no application callbacks or registrations. */
 export interface NavigationItemLayoutState {
@@ -52,8 +53,11 @@ export interface NavigationLayoutState {
 /** Full framework layout state; host resources and authority are excluded. */
 export interface FrameLayoutSnapshot {
 
+  /** Instance UI preferences; contains no persistence or host data. */
+  appearance: {density: LayoutDensity; zoom: number};
+
   /** Supported schema version. */
-  version: 1;
+  version: 2;
 
   /** Authoritative reserved, attached, floating and parked geometry. */
   placement: PlacementSnapshot;
@@ -75,7 +79,9 @@ export function validateSurfaceLayoutState(
   if (!value || typeof value !== 'object') return false;
   const snapshot = value as Partial<FrameLayoutSnapshot>;
   if (
-    snapshot.version !== 1 ||
+    snapshot.version !== 2 ||
+    !snapshot.appearance ||
+    !validAppearance(snapshot.appearance.density, snapshot.appearance.zoom) ||
     !Array.isArray(snapshot.docks) ||
     !Array.isArray(snapshot.navigationBars) ||
     snapshot.docks.length > 4096 ||

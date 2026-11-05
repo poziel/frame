@@ -88,6 +88,7 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
       [
         ['default', 'Normal'],
         ['compact', 'Compact'],
+        ['comfortable', 'Comfortable'],
       ],
       frame.layout.density,
       (value) => {

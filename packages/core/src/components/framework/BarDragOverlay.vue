@@ -18,12 +18,12 @@ const props = defineProps<{
   anchor?: HTMLElement;
 }>();
 const preview = ref<HTMLElement>();
-const {target, getBounds} = useOverlayBoundary(() => props.anchor);
+const {target, getBounds, scale} = useOverlayBoundary(() => props.anchor);
 const previewStyle = computed(() => {
   const bounds = getBounds(),
     size = preview.value?.getBoundingClientRect(),
-    width = size?.width ?? 200,
-    height = size?.height ?? 32;
+    width = size?.width ?? 200 * scale.value,
+    height = size?.height ?? 32 * scale.value;
   const left =
     props.x + width + 14 > bounds.left + bounds.width
       ? props.x - width - 14
@@ -34,10 +34,11 @@ const previewStyle = computed(() => {
       : props.y + 14;
   const fitted = fitOverlay({left, top, width, height}, bounds);
   return {
-    left: `${fitted.left}px`,
-    top: `${fitted.top}px`,
-    maxWidth: `${Math.max(0, bounds.width - 12)}px`,
-    maxHeight: `${Math.max(0, bounds.height - 12)}px`,
+    left: `${fitted.left / scale.value}px`,
+    top: `${fitted.top / scale.value}px`,
+    maxWidth: `${Math.max(0, bounds.width - 12) / scale.value}px`,
+    maxHeight: `${Math.max(0, bounds.height - 12) / scale.value}px`,
+    zoom: scale.value,
   };
 });
 const markerStyle = computed(() => {

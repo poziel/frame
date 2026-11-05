@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "include": [
+    "appearance/main.ts",
     "shellFixture.ts",
     "panel-controls/main.ts",
     "panel-maximize/main.ts",

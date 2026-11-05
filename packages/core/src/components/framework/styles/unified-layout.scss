@@ -20,12 +20,12 @@
 .unified-navigation button,
 .unified-section-toggle,
 .unified-navigation a,
-.unified-navigation-menu a,
+.unified-navigation-menu :is(button, a),
 .unified-navigation summary {
   display: inline-flex;
   align-items: center;
   gap: var(--frame-gap);
-  padding: var(--frame-spacing-small);
+  padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   color: inherit;
   font: inherit;
   background: transparent;
@@ -37,14 +37,14 @@
 
 .unified-navigation button:hover,
 .unified-navigation a:hover,
-.unified-navigation-menu a:hover,
+.unified-navigation-menu :is(button, a):hover,
 .unified-navigation summary:hover {
   background: var(--frame-menu-hover);
 }
 
 .unified-navigation button:focus-visible,
 .unified-navigation a:focus-visible,
-.unified-navigation-menu a:focus-visible,
+.unified-navigation-menu :is(button, a):focus-visible,
 .unified-navigation summary:focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;
@@ -94,7 +94,7 @@
   display: flex;
   gap: var(--frame-gap);
   align-items: center;
-  padding: var(--frame-spacing-small);
+  padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
 }
 .unified-navigation > [data-unified-nav-item] {

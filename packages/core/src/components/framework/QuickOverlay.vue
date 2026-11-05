@@ -17,13 +17,14 @@ const emit = defineEmits<{close: []}>();
 const frame = inject(frameKey, undefined);
 const origin = ref<HTMLElement>(),
   surface = ref<HTMLElement>();
-const {target, getBounds} = useOverlayBoundary(() => origin.value);
+const {target, getBounds, scale} = useOverlayBoundary(() => origin.value);
 const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
 );
 const layerStyle = computed(() => overlayLayerStyle(getBounds()));
 const surfaceStyle = computed(() => ({
-  maxHeight: `${Math.max(0, Math.min(420, getBounds().height - 12))}px`,
+  maxHeight: `${Math.max(0, Math.min(420, (getBounds().height - 12) / scale.value))}px`,
+  maxWidth: `${Math.max(0, (getBounds().width - 16) / scale.value)}px`,
   minHeight: '0',
 }));
 const previousFocus =

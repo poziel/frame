@@ -4,6 +4,7 @@ import type {FeatureRegistry} from '../features/featureRegistry';
 import type {ModalRegistry} from '../views/modalRegistry';
 import type {Status} from '../views/status';
 import type {Toolbar} from '../views/toolbar';
+import {validAppearance, type LayoutDensity} from './shellAppearance';
 
 /** Common shell chrome preferences; surface geometry belongs to placement. */
 export interface ShellLayoutState {
@@ -27,7 +28,10 @@ export interface ShellLayoutState {
   quickInputPosition: 'top' | 'center';
 
   /** Spacing density shared by shell surfaces. */
-  density: 'default' | 'compact';
+  density: LayoutDensity;
+
+  /** UI scale multiplier, independent of density; finite values from 0.8 through 1.5. */
+  zoom: number;
 
   /** Whether application workspace content is centered within its pane. */
   centered: boolean;
@@ -94,6 +98,16 @@ export class ShellLayout {
     this.layout = reactive(
       new Proxy(this.defaults(), {
         set(target, key, value) {
+          if (
+            (key === 'density' || key === 'zoom') &&
+            !validAppearance(
+              key === 'density' ? value : target.density,
+              key === 'zoom' ? value : target.zoom
+            )
+          )
+            throw new RangeError(
+              'Expected a supported density and UI zoom between 0.8 and 1.5'
+            );
           const feature =
             owner.layoutFeatures[key as keyof typeof owner.layoutFeatures];
           return Reflect.set(
@@ -156,6 +170,10 @@ export class ShellLayout {
 
   /** Produces fresh default preferences for construction and explicit reset. */
   private defaults(): ShellLayoutState {
+    const density = this.services.options.layout?.density ?? 'default';
+    const zoom = this.services.options.layout?.zoom ?? 1;
+    if (!validAppearance(density, zoom))
+      throw new RangeError('Invalid initial shell appearance');
     return {
       manageButtonPosition:
         this.services.options.manageButtonPosition ?? 'bottom',
@@ -164,7 +182,8 @@ export class ShellLayout {
       statusBarVisible: true,
       bannerVisible: false,
       quickInputPosition: 'top',
-      density: 'default',
+      density,
+      zoom,
       centered: false,
       centeredRatio: 0.7,
       zenMode: false,

@@ -44,7 +44,7 @@ const surface = computed(() => {
         element)
     : undefined;
 });
-const {target, bounds} = useOverlayBoundary(() => anchor.value);
+const {target, layoutBounds: bounds} = useOverlayBoundary(() => anchor.value);
 const boundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );
@@ -101,7 +101,7 @@ function directKey(event: KeyboardEvent) {
           maxHeight:
             'min(' +
             Math.max(0, bounds.height - 12) +
-            'px, var(--reka-popper-available-height))',
+            'px, calc(var(--reka-popper-available-height) / var(--_frame-ui-zoom, 1)))',
         }"
         loop
         ><slot

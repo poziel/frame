@@ -57,7 +57,9 @@ const popup = computed<HTMLElement | undefined>(
 const trigger = ref<InstanceType<typeof SelectTrigger>>(),
   open = ref(false),
   description = ref<string>();
-const {target, bounds} = useOverlayBoundary(() => trigger.value?.$el);
+const {target, layoutBounds: bounds} = useOverlayBoundary(
+  () => trigger.value?.$el
+);
 const selected = computed(() =>
   props.options.find(
     (option) => isSelectOption(option) && option.value === props.modelValue
@@ -126,7 +128,7 @@ defineSlots<{
               :collision-padding="8"
               :style="{
                 maxWidth: `${Math.max(0, bounds.width - 16)}px`,
-                maxHeight: `min(${Math.max(0, bounds.height - 16)}px, var(--reka-select-content-available-height))`,
+                maxHeight: `min(${Math.max(0, bounds.height - 16)}px, calc(var(--reka-select-content-available-height) / var(--_frame-ui-zoom, 1)))`,
               }"
               ><div
                 ><SelectViewport ref="viewport" class="frame-select-options"
@@ -395,12 +397,17 @@ button.frame-select {
     --frame-button-frame-select-width,
     var(--_frame-default-button-frame-select-width-f4a301a93d)
   ); /* Minimum height for button.frame-select. @token --frame-button-frame-select-min-height */
-  --_frame-default-button-frame-select-min-height-3b993d3ea1: 28px;
+  --_frame-default-button-frame-select-min-height-3b993d3ea1: calc(
+    28px * var(--_frame-density-factor, 1)
+  );
   min-height: var(
     --frame-button-frame-select-min-height,
     var(--_frame-default-button-frame-select-min-height-3b993d3ea1)
   ); /* Internal spacing for button.frame-select. @token --frame-button-frame-select-padding */
-  --_frame-default-button-frame-select-padding-c142c02374: 5px 8px;
+  --_frame-default-button-frame-select-padding-c142c02374: calc(
+      5px * var(--_frame-density-factor, 1)
+    )
+    calc(8px * var(--_frame-density-factor, 1));
   padding: var(
     --frame-button-frame-select-padding,
     var(--_frame-default-button-frame-select-padding-c142c02374)

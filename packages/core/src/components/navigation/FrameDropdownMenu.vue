@@ -136,7 +136,9 @@ function selected(item: FrameMenuItem, event?: Event) {
     event
   );
 }
-const {target, bounds} = useOverlayBoundary(() => triggerAnchor.value);
+const {target, layoutBounds: bounds} = useOverlayBoundary(
+  () => triggerAnchor.value
+);
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );

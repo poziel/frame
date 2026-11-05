@@ -4,6 +4,18 @@
 
 ## Customize layout
 
+Density offers Compact, Normal, and Comfortable. Comfortable increases control
+spacing and target sizes while preserving Normal text sizes. UI zoom is a
+separate preference, with 80%, 90%, 100%, 110%, 125%, and 150% presets. Both
+preferences can be changed live without remounting retained panel or workspace
+content. The playground's **Customize this example** button changes its own
+Frame; the surrounding documentation shell keeps its independent preferences.
+
+Nested Frames compose zoom with their containing UI. An inner Frame at 80%
+inside a 125% outer Frame renders at 100% overall. Each Frame keeps its own
+configured multiplier and bounded overlay host. Application canvas/document
+zoom remains a separate application-owned setting.
+
 Call `frame.openLayoutCustomizer()` or execute `frame.layout.customize` to open
 the layout choice panel. `frame.closeLayoutCustomizer()` dismisses it. It shares
 the quick-input surface, width, and `frame.layout.quickInputPosition`; opening
@@ -199,7 +211,12 @@ if (!result.ok) console.error(result.reason);
 frame.resetLayout();
 ```
 
-The Frame snapshot includes geometry and panel presentation, item membership, selection, expansion and panel bars. Capture defaults after completing host registrations with `captureLayoutDefaults()`. `resetLayout()` restores those defaults. The host owns serialization, files, storage, synchronization and credentials; Frame performs no persistence I/O.
+The version 2 Frame snapshot includes density and UI zoom, geometry and panel
+presentation, item membership, selection, expansion and panel bars. Older full
+snapshot versions are rejected before applying changes. Capture defaults after
+completing host registrations with `captureLayoutDefaults()`. `resetLayout()`
+restores those defaults. The host owns serialization, files, storage,
+synchronization and credentials; Frame performs no persistence I/O.
 
 For geometry alone, use `placement.exportSnapshot()`, `restore(data)`, `setDefault(data)` and `reset()`. The versioned geometry snapshot carries `root`, `attachments`, `floating` and `parked`. Unsupported versions, invalid bounds, duplicate placements and recursive attachment targets are rejected transactionally. Unknown surface references remain dormant. If floating is unavailable, a saved floating placement returns to a valid saved destination or parks.
 

@@ -76,7 +76,10 @@ defineSlots<{
     --frame-text-input-width,
     var(--_frame-default-text-input-width-8a29c05039)
   ); /* Internal spacing for .frame-text-input. @token --frame-text-input-padding */
-  --_frame-default-text-input-padding-bf91bcf2c1: 6px 8px;
+  --_frame-default-text-input-padding-bf91bcf2c1: calc(
+      6px * var(--_frame-density-factor, 1)
+    )
+    calc(8px * var(--_frame-density-factor, 1));
   padding: var(
     --frame-text-input-padding,
     var(--_frame-default-text-input-padding-bf91bcf2c1)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {computed} from 'vue';
 import type {NavigationItem} from '../../framework/views/navigationItems';
 import {
   DropdownMenuRoot,
@@ -33,7 +34,10 @@ defineEmits<{
   /** Alt+arrow keys reorder root items without interfering with menus. */
   itemKey: [id: string, event: KeyboardEvent];
 }>();
-const {target} = useOverlayBoundary();
+const {target, layoutBounds} = useOverlayBoundary();
+const collisionBoundary = computed(() =>
+  typeof target.value === 'string' ? undefined : target.value
+);
 /** Navigation activity remains host state; action items never become items. */
 function active(item: NavigationItem): boolean {
   return (
@@ -95,7 +99,17 @@ function active(item: NavigationItem): boolean {
           ></DropdownMenuTrigger
         >
         <DropdownMenuPortal :to="target">
-          <DropdownMenuContent class="unified-navigation-menu" :side-offset="4">
+          <DropdownMenuContent
+            class="unified-navigation-menu frame-overlay-surface"
+            :side-offset="4"
+            :collision-boundary="collisionBoundary"
+            :collision-padding="8"
+            :style="{
+              maxWidth: `${Math.max(0, layoutBounds.width - 16)}px`,
+              maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
+              overflow: 'auto',
+            }"
+          >
             <UnifiedNavigationItems
               :items="item.items"
               :visible="visible"

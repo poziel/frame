@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, shallowRef} from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 import {useOverlayBoundary} from '../overlays/overlays';
 
 const props = defineProps<{
   /** Optional scrolling root; defaults to the surrounding parent element. */
   root?: HTMLElement;
 }>();
-const {target} = useOverlayBoundary(() => props.root);
+const {target, scale} = useOverlayBoundary(() => props.root);
 // Keep an overlay's scrollbars inside its own stacking context.
 const scrollbarTarget = computed(
   () =>
@@ -51,6 +58,8 @@ function update() {
     const style = getComputedStyle(host);
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
+    const scaleX = rect.width / (host.offsetWidth || rect.width);
+    const scaleY = rect.height / (host.offsetHeight || rect.height);
     for (const axis of ['y', 'x'] as const) {
       if (!/auto|scroll/.test(axis === 'y' ? style.overflowY : style.overflowX))
         continue;
@@ -58,10 +67,10 @@ function update() {
       const content = axis === 'y' ? host.scrollHeight : host.scrollWidth;
       if (content <= viewport + 1 || viewport < 1) continue;
       // Clip the track to scrolling ancestors so nested/partially hidden regions remain contained.
-      let left = rect.left + host.clientLeft,
-        top = rect.top + host.clientTop;
-      let right = left + host.clientWidth,
-        bottom = top + host.clientHeight;
+      let left = rect.left + host.clientLeft * scaleX,
+        top = rect.top + host.clientTop * scaleY;
+      let right = left + host.clientWidth * scaleX,
+        bottom = top + host.clientHeight * scaleY;
       for (
         let parent = host.parentElement;
         parent;
@@ -82,14 +91,14 @@ function update() {
       if (!length) continue;
       const thumb = Math.min(
         length,
-        Math.max(24, (length * viewport) / content)
+        Math.max(24 * scale.value, (length * viewport) / content)
       );
       const range = content - viewport;
       next.push({
         host,
         axis,
-        x: axis === 'y' ? right - 12 : left,
-        y: axis === 'y' ? top : bottom - 12,
+        x: axis === 'y' ? right - 12 * scale.value : left,
+        y: axis === 'y' ? top : bottom - 12 * scale.value,
         length,
         thumb,
         range,
@@ -198,7 +207,9 @@ function wheel(event: WheelEvent, bar: Bar) {
   schedule();
 }
 // Filters and transformed popper wrappers establish a local coordinate system for fixed descendants.
-function barPosition(bar: Bar) {
+const trackSpace = computed(() => {
+  void bars.value;
+  let zoom = 1;
   let host =
     typeof scrollbarTarget.value === 'string'
       ? undefined
@@ -213,13 +224,43 @@ function barPosition(bar: Bar) {
     ) {
       const rect = host.getBoundingClientRect();
       return {
-        left: `${bar.x - rect.left - host.clientLeft + host.scrollLeft}px`,
-        top: `${bar.y - rect.top - host.clientTop + host.scrollTop}px`,
+        left: rect.left,
+        top: rect.top,
+        x: (rect.width / (host.offsetWidth || rect.width)) * zoom,
+        y: (rect.height / (host.offsetHeight || rect.height)) * zoom,
+        scrollLeft: (host.scrollLeft - host.clientLeft) / zoom,
+        scrollTop: (host.scrollTop - host.clientTop) / zoom,
       };
     }
+    zoom *= parseFloat(style.zoom) || 1;
     host = host.parentElement ?? undefined;
   }
-  return {left: `${bar.x}px`, top: `${bar.y}px`};
+  return {left: 0, top: 0, x: zoom, y: zoom, scrollLeft: 0, scrollTop: 0};
+});
+function barPosition(bar: Bar) {
+  const space = trackSpace.value;
+  const zoom = scale.value / space.x;
+  return {
+    left: `${((bar.x - space.left) / space.x + space.scrollLeft) / zoom}px`,
+    top: `${((bar.y - space.top) / space.y + space.scrollTop) / zoom}px`,
+    width: `${bar.axis === 'x' ? bar.length / (space.x * zoom) : 12}px`,
+    height: `${bar.axis === 'y' ? bar.length / (space.y * zoom) : 12}px`,
+    zoom,
+  };
+}
+function thumbStyle(bar: Bar) {
+  const space = trackSpace.value;
+  const factor =
+    ((bar.axis === 'x' ? space.x : space.y) * scale.value) / space.x;
+  return bar.axis === 'y'
+    ? {
+        height: `${bar.thumb / factor}px`,
+        transform: `translateY(${bar.offset / factor}px)`,
+      }
+    : {
+        width: `${bar.thumb / factor}px`,
+        transform: `translateX(${bar.offset / factor}px)`,
+      };
 }
 function leave() {
   if (!dragging.value) {
@@ -227,6 +268,10 @@ function leave() {
     schedule();
   }
 }
+watch(scale, () => {
+  finish();
+  schedule();
+});
 onMounted(() => {
   window.addEventListener('pointerover', hover);
   window.addEventListener('scroll', schedule, true);
@@ -276,30 +321,14 @@ onBeforeUnmount(() => {
       class="frame-overlay-scrollbar frame-overlay-interactive"
       :class="[bar.axis, {dragging}]"
       aria-hidden="true"
-      :style="{
-        ...barPosition(bar),
-        width: `${bar.axis === 'x' ? bar.length : 12}px`,
-        height: `${bar.axis === 'y' ? bar.length : 12}px`,
-      }"
+      :style="barPosition(bar)"
       @pointerdown="start($event, bar)"
       @pointermove="move"
       @pointerup="finish"
       @pointercancel="finish"
       @lostpointercapture="finish()"
       @wheel="wheel($event, bar)"
-      ><div
-        class="frame-overlay-thumb"
-        :style="
-          bar.axis === 'y'
-            ? {
-                height: `${bar.thumb}px`,
-                transform: `translateY(${bar.offset}px)`,
-              }
-            : {
-                width: `${bar.thumb}px`,
-                transform: `translateX(${bar.offset}px)`,
-              }
-        " /></div
+      ><div class="frame-overlay-thumb" :style="thumbStyle(bar)" /></div
   ></Teleport>
 </template>
 

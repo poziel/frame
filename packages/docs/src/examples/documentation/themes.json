@@ -1049,7 +1049,7 @@
       },
       {
         "name": "--frame-button-frame-button-min-height",
-        "value": "28px",
+        "value": "calc(\n    28px * var(--_frame-density-factor, 1)\n  )",
         "description": "Minimum height of an ordinary button.",
         "selector": "button.frame-button",
         "source": "packages/core/src/components/actions/FrameButton.vue"
@@ -1572,7 +1572,7 @@
       },
       {
         "name": "--frame-text-input-padding",
-        "value": "6px 8px",
+        "value": "calc(\n      6px * var(--_frame-density-factor, 1)\n    )\n    calc(8px * var(--_frame-density-factor, 1))",
         "description": "Internal spacing for .frame-text-input.",
         "selector": ".frame-text-input",
         "source": "packages/core/src/components/forms/FrameTextField.vue"
@@ -1925,11 +1925,11 @@
         "description": ""
       },
       {
-        "name": ".frame-overlay-interactive",
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
-        "name": ".frame-overlay-surface",
+        "name": ".frame-overlay-interactive",
         "description": ""
       },
       {
@@ -2537,14 +2537,14 @@
       },
       {
         "name": "--frame-button-frame-select-min-height",
-        "value": "28px",
+        "value": "calc(\n    28px * var(--_frame-density-factor, 1)\n  )",
         "description": "Minimum height for button.frame-select.",
         "selector": "button.frame-select",
         "source": "packages/core/src/components/forms/FrameSelect.vue"
       },
       {
         "name": "--frame-button-frame-select-padding",
-        "value": "5px 8px",
+        "value": "calc(\n      5px * var(--_frame-density-factor, 1)\n    )\n    calc(8px * var(--_frame-density-factor, 1))",
         "description": "Internal spacing for button.frame-select.",
         "selector": "button.frame-select",
         "source": "packages/core/src/components/forms/FrameSelect.vue"
@@ -3106,7 +3106,7 @@
       },
       {
         "name": "--frame-text-area-padding",
-        "value": "8px",
+        "value": "calc(\n    8px * var(--_frame-density-factor, 1)\n  )",
         "description": "Internal spacing for .frame-text-area.",
         "selector": ".frame-text-area",
         "source": "packages/core/src/components/forms/FrameTextArea.vue"
@@ -3534,11 +3534,11 @@
         "description": ""
       },
       {
-        "name": ".frame-box-scope",
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
-        "name": ".frame-overlay-surface",
+        "name": ".frame-box-scope",
         "description": ""
       }
     ],
@@ -3809,6 +3809,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
@@ -3818,10 +3822,6 @@
       },
       {
         "name": ".frame-control-scope",
-        "description": ""
-      },
-      {
-        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -4573,11 +4573,11 @@
         "description": ""
       },
       {
-        "name": ".frame-overlay-interactive",
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
-        "name": ".frame-overlay-surface",
+        "name": ".frame-overlay-interactive",
         "description": ""
       },
       {
@@ -5261,15 +5261,15 @@
   "packages/core/src/components/feedback/FrameNotifications.vue": {
     "classes": [
       {
+        "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
       {
         "name": ".frame-notifications",
-        "description": ""
-      },
-      {
-        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -5828,6 +5828,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
@@ -5837,10 +5841,6 @@
       },
       {
         "name": ".frame-control-scope",
-        "description": ""
-      },
-      {
-        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -6284,7 +6284,7 @@
       },
       {
         "name": "--frame-command-result-min-height",
-        "value": "23px",
+        "value": "calc(\n    23px * var(--_frame-density-factor, 1)\n  )",
         "description": "Minimum height for .command-result.",
         "selector": ".command-result",
         "source": "packages/core/src/components/framework/FrameQuickMenu.vue"
@@ -6432,6 +6432,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
@@ -6441,10 +6445,6 @@
       },
       {
         "name": ".frame-control-scope",
-        "description": ""
-      },
-      {
-        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -6764,6 +6764,10 @@
         "description": ""
       },
       {
+        "name": ".frame-viewport",
+        "description": ""
+      },
+      {
         "name": ".unified-frame-shell",
         "description": ""
       },
@@ -7034,7 +7038,7 @@
       },
       {
         "name": "--frame-titlebar-height",
-        "value": "34px",
+        "value": "calc(\n    34px + (var(--_frame-density-factor, 1) - 1) * 16px\n  )",
         "description": "Menu and command-center row height, unchanged by density.",
         "selector": ".unified-frame-shell",
         "source": "packages/core/src/components/framework/FrameShell.vue"
@@ -10633,11 +10637,11 @@
         "description": ""
       },
       {
-        "name": ".frame-overlay-interactive",
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
-        "name": ".frame-overlay-surface",
+        "name": ".frame-overlay-interactive",
         "description": ""
       }
     ],
@@ -20011,6 +20015,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-interactive",
         "description": ""
       },
@@ -20020,10 +20028,6 @@
       },
       {
         "name": ".frame-control-scope",
-        "description": ""
-      },
-      {
-        "name": ".frame-overlay-surface",
         "description": ""
       },
       {

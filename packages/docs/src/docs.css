@@ -398,7 +398,7 @@
 .documentation-surface > .showcase-row {
   margin-bottom: 12px;
 }
-.documentation-surface > .workbench {
+.documentation-surface > .frame-viewport {
   height: 360px;
 }
 .documentation-surface .resizable-pane {

@@ -67,6 +67,10 @@ export interface FrameOptions {
 
   /** Generic reserved layout and user interaction grants; fixed by default. */
   layout?: {
+    /** Initial shell spacing; Comfortable keeps normal typography with roomier controls. */
+    density?: import('./layout/shellAppearance').LayoutDensity;
+    /** Initial UI scale multiplier, between 0.8 and 1.5; defaults to 1. */
+    zoom?: number;
     root?: LayoutNode;
     placements?: readonly {
       surface: LayoutSurfaceRef;
@@ -930,7 +934,8 @@ export class Frame {
       });
     }
     return {
-      version: 1,
+      version: 2,
+      appearance: {density: this.layout.density, zoom: this.layout.zoom},
       placement: this.placement.exportSnapshot(),
       panels: this.panels.exportState(),
       docks: [...docks.values()],
@@ -978,6 +983,8 @@ export class Frame {
       });
       this.appliedNavigationLayout = new WeakSet();
       this.appliedNavigationItems = new WeakMap();
+      this.layout.density = snapshot.appearance.density;
+      this.layout.zoom = snapshot.appearance.zoom;
     } finally {
       this.restoringLayout = false;
     }

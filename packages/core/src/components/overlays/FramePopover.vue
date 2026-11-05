@@ -45,7 +45,7 @@ const rootBindings = computed(() =>
   )
 );
 const anchor = ref<HTMLElement>();
-const {target, bounds} = useOverlayBoundary(() => anchor.value);
+const {target, layoutBounds: bounds} = useOverlayBoundary(() => anchor.value);
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );

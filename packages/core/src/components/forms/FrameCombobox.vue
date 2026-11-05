@@ -45,7 +45,9 @@ const emit = defineEmits<{
 const input = ref<InstanceType<typeof ComboboxInput>>();
 const anchor = ref<InstanceType<typeof ComboboxAnchor>>(),
   search = ref('');
-const {target, bounds} = useOverlayBoundary(() => anchor.value?.$el);
+const {target, layoutBounds: bounds} = useOverlayBoundary(
+  () => anchor.value?.$el
+);
 const filtered = computed(() =>
   props.options.filter(
     (item) =>
@@ -99,7 +101,7 @@ const displayValue = (value: unknown) => {
         :collision-padding="8"
         :style="{
           maxWidth: `${Math.max(0, bounds.width - 16)}px`,
-          maxHeight: `min(${Math.max(0, bounds.height - 16)}px, var(--reka-combobox-content-available-height))`,
+          maxHeight: `min(${Math.max(0, bounds.height - 16)}px, calc(var(--reka-combobox-content-available-height) / var(--_frame-ui-zoom, 1)))`,
         }"
         ><ComboboxViewport class="frame-select-options"
           ><ComboboxEmpty>No options found.</ComboboxEmpty

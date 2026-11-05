@@ -364,6 +364,18 @@ onBeforeUnmount(() => frame.dispose());
 <template>
   <section class="unified-playground">
     <div class="controls"
+      ><FrameButton @click="frame.openLayoutCustomizer()"
+        >Customize this example</FrameButton
+      ><FrameButton
+        @click="frame.commands.execute('frame.layout.zoom.out')"
+        :disabled="frame.layout.zoom <= 0.8"
+        >Zoom out</FrameButton
+      ><FrameButton @click="frame.layout.zoom = 1"
+        >{{ Math.round(frame.layout.zoom * 100) }}% · Reset zoom</FrameButton
+      ><FrameButton
+        @click="frame.commands.execute('frame.layout.zoom.in')"
+        :disabled="frame.layout.zoom >= 1.5"
+        >Zoom in</FrameButton
       ><FrameButton @click="toggleCustomize">{{
         customize ? 'Lock user layout' : 'Enable customization'
       }}</FrameButton

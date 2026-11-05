@@ -4,6 +4,12 @@
   overflow: hidden;
   pointer-events: none;
 }
+.frame-overlay-host .frame-overlay-surface {
+  zoom: var(--_frame-ui-zoom, 1);
+}
+.frame-overlay-host .frame-overlay-surface .frame-overlay-surface {
+  zoom: 1;
+}
 .frame-overlay-host > .frame-overlay-interactive {
   pointer-events: auto;
 }

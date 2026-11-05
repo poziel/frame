@@ -98,6 +98,7 @@ const {
   bounds: boundary,
   target,
   getBounds,
+  scale,
 } = useOverlayBoundary(() => props.bounds ?? dialog.value);
 const layerBounds = ref(viewportBounds());
 const layerStyle = computed(() => ({
@@ -126,7 +127,13 @@ function measure() {
   layerBounds.value = requested
     ? intersectOverlayBounds(getBounds(), requested)
     : getBounds();
-  const bounds = insetOverlayBounds(layerBounds.value);
+  const physical = layerBounds.value;
+  const bounds = insetOverlayBounds({
+    left: physical.left / scale.value,
+    top: physical.top / scale.value,
+    width: physical.width / scale.value,
+    height: physical.height / scale.value,
+  });
   Object.assign(area, {
     x: bounds.left,
     y: bounds.top,
@@ -221,16 +228,16 @@ function begin(event: PointerEvent, edge?: ModalEdge) {
           ? resizeModal(
               origin,
               edge,
-              next.x - x,
-              next.y - y,
+              (next.x - x) / scale.value,
+              (next.y - y) / scale.value,
               area,
               props.minHeight
             )
           : fitModal(
               {
                 ...origin,
-                x: origin.x + next.x - x,
-                y: origin.y + next.y - y,
+                x: origin.x + (next.x - x) / scale.value,
+                y: origin.y + (next.y - y) / scale.value,
               },
               area,
               props.minHeight
@@ -296,6 +303,7 @@ watch(
   {flush: 'post'}
 );
 if (boundary) watch(boundary, measure);
+watch(scale, measure);
 watch(
   () => props.active,
   async (active) => {
