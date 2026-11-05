@@ -71,6 +71,14 @@ test('layout choices preserve application controls and use validated surface act
   expect(frame.layout.density).toBe('compact');
   const options = rows;
   expect(
+    rows.filter((row) => row.sectionLabel?.startsWith('Custom panel'))
+  ).toHaveLength(1);
+  expect(rows.filter((row) => row.sectionLabel === 'Tools')).toHaveLength(1);
+  expect(rows.filter((row) => row.sectionLabel === 'Actions')).toHaveLength(1);
+  expect(rows.some((row) => row.id === 'navigation:actions:display:text')).toBe(
+    false
+  );
+  expect(
     find(options, 'Move this panel')?.items?.some(
       (item) => item.label === 'Workspace'
     )
@@ -80,8 +88,19 @@ test('layout choices preserve application controls and use validated surface act
   rows = layoutChoices(frame);
   rows.find((row) => row.id === 'panel:custom:visibility')!.run!();
   expect(panel.visible.value).toBe(true);
+  rows = layoutChoices(frame);
+  rows
+    .find((row) => row.id === 'panel:custom:visibility')!
+    .items!.find((row) => row.label === 'Visible')!.run!();
+  expect(panel.visible.value).toBe(true);
+  rows
+    .find((row) => row.id === 'panel:custom:visibility')!
+    .items!.find((row) => row.label === 'Hidden')!.run!();
+  expect(panel.visible.value).toBe(false);
   expect(find(rows, 'Attach outside content')).toBeDefined();
-  rows.find((row) => row.id === 'navigation:actions:display:text')!.run!();
+  rows
+    .find((row) => row.id === 'navigation:actions:display')!
+    .items!.find((row) => row.id === 'navigation:actions:display:text')!.run!();
   expect(nav.display.value).toBe('text');
   frame.placement.configure({interactions: {contextMenu: false}});
   expect(find(layoutChoices(frame), 'Move this panel')).toBeUndefined();

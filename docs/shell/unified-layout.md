@@ -19,8 +19,10 @@ retain their host permissions and availability restrictions.
 
 Customization uses flat icon rows, with a divider before each group and its
 caption at the right of the first choice. Visibility rows have independent eye
-actions, and Reset is in the title row. Movement destinations still open nested
-choices. Use Back or ArrowLeft to return to their parent, and Escape to dismiss
+actions, and Reset is in the title row. Each panel, dock, and navigation bar has
+one section. Its visibility and presentation options open child menus instead of
+adding sections. Movement destinations also open nested choices.
+Use Back or ArrowLeft to return to their parent, and Escape to dismiss
 the surface. Choices stay open while
 preferences change; Reset restores the captured host layout.
 

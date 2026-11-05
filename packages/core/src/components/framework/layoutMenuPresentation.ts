@@ -1,7 +1,7 @@
 import type {Frame} from '../../framework/frame';
 import type {QuickMenuItem} from './quickPick';
 
-/** Presents layout choices as flat groups with their caption on the first row. */
+/** Presents captioned surface groups with nested presentation choices. */
 export function layoutMenuPresentation(
   frame: Frame,
   source: readonly QuickMenuItem[]
@@ -144,6 +144,15 @@ export function layoutMenuPresentation(
                 )?.shortcut
               : undefined,
           run: visibilityAction?.run,
+          items: [true, false].map((value) => ({
+            id: `${item.id}:visibility:${value ? 'show' : 'hide'}`,
+            label: value ? 'Visible' : 'Hidden',
+            selected: value === visible,
+            disabled: !visibilityAction || item.disabled,
+            run: () => {
+              if (value !== visible) visibilityAction?.run?.();
+            },
+          })),
           actions: visibilityAction?.run
             ? [
                 {
@@ -166,7 +175,10 @@ export function layoutMenuPresentation(
           .map((child) => ({...child, icon: 'move'})),
         ...children
           .filter(
-            (child) => !child.items && !child.id.endsWith(':surface:visibility')
+            (child) =>
+              !child.items &&
+              child.type !== 'separator' &&
+              !child.id.endsWith(':surface:visibility')
           )
           .map((child) => ({
             ...child,
@@ -177,49 +189,65 @@ export function layoutMenuPresentation(
       item.disabled
     );
     for (const child of children) {
-      if (!child.items || child.label.startsWith('Move this')) continue;
+      if (
+        !child.items ||
+        child.label.startsWith('Move this') ||
+        child.label === 'Float'
+      )
+        continue;
       if (child.label === 'Panel bars')
         for (const bar of child.items)
           for (const setting of bar.items ?? []) {
             if (setting.items)
-              group(
-                `${item.label} · ${bar.label} · ${setting.label}`,
-                setting.items,
-                'layout',
-                item.disabled
-              );
+              rows.push({
+                ...setting,
+                label:
+                  child.items.length === 1
+                    ? setting.label
+                    : `${bar.label} · ${setting.label}`,
+                icon: 'layout',
+                disabled: item.disabled || setting.disabled,
+                detail: setting.items.find((choice) => choice.selected)?.label,
+              });
             else
-              group(
-                `${item.label} · ${bar.label}`,
-                [
-                  {
-                    ...setting,
-                    icon: 'layout-activitybar-left',
-                    actions: setting.run
-                      ? [
-                          {
-                            id: 'visibility',
-                            label: `${setting.selected ? 'Hide' : 'Show'} ${item.label} ${bar.label}`,
-                            icon: setting.selected ? 'eye' : 'eye-closed',
-                            pressed: setting.selected,
-                            visibility: 'active',
-                            run: setting.run,
-                          },
-                        ]
-                      : [],
+              rows.push({
+                ...setting,
+                label:
+                  child.items.length === 1
+                    ? 'Panel bar visibility'
+                    : `${bar.label} · Visibility`,
+                disabled: item.disabled || setting.disabled,
+                icon: 'layout-activitybar-left',
+                items: [true, false].map((visible) => ({
+                  id: `${setting.id}:${visible ? 'show' : 'hide'}`,
+                  label: visible ? 'Visible' : 'Hidden',
+                  selected: setting.selected === visible,
+                  disabled: item.disabled || setting.disabled,
+                  run: () => {
+                    if (setting.selected !== visible) setting.run?.();
                   },
-                ],
-                'layout',
-                item.disabled
-              );
+                })),
+                actions: setting.run
+                  ? [
+                      {
+                        id: 'visibility',
+                        label: `${setting.selected ? 'Hide' : 'Show'} ${item.label} ${bar.label}`,
+                        icon: setting.selected ? 'eye' : 'eye-closed',
+                        pressed: setting.selected,
+                        visibility: 'active',
+                        run: setting.run,
+                      },
+                    ]
+                  : [],
+              });
           }
       else
-        group(
-          `${item.label} · ${child.label}`,
-          child.items,
-          'layout',
-          item.disabled
-        );
+        rows.push({
+          ...child,
+          icon: 'layout',
+          disabled: item.disabled || child.disabled,
+          detail: child.items.find((choice) => choice.selected)?.label,
+        });
     }
   }
   for (const item of source) {
@@ -227,5 +255,16 @@ export function layoutMenuPresentation(
     else if (item.id.startsWith('dock:')) surface(item, 'dock');
     else if (item.id.startsWith('navigation:')) surface(item, 'navigationBar');
   }
-  return rows;
+  /** Keeps nested option pages aligned with their owning surface's icon rows. */
+  function withIcons(item: QuickMenuItem): QuickMenuItem {
+    return {
+      ...item,
+      icon:
+        item.icon ??
+        icons[item.id.substring(item.id.lastIndexOf(':') + 1)] ??
+        'layout',
+      items: item.items?.map(withIcons),
+    };
+  }
+  return rows.map(withIcons);
 }

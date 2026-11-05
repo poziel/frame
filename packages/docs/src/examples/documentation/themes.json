@@ -5820,6 +5820,10 @@
         "description": ""
       },
       {
+        "name": ".quick-overlay-inline",
+        "description": ""
+      },
+      {
         "name": ".picker-heading",
         "description": ""
       },
@@ -6403,6 +6407,10 @@
       },
       {
         "name": ".frame-scroll-scope",
+        "description": ""
+      },
+      {
+        "name": ".quick-overlay-inline",
         "description": ""
       }
     ],

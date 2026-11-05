@@ -9,6 +9,12 @@ navigate nested `QuickMenuItem.items` collections locally, with a page title and
 Back button. Leaf selections still emit `accept`; the host owns their effects.
 The `item` slot remains available for custom row content.
 
+Set `inline` to render the same menu inside application content, without a
+dialog, portal, background blocking, or automatic focus. The unified layout
+playground compares searchable and title-only inline menus side by side, with
+live switches for their item options. Shell commands continue to use the shared
+floating presentation.
+
 Each `QuickMenuItem` supports an icon, label, selection check, supporting text,
 keyboard shortcut, right-aligned `sectionLabel`, and independent `actions`.
 Set `separatorBefore` on the first item of a group and put its caption in that
@@ -142,6 +148,7 @@ Source: `packages/core/src/components/framework/FrameQuickMenu.vue`
 | ------------------- | ------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------- |
 | `items`             | `readonly QuickMenuItem[]`                        | Required          | Available quick-pick entries; disabled, heading, and separator rows cannot be accepted. |
 | `title`             | `string`                                          | Required          | Visible heading and accessible name for this presentation.                              |
+| `inline`            | `boolean \| undefined`                            | false             | Renders in normal content flow without a dialog, portal, or automatic focus.            |
 | `placeholder`       | `string \| undefined`                             | "Type to search…" | Prompt shown when the input is empty.                                                   |
 | `position`          | `"top" \| "center" \| undefined`                  | Omitted           | Preferred quick-input placement at the top or center of the owning shell.               |
 | `mode`              | `"frame" \| "application" \| "pick" \| undefined` | Omitted           | Quick-pick mode used to select the command operator and category behavior.              |

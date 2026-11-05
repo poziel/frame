@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "a18dfcb79711103ec1e4cb6f07eee811b6f5d9519974ae5829cb01c6d4952393",
+      "sourceHash": "983b607f6df8c2e10ad165e67b64a1e8c1b42a0896a5b4ce6a07ac73210a92b3",
       "props": [
         {
           "name": "items",
@@ -3683,6 +3683,19 @@
           },
           "description": "Visible heading and accessible name for this presentation.",
           "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "inline",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Renders in normal content flow without a dialog, portal, or automatic focus.",
+          "control": "boolean",
           "references": [],
           "tags": []
         },

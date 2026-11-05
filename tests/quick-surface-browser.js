@@ -48,6 +48,25 @@ async function quickSurface(page) {
     'Repeated eye action did not restore menu'
   );
   const bounds = await root().boundingBox();
+  for (const name of ['Parameters', 'Layers', 'Tools', 'Main navigation'])
+    check(
+      (await root()
+        .locator('.picker-section')
+        .getByText(name, {exact: true})
+        .count()) === 1,
+      `Expected exactly one section for ${name}`
+    );
+  await item('bar:parameters:main:display').click();
+  await item('bar:parameters:main:display:both').click();
+  check(
+    await page.evaluate(
+      () =>
+        window.unifiedFixture.frame.panels.get('parameters').bars.get('main')
+          .display.value === 'both'
+    ),
+    'Panel display submenu failed'
+  );
+  await page.getByRole('button', {name: 'Back', exact: true}).click();
   await item('density:compact').click();
   check(
     (await page.evaluate(() => window.unifiedFixture.frame.layout.density)) ===

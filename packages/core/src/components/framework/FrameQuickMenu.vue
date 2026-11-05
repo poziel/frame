@@ -23,6 +23,8 @@ const props = withDefaults(
     items: readonly QuickMenuItem[];
     /** Visible heading and accessible name for this presentation. */
     title: string;
+    /** Renders in normal content flow without a dialog, portal, or automatic focus. */
+    inline?: boolean;
     /** Prompt shown when the input is empty. */
     placeholder?: string;
     /** Preferred quick-input placement at the top or center of the owning shell. */
@@ -224,12 +226,16 @@ defineSlots<{
 </script>
 <template>
   <QuickOverlay
+    :inline="inline"
     :title="location.title"
     :position="position"
     :panel="searchable === false"
     @close="emit('close')"
   >
-    <template v-if="searchable === false" #header>
+    <template
+      v-if="searchable === false || (navigate && path.length > 0)"
+      #header
+    >
       <QuickSurfaceHeader
         :title="location.title"
         :back="navigate && path.length > 0"
@@ -280,7 +286,9 @@ defineSlots<{
           /></ComboboxInput>
         </div>
         <component
-          :is="searchable === false ? ListboxContent : ComboboxContent"
+          :is="
+            searchable === false || inline ? ListboxContent : ComboboxContent
+          "
           :tabindex="searchable === false ? 0 : undefined"
           :data-quick-autofocus="searchable === false ? '' : undefined"
           class="palette-results"

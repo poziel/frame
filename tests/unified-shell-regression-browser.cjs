@@ -188,10 +188,15 @@ async function verify(page) {
     .click();
   const setting = (id) =>
     page.locator('[data-quick-menu-item="navigation:main:' + id + '"]');
-  await setting('display:both').click();
-  await setting('size:compact').click();
-  await setting('orientation:vertical').click();
-  await setting('alignment:right').click();
+  const choose = async (id) => {
+    await setting(id.split(':')[0]).click();
+    await setting(id).click();
+    await page.getByRole('button', {name: 'Back', exact: true}).click();
+  };
+  await choose('display:both');
+  await choose('size:compact');
+  await choose('orientation:vertical');
+  await choose('alignment:right');
   const collapsed = setting('collapse');
   await collapsed.click();
   const presentation = await page.evaluate(() =>
@@ -205,19 +210,13 @@ async function verify(page) {
       presentation.collapsed,
     'Navigation presentation choices did not update their controller'
   );
-  await setting('display:text').click();
+  await choose('display:text');
   check(await collapsed.isDisabled(), 'Text-only navigation allowed collapse');
-  await setting('display:both').click();
-  await setting('orientation:horizontal').click();
+  await choose('display:both');
+  await choose('orientation:horizontal');
   check(await collapsed.isDisabled(), 'Horizontal navigation allowed collapse');
   await page.evaluate(() => window.shellFixture.navigation.disable());
-  for (const id of [
-    'display:both',
-    'size:compact',
-    'orientation:auto',
-    'alignment:left',
-    'collapse',
-  ])
+  for (const id of ['display', 'size', 'orientation', 'alignment', 'collapse'])
     check(
       await setting(id).isDisabled(),
       'Unavailable choice remained enabled'

@@ -11,6 +11,7 @@ const props = defineProps<{
   position?: 'top' | 'center';
   panel?: boolean;
   scroll?: boolean;
+  inline?: boolean;
 }>();
 const emit = defineEmits<{close: []}>();
 const frame = inject(frameKey, undefined);
@@ -49,58 +50,85 @@ function escape(event: KeyboardEvent) {
   emit('close');
 }
 onBeforeUnmount(() => {
-  if (previousFocus?.isConnected) previousFocus.focus();
+  if (!props.inline && previousFocus?.isConnected) previousFocus.focus();
 });
 </script>
 <template>
-  <span ref="origin" hidden />
-  <DialogRoot :open="true" :modal="false">
-    <Teleport :to="target">
-      <div
-        class="palette-backdrop frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
-        :class="{'position-center': position === 'center'}"
-        :style="layerStyle"
-        @pointerdown.self.prevent="emit('close')"
-      >
-        <DialogContent
-          as="section"
-          v-bind="$attrs"
-          class="palette frame-overlay-surface"
-          :class="{'quick-panel': panel}"
-          :style="surfaceStyle"
-          :aria-describedby="undefined"
-          :aria-label="title"
-          :aria-labelledby="undefined"
-          aria-modal="true"
-          @escape-key-down="escape"
-          @pointer-down-outside.prevent
-          @interact-outside.prevent
-          @open-auto-focus="focusInitial"
-          @close-auto-focus.prevent
+  <section
+    v-if="inline"
+    v-bind="$attrs"
+    class="palette frame-overlay-surface frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope quick-overlay-inline"
+    :class="{'quick-panel': panel}"
+    :aria-label="title"
+    @keydown.esc.stop.prevent="emit('close')"
+  >
+    <slot name="header" />
+    <div
+      class="quick-overlay-content"
+      style="
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+      "
+      ><slot
+    /></div>
+  </section>
+  <template v-else>
+    <span ref="origin" hidden />
+    <DialogRoot :open="true" :modal="false">
+      <Teleport :to="target">
+        <div
+          class="palette-backdrop frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
+          :class="{'position-center': position === 'center'}"
+          :style="layerStyle"
+          @pointerdown.self.prevent="emit('close')"
         >
-          <VisuallyHidden as-child
-            ><DialogTitle>{{ title }}</DialogTitle></VisuallyHidden
+          <DialogContent
+            as="section"
+            v-bind="$attrs"
+            class="palette frame-overlay-surface"
+            :class="{'quick-panel': panel}"
+            :style="surfaceStyle"
+            :aria-describedby="undefined"
+            :aria-label="title"
+            :aria-labelledby="undefined"
+            aria-modal="true"
+            @escape-key-down="escape"
+            @pointer-down-outside.prevent
+            @interact-outside.prevent
+            @open-auto-focus="focusInitial"
+            @close-auto-focus.prevent
           >
-          <slot name="header" />
-          <div
-            class="quick-overlay-content"
-            :style="{
-              minHeight: '0',
-              overflow: scroll ? 'auto' : 'hidden',
-              display: scroll ? 'block' : 'flex',
-              flexDirection: 'column',
-              flex: '1 1 auto',
-            }"
-            ><slot
-          /></div>
-        </DialogContent>
-      </div>
-      <OverlayScrollbars v-if="surface" :root="surface" />
-    </Teleport>
-  </DialogRoot>
+            <VisuallyHidden as-child
+              ><DialogTitle>{{ title }}</DialogTitle></VisuallyHidden
+            >
+            <slot name="header" />
+            <div
+              class="quick-overlay-content"
+              :style="{
+                minHeight: '0',
+                overflow: scroll ? 'auto' : 'hidden',
+                display: scroll ? 'block' : 'flex',
+                flexDirection: 'column',
+                flex: '1 1 auto',
+              }"
+              ><slot
+            /></div>
+          </DialogContent>
+        </div>
+        <OverlayScrollbars v-if="surface" :root="surface" />
+      </Teleport>
+    </DialogRoot>
+  </template>
 </template>
 
 <style lang="scss">
+.palette.quick-overlay-inline {
+  width: 100%;
+  max-height: 100%;
+}
 /* One quick-input surface, with no dimming or blur over the workbench. */
 .palette-backdrop {
   position: fixed;

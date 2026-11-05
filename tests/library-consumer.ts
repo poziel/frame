@@ -712,6 +712,7 @@ quickInputFrame.openLayoutCustomizer();
 quickInputFrame.closeLayoutCustomizer();
 void h(FrameQuickMenu, {
   title: 'Application choices',
+  inline: true,
   searchable: false,
   navigate: true,
   items: [

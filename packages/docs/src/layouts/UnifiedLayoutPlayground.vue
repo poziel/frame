@@ -12,6 +12,7 @@ import {frameMonokaiDark} from '@frame/themes';
 import DockSample from '../examples/DockSample.vue';
 import UnifiedWorkspaceSample from './UnifiedWorkspaceSample.vue';
 import UnifiedDialogSample from './UnifiedDialogSample.vue';
+import QuickMenuPlayground from './QuickMenuPlayground.vue';
 import './playground.css';
 
 const root: LayoutNode = {
@@ -417,6 +418,7 @@ onBeforeUnmount(() => frame.dispose());
     <label class="snapshot"
       >Host-owned snapshot JSON<FrameTextArea v-model="snapshot" :rows="8"
     /></label>
+    <QuickMenuPlayground />
   </section>
 </template>
 <style scoped>
