@@ -64,6 +64,17 @@ describe('unified shell geometry', () => {
     expect(root.children[0]!.size).toEqual({px: 200});
   });
 
+  test('can retain side insets without reserving a gap beside shell bars', () => {
+    const solved = unifiedGeometry(root, 600, 400, () => true, 4, {
+      horizontal: 4,
+      vertical: 0,
+    });
+    expect(solved.leaves[0]!.rect.y).toBe(0);
+    expect(solved.leaves[0]!.rect.height).toBe(400);
+    expect(solved.leaves[0]!.rect.x).toBe(4);
+    expect(solved.leaves[1]!.rect.x + solved.leaves[1]!.rect.width).toBe(596);
+  });
+
   test('propagates nested main and cross axis constraints', () => {
     const nested: LayoutNode = {
       id: 'vertical',

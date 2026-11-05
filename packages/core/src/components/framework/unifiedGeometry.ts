@@ -39,7 +39,7 @@ export interface UnifiedSash extends UnifiedRect {
 /**
  * Computes live geometry without rewriting the intended placement tree.
  * @param spacing - Reserved gutter between visible tracks.
- * @param inset - Outer breathing room; compact shells supply zero.
+ * @param inset - Outer breathing room per axis; compact shells supply zero.
  */
 export function unifiedGeometry(
   root: LayoutNode,
@@ -47,7 +47,7 @@ export function unifiedGeometry(
   height: number,
   visible: (node: LayoutNode) => boolean,
   spacing = 4,
-  inset = 0
+  inset: number | {horizontal: number; vertical: number} = 0
 ): {leaves: {node: LayoutNode; rect: UnifiedRect}[]; sashes: UnifiedSash[]} {
   const leaves: {node: LayoutNode; rect: UnifiedRect}[] = [];
   const sashes: UnifiedSash[] = [];
@@ -164,11 +164,13 @@ export function unifiedGeometry(
     });
   }
   const bounds = minimum(root);
+  const horizontal = typeof inset === 'number' ? inset : inset.horizontal;
+  const vertical = typeof inset === 'number' ? inset : inset.vertical;
   visit(root, {
-    x: inset,
-    y: inset,
-    width: Math.max(width - inset * 2, bounds.width),
-    height: Math.max(height - inset * 2, bounds.height),
+    x: horizontal,
+    y: vertical,
+    width: Math.max(width - horizontal * 2, bounds.width),
+    height: Math.max(height - vertical * 2, bounds.height),
   });
   return {leaves, sashes};
 }

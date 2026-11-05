@@ -156,6 +156,17 @@ async function verify(page) {
       'Navigation placement lost content'
     );
     await navigation.waitFor();
+    const thickness = await navigation.evaluate((element) => {
+      const content = element.getBoundingClientRect();
+      const leaf = element
+        .closest('.unified-layout-leaf')
+        .getBoundingClientRect();
+      const vertical = getComputedStyle(element).flexDirection === 'column';
+      return vertical
+        ? Math.abs(content.width - leaf.width)
+        : Math.abs(content.height - leaf.height);
+    });
+    check(thickness < 1, `Navigation ${edge} has unused resizable thickness`);
   }
   for (const edge of ['top', 'left']) {
     await page.getByRole('button', {name: `Dock ${edge}`, exact: true}).click();
@@ -265,7 +276,9 @@ async function verify(page) {
         ];
       });
     check(
-      insets.every((inset) => Math.abs(inset - expected) < 0.75),
+      insets.every(
+        (inset, index) => Math.abs(inset - (index < 2 ? expected : 0)) < 0.75
+      ),
       `Expected ${expected}px shell insets, got ${insets}`
     );
   };
@@ -306,6 +319,62 @@ async function verify(page) {
   );
   await checkInsets(7);
   await page.evaluate(() => window.unifiedFixture.frame.theme.reset());
+  await page.evaluate(() =>
+    window.unifiedFixture.frame.theme.set({
+      version: 1,
+      id: 'selection-test',
+      name: 'Selection test',
+      appearance: 'dark',
+      tokens: {
+        '--frame-accent': '#7254ee',
+        '--frame-accent-foreground': '#ffffff',
+      },
+    })
+  );
+  const selection = await page
+    .getByLabel('workspace draft', {exact: true})
+    .evaluate((element) => {
+      element.select();
+      const selected = getComputedStyle(element, '::selection');
+      return {background: selected.backgroundColor, foreground: selected.color};
+    });
+  check(
+    selection.background === 'rgb(114, 84, 238)' &&
+      selection.foreground === 'rgb(255, 255, 255)',
+    'Text selection does not follow the instance accent'
+  );
+  await page.evaluate(() =>
+    window.unifiedFixture.frame.placement.place(
+      {kind: 'navigationBar', id: 'main-nav'},
+      {mode: 'floating', bounds: {x: 9999, y: 20, width: 900, height: 300}}
+    )
+  );
+  const floatingNav = page.getByRole('navigation', {
+    name: 'Main navigation',
+    exact: true,
+  });
+  const floatBounds = await floatingNav.evaluate((element) => {
+    const leaf = element.closest('.unified-layout-leaf');
+    return {
+      right: leaf.getBoundingClientRect().right,
+      shellRight: leaf.closest('.unified-layout').getBoundingClientRect().right,
+      resize: leaf.querySelectorAll('.unified-floating-resize').length,
+    };
+  });
+  check(
+    Math.abs(floatBounds.right - floatBounds.shellRight) < 1 &&
+      floatBounds.resize === 0,
+    'Floating navigation retains unused sizing or a resize handle'
+  );
+  const leaf = floatingNav.locator('..');
+  const beforeMove = await leaf.boundingBox();
+  await leaf.focus();
+  await leaf.press('ArrowLeft');
+  const afterMove = await leaf.boundingBox();
+  check(
+    Math.abs(beforeMove.x - afterMove.x - 10) < 1,
+    'Intrinsic floating navigation cannot move from its visible edge'
+  );
   check(errors.length === 0, errors.join('\n'));
   console.log(
     'Unified navigation/dock/panel composition rendered in default and compact modes with no page errors'

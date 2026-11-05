@@ -217,6 +217,12 @@ export class PlacementLayout {
   /** UI affordance grant; commits still validate all participating nodes. */
   can(action: LayoutAction, nodeId?: string): boolean {
     void this.policyEpoch.value;
+    if (
+      action === 'resize' &&
+      nodeId &&
+      this.navigationTrack(placementNode(this.root.value, nodeId))
+    )
+      return false;
     return (
       !this.disposed &&
       this.policies.user?.[action] === true &&
@@ -224,6 +230,18 @@ export class PlacementLayout {
         (this.policies.available?.(nodeId) !== false &&
           this.policies.allows?.(nodeId, action) !== false &&
           this.nodeAllows(nodeId, action)))
+    );
+  }
+
+  /** Navigation-only tracks follow their content and cannot accept resize operations. */
+  private navigationTrack(node: LayoutNode | undefined): boolean {
+    return (
+      !!node &&
+      (node.kind === 'surface'
+        ? node.surface.kind === 'navigationBar'
+        : node.kind === 'split' &&
+          node.children.length > 0 &&
+          node.children.every((track) => this.navigationTrack(track.node)))
     );
   }
 
@@ -349,6 +367,27 @@ export class PlacementLayout {
                 operation.placement.mode === 'floating'
               ? 'float'
               : 'move';
+      if (action === 'resize') {
+        const split =
+          operation.kind === 'resize' || operation.kind === 'resizeReset'
+            ? placementNode(this.root.value, operation.nodeId)
+            : undefined;
+        if (
+          (operation.kind === 'floatingBounds' &&
+            operation.surface.kind === 'navigationBar') ||
+          (split?.kind === 'split' &&
+            (operation.kind === 'resize' || operation.kind === 'resizeReset') &&
+            [
+              split.children[operation.index],
+              split.children[operation.index + 1],
+            ].some((track) => this.navigationTrack(track?.node)))
+        )
+          return {
+            ok: false,
+            code: 'invalid-layout',
+            reason: 'Navigation bars size to their content',
+          };
+      }
       const ids =
         operation.kind === 'move'
           ? [operation.sourceId, operation.targetId]

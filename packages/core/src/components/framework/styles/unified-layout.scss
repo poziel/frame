@@ -95,11 +95,16 @@
   gap: var(--frame-gap);
   align-items: center;
   padding: var(--frame-spacing-small);
+  white-space: nowrap;
+}
+.unified-navigation > [data-unified-nav-item] {
+  flex: none;
 }
 
 .unified-navigation-vertical {
   flex-direction: column;
   align-items: stretch;
+  width: max-content;
 }
 
 .unified-navigation-dropdown {

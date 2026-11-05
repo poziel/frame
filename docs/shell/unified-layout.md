@@ -28,9 +28,12 @@ the surface. Choices stay open while
 preferences change; Reset restores the captured host layout.
 
 Reserved layouts fill their available bounds at every edge, keeping the normal
-theme inset and gutters. Normal density uses `--frame-spacing-small` (4px by
-default) equally on all edges; `--frame-workbench-body-gap` overrides that spacing.
-Compact density removes the inset and gutters. Pixel track sizes are preferences rather than maximum
+theme side insets and gutters. Content meets the title and status bars without
+an outer top or bottom gap. Normal density uses `--frame-spacing-small` (4px by
+default) for side insets and internal gutters; `--frame-workbench-body-gap`
+overrides that spacing. Compact density removes the side insets and gutters.
+Navigation bars use their intrinsic content size and cannot be resized.
+Pixel track sizes are preferences rather than maximum
 sizes: when no weighted track can grow, remaining space goes to a content track
 before navigation thickness. Explicit maximum constraints remain authoritative.
 Resizing a divider exchanges space between its two adjacent tracks, preserving

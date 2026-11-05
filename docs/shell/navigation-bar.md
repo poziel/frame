@@ -2,6 +2,12 @@
 
 Navigation bars contain actions, links, dropdowns and separators. They are independent registered surfaces. Their items invoke work; panel view bars select views.
 
+Bars take their thickness from the rendered icons, labels, separators, and
+padding. They adapt when items or presentation options change. Split preferences
+do not stretch their thickness, and navigation bars have no resize affordance.
+Both host and user resize operations that would resize a navigation track are
+rejected; moving and reordering remain available according to their grants.
+
 ```ts
 const registration = frame.surfaces.navigationBars.register({
   id: 'document.actions', label: 'Document actions',

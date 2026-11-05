@@ -32,6 +32,14 @@
   box-sizing: border-box;
 }
 
+:where(.frame-shell-text)::selection,
+:where(.frame-shell-text) ::selection {
+  /* Text selection follows the current instance and portal accent. @token --frame-accent @context */
+  background: var(--frame-accent);
+  /* Contrasting text on the active theme's accent. @token --frame-accent-foreground @context */
+  color: var(--frame-accent-foreground);
+}
+
 :where(.frame-control-scope) :is(button, input) {
   font: inherit;
 }

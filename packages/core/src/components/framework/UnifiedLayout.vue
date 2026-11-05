@@ -98,6 +98,9 @@ const dockSizes = shallowReactive(
   new Map<string, {width: number; height: number}>()
 );
 const dockHosts = new Map<string, HTMLElement>();
+/** Intrinsic navigation measurements remain independent of split preferences. */
+const navigationHosts = new Map<string, HTMLElement>();
+const navigationSizes = shallowReactive(new Map<string, CollapsedPanelBox>());
 const statusInsets = computed(() => {
   const result = {top: 0, bottom: 0};
   if (props.frame.panels.maximizedPanelId.value) return result;
@@ -244,6 +247,10 @@ function isExternalBar(panelId: string, barId: string): boolean {
 }
 /** Collapsed content projects bars to a compact track; preferred sizes stay owned. */
 function collapsedBox(node: LayoutNode): CollapsedPanelBox | null {
+  if (node.kind === 'surface' && node.surface.kind === 'navigationBar')
+    return visible(node)
+      ? (navigationSizes.get(node.surface.id) ?? {width: 32, height: 32})
+      : {width: 0, height: 0};
   if (node.kind !== 'surface' || node.surface.kind !== 'panel')
     return visible(node) ? null : {width: 0, height: 0};
   const panel = props.frame.panels.get(node.surface.id);
@@ -286,6 +293,16 @@ const presentation = computed(() =>
 );
 /** Floating collapse uses the same bar extents while preserving saved bounds. */
 function collapsedFloat(node: LayoutNode, rect: UnifiedRect): UnifiedRect {
+  if (node.kind === 'surface' && node.surface.kind === 'navigationBar') {
+    const size = navigationSizes.get(node.surface.id);
+    return size
+      ? {
+          ...rect,
+          width: Math.min(width.value, size.width),
+          height: Math.min(height.value, size.height),
+        }
+      : rect;
+  }
   if (node.kind !== 'surface' || node.surface.kind !== 'panel') return rect;
   const panel = props.frame.panels.get(node.surface.id);
   const box = collapsedBox(node);
@@ -330,7 +347,7 @@ const geometry = computed(() =>
     ),
     visible,
     spacing.value,
-    spacing.value
+    {horizontal: spacing.value, vertical: 0}
   )
 );
 const leaves = computed(() => {
@@ -345,8 +362,9 @@ const leaves = computed(() => {
       surface: floating.surface,
     };
     if (!visible(node)) continue;
-    const w = Math.min(width.value, floating.bounds.width),
-      h = Math.min(height.value, floating.bounds.height);
+    const intrinsic = collapsedFloat(node, floating.bounds);
+    const w = Math.min(width.value, intrinsic.width),
+      h = Math.min(height.value, intrinsic.height);
     result.push({
       node,
       rect: collapsedFloat(node, {
@@ -690,6 +708,16 @@ function dockHost(id: string, element: unknown): void {
   observer?.observe(element);
   measure();
 }
+/** Measures retained navigation content without making its allocated track authoritative. */
+function navigationHost(id: string, element: unknown): void {
+  if (!(element instanceof HTMLElement) || navigationHosts.get(id) === element)
+    return;
+  const previous = navigationHosts.get(id);
+  if (previous) observer?.unobserve(previous);
+  navigationHosts.set(id, element);
+  observer?.observe(element);
+  measure();
+}
 /** Captures anchor handles through explicit component events. */
 function anchorHost(id: string, element: unknown): void {
   if (!(element instanceof HTMLElement) || anchorHosts.get(id) === element)
@@ -744,6 +772,33 @@ function measure(): void {
     };
     if (JSON.stringify(dockSizes.get(id)) !== JSON.stringify(next))
       dockSizes.set(id, next);
+  }
+  for (const [id, element] of navigationHosts) {
+    if (parking.value?.contains(element) || !element.isConnected) continue;
+    const style = getComputedStyle(element);
+    const vertical = style.flexDirection === 'column';
+    const children = [...element.children].map((child) =>
+      localRect(child.getBoundingClientRect())
+    );
+    const gap =
+      (parseFloat(vertical ? style.rowGap : style.columnGap) || 0) *
+      Math.max(0, children.length - 1);
+    const next = {
+      width:
+        (vertical
+          ? Math.max(0, ...children.map((child) => child.width))
+          : children.reduce((sum, child) => sum + child.width, gap)) +
+        parseFloat(style.paddingLeft) +
+        parseFloat(style.paddingRight),
+      height:
+        (vertical
+          ? children.reduce((sum, child) => sum + child.height, gap)
+          : Math.max(0, ...children.map((child) => child.height))) +
+        parseFloat(style.paddingTop) +
+        parseFloat(style.paddingBottom),
+    };
+    if (JSON.stringify(navigationSizes.get(id)) !== JSON.stringify(next))
+      navigationSizes.set(id, next);
   }
 }
 /** Sends parked content to a real hidden target, preserving its Vue instance. */
@@ -842,7 +897,7 @@ function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
       Math.max(0, height.value - statusHeight.value),
       visible,
       spacing.value,
-      spacing.value
+      {horizontal: spacing.value, vertical: 0}
     ).leaves.find(({node}) => node.id === sourceId)?.rect ?? source.rect;
   const menu = buildLayoutMoveMenu(
     props.frame.placement,
@@ -1007,7 +1062,7 @@ function startFloating(event: PointerEvent, id: string, resizing = false): void 
     (entry) => key(entry.surface) === key(surface)
   );
   if (!floating) return;
-  const original = {...floating.bounds};
+  const original = {...floating.bounds, x: leaf.rect.x, y: leaf.rect.y};
   const origin = localPoint(event.clientX, event.clientY);
   const revision = props.frame.placement.revision;
   gesture?.cancel();
@@ -1034,11 +1089,11 @@ function startFloating(event: PointerEvent, id: string, resizing = false): void 
             ...original,
             x: Math.max(
               0,
-              Math.min(width.value - original.width, original.x + dx)
+              Math.min(width.value - leaf.rect.width, original.x + dx)
             ),
             y: Math.max(
               0,
-              Math.min(height.value - original.height, original.y + dy)
+              Math.min(height.value - leaf.rect.height, original.y + dy)
             ),
           };
       floatingPreview.value = {id, rect};
@@ -1081,7 +1136,7 @@ function floatingKey(event: KeyboardEvent, id: string, resizing = false): void {
   );
   if (!floating) return;
   event.preventDefault();
-  const bounds = {...floating.bounds};
+  const bounds = {...floating.bounds, x: leaf.rect.x, y: leaf.rect.y};
   const step = event.shiftKey ? 1 : 10;
   const dx =
     event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
@@ -1097,10 +1152,13 @@ function floatingKey(event: KeyboardEvent, id: string, resizing = false): void {
       Math.min(height.value - bounds.y, bounds.height + dy)
     );
   } else {
-    bounds.x = Math.max(0, Math.min(width.value - bounds.width, bounds.x + dx));
+    bounds.x = Math.max(
+      0,
+      Math.min(width.value - leaf.rect.width, bounds.x + dx)
+    );
     bounds.y = Math.max(
       0,
-      Math.min(height.value - bounds.height, bounds.y + dy)
+      Math.min(height.value - leaf.rect.height, bounds.y + dy)
     );
   }
   const result = props.frame.placement.request({
@@ -1226,7 +1284,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
         ),
         visible,
         spacing.value,
-        spacing.value
+        {horizontal: spacing.value, vertical: 0}
       );
       const moved = solved.leaves.find(
         ({node}) =>
@@ -1519,6 +1577,7 @@ onMounted(() => {
   observer.observe(root.value!);
   if (status.value) observer.observe(status.value);
   dockHosts.forEach((element) => observer!.observe(element));
+  navigationHosts.forEach((element) => observer!.observe(element));
   anchorHosts.forEach((element) => observer!.observe(element));
 });
 watch(
@@ -1559,6 +1618,15 @@ watch(
       observer?.unobserve(element);
       dockHosts.delete(id);
       dockSizes.delete(id);
+    }
+    const navigation = new Set(
+      props.frame.surfaces.navigationBars.items.value.map((bar) => bar.id)
+    );
+    for (const [id, element] of navigationHosts) {
+      if (navigation.has(id)) continue;
+      observer?.unobserve(element);
+      navigationHosts.delete(id);
+      navigationSizes.delete(id);
     }
     for (const [id, element] of anchorHosts) {
       const panelId = id.startsWith('content:')
@@ -1643,6 +1711,27 @@ onBeforeUnmount(() => {
   gesture?.cancel();
   observer?.disconnect();
 });
+watch(
+  () => [
+    props.frame.theme.current.value,
+    props.frame.layout.density,
+    ...props.frame.surfaces.navigationBars.items.value.map((bar) => [
+      bar.items.value,
+      bar.effectiveDisplay.value,
+      bar.size.value,
+      bar.orientation.value,
+      ...bar.items.value.map((item) => [
+        item.label,
+        bar.getItemState(item.id)?.visible,
+        bar.getItemState(item.id)?.badge,
+      ]),
+    ]),
+  ],
+  () => {
+    void nextTick(measure);
+  },
+  {flush: 'post'}
+);
 </script>
 
 <template>
@@ -1717,6 +1806,10 @@ onBeforeUnmount(() => {
         v-if="
           !frame.panels.maximizedPanelId.value &&
           leaf.node.id.startsWith('floating:') &&
+          !(
+            leaf.node.kind === 'surface' &&
+            leaf.node.surface.kind === 'navigationBar'
+          ) &&
           frame.placement.can('resize')
         "
         type="button"
@@ -1882,6 +1975,7 @@ onBeforeUnmount(() => {
       :key="key(bar.ref)"
       :to="target(key(bar.ref))"
       ><nav
+        :ref="(element) => navigationHost(bar.id, element)"
         class="unified-navigation"
         :class="`unified-navigation-${bar.orientation.value}`"
         :data-size="bar.size.value"

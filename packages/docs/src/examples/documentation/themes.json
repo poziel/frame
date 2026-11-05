@@ -3705,6 +3705,20 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
         "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
@@ -4137,6 +4151,20 @@
         "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
         "selector": ".frame-general-button:focus-visible",
         "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border",
@@ -5926,6 +5954,20 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
         "name": "--frame-where-workbench-border",
         "value": "0",
         "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
@@ -6458,6 +6500,20 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
         "name": "--frame-where-workbench-border",
         "value": "0",
         "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
@@ -6835,6 +6891,20 @@
         "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
         "selector": ".skip-link",
         "source": "packages/core/src/styles/_accessibility-and-responsive.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border",
@@ -20276,6 +20346,20 @@
         "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
         "selector": ".frame-general-button:focus-visible",
         "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "",
+        "description": "Text selection follows the current instance and portal accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
+      },
+      {
+        "name": "--frame-accent-foreground",
+        "value": "",
+        "description": "Contrasting text on the active theme's accent.",
+        "selector": ":where(.frame-shell-text)::selection,\n:where(.frame-shell-text) ::selection",
+        "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border",
