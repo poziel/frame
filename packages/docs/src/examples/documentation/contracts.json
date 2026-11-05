@@ -4007,7 +4007,7 @@
     "packages/core/src/components/framework/FrameShell.vue": {
       "name": "FrameShell",
       "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "7cf8869f0e5930fc167149dfa3e053569e3a78898e2b393665d1c63b8235ec66",
+      "sourceHash": "d75f5a4f9a3b566799fdcb9c7fda7790ec813cefefb9fefb00696fa12ec8eb07",
       "props": [
         {
           "name": "frame",

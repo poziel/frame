@@ -359,7 +359,11 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .unified-frame-shell {
   display: grid;
-  grid-template-rows: 34px minmax(0, 1fr);
+  /* Menu and command-center row height, unchanged by density. @token --frame-titlebar-height */
+  --_frame-default-titlebar-height: 34px;
+  grid-template-rows:
+    var(--frame-titlebar-height, var(--_frame-default-titlebar-height))
+    minmax(0, 1fr);
   width: 100%;
   flex: 1;
   min-width: 0;

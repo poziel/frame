@@ -2,6 +2,12 @@
 
 The status bar has left and right contribution areas and one centered status message. Register text or buttons; set the center message through the status controller.
 
+Normal layout density gives the status bar the same height as the menu and
+command-center row: 34px by default. Compact density reduces the status bar to
+24px while leaving the header unchanged. Themes can set `--frame-titlebar-height`
+for the shared normal height, `--frame-status-bar-height` for an independent
+normal status height, and `--frame-compact-status-bar-height` for compact height.
+
 ```ts
 const removeConnection = frame.status.register({
   id: 'myapp.connection', kind: 'text', label: 'Connection',

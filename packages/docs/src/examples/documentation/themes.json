@@ -7031,6 +7031,13 @@
         "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
+      },
+      {
+        "name": "--frame-titlebar-height",
+        "value": "34px",
+        "description": "Menu and command-center row height, unchanged by density.",
+        "selector": ".unified-frame-shell",
+        "source": "packages/core/src/components/framework/FrameShell.vue"
       }
     ]
   },

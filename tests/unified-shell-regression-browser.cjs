@@ -292,10 +292,52 @@ async function verify(page) {
       .first()
       .screenshot({path: `.ai-workspace/browser/release-style-${density}.png`});
     await checkInsets(density === 'compact' ? 0 : 4);
+    const bars = await page
+      .locator('.workbench')
+      .first()
+      .evaluate((element) => ({
+        header: element
+          .querySelector(':scope > .titlebar')
+          .getBoundingClientRect().height,
+        status: element.querySelector('.status-bar').getBoundingClientRect()
+          .height,
+      }));
+    check(
+      Math.abs(bars.header - 34) < 0.5,
+      `Header height changed in ${density} density`
+    );
+    check(
+      Math.abs(bars.status - (density === 'compact' ? 24 : bars.header)) < 0.5,
+      `Status height is incorrect in ${density} density`
+    );
   }
   await page.evaluate(() => {
     const frame = window.unifiedFixture.frame;
     frame.layout.density = 'default';
+    frame.theme.set({
+      version: 1,
+      id: 'bar-height-test',
+      name: 'Bar height test',
+      appearance: 'dark',
+      tokens: {'--frame-titlebar-height': '40px'},
+    });
+  });
+  const themedBars = await page
+    .locator('.workbench')
+    .first()
+    .evaluate((element) => ({
+      header: element
+        .querySelector(':scope > .titlebar')
+        .getBoundingClientRect().height,
+      status: element.querySelector('.status-bar').getBoundingClientRect()
+        .height,
+    }));
+  check(
+    themedBars.header === 40 && themedBars.status === 40,
+    'Normal bars do not share the themed header height'
+  );
+  await page.evaluate(() => {
+    const frame = window.unifiedFixture.frame;
     frame.theme.set({
       version: 1,
       id: 'spacing-test',

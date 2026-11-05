@@ -108,6 +108,17 @@ function context(event: MouseEvent, id?: string) {
 <style lang="scss">
 .status-bar {
   display: grid;
+  /* Normal status bar matches the shell header height. @token --frame-titlebar-height */
+  --_frame-default-titlebar-height: 34px;
+  /* Minimum height of the normal-density status bar. @token --frame-status-bar-height */
+  --_frame-default-status-bar-height: var(
+    --frame-titlebar-height,
+    var(--_frame-default-titlebar-height)
+  );
+  min-height: var(
+    --frame-status-bar-height,
+    var(--_frame-default-status-bar-height)
+  );
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   /* Space between children for .status-bar. @token --frame-spacing-small */
@@ -149,6 +160,15 @@ function context(event: MouseEvent, id?: string) {
   color: var(
     --frame-status-bar-color,
     var(--_frame-default-status-bar-color-2bacf8f493)
+  );
+}
+
+.compact .status-bar {
+  /* Minimum height of the compact status bar; header height stays unchanged. @token --frame-compact-status-bar-height */
+  --_frame-default-compact-status-bar-height: 24px;
+  min-height: var(
+    --frame-compact-status-bar-height,
+    var(--_frame-default-compact-status-bar-height)
   );
 }
 
