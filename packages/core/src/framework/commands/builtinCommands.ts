@@ -236,6 +236,7 @@ export class BuiltinCommands {
       {
         id: 'frame.layout.zoom.in',
         label: 'Layout: Zoom UI in',
+        shortcut: 'Ctrl+Shift++',
         run: () => {
           frame.layout.zoom = stepUIZoom(frame.layout.zoom, 1);
         },
@@ -243,6 +244,7 @@ export class BuiltinCommands {
       {
         id: 'frame.layout.zoom.out',
         label: 'Layout: Zoom UI out',
+        shortcut: 'Ctrl+Shift+-',
         run: () => {
           frame.layout.zoom = stepUIZoom(frame.layout.zoom, -1);
         },
@@ -250,6 +252,7 @@ export class BuiltinCommands {
       {
         id: 'frame.layout.zoom.reset',
         label: 'Layout: Reset UI zoom',
+        shortcut: 'Ctrl+0',
         run: () => {
           frame.layout.zoom = 1;
         },

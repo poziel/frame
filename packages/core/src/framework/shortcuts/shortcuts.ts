@@ -15,7 +15,12 @@ export function matchesShortcut(
     event.altKey === modifiers.includes('alt') &&
     !event.getModifierState?.('AltGraph') &&
     ((event.key === ' ' ? 'space' : event.key.toLowerCase()) === key ||
-      (key === ',' && event.code === 'Comma'))
+      (key === ',' && event.code === 'Comma') ||
+      // Shift turns the physical minus key into an underscore.
+      (key === '-' &&
+        event.shiftKey &&
+        event.key === '_' &&
+        event.code === 'Minus'))
   );
 }
 

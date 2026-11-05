@@ -35,6 +35,8 @@ names and non-finite or out-of-range zoom factors throw before changing state.
 `frame.resetLayout()` restores the configured initial preferences. Customize
 Layout offers all three densities and 80%, 90%, 100%, 110%, 125%, and 150% zoom.
 Command Center includes zoom in, zoom out, reset zoom, and individual presets.
+The default shortcuts are `Ctrl+Shift++` to zoom in, `Ctrl+Shift+-` to zoom out,
+and `Ctrl+0` to reset to 100%. These can be changed through keybindings.
 No storage is written automatically; persistence remains host-owned.
 
 `layout.root` accepts a validated reserved split tree. `layout.placements` accepts an ordered array of `{surface, edge}` records; choose one input, as they are mutually exclusive. Every surface reference has a kind (`panel`, `dock` or `navigationBar`) and a host-defined ID. Registrations can follow tree construction; unresolved leaves remain dormant.

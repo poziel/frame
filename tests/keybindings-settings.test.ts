@@ -83,6 +83,53 @@ test('capture round trips punctuation, space, localized keys, and modifiers', ()
   expect(shortcutFromEvent(key('Dead'))).toBeUndefined();
 });
 
+test('UI zoom defaults resolve shifted punctuation and reset independently of density', async () => {
+  const frame = createFrame();
+  frame.layout.density = 'comfortable';
+  const zoomIn = key('+', {ctrlKey: true, shiftKey: true, code: 'Equal'});
+  const zoomOut = key('_', {ctrlKey: true, shiftKey: true, code: 'Minus'});
+  const reset = key('0', {ctrlKey: true, code: 'Digit0'});
+  expect(frame.commands.get('frame.layout.zoom.in')?.shortcut).toBe(
+    'Ctrl+Shift++'
+  );
+  expect(frame.commands.get('frame.layout.zoom.out')?.shortcut).toBe(
+    'Ctrl+Shift+-'
+  );
+  expect(frame.commands.get('frame.layout.zoom.reset')?.shortcut).toBe(
+    'Ctrl+0'
+  );
+  expect(frame.commands.resolveShortcut(zoomIn)?.id).toBe(
+    'frame.layout.zoom.in'
+  );
+  await frame.commands.resolveShortcut(zoomIn)?.run();
+  expect(frame.layout.zoom).toBe(1.1);
+  expect(frame.commands.resolveShortcut(zoomOut)?.id).toBe(
+    'frame.layout.zoom.out'
+  );
+  await frame.commands.resolveShortcut(zoomOut)?.run();
+  expect(frame.layout.zoom).toBe(1);
+  frame.layout.zoom = 1.5;
+  await frame.commands.resolveShortcut(reset)?.run();
+  expect(frame.layout.zoom).toBe(1);
+  expect(frame.layout.density).toBe('comfortable');
+  expect(
+    matchesShortcut(key('_', {ctrlKey: true, code: 'Minus'}), 'Ctrl+Shift+-')
+  ).toBe(false);
+  expect(
+    matchesShortcut(
+      key('_', {ctrlKey: true, shiftKey: true, code: 'Other'}),
+      'Ctrl+Shift+-'
+    )
+  ).toBe(false);
+  frame.commands.setKeybinding('frame.layout.zoom.in', 'Ctrl+Shift+I');
+  expect(frame.commands.resolveShortcut(zoomIn)).toBeUndefined();
+  expect(
+    frame.commands.resolveShortcut(key('I', {ctrlKey: true, shiftKey: true}))
+      ?.id
+  ).toBe('frame.layout.zoom.in');
+  frame.dispose();
+});
+
 test('displayed shortcut contexts share dispatch gates and describe built-in applicability', () => {
   const f = createFrame();
   f.commands.register({
