@@ -175,7 +175,8 @@
 }
 
 .documentation-page {
-  max-width: 1180px;
+  width: 100%;
+  min-width: 0;
 }
 .documentation-tabs {
   --frame-tabs-content-padding: 0;

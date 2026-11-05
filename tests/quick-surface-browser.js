@@ -48,6 +48,18 @@ async function quickSurface(page) {
     'Repeated eye action did not restore menu'
   );
   const bounds = await root().boundingBox();
+  const panelVisibility = item('panel:parameters:visibility');
+  const barVisibility = item('bar:parameters:main:visible');
+  check(
+    (await panelVisibility.locator('.quick-menu-trailing svg').count()) === 1,
+    'Visibility unexpectedly has a submenu indicator'
+  );
+  await panelVisibility.click();
+  check((await root().count()) === 1, 'Panel visibility opened a submenu');
+  await panelVisibility.click();
+  await barVisibility.click();
+  check((await root().count()) === 1, 'Panel bar visibility opened a submenu');
+  await barVisibility.click();
   for (const name of ['Parameters', 'Layers', 'Tools', 'Main navigation'])
     check(
       (await root()

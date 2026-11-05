@@ -28,7 +28,6 @@ const items: QuickMenuItem[] = [
   {
     id: 'beta',
     label: 'Beta',
-    icon: 'list-flat',
     detail: 'Secondary information',
     separatorBefore: true,
     sectionLabel: 'Options',

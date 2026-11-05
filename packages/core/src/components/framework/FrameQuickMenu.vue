@@ -111,7 +111,6 @@ const results = computed(() => {
       location.value.disabled ? {...item, disabled: true} : item
     );
 });
-const hasIcons = computed(() => results.value.some((item) => !!item.icon));
 const enabledResults = computed(() =>
   results.value.filter(
     (item) =>
@@ -322,7 +321,7 @@ defineSlots<{
             >
               <slot name="item" :item="item" :active="selectedId === item.id">
                 <span
-                  v-if="item.icon || hasIcons"
+                  v-if="item.icon"
                   class="quick-input-icon"
                   aria-hidden="true"
                 >
@@ -365,7 +364,12 @@ defineSlots<{
                   <small v-if="item.sectionLabel" class="picker-section">{{
                     item.sectionLabel
                   }}</small>
-                  <span v-if="item.items" aria-hidden="true">›</span>
+                  <FrameIcon
+                    v-if="item.items"
+                    name="chevron-right"
+                    :size="14"
+                    aria-hidden="true"
+                  />
                 </span>
               </slot>
             </component>

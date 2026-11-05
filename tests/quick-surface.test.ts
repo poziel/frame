@@ -89,14 +89,19 @@ test('layout choices preserve application controls and use validated surface act
   rows.find((row) => row.id === 'panel:custom:visibility')!.run!();
   expect(panel.visible.value).toBe(true);
   rows = layoutChoices(frame);
-  rows
-    .find((row) => row.id === 'panel:custom:visibility')!
-    .items!.find((row) => row.label === 'Visible')!.run!();
+  const panelIndex = rows.findIndex(
+    (row) => row.id === 'panel:custom:visibility'
+  );
+  expect(rows[panelIndex]!.label).toBe('Panel visibility');
+  expect(rows[panelIndex]!.items).toBeUndefined();
+  const barVisibility = rows[panelIndex + 1]!;
+  expect(barVisibility.label).toBe('Panel bar visibility');
+  expect(barVisibility.items).toBeUndefined();
+  const bar = panel.bars.items.value[0]!;
+  const previous = bar.visible.value;
+  barVisibility.run!();
+  expect(bar.visible.value).toBe(!previous);
   expect(panel.visible.value).toBe(true);
-  rows
-    .find((row) => row.id === 'panel:custom:visibility')!
-    .items!.find((row) => row.label === 'Hidden')!.run!();
-  expect(panel.visible.value).toBe(false);
   expect(find(rows, 'Attach outside content')).toBeDefined();
   rows
     .find((row) => row.id === 'navigation:actions:display')!

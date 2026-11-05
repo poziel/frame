@@ -10,6 +10,17 @@ async function quickMenuRows(page) {
     'Title variant contains search'
   );
   const alpha = dialog.locator('[data-quick-menu-item="alpha"]');
+  const beta = dialog.locator('[data-quick-menu-item="beta"]');
+  check(
+    (await beta.locator('.quick-input-icon').count()) === 0,
+    'Iconless row reserves an icon column'
+  );
+  const plainLabel = await beta.locator('.command-label').boundingBox();
+  const iconLabel = await alpha.locator('.command-label').boundingBox();
+  check(
+    plainLabel.x < iconLabel.x,
+    'Iconless label is indented like an icon row'
+  );
   await alpha.hover();
   check(
     (await alpha.locator('.quick-input-icon svg').count()) > 0,

@@ -2,8 +2,17 @@ async function quickMenuExample(page) {
   const check = (value, message) => {
     if (!value) throw Error(message);
   };
+  await page.setViewportSize({width: 1920, height: 1080});
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const comparison = page.getByRole('region', {name: 'Quick Menu comparison'});
+  const documentWidth = await page.locator('.markdown-document').boundingBox();
+  const workspaceWidth = await page
+    .locator('.markdown-document')
+    .evaluate((element) => element.parentElement.getBoundingClientRect().width);
+  check(
+    Math.abs(documentWidth.width - workspaceWidth) < 2,
+    'Documentation does not fill its workspace host'
+  );
   await comparison.scrollIntoViewIfNeeded();
   const search = comparison.locator('article').nth(0);
   const titled = comparison.locator('article').nth(1);
@@ -29,6 +38,12 @@ async function quickMenuExample(page) {
     'Keyboard search acceptance failed'
   );
   await search.getByRole('combobox').fill('');
+  check(
+    (await search
+      .locator('[data-quick-menu-item="appearance"] .quick-menu-trailing svg')
+      .count()) === 1,
+    'Submenu chevron is not an icon'
+  );
   await search.locator('[data-quick-menu-item="appearance"]').click();
   await search.locator('[data-quick-menu-item="compact"]').click();
   check(

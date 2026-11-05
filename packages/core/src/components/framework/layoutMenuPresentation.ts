@@ -123,12 +123,19 @@ export function layoutMenuPresentation(
     const visibilityAction = children.find((child) =>
       child.id.endsWith(':surface:visibility')
     );
+    const sectionStart = rows.length;
+    const barVisibility: QuickMenuItem[] = [];
     group(
       item.label,
       [
         {
           id: `${item.id}:visibility`,
-          label: item.label,
+          label:
+            kind === 'panel'
+              ? 'Panel visibility'
+              : kind === 'dock'
+                ? 'Dock visibility'
+                : 'Navigation bar visibility',
           icon:
             kind === 'panel'
               ? 'layout-sidebar-right'
@@ -144,15 +151,6 @@ export function layoutMenuPresentation(
                 )?.shortcut
               : undefined,
           run: visibilityAction?.run,
-          items: [true, false].map((value) => ({
-            id: `${item.id}:visibility:${value ? 'show' : 'hide'}`,
-            label: value ? 'Visible' : 'Hidden',
-            selected: value === visible,
-            disabled: !visibilityAction || item.disabled,
-            run: () => {
-              if (value !== visible) visibilityAction?.run?.();
-            },
-          })),
           actions: visibilityAction?.run
             ? [
                 {
@@ -210,23 +208,14 @@ export function layoutMenuPresentation(
                 detail: setting.items.find((choice) => choice.selected)?.label,
               });
             else
-              rows.push({
+              barVisibility.push({
                 ...setting,
                 label:
                   child.items.length === 1
                     ? 'Panel bar visibility'
-                    : `${bar.label} · Visibility`,
+                    : `${bar.label} · Panel bar visibility`,
                 disabled: item.disabled || setting.disabled,
                 icon: 'layout-activitybar-left',
-                items: [true, false].map((visible) => ({
-                  id: `${setting.id}:${visible ? 'show' : 'hide'}`,
-                  label: visible ? 'Visible' : 'Hidden',
-                  selected: setting.selected === visible,
-                  disabled: item.disabled || setting.disabled,
-                  run: () => {
-                    if (setting.selected !== visible) setting.run?.();
-                  },
-                })),
                 actions: setting.run
                   ? [
                       {
@@ -249,6 +238,7 @@ export function layoutMenuPresentation(
           detail: child.items.find((choice) => choice.selected)?.label,
         });
     }
+    rows.splice(sectionStart + 1, 0, ...barVisibility);
   }
   for (const item of source) {
     if (item.id.startsWith('panel:')) surface(item, 'panel');
