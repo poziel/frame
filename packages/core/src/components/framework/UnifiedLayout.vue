@@ -309,14 +309,13 @@ function collapsedFloat(node: LayoutNode, rect: UnifiedRect): UnifiedRect {
 const spacing = computed(() => {
   void props.frame.theme.current.value;
   if (props.frame.layout.density === 'compact') return 0;
-  const value = root.value
-    ? parseFloat(
-        getComputedStyle(root.value).getPropertyValue(
-          '--frame-workbench-body-gap'
-        )
-      )
-    : 6;
-  return Number.isFinite(value) && value >= 0 ? value : 6;
+  const style = root.value ? getComputedStyle(root.value) : undefined;
+  const value = parseFloat(
+    style?.getPropertyValue('--frame-workbench-body-gap') ||
+      style?.getPropertyValue('--frame-spacing-small') ||
+      '4'
+  );
+  return Number.isFinite(value) && value >= 0 ? value : 4;
 });
 const geometry = computed(() =>
   unifiedGeometry(

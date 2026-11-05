@@ -243,6 +243,32 @@ async function verify(page) {
   console.log('Toolbar: callback and remount lifecycle passed');
   await page.goto(url('unified-layout'));
   await page.getByLabel('tools draft', {exact: true}).first().waitFor();
+  const checkInsets = async (expected) => {
+    const insets = await page
+      .locator('.unified-layout')
+      .first()
+      .evaluate((element) => {
+        const root = element.getBoundingClientRect();
+        const leaves = [
+          ...element.querySelectorAll(':scope > .unified-layout-leaf'),
+        ]
+          .map((leaf) => leaf.getBoundingClientRect())
+          .filter((rect) => rect.width && rect.height);
+        const status = element
+          .querySelector(':scope > .unified-status')
+          .getBoundingClientRect();
+        return [
+          Math.min(...leaves.map((rect) => rect.left)) - root.left,
+          root.right - Math.max(...leaves.map((rect) => rect.right)),
+          Math.min(...leaves.map((rect) => rect.top)) - root.top,
+          status.top - Math.max(...leaves.map((rect) => rect.bottom)),
+        ];
+      });
+    check(
+      insets.every((inset) => Math.abs(inset - expected) < 0.75),
+      `Expected ${expected}px shell insets, got ${insets}`
+    );
+  };
   for (const density of ['default', 'compact']) {
     await page.evaluate(
       (density) => (window.unifiedFixture.frame.layout.density = density),
@@ -252,7 +278,34 @@ async function verify(page) {
       .locator('.unified-layout')
       .first()
       .screenshot({path: `.ai-workspace/browser/release-style-${density}.png`});
+    await checkInsets(density === 'compact' ? 0 : 4);
   }
+  await page.evaluate(() => {
+    const frame = window.unifiedFixture.frame;
+    frame.layout.density = 'default';
+    frame.theme.set({
+      version: 1,
+      id: 'spacing-test',
+      name: 'Spacing test',
+      appearance: 'dark',
+      tokens: {'--frame-spacing-small': '8px'},
+    });
+  });
+  await checkInsets(8);
+  await page.evaluate(() =>
+    window.unifiedFixture.frame.theme.set({
+      version: 1,
+      id: 'gap-test',
+      name: 'Gap test',
+      appearance: 'dark',
+      tokens: {
+        '--frame-spacing-small': '8px',
+        '--frame-workbench-body-gap': '7px',
+      },
+    })
+  );
+  await checkInsets(7);
+  await page.evaluate(() => window.unifiedFixture.frame.theme.reset());
   check(errors.length === 0, errors.join('\n'));
   console.log(
     'Unified navigation/dock/panel composition rendered in default and compact modes with no page errors'

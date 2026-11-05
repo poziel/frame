@@ -16,6 +16,22 @@ async function quickMenuExample(page) {
   await comparison.scrollIntoViewIfNeeded();
   const search = comparison.locator('article').nth(0);
   const titled = comparison.locator('article').nth(1);
+  for (const variant of [search, titled]) {
+    const centers = await variant
+      .locator('[data-quick-menu-item="canvas"] .quick-menu-label-area')
+      .evaluate((element) =>
+        [...element.children].map((child) => {
+          const range = document.createRange();
+          range.selectNodeContents(child);
+          const rect = range.getBoundingClientRect();
+          return rect.y + rect.height / 2;
+        })
+      );
+    check(
+      Math.max(...centers) - Math.min(...centers) < 0.5,
+      'Supporting text is not vertically centered with the label'
+    );
+  }
   check(
     (await search.getByRole('combobox').count()) === 1,
     'Search variant has no input'

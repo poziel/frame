@@ -401,6 +401,8 @@ defineSlots<{
 .quick-menu-label-area {
   display: flex;
   align-items: center;
+  // Center each font's text box without inherited document leading.
+  line-height: 1;
   /* Spacing between the label, selection and supporting text. @token --frame-spacing-unit @context */
   gap: var(--frame-spacing-unit);
   min-width: 0;
