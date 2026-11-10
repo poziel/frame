@@ -43,6 +43,6 @@ survives release so the generated click cannot activate content.
 `barInsertion.ts` measures rendered insertion gaps; `dropInsertion.ts` defines
 viewport insertion markers and sibling boundaries. `barTypes.ts` contains shared
 presentation types. Geometry functions remain stateless. The older fixed-region
-calculations in `layout.ts` are internal reference helpers; FrameShell does not
+calculations in `layout.ts` are internal reference helpers; FrameRoot does not
 use them to position contributions, and the package does not export their Layout
 class. Active callers use its bounded `clamp` helper where needed.

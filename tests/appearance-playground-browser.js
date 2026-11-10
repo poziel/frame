@@ -4,14 +4,14 @@ async function playgroundAppearance(page) {
   };
   await page.setViewportSize({width: 1920, height: 1080});
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
-  const demo = page.locator('.docs-frame-preview .workbench').first();
+  const demo = page.locator('.docs-frame-preview .frame-root').first();
   await demo.waitFor();
   const draft = demo.getByRole('textbox', {name: 'Canvas draft', exact: true});
   await draft.fill('Live appearance draft');
   const outerHeader = await page
-    .locator('.workbench')
+    .locator('.frame-root')
     .first()
-    .locator(':scope > .titlebar')
+    .locator(':scope > .frame-titlebar')
     .boundingBox();
   await page
     .getByRole('button', {name: 'Customize this example', exact: true})
@@ -23,15 +23,15 @@ async function playgroundAppearance(page) {
   await menu.locator('[data-quick-menu-item="density:comfortable"]').click();
   await menu.locator('[data-quick-menu-item="zoom:1.25"]').click();
   await page.keyboard.press('Escape');
-  const header = await demo.locator(':scope > .titlebar').boundingBox();
+  const header = await demo.locator(':scope > .frame-titlebar').boundingBox();
   check(
     Math.abs(header.height - 42 * 1.25) < 1,
     'The example did not apply Comfortable and zoom together'
   );
   const afterOuter = await page
-    .locator('.workbench')
+    .locator('.frame-root')
     .first()
-    .locator(':scope > .titlebar')
+    .locator(':scope > .frame-titlebar')
     .boundingBox();
   check(
     Math.abs(outerHeader.height - afterOuter.height) < 1,
@@ -58,7 +58,9 @@ async function playgroundAppearance(page) {
   await page
     .getByRole('button', {name: '125% · Reset zoom', exact: true})
     .click();
-  const resetHeader = await demo.locator(':scope > .titlebar').boundingBox();
+  const resetHeader = await demo
+    .locator(':scope > .frame-titlebar')
+    .boundingBox();
   check(
     Math.abs(resetHeader.height - 42) < 1,
     'Resetting zoom also reset density'
@@ -66,7 +68,9 @@ async function playgroundAppearance(page) {
   await page
     .getByRole('button', {name: 'Reset host defaults', exact: true})
     .click();
-  const normalHeader = await demo.locator(':scope > .titlebar').boundingBox();
+  const normalHeader = await demo
+    .locator(':scope > .frame-titlebar')
+    .boundingBox();
   check(
     Math.abs(normalHeader.height - 34) < 1,
     'Host defaults did not restore the initial appearance'

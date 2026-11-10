@@ -148,6 +148,7 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
     }
   }
   visit(frame.placement.root.value);
+  targets.push({id: 'title', label: 'Title bar', anchor: {kind: 'titleBar'}});
   if (frame.layout.statusBarVisible)
     targets.push({
       id: 'status',

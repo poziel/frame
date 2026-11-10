@@ -1,5 +1,5 @@
 import {createApp, h, ref} from 'vue';
-import {createFrame, FrameShell, defineTheme} from '@frame/core';
+import {createFrame, FrameRoot, defineTheme} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const first = createFrame(),
@@ -103,14 +103,12 @@ createApp({
   setup: () => () =>
     h('div', [
       h('output', {id: 'calls'}, calls.value),
-      h(FrameShell, {frame: first, style: 'height:600px;min-height:0;'}, () =>
+      h(FrameRoot, {frame: first, style: 'height:600px;min-height:0;'}, () =>
         h('input', {'aria-label': 'first content'})
       ),
       showSecond.value &&
-        h(
-          FrameShell,
-          {frame: second, style: 'height:600px;min-height:0;'},
-          () => h('input', {'aria-label': 'second content'})
+        h(FrameRoot, {frame: second, style: 'height:600px;min-height:0;'}, () =>
+          h('input', {'aria-label': 'second content'})
         ),
     ]),
 }).mount('#app');

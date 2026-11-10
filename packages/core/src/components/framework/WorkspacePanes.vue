@@ -391,7 +391,7 @@ defineSlots<{
   --workspace-pane-gap: 1px;
 }
 
-.compact .workspace-panes {
+[data-frame-density='compact'] .workspace-panes {
   --workspace-pane-gap: 1px;
 }
 </style>

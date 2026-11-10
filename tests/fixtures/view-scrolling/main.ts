@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -26,6 +26,6 @@ primary.registerItem({
 });
 primary.open('leaf');
 Object.assign(window, {fixtureFrame: frame});
-createApp({render: () => h(FrameShell, {frame})}).mount('#app');
+createApp({render: () => h(FrameRoot, {frame})}).mount('#app');
 
 Object.assign(window, {shellFixture: {frame, primary, secondary, bottom}});

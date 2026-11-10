@@ -161,7 +161,7 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
   function owner() {
     const origin = anchor?.();
     const host = origin?.closest<HTMLElement>('.frame-overlay-host');
-    const shell = origin?.closest<HTMLElement>('.workbench');
+    const shell = origin?.closest<HTMLElement>('.frame-root');
     const id = shell?.dataset.frameOverlayHost;
     return {
       area: shell?.querySelector<HTMLElement>('.workbench-body') ?? host,

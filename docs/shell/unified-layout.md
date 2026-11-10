@@ -1,6 +1,6 @@
 # Unified shell layouts
 
-`frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameShell`; applications do not need DOM queries or their own shell layout store.
+`frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameRoot`; applications do not need DOM queries or their own shell layout store.
 
 ## Customize layout
 
@@ -109,6 +109,16 @@ User operations default to denied. Enable selected grants through `layout.user` 
 
 Visibility belongs to the registered controller. Hide or close a presentation to retain its component state and preferred geometry. Unregistering and disposing are separate lifecycle operations. Attachments move with their anchor by reference; moving a panel gathers independently reserved selector rails into its local frame.
 
+## Header and footer boundaries
+
+The title bar, content layout and status bar are sibling shell elements. The title bar stays at the top and the status bar stays at the bottom. Neither accepts a surface beside it, above the title bar or below the status bar.
+
+Docks, panels and navigation bars can reserve a full-width lane below the title bar or above the status bar. These lanes live inside the content layout and span its full width, including the space above or below side panels. Attaching to the workspace uses the workspace's own, potentially narrower rectangle.
+
+Use an attached placement with `target: {kind: 'titleBar'}, edge: 'bottom', placement: 'outside'` or `target: {kind: 'statusBar'}, edge: 'top', placement: 'outside'`. Other edges and inside/overlay modes are rejected for these two anchors by API operations, previews and snapshot restore. Boundary lanes retain their surface identity, visibility and availability. Hiding the status bar suppresses its lanes until it is shown again. Maximizing a panel temporarily uses the content area while retaining the saved lane placements.
+
+`Below title bar` and `Above status bar` appear directly in surface movement menus and Customize Layout. Drag a surface to the top or bottom strip inside the content layout to use the same placements. Multiple lanes stack inward by placement order. Docks and navigation bars use their measured content height; panels start with a 240px lane. Lane geometry is clamped to the available content height.
+
 ## Movement menus and dragging
 
 Right-click a panel, dock or navigation bar for its movement menu. The menu lists
@@ -116,8 +126,7 @@ each visible destination, followed by Left, Top, Right and Bottom. Docks have a
 further choice under each direction: Split beside a region, Attach inside
 content, Attach outside content, or Bound overlay. Unsupported destinations are
 disabled by the same placement validator used for drag previews. Docks cannot
-attach to other docks. Selector rails and the status bar are additional typed
-attachment targets where available.
+attach to other docks. Selector rails are additional typed attachment targets where available. The title and status bars offer the inward boundary placements described above for all three surface kinds.
 
 Drag a panel by its selected-view header, or drag a dock or navigation bar by its
 noninteractive background. View items drag directly; there are no extra movement

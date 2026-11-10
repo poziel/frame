@@ -168,17 +168,29 @@ export function validatePlacementSnapshot(input: unknown): string[] {
       surface(item.surface);
       const target = item.target;
       if (
-        item.surface.kind !== 'dock' ||
         !target ||
         ![
           'panel',
           'workspace',
           'panelBar',
           'navigationBar',
+          'titleBar',
           'statusBar',
         ].includes(target.kind)
       )
         throw new Error('Invalid attachment target');
+      const shellBoundary =
+        target.kind === 'titleBar' || target.kind === 'statusBar';
+      if (shellBoundary) {
+        if (
+          item.edge !== (target.kind === 'titleBar' ? 'bottom' : 'top') ||
+          item.placement !== 'outside'
+        )
+          throw new Error(
+            'Shell boundaries only accept inward-facing reserved attachments'
+          );
+      } else if (item.surface.kind !== 'dock')
+        throw new Error('Only docks may attach to content anchors');
       if (
         (target.kind === 'panel' || target.kind === 'navigationBar') &&
         (typeof target.id !== 'string' || !target.id.trim())

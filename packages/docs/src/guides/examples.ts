@@ -1,7 +1,7 @@
 // Keep sample imports outside Vue SFCs: Vite's TS dependency scan also matches imports inside strings.
 export const setupExample = `<script setup lang="ts">
 import { onBeforeUnmount } from 'vue';
-import { createFrame, FrameShell } from '@frame/core';
+import { createFrame, FrameRoot } from '@frame/core';
 import '@frame/core/style.css';
 import ProjectView from './ProjectView.vue';
 
@@ -15,7 +15,7 @@ onBeforeUnmount(() => frame.dispose());
 </script>
 
 <template>
-  <FrameShell :frame="frame" title-text="My application" />
+  <FrameRoot :frame="frame" title-text="My application" />
 </template>`;
 export const viewExample = `import { useFrame } from '@frame/core';
 import SearchView from './SearchView.vue';

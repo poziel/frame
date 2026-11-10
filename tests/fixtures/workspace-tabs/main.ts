@@ -1,5 +1,5 @@
 import {createApp, h, ref, onMounted, onUnmounted} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const frame = createFrame({
@@ -56,7 +56,7 @@ createApp({
     h('div', {}, [
       h('section', {id: 'first', style: 'height:65vh'}, [
         h(
-          FrameShell,
+          FrameRoot,
           {frame},
           {
             ...(namedSlot.value
@@ -78,7 +78,7 @@ createApp({
         ),
       ]),
       h('section', {id: 'second', style: 'height:35vh'}, [
-        h(FrameShell, {frame: second}),
+        h(FrameRoot, {frame: second}),
       ]),
     ]),
 }).mount('#app');

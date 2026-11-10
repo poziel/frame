@@ -23,16 +23,16 @@ Compose this API with application-owned content. Use the actions in this example
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameNotifications, FrameShell } from '@frame/core';
+import { FrameNotifications, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoBottom = 24;
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame"><template #overlays>
+<FrameRoot :frame="frame"><template #overlays>
 <FrameNotifications :bottom="demoBottom" />
-</template></FrameShell>
+</template></FrameRoot>
 </template>
 ```
 

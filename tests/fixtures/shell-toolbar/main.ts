@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -35,7 +35,7 @@ createApp({
         ),
         h('output', {id: 'runs'}, String(runs.value)),
         mounted.value
-          ? h(FrameShell, {
+          ? h(FrameRoot, {
               frame,
               titleText: 'Toolbar fixture',
               menuItems: [

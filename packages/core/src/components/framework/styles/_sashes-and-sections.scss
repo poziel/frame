@@ -277,7 +277,7 @@
   content: '';
 }
 
-.compact .resize-handle::before {
+[data-frame-density='compact'] .resize-handle::before {
   content: none;
 }
 
@@ -348,8 +348,8 @@
   inset: 0 5px;
 }
 
-.workbench:not(.compact) .status-bar {
-  /* Text size for .workbench:not(.compact) .status-bar. @token --frame-workbench-not-compact-status-bar-font-size */
+.frame-root:not([data-frame-density='compact']) .frame-statusbar {
+  /* Text size for .frame-root:not([data-frame-density='compact']) .frame-statusbar. @token --frame-workbench-not-compact-status-bar-font-size */
   --_frame-default-workbench-not-compact-status-bar-font-size-9126b4d9e1: 11px;
   font-size: var(
     --frame-workbench-not-compact-status-bar-font-size,

@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
 const {frame: second, primary: secondPrimary} = createShellFixture();
@@ -34,7 +34,7 @@ createApp({
         {id: 'first'},
         mounted.value
           ? [
-              h(FrameShell, {
+              h(FrameRoot, {
                 frame,
                 titleText: 'First',
                 style: {height: '340px'},
@@ -43,7 +43,7 @@ createApp({
           : []
       ),
       h('div', {id: 'second'}, [
-        h(FrameShell, {
+        h(FrameRoot, {
           frame: second,
           titleText: 'Second',
           style: {height: '340px'},

@@ -1,7 +1,7 @@
 import {createApp, defineComponent, h, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameTextField,
   FrameSelect,
@@ -109,7 +109,7 @@ createApp({
     h('div', {style: 'display:flex;height:100vh;width:100vw'}, [
       h('section', {style: 'width:70%;height:100%;min-width:0'}, [
         h(
-          FrameShell,
+          FrameRoot,
           {
             frame: left,
             titleText: 'Left frame',
@@ -121,7 +121,7 @@ createApp({
                 h(body),
                 showNested.value
                   ? h(
-                      FrameShell,
+                      FrameRoot,
                       {
                         frame: nested,
                         titleText: 'Nested frame',
@@ -136,7 +136,7 @@ createApp({
       ]),
       h('section', {style: 'width:30%;height:100%;min-width:0'}, [
         h(
-          FrameShell,
+          FrameRoot,
           {frame: right, titleText: 'Right frame'},
           {default: () => h(body)}
         ),

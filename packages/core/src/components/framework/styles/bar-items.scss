@@ -558,8 +558,8 @@
   border-left: 1px solid var(--frame-line);
 }
 
-.workbench.frame-item-dragging,
-.workbench.frame-item-dragging * {
+.frame-root.frame-item-dragging,
+.frame-root.frame-item-dragging * {
   cursor: grabbing !important;
 }
 

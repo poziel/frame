@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -46,7 +46,7 @@ frame.panels.getItemPanel('notes')?.open('notes');
     return notesMounts;
   },
 };
-createApp({render: () => h(FrameShell, {frame, showSearch: false})}).mount(
+createApp({render: () => h(FrameRoot, {frame, showSearch: false})}).mount(
   '#app'
 );
 

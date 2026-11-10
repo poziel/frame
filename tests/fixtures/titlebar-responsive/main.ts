@@ -1,5 +1,5 @@
 import {createApp, h} from 'vue';
-import {createFrame, FrameShell} from '../../../packages/core/src/index';
+import {createFrame, FrameRoot} from '../../../packages/core/src/index';
 
 const frame = createFrame({
   workspace: {
@@ -43,7 +43,7 @@ const menuItems = ['File', 'View', 'Inspect'].map((label) => ({
 }));
 createApp({
   render: () =>
-    h(FrameShell, {
+    h(FrameRoot, {
       frame,
       menuItems,
       showSearch: false,

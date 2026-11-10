@@ -1,6 +1,6 @@
 import {createShellFixture, resizeFixturePanel} from '../shellFixture';
 import {createApp, h, ref} from 'vue';
-import {FrameShell, FrameButton} from '@frame/core';
+import {FrameRoot, FrameButton} from '@frame/core';
 import {
   TerminalView,
   createTerminal,
@@ -83,7 +83,7 @@ const visible = ref(true);
 createApp({
   setup: () => () =>
     h(
-      FrameShell,
+      FrameRoot,
       {frame},
       {
         default: () =>

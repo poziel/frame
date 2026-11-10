@@ -38,7 +38,7 @@ async (page) => {
       .getByRole('region', {name: `${id} interactive demo`, exact: true})
       .waitFor();
     check(
-      (await page.locator('.workbench').count()) === 1,
+      (await page.locator('.frame-root').count()) === 1,
       `${id} adds a nested shell`
     );
     await page.getByRole('tab', {name: 'API', exact: true}).click();

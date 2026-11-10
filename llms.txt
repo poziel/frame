@@ -10,7 +10,7 @@ and playgrounds are separate Vue implementations.
 
 Read the guide for the area being changed and check installed declarations.
 Use public imports from `@frame/core` or `@frame/core/modules/<module>`.
-Create one stable Frame instance per shell and render it with FrameShell.
+Create one stable Frame instance per shell and render it with FrameRoot.
 The host owns domain state, backends, credentials, and persistence.
 
 The typed `.use(moduleDescriptor)` installer and editorModule are implemented.

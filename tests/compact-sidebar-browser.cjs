@@ -1,4 +1,4 @@
-// CSS cascade regression: include FrameShell's sidebar stylesheet and real edge classes.
+// CSS cascade regression: include FrameRoot's sidebar stylesheet and real edge classes.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -16,7 +16,7 @@ function css(file) {
   try {
     const page = await browser.newPage();
     await page.setContent(
-      '<div class="workbench"><div class="workbench-body layout-grid"><div class="navigation-container shell-sidebar"><nav class="view-bar"></nav><section class="side-panel"></section></div></div></div>'
+      '<div class="frame-root"><div class="workbench-body layout-grid"><div class="navigation-container shell-sidebar"><nav class="view-bar"></nav><section class="side-panel"></section></div></div></div>'
     );
     const root = path.resolve(__dirname, '../packages/core/src');
     for (const file of [
@@ -35,7 +35,7 @@ function css(file) {
             for (const expanded of [true, false]) {
               await page.evaluate(
                 ({density, region, side, position, expanded}) => {
-                  document.querySelector('.workbench').className =
+                  document.querySelector('.frame-root').className =
                     `workbench ${density}`;
                   document.querySelector('.layout-grid').className =
                     `workbench-body layout-grid primary-${side}`;

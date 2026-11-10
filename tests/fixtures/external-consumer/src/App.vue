@@ -2,7 +2,7 @@
 import {defineComponent, h, onBeforeUnmount, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameTextField,
   FrameIcon,
@@ -102,7 +102,7 @@ function openModal() {
 onBeforeUnmount(() => frame.dispose());
 </script>
 <template>
-  <FrameShell :frame="frame" title-text="External consumer">
+  <FrameRoot :frame="frame" title-text="External consumer">
     <main class="consumer-workspace">
       <h1>Independent host application</h1>
       <label
@@ -121,7 +121,7 @@ onBeforeUnmount(() => frame.dispose());
       <FrameIcon name="check" />
       <p data-testid="native-result">{{ nativeResult }}</p>
     </main>
-  </FrameShell>
+  </FrameRoot>
 </template>
 <style>
 html,

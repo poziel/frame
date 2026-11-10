@@ -22,7 +22,7 @@ with sync_playwright() as p:
  assert left['x']<40
  assert abs(panel.bounding_box()['x']-body['x']-8)<1
  position('Top Right')
- expect(page.locator('.status-bar .notification-toggle')).to_have_count(0)
+ expect(page.locator('.frame-statusbar .notification-toggle')).to_have_count(0)
  expect(page.locator('.titlebar-layout').get_by_role('button',name='Notifications',exact=True)).to_be_visible()
  assert abs(panel.bounding_box()['y']-body['y']-8)<1
  panel.get_by_role('button',name='Hide notifications',exact=True).click()
@@ -53,7 +53,7 @@ with sync_playwright() as p:
  panel.get_by_role('button',name='Clear all notifications',exact=True).click()
  expect(panel.get_by_role('heading',name='No new notification.',exact=True)).to_be_visible()
  assert panel.bounding_box()['height']<60
- position('Bottom Right');expect(page.locator('.status-bar .notification-toggle')).to_be_visible()
+ position('Bottom Right');expect(page.locator('.frame-statusbar .notification-toggle')).to_be_visible()
  assert not errors,errors
  page.screenshot(path='.tmp/notification-panel.png');b.close()
 print('Notification center: compact empty header, corner placement, themed header, titlebar availability/pinning/overflow and clearing passed.')

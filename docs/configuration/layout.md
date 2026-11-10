@@ -1,6 +1,6 @@
 # Layout and presentation
 
-`FrameShell` renders the geometry owned by `frame.placement`. Named panels, docks and navigation bars share one reserved split tree. Attached docks are bounded to typed anchors; floating surfaces are a separate explicitly enabled mode. [Unified layouts](../shell/unified-layout.md) includes a complete editor example and live playground.
+`FrameRoot` renders the geometry owned by `frame.placement`. Named panels, docks and navigation bars share one reserved split tree. Attached docks are bounded to typed anchors; floating surfaces are a separate explicitly enabled mode. [Unified layouts](../shell/unified-layout.md) includes a complete editor example and live playground.
 
 ## Initial geometry
 
@@ -38,4 +38,4 @@ Use `frame.exportLayout`, `restoreLayout`, `captureLayoutDefaults` and `resetLay
 
 Theme, density, title controls, workspace centering and shared chrome preferences remain separate from surface geometry. Use shared `--frame-*` tokens for application content. Menus and status chrome are outside the reserved tree.
 
-The fixed sidebar, secondary-sidebar and bottom-panel layout properties are obsolete for current `FrameShell` geometry. They do not provide a compatibility rendering path. Use named registries and the single placement owner for shell control.
+The fixed sidebar, secondary-sidebar and bottom-panel layout properties are obsolete for current `FrameRoot` geometry. They do not provide a compatibility rendering path. Use named registries and the single placement owner for shell control.

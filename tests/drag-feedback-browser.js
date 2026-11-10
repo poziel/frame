@@ -76,7 +76,7 @@ async function dragFeedback(page) {
     'Invalid drop location hides source identity'
   );
   const card = await ghost.boundingBox();
-  const bounds = await page.locator('.unified-layout').boundingBox();
+  const bounds = await page.locator('.frame-content').boundingBox();
   assert(
     card.x >= bounds.x - 1 &&
       card.y >= bounds.y - 1 &&

@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h, ref} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 
 const Counter = defineComponent({
   setup() {
@@ -49,7 +49,7 @@ createApp({
             style: 'width:700px;height:500px;position:relative',
           },
           [
-            h(FrameShell, {
+            h(FrameRoot, {
               frame,
               titleText: `Instance ${index}`,
               showSearch: false,

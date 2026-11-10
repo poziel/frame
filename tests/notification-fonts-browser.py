@@ -7,7 +7,7 @@ with sync_playwright() as p:
     page.goto("http://localhost:1420/")
     toast = page.locator(".frame-notifications strong").first
     expect(toast).to_be_visible()
-    family = page.locator(".workbench").evaluate("el => getComputedStyle(el).fontFamily")
+    family = page.locator(".frame-root").evaluate("el => getComputedStyle(el).fontFamily")
     assert toast.evaluate("el => getComputedStyle(el).fontFamily") == family
     page.locator(".notification-toggle").click()
     panel = page.locator(".notification-center")

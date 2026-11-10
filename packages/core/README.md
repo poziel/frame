@@ -6,11 +6,11 @@ Core includes typed theme definitions (`defineTheme`), validated JSON imports (`
 
 ```vue
 <script setup lang="ts">
-import { createFrame, FrameShell } from '@frame/core';
+import { createFrame, FrameRoot } from '@frame/core';
 import '@frame/core/style.css';
 const frame = createFrame({ settings: false, notifications: false });
 </script>
-<template><FrameShell :frame="frame" title-text="My application" :show-search="false" /></template>
+<template><FrameRoot :frame="frame" title-text="My application" :show-search="false" /></template>
 ```
 
 Register views, navigation items, settings, notifications, toolbar actions, and commands explicitly. The shell supplies layout controls, keyboard navigation, resize bars, workspace placeholders, and optional Settings UI and transient bottom-left notifications. Notification history, its bell, and its panel are included through `@frame/core/modules/notifications`. Register footer text/buttons with `frame.status.register()` and set the centered application status with `frame.status.set()` or `show()`; see the [status bar API](../../docs/shell/status-bar.md).

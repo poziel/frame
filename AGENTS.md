@@ -10,7 +10,7 @@ Use `bun run format` and `bun run check` for the shared workflow. Formatting che
 
 ## Product model
 
-Frame is an application framework controlled through a root `Frame` instance. `FrameShell` renders that instance. Applications contribute Vue components, menus, commands, configuration, and backend adapters; Frame coordinates their presentation, shared state, and lifecycle.
+Frame is an application framework controlled through a root `Frame` instance. `FrameRoot` renders that instance. Applications contribute Vue components, menus, commands, configuration, and backend adapters; Frame coordinates their presentation, shared state, and lifecycle.
 
 Read the [library documentation](docs/README.md), especially [shell ownership](docs/shell/README.md) and [configuration](docs/configuration/frame-options.md), before changing shell behavior, public APIs, optional features, or component ownership. Do not present architectural targets as implemented methods.
 

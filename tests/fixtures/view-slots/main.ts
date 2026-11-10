@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h} from 'vue';
-import {createFrame, FrameShell} from '../../../packages/core/src/index';
+import {createFrame, FrameRoot} from '../../../packages/core/src/index';
 
 const frame = createFrame();
 const panel = frame.panels.register({
@@ -28,4 +28,4 @@ panel.registerItem({
 });
 panel.open('slots');
 Object.assign(window, {fixtureFrame: frame});
-createApp({render: () => h(FrameShell, {frame})}).mount('#app');
+createApp({render: () => h(FrameRoot, {frame})}).mount('#app');

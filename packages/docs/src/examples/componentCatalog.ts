@@ -795,10 +795,10 @@ frame.openSettings();`,
     `import { createNotificationHistory, NotificationPanel, NotificationIndicator } from '@frame/core/modules/notifications';
 
 const history = createNotificationHistory(frame);
-// <FrameShell :frame="frame">
+// <FrameRoot :frame="frame">
 //   <template #overlays><NotificationPanel :frame="frame" :history="history" :bottom="38" /></template>
 //   <template #status-actions><NotificationIndicator :history="history" /></template>
-// </FrameShell>
+// </FrameRoot>
 // Call history.dispose() when the host is unmounted.`,
     [
       [

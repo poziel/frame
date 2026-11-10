@@ -4,8 +4,8 @@ async function appearance(page) {
   };
   await page.setViewportSize({width: 1440, height: 900});
   await page.goto('http://127.0.0.1:15903/tests/fixtures/appearance/');
-  const left = page.locator('.workbench').nth(0),
-    right = page.locator('.workbench').nth(1);
+  const left = page.locator('.frame-root').nth(0),
+    right = page.locator('.frame-root').nth(1);
   const baseline = await left.boundingBox(),
     other = await right.boundingBox();
   const action = left
@@ -51,7 +51,7 @@ async function appearance(page) {
       zoom
     );
     const rect = await left.boundingBox(),
-      header = await left.locator(':scope > .titlebar').boundingBox();
+      header = await left.locator(':scope > .frame-titlebar').boundingBox();
     check(
       Math.abs(rect.width - baseline.width) < 1 &&
         Math.abs(rect.height - baseline.height) < 1,
@@ -211,7 +211,7 @@ async function appearance(page) {
   }
   await page.evaluate(() => (window.appearanceFixture.bordered.value = true));
   const borderedViewport = await page
-    .locator('.frame-viewport')
+    .locator('.frame-root')
     .first()
     .evaluate((element) => ({
       width: element.getBoundingClientRect().width,
@@ -257,8 +257,10 @@ async function appearance(page) {
     window.appearanceFixture.showNested.value = true;
     window.appearanceFixture.nested.layout.zoom = 0.8;
   });
-  const nested = left.locator('.workbench').first();
-  const nestedHeader = await nested.locator(':scope > .titlebar').boundingBox();
+  const nested = left.locator('.frame-root').first();
+  const nestedHeader = await nested
+    .locator(':scope > .frame-titlebar')
+    .boundingBox();
   check(
     Math.abs(nestedHeader.height - 34 * 1.5 * 0.8) < 1,
     'Nested zoom did not compose independently'

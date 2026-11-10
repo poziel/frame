@@ -122,7 +122,7 @@
   white-space: nowrap;
 }
 /* Override expanded edge contours as well as horizontal placement contours. */
-.workbench.compact
+.frame-root[data-frame-density='compact']
   .layout-grid
   .shell-sidebar[data-sidebar-side]
   > :is(.side-panel, .view-bar) {

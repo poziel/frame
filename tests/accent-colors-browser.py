@@ -12,7 +12,7 @@ with sync_playwright() as p:
         page.evaluate('(color)=>document.documentElement.style.setProperty("--frame-accent",color)',accent)
         colors=page.evaluate('''() => {
           const input=document.createElement('input');
-          document.querySelector('.workbench').append(input);
+          document.querySelector('.frame-root').append(input);
           input.focus();
           const focus=getComputedStyle(input).outlineColor;
           const selection=getComputedStyle(document.querySelector('.layout-options button.selected')).backgroundColor;

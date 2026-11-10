@@ -155,7 +155,7 @@ async function panelPresentation(page) {
   );
   const docsBefore = await docsPanel.boundingBox();
   const docsSash = page
-    .locator('.unified-layout')
+    .locator('.frame-content')
     .first()
     .locator(':scope > .unified-layout-sash[aria-orientation="vertical"]');
   const docsHandle = await docsSash.boundingBox();

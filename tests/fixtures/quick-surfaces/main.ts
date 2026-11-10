@@ -1,7 +1,7 @@
 import {createApp, defineComponent, h, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameQuickMenu,
   FrameQuickPanel,
@@ -120,7 +120,7 @@ createApp({
         {class: 'fixture-shells', style: 'display:flex;gap:16px;padding:16px'},
         frames.map((frame, i) =>
           h('section', {id: 'host-' + i, style: 'width:540px;height:560px'}, [
-            h(FrameShell, {frame, showSearch: false}),
+            h(FrameRoot, {frame, showSearch: false}),
           ])
         )
       ),
@@ -148,5 +148,5 @@ createApp({
     ]),
 }).mount('#app');
 const style = document.createElement('style');
-style.textContent = '.fixture-shells .workbench{width:100%;height:100%}';
+style.textContent = '.fixture-shells .frame-root{width:100%;height:100%}';
 document.head.append(style);

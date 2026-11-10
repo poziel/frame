@@ -96,7 +96,7 @@ Put this in your Vue application's `App.vue`:
 ```vue
 <script setup lang="ts">
 import {onBeforeUnmount} from 'vue';
-import {Frame, FrameShell} from '@frame/core';
+import {Frame, FrameRoot} from '@frame/core';
 
 const frame = new Frame({settings: false, notifications: false});
 
@@ -104,12 +104,12 @@ onBeforeUnmount(() => frame.dispose());
 </script>
 
 <template>
-  <FrameShell :frame="frame" title-text="My application">
+  <FrameRoot :frame="frame" title-text="My application">
     <main>
       <h1>My application</h1>
       <p>Your application workspace starts here.</p>
     </main>
-  </FrameShell>
+  </FrameRoot>
 </template>
 
 <style>
@@ -122,7 +122,7 @@ body,
 </style>
 ```
 
-`Frame` coordinates shell state and lifecycle; `FrameShell` renders it. Core's
+`Frame` coordinates shell state and lifecycle; `FrameRoot` renders it. Core's
 JavaScript entry includes its styles automatically. The global height rule gives
 the shell room to fill the page, and `dispose()` releases its owned resources
 when the component unmounts. `createFrame(options)` is also available as a

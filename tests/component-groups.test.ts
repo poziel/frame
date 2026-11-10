@@ -37,7 +37,7 @@ test('each grouped component has one owner and its source matches the documentat
 
 test('framework components live together and General is an explicit documentation group', () => {
   for (const name of [
-    'FrameShell',
+    'FrameRoot',
     'FrameQuickMenu',
     'FrameQuickPanel',
     'FrameModal',

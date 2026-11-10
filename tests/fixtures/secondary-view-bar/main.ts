@@ -1,6 +1,6 @@
 import {createShellFixture, resizeFixturePanel} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameShell, FrameIcon} from '@frame/core';
+import {FrameRoot, FrameIcon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -114,7 +114,7 @@ createApp({
         {id: 'region-state'},
         frame.panels.getItemPanel('chat')?.id ?? ''
       ),
-      h(FrameShell, {
+      h(FrameRoot, {
         frame,
         titleText: 'Secondary views',
         style: 'height:650px;min-height:0',

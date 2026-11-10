@@ -2656,7 +2656,7 @@
       {
         "id": "view",
         "title": "Add the assistant directly to a Frame view",
-        "description": "Use this inside a FrameShell descendant. createAIChatView returns the same AIChat composition as a normal PanelItemDefinition. Registration, opening, removal, and controller disposal remain explicit.",
+        "description": "Use this inside a FrameRoot descendant. createAIChatView returns the same AIChat composition as a normal PanelItemDefinition. Registration, opening, removal, and controller disposal remain explicit.",
         "code": "<script setup lang=\"ts\">\nimport { onBeforeUnmount } from 'vue';\nimport { useFrame } from '@frame/core';\nimport { createAIChat, createAIChatHistory, createAIChatView } from '@frame/core/modules/chat';\nconst frame = useFrame();\nconst history = createAIChatHistory({\n  applicationId: 'pixloom',\n  createChat: () => createAIChat({ respond(request, writer) { writer.message(request.prompt); } }),\n});\nconst registration = frame.panels.register({\n  id: 'assistant.panel', label: 'Assistant', placement: {edge: 'right'},\n});\nconst panel = registration.controller;\nconst remove = panel.registerItem(createAIChatView({ id: 'pixloom.assistant', history }));\npanel.open('pixloom.assistant');\nonBeforeUnmount(() => {\n  remove();\n  registration();\n  history.dispose();\n});\n</script>",
         "variant": "view",
         "preview": false
@@ -2815,7 +2815,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Set titleText explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\" :title-text=\"&quot;Example&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\" :title-text=\"&quot;Example&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"frame": "@frame", "titleText": "Example"},
         "preview": true
@@ -2907,7 +2907,7 @@
         "id": "load-region",
         "title": "Load one content region",
         "description": "The active overlay blocks this region while keeping its mounted content and component state intact.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = true;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :text=\"&quot;Loading workspace&quot;\" :variant=\"&quot;ring&quot;\">\n  <template #default><span v-text=\"&quot;Workspace content remains mounted.&quot;\" /></template>\n</FrameLoading>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = true;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :text=\"&quot;Loading workspace&quot;\" :variant=\"&quot;ring&quot;\">\n  <template #default><span v-text=\"&quot;Workspace content remains mounted.&quot;\" /></template>\n</FrameLoading>\n</FrameRoot>\n</template>",
         "variant": "load-region",
         "values": {
           "active": true,
@@ -2921,7 +2921,7 @@
         "id": "ready-region",
         "title": "Reveal completed content",
         "description": "Clear active when the host operation finishes. The original mounted content becomes interactive again.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :text=\"&quot;Loading workspace&quot;\">\n  <template #default><span v-text=\"&quot;Workspace is ready.&quot;\" /></template>\n</FrameLoading>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :text=\"&quot;Loading workspace&quot;\">\n  <template #default><span v-text=\"&quot;Workspace is ready.&quot;\" /></template>\n</FrameLoading>\n</FrameRoot>\n</template>",
         "variant": "ready-region",
         "values": {"active": false, "text": "Loading workspace"},
         "slots": {"default": "Workspace is ready."},
@@ -2931,7 +2931,7 @@
         "id": "text-status",
         "title": "Use text without an animation",
         "description": "A text-only status can explain a wait when an animated indicator is unnecessary.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = true;\nconst demoShowLoader = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :show-loader=\"demoShowLoader\" :text=\"&quot;Waiting for a response…&quot;\">\n  <template #default><span v-text=\"&quot;Application content&quot;\" /></template>\n</FrameLoading>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameLoading, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = true;\nconst demoShowLoader = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameLoading :active=\"demoActive\" :show-loader=\"demoShowLoader\" :text=\"&quot;Waiting for a response…&quot;\">\n  <template #default><span v-text=\"&quot;Application content&quot;\" /></template>\n</FrameLoading>\n</FrameRoot>\n</template>",
         "variant": "text-status",
         "values": {
           "active": true,
@@ -3411,7 +3411,7 @@
         "id": "basic",
         "title": "Basic usage",
         "description": "Tooltips appear after a hover delay or on keyboard focus. They disappear on pointer-down, Escape, scroll, or resize. Choose any side; placement falls back when space is limited.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameTooltip >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameTooltip >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameRoot>\n</template>",
         "variant": "default",
         "values": {},
         "preview": true
@@ -3420,7 +3420,7 @@
         "id": "configured",
         "title": "Disabled state",
         "description": "Set disabled explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoDisabled = true;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameTooltip :disabled=\"demoDisabled\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoDisabled = true;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameTooltip :disabled=\"demoDisabled\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"disabled": true},
         "preview": true
@@ -3470,7 +3470,7 @@
         "id": "basic",
         "title": "Basic usage",
         "description": "Wrap any content with ContextMenu and provide menu items. The browser context menu stays suppressed inside Frame. Each host decides where custom menus are useful.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { ContextMenu, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoItems = [\n  {\n    \"id\": \"first\",\n    \"label\": \"First choice\"\n  },\n  {\n    \"id\": \"second\",\n    \"label\": \"Second choice\"\n  }\n];\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<ContextMenu :items=\"demoItems\" :label=\"&quot;Example control&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</ContextMenu>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { ContextMenu, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoItems = [\n  {\n    \"id\": \"first\",\n    \"label\": \"First choice\"\n  },\n  {\n    \"id\": \"second\",\n    \"label\": \"Second choice\"\n  }\n];\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<ContextMenu :items=\"demoItems\" :label=\"&quot;Example control&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</ContextMenu>\n</FrameRoot>\n</template>",
         "variant": "default",
         "values": {
           "items": [
@@ -3485,7 +3485,7 @@
         "id": "configured",
         "title": "Visual variants",
         "description": "Set itemAlignment explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { ContextMenu, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoItems = [\n  {\n    \"id\": \"first\",\n    \"label\": \"First choice\"\n  },\n  {\n    \"id\": \"second\",\n    \"label\": \"Second choice\"\n  }\n];\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<ContextMenu :items=\"demoItems\" :label=\"&quot;Example control&quot;\" :item-alignment=\"&quot;right&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</ContextMenu>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { ContextMenu, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoItems = [\n  {\n    \"id\": \"first\",\n    \"label\": \"First choice\"\n  },\n  {\n    \"id\": \"second\",\n    \"label\": \"Second choice\"\n  }\n];\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<ContextMenu :items=\"demoItems\" :label=\"&quot;Example control&quot;\" :item-alignment=\"&quot;right&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</ContextMenu>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {
           "items": [
@@ -3561,7 +3561,7 @@
         "id": "basic",
         "title": "Basic usage",
         "description": "Open a registered Vue component with frame.openModal. The modal traps focus, closes on Escape, and supports maximize/restore. Set createFrame({ modal: { contentPadding: 16, width: 480, height: 280 } }) for application defaults. Override contentPadding with 0 for edge-to-edge content; set draggable, resizable, or maximizable to false independently. Supply footer and footerProps for application-owned bottom actions. Background content becomes inert while a modal is active.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameModal, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameModal :title=\"&quot;Example dialog&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameModal>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameModal, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameModal :title=\"&quot;Example dialog&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameModal>\n</FrameRoot>\n</template>",
         "variant": "default",
         "values": {"title": "Example dialog"},
         "preview": true
@@ -3570,7 +3570,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Set active explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameModal, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameModal :title=\"&quot;Example dialog&quot;\" :active=\"demoActive\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameModal>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameModal, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoActive = false;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameModal :title=\"&quot;Example dialog&quot;\" :active=\"demoActive\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameModal>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"title": "Example dialog", "active": false},
         "preview": true
@@ -3591,7 +3591,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Compose this API with application-owned content. Use the actions in this example to inspect the behavior.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameSettings, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<FrameSettings >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameSettings>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameSettings, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameSettings >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameSettings>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {},
         "preview": true
@@ -3612,7 +3612,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Compose this API with application-owned content. Use the actions in this example to inspect the behavior.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameNotifications, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoBottom = 24;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\"><template #overlays>\n<FrameNotifications :bottom=\"demoBottom\" />\n</template></FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameNotifications, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoBottom = 24;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\"><template #overlays>\n<FrameNotifications :bottom=\"demoBottom\" />\n</template></FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"bottom": 24},
         "preview": true
@@ -3625,7 +3625,7 @@
         "id": "basic",
         "title": "Basic usage",
         "description": "Create a history store before emitting notifications, mount NotificationPanel in the shell overlays slot and NotificationIndicator in status-actions. The history keeps up to 200 entries by default, independently of core expiry and dismissal. Its clear button changes history only.",
-        "code": "import { createNotificationHistory, NotificationPanel, NotificationIndicator } from '@frame/core/modules/notifications';\n\nconst history = createNotificationHistory(frame);\n// <FrameShell :frame=\"frame\">\n//   <template #overlays><NotificationPanel :frame=\"frame\" :history=\"history\" :bottom=\"38\" /></template>\n//   <template #status-actions><NotificationIndicator :history=\"history\" /></template>\n// </FrameShell>\n// Call history.dispose() when the host is unmounted.",
+        "code": "import { createNotificationHistory, NotificationPanel, NotificationIndicator } from '@frame/core/modules/notifications';\n\nconst history = createNotificationHistory(frame);\n// <FrameRoot :frame=\"frame\">\n//   <template #overlays><NotificationPanel :frame=\"frame\" :history=\"history\" :bottom=\"38\" /></template>\n//   <template #status-actions><NotificationIndicator :history=\"history\" /></template>\n// </FrameRoot>\n// Call history.dispose() when the host is unmounted.",
         "variant": "default",
         "preview": true
       },
@@ -3633,7 +3633,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Set bottom explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { NotificationPanel } from '@frame/core/modules/notifications';\nimport { createFrame, FrameShell } from '@frame/core';\nimport { createNotificationHistory } from '@frame/core/modules/notifications';\nconst frame = createFrame();\nconst history = createNotificationHistory(frame);\nconst demoBottom = 24;\nonBeforeUnmount(() => { history.dispose(); frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<NotificationPanel :frame=\"frame\" :history=\"history\" :bottom=\"demoBottom\" />\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { NotificationPanel } from '@frame/core/modules/notifications';\nimport { createFrame, FrameRoot } from '@frame/core';\nimport { createNotificationHistory } from '@frame/core/modules/notifications';\nconst frame = createFrame();\nconst history = createNotificationHistory(frame);\nconst demoBottom = 24;\nonBeforeUnmount(() => { history.dispose(); frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<NotificationPanel :frame=\"frame\" :history=\"history\" :bottom=\"demoBottom\" />\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"frame": "@frame", "history": "@history", "bottom": 24},
         "preview": true
@@ -3772,7 +3772,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Set titleText explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\" :title-text=\"&quot;Example&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\" :title-text=\"&quot;Example&quot;\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {"frame": "@frame", "titleText": "Example"},
         "preview": true
@@ -3793,7 +3793,7 @@
         "id": "configured",
         "title": "Composition and configuration",
         "description": "Compose this API with application-owned content. Use the actions in this example to inspect the behavior.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { WorkspacePanes, FrameShell } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameShell :frame=\"frame\">\n<WorkspacePanes >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</WorkspacePanes>\n</FrameShell>\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { WorkspacePanes, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<WorkspacePanes >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</WorkspacePanes>\n</FrameRoot>\n</template>",
         "variant": "configured",
         "values": {},
         "preview": true

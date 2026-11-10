@@ -87,7 +87,7 @@ async function verify(page) {
         .getByRole('button', {name: 'Restore panel', exact: true})
         .waitFor();
       const box = await region.boundingBox();
-      const layout = await page.locator('.unified-layout').boundingBox();
+      const layout = await page.locator('.frame-content').boundingBox();
       check(
         box.width >= original.width && box.height >= original.height,
         'Maximization shrank panel'
@@ -256,7 +256,7 @@ async function verify(page) {
   await page.getByLabel('tools draft', {exact: true}).first().waitFor();
   const checkInsets = async (expected) => {
     const insets = await page
-      .locator('.unified-layout')
+      .locator('.frame-content')
       .first()
       .evaluate((element) => {
         const root = element.getBoundingClientRect();
@@ -266,7 +266,8 @@ async function verify(page) {
           .map((leaf) => leaf.getBoundingClientRect())
           .filter((rect) => rect.width && rect.height);
         const status = element
-          .querySelector(':scope > .unified-status')
+          .closest('.frame-root')
+          .querySelector(':scope > .frame-statusbar')
           .getBoundingClientRect();
         return [
           Math.min(...leaves.map((rect) => rect.left)) - root.left,
@@ -288,19 +289,20 @@ async function verify(page) {
       density
     );
     await page
-      .locator('.unified-layout')
+      .locator('.frame-content')
       .first()
       .screenshot({path: `.ai-workspace/browser/release-style-${density}.png`});
     await checkInsets(density === 'compact' ? 0 : 4);
     const bars = await page
-      .locator('.workbench')
+      .locator('.frame-root')
       .first()
       .evaluate((element) => ({
         header: element
-          .querySelector(':scope > .titlebar')
+          .querySelector(':scope > .frame-titlebar')
           .getBoundingClientRect().height,
-        status: element.querySelector('.status-bar').getBoundingClientRect()
-          .height,
+        status: element
+          .querySelector('.frame-statusbar')
+          .getBoundingClientRect().height,
       }));
     check(
       Math.abs(bars.header - 34) < 0.5,
@@ -323,13 +325,13 @@ async function verify(page) {
     });
   });
   const themedBars = await page
-    .locator('.workbench')
+    .locator('.frame-root')
     .first()
     .evaluate((element) => ({
       header: element
-        .querySelector(':scope > .titlebar')
+        .querySelector(':scope > .frame-titlebar')
         .getBoundingClientRect().height,
-      status: element.querySelector('.status-bar').getBoundingClientRect()
+      status: element.querySelector('.frame-statusbar').getBoundingClientRect()
         .height,
     }));
   check(
@@ -399,7 +401,7 @@ async function verify(page) {
     const leaf = element.closest('.unified-layout-leaf');
     return {
       right: leaf.getBoundingClientRect().right,
-      shellRight: leaf.closest('.unified-layout').getBoundingClientRect().right,
+      shellRight: leaf.closest('.frame-content').getBoundingClientRect().right,
       resize: leaf.querySelectorAll('.unified-floating-resize').length,
     };
   });

@@ -1,10 +1,29 @@
 # How Frame works
 
-One root `Frame` instance coordinates a shell. `FrameShell` renders it, while application components contribute content and use its public controllers.
+One root `Frame` instance coordinates a shell. `FrameRoot` renders it, while application components contribute content and use its public controllers.
+
+## The root element
+
+Render `FrameRoot` inside the host application's Vue mount element. The host owns `#app`; Frame owns one `.frame-root` beneath it. The public component formerly named `FrameShell` is now `FrameRoot`; update consumer imports and templates to the new name.
+
+```html
+<div id="app">
+  <div class="frame-root">
+    <a class="frame-skip-link" href="#frame-workspace-unique">Skip to workspace</a>
+    <header class="frame-titlebar">...</header>
+    <div class="frame-content">...</div>
+    <footer class="frame-statusbar">...</footer>
+  </div>
+</div>
+```
+
+This diagram shows the primary structure; the root also owns retained content and portal infrastructure. The content element is the layout itself, without another enclosing content div. Density is recorded by `data-frame-density`. Host sizing and borders belong to the root; per-instance zoom scales its visual regions while preserving their allocation in the host.
+
+The skip link is normally clipped out of view and appears when focused from the keyboard. Each Frame has its own workspace target, so activating the link focuses that instance's workspace. Existing `--frame-*` theme-token names remain unchanged by the DOM-class migration.
 
 ## One instance and one lifecycle
 
-Create an instance once for each shell, usually in the host's Vue setup. `FrameShell` provides that instance to descendants through `useFrame()`. UI actions and application API calls use the same registration, command, layout, workspace, and service behavior.
+Create an instance once for each shell, usually in the host's Vue setup. `FrameRoot` provides that instance to descendants through `useFrame()`. UI actions and application API calls use the same registration, command, layout, workspace, and service behavior.
 
 Frame delegates to focused controllers. `frame.workspace` coordinates panes and tabs; `frame.layout` holds layout preferences; `frame.status` manages status contributions. Keep domain data and backend access in application components and services rather than creating a parallel shell store.
 

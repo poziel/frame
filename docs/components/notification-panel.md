@@ -14,10 +14,10 @@ Create a history store before emitting notifications, mount NotificationPanel in
 import { createNotificationHistory, NotificationPanel, NotificationIndicator } from '@frame/core/modules/notifications';
 
 const history = createNotificationHistory(frame);
-// <FrameShell :frame="frame">
+// <FrameRoot :frame="frame">
 //   <template #overlays><NotificationPanel :frame="frame" :history="history" :bottom="38" /></template>
 //   <template #status-actions><NotificationIndicator :history="history" /></template>
-// </FrameShell>
+// </FrameRoot>
 // Call history.dispose() when the host is unmounted.
 ```
 
@@ -31,7 +31,7 @@ Set bottom explicitly to override its default. The interactive demo exposes ever
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
 import { NotificationPanel } from '@frame/core/modules/notifications';
-import { createFrame, FrameShell } from '@frame/core';
+import { createFrame, FrameRoot } from '@frame/core';
 import { createNotificationHistory } from '@frame/core/modules/notifications';
 const frame = createFrame();
 const history = createNotificationHistory(frame);
@@ -39,9 +39,9 @@ const demoBottom = 24;
 onBeforeUnmount(() => { history.dispose(); frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <NotificationPanel :frame="frame" :history="history" :bottom="demoBottom" />
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 

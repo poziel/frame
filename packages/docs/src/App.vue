@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
 import {h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import {
   frameMonokaiDark,
   frameMonokaiLight,
@@ -428,10 +428,10 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <FrameShell :frame="frame" :title-text="titleText" :show-search="showSearch"
+  <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch"
     ><template #overlays
       ><NotificationPanel
         :frame="frame"
         :history="notificationHistory" /></template
-  ></FrameShell>
+  ></FrameRoot>
 </template>

@@ -62,7 +62,7 @@ export class BarDrag {
     this.stop?.();
     const axis = list.dataset.barAxis === 'x' ? 'x' : 'y';
     this.stop = new PointerDrag(event, {
-      scope: source.closest<HTMLElement>('.workbench') ?? undefined,
+      scope: source.closest<HTMLElement>('.frame-root') ?? undefined,
       move: (point) => {
         if (!this.state.active) this.options.start?.();
         this.state.active = true;

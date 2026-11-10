@@ -2,7 +2,7 @@
 
 The workspace starts as a single pane. Splitting is optional: users can right-click a pane to split left/right/up/down, or run `Workspace: Split â€¦` in Quick actions. Each split can contain more splits. Dividers resize with pointer dragging or arrow keys; Home or double-click resets a split to 50/50. Closing a pane collapses its branch and retains the surviving panes. The last pane cannot be closed. Pane dividers never show three-dot grips.
 
-The original default `FrameShell` slot belongs to the initial pane. Its component instance survives splitting and resizing. Closing that pane deliberately removes its content. New panes use the `workspace-pane` slot, or a registered component supplied through the API:
+The original default `FrameRoot` slot belongs to the initial pane. Its component instance survives splitting and resizing. Closing that pane deliberately removes its content. New panes use the `workspace-pane` slot, or a registered component supplied through the API:
 
 ```ts
 
@@ -18,13 +18,13 @@ frame.closeWorkspacePane(id);
 
 ```vue
 
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 
   <MainContent />
 
   <template #workspace-pane="{ pane }"><CustomContent :pane-id="pane.id" /></template>
 
-</FrameShell>
+</FrameRoot>
 
 ```
 
@@ -156,7 +156,7 @@ Tabs accept `showIcon`, `showTitle`, `showClose`, `closable`, and `movable` over
 
 ```vue
 
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 
   <template #workspace-tab="{ tab, active }"><span>{{ tab.title }}</span></template>
 
@@ -168,7 +168,7 @@ Tabs accept `showIcon`, `showTitle`, `showClose`, `closable`, and `movable` over
 
   </template>
 
-</FrameShell>
+</FrameRoot>
 
 ```
 
@@ -216,6 +216,6 @@ Each action uses its registered label and optional shortcut, renders as a ghost 
 
 Tabs have no change-state behavior unless `workspace.tabs.trackChanges` is enabled. The host reports actual edits with `workspace.updateTab(id, { dirty: true })` and successful saves with `{ dirty: false }`. Preview changes need not count as edits. Frame renders a dirty dot in the close-button space, reveals the close control on hover or keyboard focus, and guards dirty tab/pane closure with its themed Cancel / Close without saving dialog. All close paths share this guard, including shortcuts, middle-click and bulk menus.
 
-`frame.workspace.confirmUnsavedChanges(tabIds)` offers the same confirmation without closing tabs, for application-exit handling. It resolves false on cancellation or disposal. A headless host can respond through `workspace.closeConfirmation.value?.respond(discard)`; FrameShell handles that presentation automatically. Pending confirmations cancel when their workspace operation becomes stale.
+`frame.workspace.confirmUnsavedChanges(tabIds)` offers the same confirmation without closing tabs, for application-exit handling. It resolves false on cancellation or disposal. A headless host can respond through `workspace.closeConfirmation.value?.respond(discard)`; FrameRoot handles that presentation automatically. Pending confirmations cancel when their workspace operation becomes stale.
 
 The tab strip is hidden when a pane contains only one tab. Set `workspace.tabs.showSingleTab: true` to keep it visible. The hidden strip does not unmount the document or change its close permissions; commands such as Close active tab still work.

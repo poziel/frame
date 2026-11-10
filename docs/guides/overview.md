@@ -4,7 +4,7 @@ Frame is an application framework for building a workbench around your Vue views
 
 ## Your application inside a shared workbench
 
-Your application creates a stable instance with `createFrame(options)` and passes it to `FrameShell`. Register content and use instance APIs to change what appears, where it appears, and which view is active. Descendants use `useFrame()` to access that same instance.
+Your application creates a stable instance with `createFrame(options)` and passes it to `FrameRoot`. Register content and use instance APIs to change what appears, where it appears, and which view is active. Descendants use `useFrame()` to access that same instance.
 
 Frame owns shell placement, visibility, focus, layout, and the lifecycle of registered presentations. Your application owns domain data, business rules, backend connections, credentials, and persistence policy. Each instance has independent state.
 
@@ -16,7 +16,7 @@ Use the root instance for shell behavior such as opening a sidebar or splitting 
 
 ## A typical interaction
 
-1. Create a Frame instance and render `FrameShell`.
+1. Create a Frame instance and render `FrameRoot`.
 2. Contribute Vue views, commands, and menus.
 3. A user invokes a command or an application calls an instance method.
 4. Frame updates its state and the shell presents the result.

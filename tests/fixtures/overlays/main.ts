@@ -1,7 +1,7 @@
 import {createApp, defineComponent, h, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameSelect,
   FrameMenu,
@@ -230,7 +230,7 @@ createApp({
   render: () =>
     h('div', [
       h(
-        FrameShell,
+        FrameRoot,
         {frame, showSearch: false},
         {
           overlays: () =>

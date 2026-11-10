@@ -1,6 +1,6 @@
 # Configuring Frame
 
-Create one root Frame for each independently owned application shell. `FrameShell` renders that instance. The host contributes Vue components, commands, backend adapters and persistence policies; Frame coordinates shell state and lifecycle.
+Create one root Frame for each independently owned application shell. `FrameRoot` renders that instance. The host contributes Vue components, commands, backend adapters and persistence policies; Frame coordinates shell state and lifecycle.
 
 ```ts
 import {createFrame} from '@frame/core';

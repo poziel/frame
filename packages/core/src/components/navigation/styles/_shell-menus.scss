@@ -279,12 +279,12 @@
   color: var(--frame-text);
 }
 @media (min-width: 701px) {
-  .titlebar > .command-tooltip,
-  .titlebar > .titlebar-text {
+  .frame-titlebar > .command-tooltip,
+  .frame-titlebar > .titlebar-text {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .titlebar > .command-tooltip, .titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-2 */
+    /* Width for .frame-titlebar > .command-tooltip, .frame-titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-2 */
     --_frame-default-titlebar-command-tooltip-width-2-ec30c26ed2: min(
       600px,
       calc(100% - 480px)

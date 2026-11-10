@@ -75,7 +75,7 @@
       "packages/core/src/components/framework/FrameQuickPanel.vue"
     ],
     "banner": [
-      "packages/core/src/components/framework/FrameShell.vue"
+      "packages/core/src/components/framework/FrameRoot.vue"
     ],
     "workspace": [
       "packages/core/src/components/framework/WorkspacePanes.vue"
@@ -83,7 +83,7 @@
     "views": [],
     "navigation-items": [],
     "navigation": [
-      "packages/core/src/components/framework/FrameShell.vue"
+      "packages/core/src/components/framework/FrameRoot.vue"
     ],
     "loader": [
       "packages/core/src/components/feedback/FrameLoader.vue"
@@ -4004,10 +4004,10 @@
       "forwardsAttrs": true,
       "diagnostics": []
     },
-    "packages/core/src/components/framework/FrameShell.vue": {
-      "name": "FrameShell",
-      "source": "packages/core/src/components/framework/FrameShell.vue",
-      "sourceHash": "3c774965fc9e0071027d3e1e3c181e71c9c523ef520999754139be909c0fc346",
+    "packages/core/src/components/framework/FrameRoot.vue": {
+      "name": "FrameRoot",
+      "source": "packages/core/src/components/framework/FrameRoot.vue",
+      "sourceHash": "3189d70c7004fbede2a5e274c9f33f090c7d3f50443a0e84378e5a810fb61efe",
       "props": [
         {
           "name": "frame",
@@ -4149,47 +4149,44 @@
       ],
       "methods": [],
       "structure": [
-        "div.frame-viewport.frame-box-scope",
-        "  div.workbench.unified-frame-shell.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
-        "    a.skip-link",
-        "    TitleBar",
-        "    div.unified-frame-body",
-        "      UnifiedLayout",
-        "        template",
-        "          section.workspace-banner",
-        "            component",
-        "          WorkspacePanes",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "        template",
-        "          StatusBar",
-        "            template",
-        "              slot",
-        "            template",
-        "              slot",
-        "    Teleport",
-        "      div.frame-overlay-host.frame-shell-text",
-        "    Teleport",
-        "      FrameNotifications",
-        "      div.frame-custom-overlays",
-        "        slot",
-        "    OverlayScrollbars",
-        "    FrameModal",
-        "      template",
-        "        PreferencesHeaderActions",
-        "      component",
-        "      template",
+        "div.frame-root.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "  a.frame-skip-link",
+        "  TitleBar",
+        "  UnifiedLayout",
+        "    template",
+        "      section.workspace-banner",
         "        component",
-        "    FrameQuickMenu",
-        "    LayoutSettings"
+        "      WorkspacePanes",
+        "        template",
+        "          slot",
+        "        template",
+        "          slot",
+        "        template",
+        "          slot",
+        "        template",
+        "          slot",
+        "        template",
+        "          slot",
+        "  StatusBar",
+        "    template",
+        "      slot",
+        "    template",
+        "      slot",
+        "  Teleport",
+        "    div.frame-overlay-host.frame-shell-text",
+        "  Teleport",
+        "    FrameNotifications",
+        "    div.frame-custom-overlays",
+        "      slot",
+        "  OverlayScrollbars",
+        "  FrameModal",
+        "    template",
+        "      PreferencesHeaderActions",
+        "    component",
+        "    template",
+        "      component",
+        "  FrameQuickMenu",
+        "  LayoutSettings"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -4197,7 +4194,7 @@
     "packages/core/src/components/framework/WorkspacePanes.vue": {
       "name": "WorkspacePanes",
       "source": "packages/core/src/components/framework/WorkspacePanes.vue",
-      "sourceHash": "29102cbb4158941fb1229fcfa70f563a1ff14aab58a788178c02393ca64ce582",
+      "sourceHash": "4ff48ec9b14deb27512e7036bc16219b2f4ebd11743b102cbf9ff0470428d034",
       "props": [],
       "emits": [],
       "slots": [

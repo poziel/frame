@@ -1,7 +1,7 @@
 import {
   Frame,
   createFrame,
-  FrameShell,
+  FrameRoot,
   type FrameModule,
   type FrameNavigationLocation,
 } from '@frame/core';
@@ -22,7 +22,7 @@ const extended = first.use(extension).use({
 const value: number = extended.example.read();
 const label: string = extended.other.label;
 void [value, label];
-void h(FrameShell, {frame: extended});
+void h(FrameRoot, {frame: extended});
 // @ts-expect-error Capabilities do not appear on other instances.
 second.example.read();
 // @ts-expect-error Module results remain typed through chained installation.

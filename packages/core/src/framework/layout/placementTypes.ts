@@ -12,7 +12,7 @@ export type PlacementEdge = 'left' | 'right' | 'top' | 'bottom';
 /** Typed anchors deliberately exclude docks and recursive attachment graphs. */
 export type PlacementAnchor =
   | {kind: 'panel' | 'navigationBar'; id: string}
-  | {kind: 'workspace' | 'statusBar'}
+  | {kind: 'workspace' | 'titleBar' | 'statusBar'}
   | {kind: 'panelBar'; panelId: string; barId: string};
 
 /** Logical CSS-pixel bounds, independent from native windows. */
@@ -118,7 +118,7 @@ export type PlacementResult =
 /** Attached surfaces remain distinct from free-floating geometry. */
 export interface PlacementAttachment {
 
-  /** Only docks may attach. */
+  /** Docks attach to content; all surface kinds may attach to shell boundaries. */
   surface: LayoutSurfaceRef;
 
   /** Nonrecursive typed anchor. */
@@ -156,7 +156,7 @@ export interface PlacementSnapshot {
   /** Reserved geometry with dormant references allowed. */
   root: LayoutNode;
 
-  /** Dock attachments. */
+  /** Content attachments and inward-facing shell boundary lanes. */
   attachments: PlacementAttachment[];
 
   /** Free floating surfaces. */

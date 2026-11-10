@@ -54,7 +54,7 @@ Ordinary utilities use Frame's design scales by default: `p-4`/`gap-4` use four 
 
 **Compatibility:** the full entry replaces stock color palettes, typography, radii, box shadows and easing scales. Classes such as `bg-red-500` require an explicitly added palette, or the additive setup below. Structural utilities, breakpoints, container sizes, animations, specialized drop/text/inset-shadow effects and explicit arbitrary values retain Tailwind behavior. Numeric duration utilities remain explicit; `transition` defaults to Frame's duration and easing.
 
-This entry excludes Preflight, so it does not globally reset native elements. Frame's existing component CSS is unlayered and can take precedence over layered utilities on the same element; use theme tokens to customize Frame controls. Application-owned elements can freely use utilities. FrameShell and explicitly attached scopes supply inherited base typography; outside those surfaces, use font/size utilities or set application root typography yourself.
+This entry excludes Preflight, so it does not globally reset native elements. Frame's existing component CSS is unlayered and can take precedence over layered utilities on the same element; use theme tokens to customize Frame controls. Application-owned elements can freely use utilities. FrameRoot and explicitly attached scopes supply inherited base typography; outside those surfaces, use font/size utilities or set application root typography yourself.
 
 ## Existing Tailwind applications
 
@@ -62,7 +62,7 @@ Keep the application's existing Tailwind Vite plugin and CSS import. Import only
 
 ## Runtime themes and custom variables
 
-The mappings use `@theme inline`, so generated utilities reference `--frame-*` variables directly. Use Core's `defineTheme`/`parseTheme` with `createFrame({ theme })` or `frame.theme.set(theme)` for per-instance themes; FrameShell handles its root and portal scope. `frame.theme.attach(element)` supports host surfaces. `frame.theme.reset()` restores document CSS inheritance, so existing document-root CSS themes still work. Font files need `@font-face` declarations or application-managed loading in addition to setting the font variable.
+The mappings use `@theme inline`, so generated utilities reference `--frame-*` variables directly. Use Core's `defineTheme`/`parseTheme` with `createFrame({ theme })` or `frame.theme.set(theme)` for per-instance themes; FrameRoot handles its root and portal scope. `frame.theme.attach(element)` supports host surfaces. `frame.theme.reset()` restores document CSS inheritance, so existing document-root CSS themes still work. Font files need `@font-face` declarations or application-managed loading in addition to setting the font variable.
 
 Use `duration-[var(--frame-duration)]` for the motion duration token. Additional application variables can be used directly, such as `p-[var(--app-panel-padding)]`, or mapped in the application's own `@theme inline` block. Theme uploads change values of existing tokens; they cannot introduce new generated class names or change compiled breakpoints.
 

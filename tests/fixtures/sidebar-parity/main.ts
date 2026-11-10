@@ -1,6 +1,6 @@
 import {resizeFixturePanel} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {createFrame, FrameShell, FrameIcon} from '@frame/core';
+import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
 
 const icon = defineComponent({
   setup: () => () => h(FrameIcon, {name: 'files', size: 16}),
@@ -79,7 +79,7 @@ createApp({
               'height:650px;width:1240px;position:relative;margin-bottom:20px',
           },
           [
-            h(FrameShell, {
+            h(FrameRoot, {
               frame,
               titleText: 'Sidebar instance ' + index,
               showSearch: false,

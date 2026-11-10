@@ -36,7 +36,7 @@ function context(event: MouseEvent, id?: string) {
   <footer
     ref="root"
     v-show="frame.layout.statusBarVisible"
-    class="status-bar frame-shell-label"
+    class="frame-statusbar frame-shell-label"
     aria-label="Status bar"
     @contextmenu="context"
   >
@@ -106,7 +106,7 @@ function context(event: MouseEvent, id?: string) {
 </template>
 
 <style lang="scss">
-.status-bar {
+.frame-statusbar {
   display: grid;
   /* Normal status bar matches the shell header height. @token --frame-titlebar-height */
   --_frame-default-titlebar-height: calc(
@@ -123,9 +123,9 @@ function context(event: MouseEvent, id?: string) {
   );
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  /* Space between children for .status-bar. @token --frame-spacing-small */
+  /* Space between children for .frame-statusbar. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Space between children for .status-bar. @token --frame-status-bar-gap */
+  /* Space between children for .frame-statusbar. @token --frame-status-bar-gap */
   --_frame-default-status-bar-gap-1010f56dc2: var(
     --frame-spacing-small,
     var(--_frame-default-spacing-small-3e5e0f3c4b)
@@ -134,15 +134,15 @@ function context(event: MouseEvent, id?: string) {
     --frame-status-bar-gap,
     var(--_frame-default-status-bar-gap-1010f56dc2)
   );
-  /* Minimum width for .status-bar. @token --frame-status-bar-min-width */
+  /* Minimum width for .frame-statusbar. @token --frame-status-bar-min-width */
   --_frame-default-status-bar-min-width-d2a6c839b3: 0;
   min-width: var(
     --frame-status-bar-min-width,
     var(--_frame-default-status-bar-min-width-d2a6c839b3)
   );
-  /* Space between children for .status-bar. @token --frame-spacing-small */
+  /* Space between children for .frame-statusbar. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Internal spacing for .status-bar. @token --frame-status-bar-padding */
+  /* Internal spacing for .frame-statusbar. @token --frame-status-bar-padding */
   --_frame-default-status-bar-padding-4ac44f64ef: 0
     var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b));
   padding: var(
@@ -151,13 +151,13 @@ function context(event: MouseEvent, id?: string) {
   );
   /* Base shell background behind its registered regions and content. @token --frame-bg @context */
   background: var(--frame-bg);
-  /* Text size for .status-bar. @token --frame-status-bar-font-size */
+  /* Text size for .frame-statusbar. @token --frame-status-bar-font-size */
   --_frame-default-status-bar-font-size-2508e91689: 10px;
   font-size: var(
     --frame-status-bar-font-size,
     var(--_frame-default-status-bar-font-size-2508e91689)
   );
-  /* Foreground for .status-bar. @token --frame-status-bar-color */
+  /* Foreground for .frame-statusbar. @token --frame-status-bar-color */
   --_frame-default-status-bar-color-2bacf8f493: #8f999e;
   color: var(
     --frame-status-bar-color,
@@ -165,7 +165,7 @@ function context(event: MouseEvent, id?: string) {
   );
 }
 
-.compact .status-bar {
+[data-frame-density='compact'] .frame-statusbar {
   /* Minimum height of the compact status bar; header height stays unchanged. @token --frame-compact-status-bar-height */
   --_frame-default-compact-status-bar-height: 24px;
   min-height: var(
@@ -200,7 +200,7 @@ function context(event: MouseEvent, id?: string) {
   justify-content: flex-end;
 }
 
-.status-bar > .status-message-tooltip {
+.frame-statusbar > .status-message-tooltip {
   display: block;
   min-width: 0;
   width: 100%;
@@ -234,8 +234,8 @@ function context(event: MouseEvent, id?: string) {
   );
 }
 
-.status-bar button:hover {
-  /* Background for .status-bar button:hover. @token --frame-status-bar-button-hover-background */
+.frame-statusbar button:hover {
+  /* Background for .frame-statusbar button:hover. @token --frame-status-bar-button-hover-background */
   --_frame-default-status-bar-button-hover-background-20996b813b: #ffffff0b;
   background: var(
     --frame-status-bar-button-hover-background,
@@ -244,10 +244,10 @@ function context(event: MouseEvent, id?: string) {
 }
 
 @media (max-width: 540px) {
-  .status-bar {
-    /* Space between children for .status-bar. @token --frame-spacing-small */
+  .frame-statusbar {
+    /* Space between children for .frame-statusbar. @token --frame-spacing-small */
     --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-    /* Space between children for .status-bar. @token --frame-status-bar-gap-2 */
+    /* Space between children for .frame-statusbar. @token --frame-status-bar-gap-2 */
     --_frame-default-status-bar-gap-2-c7379bd963: var(
       --frame-spacing-small,
       var(--_frame-default-spacing-small-3e5e0f3c4b)

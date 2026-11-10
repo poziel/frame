@@ -38,7 +38,7 @@ onBeforeUnmount(() => history.dispose());
 
 ### Add the assistant directly to a Frame view
 
-Use this inside a FrameShell descendant. createAIChatView returns the same AIChat composition as a normal PanelItemDefinition. Registration, opening, removal, and controller disposal remain explicit.
+Use this inside a FrameRoot descendant. createAIChatView returns the same AIChat composition as a normal PanelItemDefinition. Registration, opening, removal, and controller disposal remain explicit.
 
 <!-- frame:example id="ai-chat.view" -->
 

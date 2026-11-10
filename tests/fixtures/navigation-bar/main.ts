@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, h, ref, onMounted} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -157,7 +157,7 @@ createApp({
         },
         'Add overflow'
       ),
-      h(FrameShell, {frame, style: 'height:650px;min-height:0'}),
+      h(FrameRoot, {frame, style: 'height:650px;min-height:0'}),
     ]),
 }).mount('#app');
 

@@ -49,18 +49,18 @@ The active overlay blocks this region while keeping its mounted content and comp
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameLoading, FrameShell } from '@frame/core';
+import { FrameLoading, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoActive = true;
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <FrameLoading :active="demoActive" :text="&quot;Loading workspace&quot;" :variant="&quot;ring&quot;">
   <template #default><span v-text="&quot;Workspace content remains mounted.&quot;" /></template>
 </FrameLoading>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 
@@ -73,18 +73,18 @@ Clear active when the host operation finishes. The original mounted content beco
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameLoading, FrameShell } from '@frame/core';
+import { FrameLoading, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoActive = false;
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <FrameLoading :active="demoActive" :text="&quot;Loading workspace&quot;">
   <template #default><span v-text="&quot;Workspace is ready.&quot;" /></template>
 </FrameLoading>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 
@@ -97,7 +97,7 @@ A text-only status can explain a wait when an animated indicator is unnecessary.
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameLoading, FrameShell } from '@frame/core';
+import { FrameLoading, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoActive = true;
@@ -105,11 +105,11 @@ const demoShowLoader = false;
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <FrameLoading :active="demoActive" :show-loader="demoShowLoader" :text="&quot;Waiting for a response…&quot;">
   <template #default><span v-text="&quot;Application content&quot;" /></template>
 </FrameLoading>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 

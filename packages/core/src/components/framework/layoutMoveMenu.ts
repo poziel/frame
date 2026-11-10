@@ -144,6 +144,33 @@ export function buildLayoutMoveMenu(
   const destinations: FrameMenuItem[] = [];
   for (const target of targets) {
     if (target.nodeId === source.id) continue;
+    if (
+      target.anchor?.kind === 'titleBar' ||
+      target.anchor?.kind === 'statusBar'
+    ) {
+      const title = target.anchor.kind === 'titleBar';
+      const order =
+        Math.max(
+          -1,
+          ...placement.attachments.value
+            .filter((entry) => entry.target.kind === target.anchor!.kind)
+            .map((entry) => entry.order)
+        ) + 1;
+      destinations.push(
+        action(title ? 'Below title bar' : 'Above status bar', {
+          kind: 'place',
+          surface: source.surface,
+          placement: {
+            mode: 'attached',
+            target: target.anchor,
+            edge: title ? 'bottom' : 'top',
+            placement: 'outside',
+            order,
+          },
+        })
+      );
+      continue;
+    }
     const children = directions.map(({edge, side, label}): FrameMenuItem => {
       const split: PlacementOperation = placement.nodeFor(source.surface)
         ? {

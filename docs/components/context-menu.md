@@ -13,7 +13,7 @@ Wrap any content with ContextMenu and provide menu items. The browser context me
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { ContextMenu, FrameShell } from '@frame/core';
+import { ContextMenu, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoItems = [
@@ -29,11 +29,11 @@ const demoItems = [
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <ContextMenu :items="demoItems" :label="&quot;Example control&quot;">
   <template #default><span v-text="&quot;Example content&quot;" /></template>
 </ContextMenu>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 
@@ -46,7 +46,7 @@ Set itemAlignment explicitly to override its default. The interactive demo expos
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { ContextMenu, FrameShell } from '@frame/core';
+import { ContextMenu, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 const demoItems = [
@@ -62,11 +62,11 @@ const demoItems = [
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <ContextMenu :items="demoItems" :label="&quot;Example control&quot;" :item-alignment="&quot;right&quot;">
   <template #default><span v-text="&quot;Example content&quot;" /></template>
 </ContextMenu>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 

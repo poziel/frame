@@ -2,7 +2,7 @@
 
 Open the built-in editor with `frame.openKeybindings()`, the Manage menu's
 **Keyboard Shortcuts** entry, or the `frame.keybindings` command. Embed the same
-editor with `<FrameKeybindings />` beneath a `FrameShell` provider.
+editor with `<FrameKeybindings />` beneath a `FrameRoot` provider.
 
 The default shortcut is Ctrl+Shift+comma, adding Shift to Settings' Ctrl+comma.
 

@@ -2,7 +2,7 @@ import '@frame/tailwind';
 import {createApp, h} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameIcon,
   FrameTextField,
@@ -286,7 +286,7 @@ frame.registerCommand({
 });
 const app = createApp({
   render: () =>
-    h(FrameShell, {
+    h(FrameRoot, {
       frame,
       titleText: `Frame · ${frame.theme.current.value?.name ?? 'Default'}`,
     }),

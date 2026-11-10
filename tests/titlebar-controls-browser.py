@@ -8,7 +8,7 @@ with sync_playwright() as p:
  quick=page.get_by_role('button',name='Open quick actions',exact=True);quick.click();expect(page.locator('#commands')).to_have_text('1');assert quick.bounding_box()['height']==24
  page.get_by_role('button',name='Customize layout',exact=True).click();expect(page.locator('#command')).to_have_text('frame.layout.customize')
  for width,expected in [(900,45),(700,36),(500,30)]:
-  page.set_viewport_size({'width':width,'height':700});button=page.get_by_role('button',name='Close window',exact=True);assert button.bounding_box()['width']==expected,(width,button.bounding_box());assert button.bounding_box()['height']==page.locator('.titlebar').bounding_box()['height']
+  page.set_viewport_size({'width':width,'height':700});button=page.get_by_role('button',name='Close window',exact=True);assert button.bounding_box()['width']==expected,(width,button.bounding_box());assert button.bounding_box()['height']==page.locator('.frame-titlebar').bounding_box()['height']
  page.get_by_role('button',name='Toggle native controls',exact=True).click()
  for name in ['Minimize window','Maximize window','Close window']:expect(page.get_by_role('button',name=name,exact=True)).to_be_disabled()
  assert not errors,errors;b.close();print('Title bar shared buttons: window command dispatch, maximize labels/tooltips, close hover, command center, responsive sizing and disabled controls passed.')

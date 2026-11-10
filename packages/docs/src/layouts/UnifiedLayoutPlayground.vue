@@ -2,7 +2,7 @@
 import {defineComponent, h, onBeforeUnmount, reactive, ref, watch} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameTextArea,
   type LayoutNode,
@@ -421,7 +421,7 @@ onBeforeUnmount(() => frame.dispose());
       >
     </div>
     <div class="docs-frame-preview">
-      <FrameShell
+      <FrameRoot
         :frame="frame"
         title-text="Image editor"
         :show-search="false"

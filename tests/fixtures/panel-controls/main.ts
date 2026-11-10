@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameShell, FrameIcon} from '@frame/core';
+import {FrameRoot, FrameIcon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -36,7 +36,7 @@ bottom.open('terminal');
 Object.assign(window, {panelFixture: frame});
 createApp({
   setup: () => () =>
-    h(FrameShell, {
+    h(FrameRoot, {
       frame,
       titleText: 'Panel controls fixture',
       style: 'height:760px;min-height:0',

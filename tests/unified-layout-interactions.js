@@ -135,7 +135,7 @@ async function unifiedLayoutInteractions(page) {
     'Dock attachment menu failed'
   );
   await page.evaluate(() => {
-    document.querySelector('.unified-frame-shell').style.zoom = '0.8';
+    document.querySelector('.frame-root').style.zoom = '0.8';
   });
   await page
     .getByRole('textbox', {name: 'layers draft', exact: true})

@@ -4,7 +4,7 @@ Expose application commands in menus and place frequent actions in the title bar
 
 ## Features
 
-Pass `FrameMenuItem[]` through `FrameShell`'s `menu-items` prop to replace the application menu tree. A menu leaf names a registered command. Checked and disabled menu state can follow host-owned reactive values.
+Pass `FrameMenuItem[]` through `FrameRoot`'s `menu-items` prop to replace the application menu tree. A menu leaf names a registered command. Checked and disabled menu state can follow host-owned reactive values.
 
 Hiding the menu bar retains the same tree in the primary view-bar menu button when that bar is available. Toolbar actions have independent pinning, availability, and placement. An unpinned available action remains in More Actions; an unavailable feature is suppressed.
 
@@ -15,7 +15,7 @@ Toolbar buttons can move between the title bar and either status side without re
 ```vue
 <script setup lang="ts">
 import {onBeforeUnmount} from 'vue';
-import {createFrame, FrameShell, type FrameMenuItem} from '@frame/core';
+import {createFrame, FrameRoot, type FrameMenuItem} from '@frame/core';
 import '@frame/core/style.css';
 
 const frame = createFrame({toolbar: {customize: true}});
@@ -44,7 +44,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <FrameShell :frame="frame" :menu-items="menuItems" />
+  <FrameRoot :frame="frame" :menu-items="menuItems" />
 </template>
 ```
 
@@ -56,6 +56,6 @@ See [menus and toolbar](../shell/menus-and-toolbar.md) for all action fields, co
 
 ## Styling
 
-Toolbar icons are Vue components and use the shell's theme. Use toolbar configuration and placement APIs for layout, and `FrameShell`'s `title-text`, `appIcon`, and `appName` props for application branding.
+Toolbar icons are Vue components and use the shell's theme. Use toolbar configuration and placement APIs for layout, and `FrameRoot`'s `title-text`, `appIcon`, and `appName` props for application branding.
 
 Menus use Frame's shell overlay host, so portal positioning and theme follow the owning shell. Use [theme variables](../styling/theme-variables.md) for shared appearance and [layout density](../configuration/layout.md) for shell spacing.

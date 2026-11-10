@@ -41,7 +41,7 @@ remove();
 frame.dispose();
 ```
 
-Render `FrameShell` with the stable instance. Status buttons use `kind: 'button'` and a `run` callback. `activate(id)` invokes an available enabled button. `setVisible(id, value)` controls item visibility and `setBadgeVisible(id, value)` controls its badge. `clear()` clears persistent and temporary messages.
+Render `FrameRoot` with the stable instance. Status buttons use `kind: 'button'` and a `run` callback. `activate(id)` invokes an available enabled button. `setVisible(id, value)` controls item visibility and `setBadgeVisible(id, value)` controls its badge. `clear()` clears persistent and temporary messages.
 
 A temporary message defaults to info severity and 4000 ms. Duration zero keeps it until dismissed or replaced. A newer message supersedes an older dismiss callback. `status.allowMove: false` blocks user side moves and separator repositioning; host separator registration remains available.
 

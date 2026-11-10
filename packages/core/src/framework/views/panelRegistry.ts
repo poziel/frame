@@ -166,6 +166,9 @@ export class PanelRegistry {
       this.layout?.nodeFor({kind: 'panel', id}) ||
       this.layout?.floating.value.some(
         (entry) => entry.surface.kind === 'panel' && entry.surface.id === id
+      ) ||
+      this.layout?.attachments.value.some(
+        (entry) => entry.surface.kind === 'panel' && entry.surface.id === id
       )
     );
   }

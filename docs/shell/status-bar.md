@@ -2,6 +2,8 @@
 
 The status bar has left and right contribution areas and one centered status message. Register text or buttons; set the center message through the status controller.
 
+The status bar renders as the shell footer, beside the title bar and content layout. Surfaces can reserve a full-width lane above it inside the content layout; left, right and bottom attachments are rejected. See [header and footer boundaries](unified-layout.md#header-and-footer-boundaries).
+
 Normal layout density gives the status bar the same height as the menu and
 command-center row: 34px by default. Compact density reduces the status bar to
 24px while leaving the header unchanged. Themes can set `--frame-titlebar-height`

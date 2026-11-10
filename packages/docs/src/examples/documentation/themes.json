@@ -504,218 +504,218 @@
       {
         "name": "--frame-spacing-small",
         "value": "4px",
-        "description": "Space between children for .status-item, .status-bar button.frame-button.status-item.",
-        "selector": ".status-item,\n.status-bar button.frame-button.status-item",
+        "description": "Space between children for .status-item, .frame-statusbar button.frame-button.status-item.",
+        "selector": ".status-item,\n.frame-statusbar button.frame-button.status-item",
         "source": "packages/core/src/components/framework/StatusBarItem.vue"
       },
       {
         "name": "--frame-status-bar-item-gap",
         "value": "var(\n    --frame-spacing-small,\n    4px\n  )",
-        "description": "Space between children for .status-item, .status-bar button.frame-button.status-item.",
-        "selector": ".status-item,\n.status-bar button.frame-button.status-item",
+        "description": "Space between children for .status-item, .frame-statusbar button.frame-button.status-item.",
+        "selector": ".status-item,\n.frame-statusbar button.frame-button.status-item",
         "source": "packages/core/src/components/framework/StatusBarItem.vue"
       },
       {
         "name": "--frame-status-item-padding",
         "value": "2px\n    var(--frame-spacing-small, 4px)",
-        "description": "Internal spacing for .status-item, .status-bar button.frame-button.status-item.",
-        "selector": ".status-item,\n.status-bar button.frame-button.status-item",
+        "description": "Internal spacing for .status-item, .frame-statusbar button.frame-button.status-item.",
+        "selector": ".status-item,\n.frame-statusbar button.frame-button.status-item",
         "source": "packages/core/src/components/framework/StatusBarItem.vue"
       },
       {
         "name": "--frame-radius-small",
         "value": "",
         "description": "Small shared corner radius used by inset rows and compact elements.",
-        "selector": ".status-item,\n.status-bar button.frame-button.status-item",
+        "selector": ".status-item,\n.frame-statusbar button.frame-button.status-item",
         "source": "packages/core/src/components/framework/StatusBarItem.vue"
       },
       {
         "name": "--frame-titlebar-button-width",
         "value": "28px",
-        "description": "Width for .titlebar button.frame-button.titlebar-button.",
-        "selector": ".titlebar button.frame-button.titlebar-button",
+        "description": "Width for .frame-titlebar button.frame-button.titlebar-button.",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-titlebar-button-height",
         "value": "26px",
-        "description": "Height for .titlebar button.frame-button.titlebar-button.",
-        "selector": ".titlebar button.frame-button.titlebar-button",
+        "description": "Height for .frame-titlebar button.frame-button.titlebar-button.",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-titlebar-button-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for .titlebar button.frame-button.titlebar-button.",
-        "selector": ".titlebar button.frame-button.titlebar-button",
+        "description": "Corner radius for .frame-titlebar button.frame-button.titlebar-button.",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-titlebar-button-color",
         "value": "#959b9e",
-        "description": "Foreground for .titlebar button.frame-button.titlebar-button.",
-        "selector": ".titlebar button.frame-button.titlebar-button",
+        "description": "Foreground for .frame-titlebar button.frame-button.titlebar-button.",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-radius-medium",
         "value": "",
         "description": "Medium shared corner radius used by ordinary controls.",
-        "selector": ".titlebar button.frame-button.titlebar-button",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-titlebar-button-hover-background",
         "value": "#ffffff0b",
-        "description": "Background for .titlebar button.frame-button.titlebar-button:hover.",
-        "selector": ".titlebar button.frame-button.titlebar-button:hover",
+        "description": "Background for .frame-titlebar button.frame-button.titlebar-button:hover.",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button:hover",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-titlebar-button-color-2",
         "value": "#d4d6d7",
-        "description": "Foreground for .titlebar button.frame-button.titlebar-button[aria-expanded='true'].",
-        "selector": ".titlebar button.frame-button.titlebar-button[aria-expanded=true]",
+        "description": "Foreground for .frame-titlebar button.frame-button.titlebar-button[aria-expanded='true'].",
+        "selector": ".frame-titlebar button.frame-button.titlebar-button[aria-expanded=true]",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-min-width",
         "value": "100px",
-        "description": "Minimum width for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Minimum width for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-height",
         "value": "24px",
-        "description": "Height for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Height for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-command-border-color",
         "value": "#303335",
-        "description": "Border for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Border for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-border",
         "value": "1px solid\n    var(\n      --frame-command-border-color,\n      #303335\n    )",
-        "description": "Border for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Border for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-border-radius",
         "value": "var(\n    --frame-radius-large\n  )",
-        "description": "Corner radius for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Corner radius for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-padding",
         "value": "0 9px",
-        "description": "Internal spacing for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Internal spacing for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-gap",
         "value": "12px",
-        "description": "Space between children for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Space between children for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-font-size",
         "value": "11px",
-        "description": "Text size for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Text size for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-color",
         "value": "#959b9e",
-        "description": "Foreground for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Foreground for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-background",
         "value": "#1b1d1e",
-        "description": "Background for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Background for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-radius-large",
         "value": "",
         "description": "Large shared corner radius used by panel and menu containers.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-hover-border-color",
         "value": "#45494b",
-        "description": "Border color for .titlebar button.frame-button.workspace-command:hover.",
-        "selector": ".titlebar button.frame-button.workspace-command:hover",
+        "description": "Border color for .frame-titlebar button.frame-button.workspace-command:hover.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command:hover",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-control-width",
         "value": "36px",
-        "description": "Width for .titlebar button.frame-button.window-control.",
-        "selector": ".titlebar button.frame-button.window-control",
+        "description": "Width for .frame-titlebar button.frame-button.window-control.",
+        "selector": ".frame-titlebar button.frame-button.window-control",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-control-color",
         "value": "#a8acae",
-        "description": "Foreground for .titlebar button.frame-button.window-control.",
-        "selector": ".titlebar button.frame-button.window-control",
+        "description": "Foreground for .frame-titlebar button.frame-button.window-control.",
+        "selector": ".frame-titlebar button.frame-button.window-control",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-control-hover-not-disabled-background",
         "value": "#ffffff0f",
-        "description": "Background for .titlebar button.frame-button.window-control:hover:not(:disabled).",
-        "selector": ".titlebar button.frame-button.window-control:hover:not(:disabled)",
+        "description": "Background for .frame-titlebar button.frame-button.window-control:hover:not(:disabled).",
+        "selector": ".frame-titlebar button.frame-button.window-control:hover:not(:disabled)",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-close-hover-not-disabled-background",
         "value": "#c42b1c",
-        "description": "Background for .titlebar button.frame-button.window-close:hover:not(:disabled).",
-        "selector": ".titlebar button.frame-button.window-close:hover:not(:disabled)",
+        "description": "Background for .frame-titlebar button.frame-button.window-close:hover:not(:disabled).",
+        "selector": ".frame-titlebar button.frame-button.window-close:hover:not(:disabled)",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-close-hover-not-disabled-color",
         "value": "white",
-        "description": "Foreground for .titlebar button.frame-button.window-close:hover:not(:disabled).",
-        "selector": ".titlebar button.frame-button.window-close:hover:not(:disabled)",
+        "description": "Foreground for .frame-titlebar button.frame-button.window-close:hover:not(:disabled).",
+        "selector": ".frame-titlebar button.frame-button.window-close:hover:not(:disabled)",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-control-disabled-opacity",
         "value": "0.4",
-        "description": "Opacity for .titlebar button.frame-button.window-control:disabled.",
-        "selector": ".titlebar button.frame-button.window-control:disabled",
+        "description": "Opacity for .frame-titlebar button.frame-button.window-control:disabled.",
+        "selector": ".frame-titlebar button.frame-button.window-control:disabled",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-workspace-command-width",
         "value": "100%",
-        "description": "Width for .titlebar button.frame-button.workspace-command.",
-        "selector": ".titlebar button.frame-button.workspace-command",
+        "description": "Width for .frame-titlebar button.frame-button.workspace-command.",
+        "selector": ".frame-titlebar button.frame-button.workspace-command",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
         "name": "--frame-window-control-height",
         "value": "100%",
-        "description": "Height for .titlebar button.frame-button.window-control.",
-        "selector": ".titlebar button.frame-button.window-control",
+        "description": "Height for .frame-titlebar button.frame-button.window-control.",
+        "selector": ".frame-titlebar button.frame-button.window-control",
         "source": "packages/core/src/components/framework/TitleBar.vue"
       },
       {
@@ -3721,56 +3721,56 @@
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -3833,8 +3833,8 @@
       {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
-        "description": "Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
-        "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
+        "description": "Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
+        "selector": ".preference :where(.frame-root, .frame-menu, .palette-backdrop) strong",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
       },
       {
@@ -4169,21 +4169,21 @@
       {
         "name": "--frame-where-workbench-border",
         "value": "0",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background",
         "value": "none",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-outline-offset",
         "value": "-2px",
-        "description": "Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
+        "description": "Outline offset for :where(.frame-root, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
         "selector": ":where(.frame-control-scope) :is(button, a, input):focus-visible",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -4197,77 +4197,77 @@
       {
         "name": "--frame-where-workbench-color",
         "value": "#eee",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
         "selector": ":where(.frame-control-scope) button:hover:not(:disabled)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-margin",
         "value": "0",
-        "description": "Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
+        "description": "Outer spacing for :where(.frame-root, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
         "selector": ":where(.frame-control-scope) :is(h1, h2, p)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-weight",
         "value": "500",
-        "description": "Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.",
+        "description": "Text weight for :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
         "selector": ":where(.frame-control-scope) strong",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -4288,14 +4288,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       }
@@ -4792,14 +4792,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
@@ -5900,8 +5900,8 @@
       {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
-        "description": "Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
-        "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
+        "description": "Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
+        "selector": ".preference :where(.frame-root, .frame-menu, .palette-backdrop) strong",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
       },
       {
@@ -5970,21 +5970,21 @@
       {
         "name": "--frame-where-workbench-border",
         "value": "0",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background",
         "value": "none",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-outline-offset",
         "value": "-2px",
-        "description": "Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
+        "description": "Outline offset for :where(.frame-root, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
         "selector": ":where(.frame-control-scope) :is(button, a, input):focus-visible",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -5998,77 +5998,77 @@
       {
         "name": "--frame-where-workbench-color",
         "value": "#eee",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
         "selector": ":where(.frame-control-scope) button:hover:not(:disabled)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-margin",
         "value": "0",
-        "description": "Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
+        "description": "Outer spacing for :where(.frame-root, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
         "selector": ":where(.frame-control-scope) :is(h1, h2, p)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-weight",
         "value": "500",
-        "description": "Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.",
+        "description": "Text weight for :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
         "selector": ":where(.frame-control-scope) strong",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -6089,14 +6089,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
@@ -6460,8 +6460,8 @@
       {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
-        "description": "Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
-        "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
+        "description": "Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
+        "selector": ".preference :where(.frame-root, .frame-menu, .palette-backdrop) strong",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
       },
       {
@@ -6516,21 +6516,21 @@
       {
         "name": "--frame-where-workbench-border",
         "value": "0",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background",
         "value": "none",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-outline-offset",
         "value": "-2px",
-        "description": "Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
+        "description": "Outline offset for :where(.frame-root, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
         "selector": ":where(.frame-control-scope) :is(button, a, input):focus-visible",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -6544,77 +6544,77 @@
       {
         "name": "--frame-where-workbench-color",
         "value": "#eee",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
         "selector": ":where(.frame-control-scope) button:hover:not(:disabled)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-margin",
         "value": "0",
-        "description": "Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
+        "description": "Outer spacing for :where(.frame-root, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
         "selector": ":where(.frame-control-scope) :is(h1, h2, p)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-weight",
         "value": "500",
-        "description": "Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.",
+        "description": "Text weight for :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
         "selector": ":where(.frame-control-scope) strong",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -6635,14 +6635,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
@@ -6725,10 +6725,10 @@
       }
     ]
   },
-  "packages/core/src/components/framework/FrameShell.vue": {
+  "packages/core/src/components/framework/FrameRoot.vue": {
     "classes": [
       {
-        "name": ".workbench",
+        "name": ".frame-root",
         "description": ""
       },
       {
@@ -6740,7 +6740,7 @@
         "description": ""
       },
       {
-        "name": ".skip-link",
+        "name": ".frame-skip-link",
         "description": ""
       },
       {
@@ -6762,47 +6762,35 @@
       {
         "name": ".frame-scroll-scope",
         "description": ""
-      },
-      {
-        "name": ".frame-viewport",
-        "description": ""
-      },
-      {
-        "name": ".unified-frame-shell",
-        "description": ""
-      },
-      {
-        "name": ".unified-frame-body",
-        "description": ""
       }
     ],
     "tokens": [
       {
         "name": "--frame-workbench-not-compact-status-bar-font-size",
         "value": "11px",
-        "description": "Text size for .workbench:not(.compact) .status-bar.",
-        "selector": ".workbench:not(.compact) .status-bar",
+        "description": "Text size for .frame-root:not([data-frame-density='compact']) .frame-statusbar.",
+        "selector": ".frame-root:not([data-frame-density=compact]) .frame-statusbar",
         "source": "packages/core/src/components/framework/styles/_sashes-and-sections.scss"
       },
       {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
-        "description": "Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
-        "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
+        "description": "Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
+        "selector": ".preference :where(.frame-root, .frame-menu, .palette-backdrop) strong",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
       },
       {
         "name": "--frame-workbench-height",
         "value": "100dvh",
-        "description": "Height for .workbench.",
-        "selector": ".workbench",
+        "description": "Height for .frame-root.",
+        "selector": ".frame-root",
         "source": "packages/core/src/components/framework/styles/_workbench.scss"
       },
       {
         "name": "--frame-bg",
         "value": "",
         "description": "Base shell background behind its registered regions and content.",
-        "selector": ".workbench",
+        "selector": ".frame-root",
         "source": "packages/core/src/components/framework/styles/_workbench.scss"
       },
       {
@@ -6850,8 +6838,8 @@
       {
         "name": "--frame-compact-workspace-banner-border-radius",
         "value": "0",
-        "description": "Corner radius for .compact .workspace-banner.",
-        "selector": ".compact .workspace-banner",
+        "description": "Corner radius for [data-frame-density='compact'] .workspace-banner.",
+        "selector": "[data-frame-density=compact] .workspace-banner",
         "source": "packages/core/src/components/framework/styles/_workspace-panes.scss"
       },
       {
@@ -6878,22 +6866,22 @@
       {
         "name": "--frame-skip-link-padding",
         "value": "10px",
-        "description": "Internal spacing for .skip-link.",
-        "selector": ".skip-link",
+        "description": "Internal spacing for .frame-skip-link.",
+        "selector": ".frame-skip-link",
         "source": "packages/core/src/styles/_accessibility-and-responsive.scss"
       },
       {
         "name": "--frame-skip-link-color",
         "value": "#191b1d",
-        "description": "Foreground for .skip-link.",
-        "selector": ".skip-link",
+        "description": "Foreground for .frame-skip-link.",
+        "selector": ".frame-skip-link",
         "source": "packages/core/src/styles/_accessibility-and-responsive.scss"
       },
       {
         "name": "--frame-accent",
         "value": "",
         "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
-        "selector": ".skip-link",
+        "selector": ".frame-skip-link",
         "source": "packages/core/src/styles/_accessibility-and-responsive.scss"
       },
       {
@@ -6913,21 +6901,21 @@
       {
         "name": "--frame-where-workbench-border",
         "value": "0",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background",
         "value": "none",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-outline-offset",
         "value": "-2px",
-        "description": "Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
+        "description": "Outline offset for :where(.frame-root, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
         "selector": ":where(.frame-control-scope) :is(button, a, input):focus-visible",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -6941,77 +6929,77 @@
       {
         "name": "--frame-where-workbench-color",
         "value": "#eee",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
         "selector": ":where(.frame-control-scope) button:hover:not(:disabled)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-margin",
         "value": "0",
-        "description": "Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
+        "description": "Outer spacing for :where(.frame-root, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
         "selector": ":where(.frame-control-scope) :is(h1, h2, p)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-weight",
         "value": "500",
-        "description": "Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.",
+        "description": "Text weight for :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
         "selector": ":where(.frame-control-scope) strong",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -7025,14 +7013,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
@@ -7040,8 +7028,8 @@
         "name": "--frame-titlebar-height",
         "value": "calc(\n    34px + (var(--_frame-density-factor, 1) - 1) * 16px\n  )",
         "description": "Menu and command-center row height, unchanged by density.",
-        "selector": ".unified-frame-shell",
-        "source": "packages/core/src/components/framework/FrameShell.vue"
+        "selector": ".frame-root",
+        "source": "packages/core/src/components/framework/FrameRoot.vue"
       }
     ]
   },
@@ -20039,8 +20027,8 @@
       {
         "name": "--frame-preference-where-workbench-font-size",
         "value": "11px",
-        "description": "Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong.",
-        "selector": ".preference :where(.workbench, .frame-menu, .palette-backdrop) strong",
+        "description": "Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
+        "selector": ".preference :where(.frame-root, .frame-menu, .palette-backdrop) strong",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
       },
       {
@@ -20375,21 +20363,21 @@
       {
         "name": "--frame-where-workbench-border",
         "value": "0",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background",
         "value": "none",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop) button.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop) button.",
         "selector": ":where(.frame-control-scope) button",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-outline-offset",
         "value": "-2px",
-        "description": "Outline offset for :where(.workbench, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
+        "description": "Outline offset for :where(.frame-root, .frame-menu, .palette-backdrop) :is(button, a, input):focus-visible.",
         "selector": ":where(.frame-control-scope) :is(button, a, input):focus-visible",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -20403,77 +20391,77 @@
       {
         "name": "--frame-where-workbench-color",
         "value": "#eee",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop) button:hover:not(:disabled).",
         "selector": ":where(.frame-control-scope) button:hover:not(:disabled)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-margin",
         "value": "0",
-        "description": "Outer spacing for :where(.workbench, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
+        "description": "Outer spacing for :where(.frame-root, .frame-menu, .palette-backdrop) :is(h1, h2, p).",
         "selector": ":where(.frame-control-scope) :is(h1, h2, p)",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-weight",
         "value": "500",
-        "description": "Text weight for :where(.workbench, .frame-menu, .palette-backdrop) strong.",
+        "description": "Text weight for :where(.frame-root, .frame-menu, .palette-backdrop) strong.",
         "selector": ":where(.frame-control-scope) strong",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-font-size",
         "value": "10px",
-        "description": "Text size for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text size for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-line-height",
         "value": "15px",
-        "description": "Text line height for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Text line height for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-color-2",
         "value": "#b8bdc0",
-        "description": "Foreground for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Foreground for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-shortcut-border-color",
         "value": "#35393b",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd. Used when --frame-where-workbench-border-2 is unset.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-2",
         "value": "1px solid\n    var(\n      --frame-shortcut-border-color,\n      #35393b\n    )",
-        "description": "Border for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Border for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-border-radius",
         "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Corner radius for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Corner radius for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-background-2",
         "value": "#242729",
-        "description": "Background for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Background for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
       {
         "name": "--frame-where-workbench-padding",
         "value": "0 4px",
-        "description": "Internal spacing for :where(.workbench, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
+        "description": "Internal spacing for :where(.frame-root, .frame-menu, .palette-backdrop, .frame-tooltip) kbd.",
         "selector": ":where(.frame-box-scope) kbd",
         "source": "packages/core/src/styles/_foundations.scss"
       },
@@ -20494,14 +20482,14 @@
       {
         "name": "--frame-where-workbench-width",
         "value": "0",
-        "description": "Width for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Width for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       },
       {
         "name": "--frame-where-workbench-height",
         "value": "0",
-        "description": "Height for :where( .workbench, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.workbench, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
+        "description": "Height for :where( .frame-root, .frame-menu, .palette-backdrop, .frame-modal )::-webkit-scrollbar, :where(.frame-root, .frame-menu, .palette-backdrop, .frame-modal) ::-webkit-scrollbar.",
         "selector": ":where(.frame-scroll-scope)::-webkit-scrollbar,\n:where(.frame-scroll-scope) ::-webkit-scrollbar",
         "source": "packages/core/src/styles/_scroll-treatment.scss"
       }

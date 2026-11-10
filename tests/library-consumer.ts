@@ -126,7 +126,7 @@ const viewerProps: FrameCodeBlockProps = {
 void h(FrameCodeBlock, viewerProps);
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameIcon,
   addCollection,
   FrameMenu,
@@ -428,7 +428,7 @@ export function consumerFixture() {
   });
   frame.registerCommand({id: 'app.panel', label: 'Panel', run() {}});
   return {
-    component: h(FrameShell, {
+    component: h(FrameRoot, {
       frame,
       titleText: 'Artoria',
       showSearch: false,

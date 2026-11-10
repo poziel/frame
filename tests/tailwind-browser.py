@@ -110,14 +110,14 @@ try:
         page.wait_for_selector("#preset-primary")
         def palette(selector):
             return page.locator(selector).first.evaluate("el => { const s = getComputedStyle(el); return [s.backgroundColor, s.color] }")
-        assert palette(".titlebar")[0] == "rgb(250, 250, 253)"
+        assert palette(".frame-titlebar")[0] == "rgb(250, 250, 253)"
         assert palette(".side-panel")[0] == "rgb(250, 250, 253)"
         assert palette("#preset-workspace") == ["rgb(255, 255, 255)", "rgb(32, 32, 32)"]
         assert palette("#preset-tailwind") == ["rgb(250, 250, 253)", "rgb(32, 32, 32)"]
         assert palette("#preset-catalog button[aria-current=page]")[1] == "rgb(32, 32, 32)"
         assert palette("#preset-primary") == ["rgb(0, 105, 204)", "rgb(255, 255, 255)"]
         assert palette("#preset-secondary") == ["rgb(234, 234, 234)", "rgb(32, 32, 32)"]
-        assert palette(".status-bar") == ["rgb(250, 250, 253)", "rgb(96, 96, 96)"]
+        assert palette(".frame-statusbar") == ["rgb(250, 250, 253)", "rgb(96, 96, 96)"]
         assert palette(".view-bar .rail-button.selected") == ["rgb(214, 214, 214)", "rgb(32, 32, 32)"]
         output = Path(__file__).resolve().parent.parent / ".ai-workspace/themes"
         output.mkdir(parents=True, exist_ok=True)
@@ -129,21 +129,21 @@ try:
         assert page.locator(".frame-general-popup").evaluate("el => getComputedStyle(el).boxShadow") == "none"
         page.keyboard.press("Escape")
         page.evaluate("window.lightThemeFixture.frame.theme.reset()")
-        assert palette(".titlebar")[0] == "rgb(24, 24, 24)"
+        assert palette(".frame-titlebar")[0] == "rgb(24, 24, 24)"
         page.evaluate("window.lightThemeFixture.importJSON()")
-        assert palette(".titlebar")[0] == "rgb(250, 250, 253)"
+        assert palette(".frame-titlebar")[0] == "rgb(250, 250, 253)"
         # Use the actual select UI as well as host API calls.
         page.get_by_role("combobox", name="Theme preset", exact=True).click()
         page.get_by_role("option", name="Frame default", exact=True).click()
-        assert palette(".titlebar")[0] == "rgb(24, 24, 24)"
+        assert palette(".frame-titlebar")[0] == "rgb(24, 24, 24)"
         page.get_by_role("combobox", name="Theme preset", exact=True).click()
         page.get_by_role("option", name="VS Code Light 2026", exact=True).click()
-        assert palette(".titlebar")[0] == "rgb(250, 250, 253)"
+        assert palette(".frame-titlebar")[0] == "rgb(250, 250, 253)"
         for suffix, expected_bg, expected_fg in [("black", "rgb(0, 0, 0)", "rgb(255, 255, 255)"), ("white", "rgb(255, 255, 255)", "rgb(41, 41, 41)")]:
             name = f"VS Code High Contrast {suffix.title()}"
             page.get_by_role("combobox", name="Theme preset", exact=True).click()
             page.get_by_role("option", name=name, exact=True).click()
-            assert palette(".titlebar")[0] == expected_bg
+            assert palette(".frame-titlebar")[0] == expected_bg
             assert palette("#preset-workspace") == [expected_bg, expected_fg]
             selected = "#preset-catalog button[aria-current=page]"
             background, foreground = palette(selected)
@@ -178,7 +178,7 @@ try:
             page.screenshot(path=str(output / f"vscode-high-contrast-{suffix}.png"), full_page=True)
             page.evaluate("window.lightThemeFixture.frame.theme.reset()")
             page.evaluate("id => window.lightThemeFixture.importJSON(id)", f"vscode-high-contrast-{suffix}")
-            assert palette(".titlebar")[0] == expected_bg
+            assert palette(".frame-titlebar")[0] == expected_bg
         page.evaluate("window.lightThemeFixture.dispose()")
         assert page.locator(".frame-overlay-host").count() == 0
         assert not errors, errors

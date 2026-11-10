@@ -4,7 +4,7 @@ Display application content in a single pane, split work areas, or optional docu
 
 ## Features
 
-The workspace starts with one plain pane. The default `FrameShell` slot belongs to that initial pane; registered components or the `workspace-pane` slot provide other content. Splitting preserves existing components and resizable dividers separate panes. The final pane cannot be closed.
+The workspace starts with one plain pane. The default `FrameRoot` slot belongs to that initial pane; registered components or the `workspace-pane` slot provide other content. Splitting preserves existing components and resizable dividers separate panes. The final pane cannot be closed.
 
 Document tabs are opt-in per pane. User creation, closing, and movement are separately disabled by default; explicit host registration is independent of those user permissions. Tabs retain their component instance while inactive or transferred. Closing or unregistering unmounts content.
 
@@ -44,7 +44,7 @@ remove();
 frame.dispose();
 ```
 
-Render this stable root with `FrameShell`. For plain panes, use `frame.setWorkspacePane(paneId, {label, component, props})`. `frame.workspace.activePane.value` identifies the focused command target.
+Render this stable root with `FrameRoot`. For plain panes, use `frame.setWorkspacePane(paneId, {label, component, props})`. `frame.workspace.activePane.value` identifies the focused command target.
 
 `requestTab(paneId)` runs guarded asynchronous user creation. `closeTabs(ids)` runs user close permissions and callbacks; use this for ordinary closing rather than the registration disposer. `requestClosePane(paneId)` handles populated tabbed panes. `moveTab` reorders/transfers without remounting; splitting does not automatically move tabs.
 

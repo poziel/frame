@@ -101,10 +101,10 @@ watch(
   },
   {flush: 'sync'}
 );
-const body = ref<HTMLElement>();
 const overlayBoundary = ref<HTMLElement>();
 const overlayHost = ref<HTMLElement>();
 const overlayId = `frame-overlays-${useId()}`;
+const workspaceId = `frame-workspace-${useId()}`;
 watch(
   () => [frame.layout.zoom, frame.layout.density],
   () => {
@@ -242,189 +242,170 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="frame-viewport frame-box-scope">
-    <div
-      ref="root"
-      class="workbench unified-frame-shell frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
-      :class="{
-        compact: frame.layout.density === 'compact',
-        comfortable: frame.layout.density === 'comfortable',
-      }"
-      :style="{
-        '--_frame-local-zoom': frame.layout.zoom,
-        '--_frame-density-factor': densityFactor,
-      }"
-      :data-ui-zoom="uiScale"
-      :data-frame-overlay-host="overlayId"
-      :inert="frame.modals.length > 0 || undefined"
-      @contextmenu.prevent
+  <div
+    ref="root"
+    class="frame-root frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
+    :data-frame-density="frame.layout.density"
+    :style="{
+      '--_frame-local-zoom': frame.layout.zoom,
+      '--_frame-density-factor': densityFactor,
+    }"
+    :data-ui-zoom="uiScale"
+    :data-frame-overlay-host="overlayId"
+    :inert="frame.modals.length > 0 || undefined"
+    @contextmenu.prevent
+  >
+    <a class="frame-skip-link" :href="`#${workspaceId}`">Skip to workspace</a>
+    <TitleBar
+      :zen-mode="frame.layout.zenMode"
+      :maximized="windowControls.maximized.value"
+      :app-icon="appIcon"
+      :app-name="appName"
+      :menu-items="menuItems"
+      :title-text="titleText"
+      :show-search="showSearch"
+      :menu-bar-visible="frame.layout.menuBarVisible"
+      @commands="frame.openQuickInput()"
+      @execute="frame.executeCommand"
+    />
+    <UnifiedLayout :frame="frame" @boundary-host="overlayBoundary = $event">
+      <template #workspace>
+        <section
+          v-if="frame.workspaceBanner.value"
+          v-show="frame.layout.bannerVisible"
+          class="workspace-banner"
+          :aria-label="frame.workspaceBanner.value.label"
+          ><component
+            :is="frame.workspaceBanner.value.component"
+            v-bind="frame.workspaceBanner.value.props"
+        /></section>
+        <WorkspacePanes :id="workspaceId">
+          <template v-if="$slots.default" #default="scope"
+            ><slot :pane="scope.pane"
+          /></template>
+          <template v-if="$slots['workspace-pane']" #pane="scope"
+            ><slot name="workspace-pane" :pane="scope.pane"
+          /></template>
+          <template v-if="$slots['workspace-tab']" #tab="scope"
+            ><slot name="workspace-tab" v-bind="scope"
+          /></template>
+          <template v-if="$slots['workspace-tab-empty']" #empty="scope"
+            ><slot name="workspace-tab-empty" v-bind="scope"
+          /></template>
+          <template v-if="$slots['workspace-tab-actions']" #actions="scope"
+            ><slot name="workspace-tab-actions" v-bind="scope"
+          /></template>
+        </WorkspacePanes>
+      </template>
+    </UnifiedLayout>
+    <StatusBar>
+      <template #leading><slot name="status-leading-actions" /></template>
+      <template #actions><slot name="status-actions" /></template>
+    </StatusBar>
+    <Teleport to="body"
+      ><div
+        :id="overlayId"
+        ref="overlayHost"
+        class="frame-overlay-host frame-shell-text"
+        :style="{
+          ...overlayStyle,
+          '--_frame-ui-zoom': uiScale,
+          '--_frame-density-factor': densityFactor,
+        }"
+    /></Teleport>
+    <Teleport :to="overlayHost ?? 'body'">
+      <FrameNotifications v-if="frame.features.notifications" :bottom="8" />
+      <div
+        class="frame-custom-overlays"
+        :inert="frame.modals.length > 0 || undefined"
+        ><slot name="overlays" :bounds="bounds" :target="overlayHost"
+      /></div>
+    </Teleport>
+    <OverlayScrollbars :root="root" />
+    <FrameModal
+      v-for="(modal, index) in frame.modals"
+      :key="modal.id"
+      :title="modal.title"
+      :icon="modal.icon"
+      :actions="modal.actions"
+      :bounds="overlayBoundary ?? root"
+      :width="modal.width"
+      :height="modal.height"
+      :min-height="modal.minHeight"
+      :maximized="modal.maximized"
+      :content-padding="modal.contentPadding"
+      :draggable="modal.draggable"
+      :resizable="modal.resizable"
+      :maximizable="modal.maximizable"
+      :show-close-button="modal.showCloseButton"
+      :active="index === frame.modals.length - 1"
+      :layer="index"
+      @close="frame.closeModal(modal.id)"
     >
-      <a class="skip-link" href="#workspace">Skip to workspace</a>
-      <TitleBar
-        :zen-mode="frame.layout.zenMode"
-        :maximized="windowControls.maximized.value"
-        :app-icon="appIcon"
-        :app-name="appName"
-        :menu-items="menuItems"
-        :title-text="titleText"
-        :show-search="showSearch"
-        :menu-bar-visible="frame.layout.menuBarVisible"
-        @commands="frame.openQuickInput()"
-        @execute="frame.executeCommand"
-      />
-      <div ref="body" class="unified-frame-body">
-        <UnifiedLayout :frame="frame" @boundary-host="overlayBoundary = $event">
-          <template #workspace>
-            <section
-              v-if="frame.workspaceBanner.value"
-              v-show="frame.layout.bannerVisible"
-              class="workspace-banner"
-              :aria-label="frame.workspaceBanner.value.label"
-              ><component
-                :is="frame.workspaceBanner.value.component"
-                v-bind="frame.workspaceBanner.value.props"
-            /></section>
-            <WorkspacePanes>
-              <template v-if="$slots.default" #default="scope"
-                ><slot :pane="scope.pane"
-              /></template>
-              <template v-if="$slots['workspace-pane']" #pane="scope"
-                ><slot name="workspace-pane" :pane="scope.pane"
-              /></template>
-              <template v-if="$slots['workspace-tab']" #tab="scope"
-                ><slot name="workspace-tab" v-bind="scope"
-              /></template>
-              <template v-if="$slots['workspace-tab-empty']" #empty="scope"
-                ><slot name="workspace-tab-empty" v-bind="scope"
-              /></template>
-              <template v-if="$slots['workspace-tab-actions']" #actions="scope"
-                ><slot name="workspace-tab-actions" v-bind="scope"
-              /></template>
-            </WorkspacePanes>
-          </template>
-          <template #status
-            ><StatusBar v-show="frame.layout.statusBarVisible"
-              ><template #leading
-                ><slot name="status-leading-actions" /></template
-              ><template #actions
-                ><slot name="status-actions" /></template></StatusBar
-          ></template>
-        </UnifiedLayout>
-      </div>
-      <Teleport to="body"
-        ><div
-          :id="overlayId"
-          ref="overlayHost"
-          class="frame-overlay-host frame-shell-text"
-          :style="{
-            ...overlayStyle,
-            '--_frame-ui-zoom': uiScale,
-            '--_frame-density-factor': densityFactor,
-          }"
-      /></Teleport>
-      <Teleport :to="overlayHost ?? 'body'">
-        <FrameNotifications v-if="frame.features.notifications" :bottom="8" />
-        <div
-          class="frame-custom-overlays"
-          :inert="frame.modals.length > 0 || undefined"
-          ><slot name="overlays" :bounds="bounds" :target="overlayHost"
-        /></div>
-      </Teleport>
-      <OverlayScrollbars :root="root" />
-      <FrameModal
-        v-for="(modal, index) in frame.modals"
-        :key="modal.id"
-        :title="modal.title"
-        :icon="modal.icon"
-        :actions="modal.actions"
-        :bounds="overlayBoundary ?? body"
-        :width="modal.width"
-        :height="modal.height"
-        :min-height="modal.minHeight"
-        :maximized="modal.maximized"
-        :content-padding="modal.contentPadding"
-        :draggable="modal.draggable"
-        :resizable="modal.resizable"
-        :maximizable="modal.maximizable"
-        :show-close-button="modal.showCloseButton"
-        :active="index === frame.modals.length - 1"
-        :layer="index"
-        @close="frame.closeModal(modal.id)"
-      >
-        <template
-          v-if="
-            modal.id === 'frame.settings' || modal.id === 'frame.keybindings'
-          "
-          #header-actions
-          ><PreferencesHeaderActions
-            :kind="modal.id === 'frame.settings' ? 'settings' : 'keybindings'"
-            in-modal
-        /></template>
-        <component :is="modal.component" v-bind="modal.props" />
-        <template v-if="modal.footer" #footer
-          ><component :is="modal.footer" v-bind="modal.footerProps"
-        /></template>
-      </FrameModal>
-      <FrameQuickMenu
-        v-if="quickInput"
-        :key="quickInput.id"
-        :items="quickInputItems"
-        :searchable="quickInput.searchable"
-        :initial-query="quickInput.initialQuery"
-        :initial-selected-id="quickInput.initialSelectedId"
-        :mode="quickInput.mode"
-        :category="quickInput.category"
-        :categories="frame.commands.prefixes.list()"
-        :title="quickInput.title"
-        :placeholder="quickInput.placeholder"
-        :position="frame.layout.quickInputPosition"
-        @state="quickInput.onStateChange?.($event)"
-        @mode="frame.setQuickInputMode"
-        @close="frame.closeQuickInput()"
-        @accept="frame.acceptQuickInput"
-      />
-      <LayoutSettings
-        v-if="frame.layoutCustomizerOpen.value"
-        :frame="frame"
-        @close="frame.layoutCustomizerOpen.value = false"
-      />
-    </div>
+      <template
+        v-if="modal.id === 'frame.settings' || modal.id === 'frame.keybindings'"
+        #header-actions
+        ><PreferencesHeaderActions
+          :kind="modal.id === 'frame.settings' ? 'settings' : 'keybindings'"
+          in-modal
+      /></template>
+      <component :is="modal.component" v-bind="modal.props" />
+      <template v-if="modal.footer" #footer
+        ><component :is="modal.footer" v-bind="modal.footerProps"
+      /></template>
+    </FrameModal>
+    <FrameQuickMenu
+      v-if="quickInput"
+      :key="quickInput.id"
+      :items="quickInputItems"
+      :searchable="quickInput.searchable"
+      :initial-query="quickInput.initialQuery"
+      :initial-selected-id="quickInput.initialSelectedId"
+      :mode="quickInput.mode"
+      :category="quickInput.category"
+      :categories="frame.commands.prefixes.list()"
+      :title="quickInput.title"
+      :placeholder="quickInput.placeholder"
+      :position="frame.layout.quickInputPosition"
+      @state="quickInput.onStateChange?.($event)"
+      @mode="frame.setQuickInputMode"
+      @close="frame.closeQuickInput()"
+      @accept="frame.acceptQuickInput"
+    />
+    <LayoutSettings
+      v-if="frame.layoutCustomizerOpen.value"
+      :frame="frame"
+      @close="frame.layoutCustomizerOpen.value = false"
+    />
   </div>
 </template>
 
 <style scoped lang="scss">
-.frame-viewport {
-  display: flex;
+.frame-root {
+  display: grid;
   position: relative;
+  /* Menu and command-center row height, unchanged by density. @token --frame-titlebar-height */
+  --_frame-default-titlebar-height: calc(
+    34px + (var(--_frame-density-factor, 1) - 1) * 16px
+  );
+  grid-template-rows:
+    calc(
+      var(--frame-titlebar-height, var(--_frame-default-titlebar-height)) *
+        var(--_frame-local-zoom, 1)
+    )
+    minmax(0, 1fr)
+    auto;
   width: 100%;
   height: 100dvh;
   max-height: 100%;
   flex: 1;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
 }
-.unified-frame-shell {
-  display: grid;
-  /* Menu and command-center row height, unchanged by density. @token --frame-titlebar-height */
-  --_frame-default-titlebar-height: calc(
-    34px + (var(--_frame-density-factor, 1) - 1) * 16px
-  );
-  grid-template-rows:
-    var(--frame-titlebar-height, var(--_frame-default-titlebar-height))
-    minmax(0, 1fr);
-  width: 100%;
-  height: 100%;
+.frame-root > .frame-titlebar,
+.frame-root > .frame-content,
+.frame-root > .frame-statusbar,
+.frame-root > .frame-skip-link {
   zoom: var(--_frame-local-zoom, 1);
-  flex: none;
-  min-width: 0;
-  min-height: 0;
-}
-.unified-frame-body {
-  display: flex;
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
 }
 </style>

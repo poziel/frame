@@ -26,7 +26,7 @@ const items = computed(() =>
   contextMenuCommands.bind(statusMenu.items(props.targetId))
 );
 function select(item: FrameMenuItem) {
-  const shell = props.anchor.closest('.workbench');
+  const shell = props.anchor.closest('.frame-root');
   if (item.type !== 'separator' && item.command)
     void frame.commands.execute(item.command);
   if (item.id === 'move-target' || item.id === 'manage-position')

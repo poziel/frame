@@ -136,7 +136,7 @@ with sync_playwright() as p:
     while page.get_by_role("button", name="Dismiss notification:", exact=False).count():
         page.get_by_role("button", name="Dismiss notification:", exact=False).first.click()
     # Shells embedded away from the window origin use their own content rectangle.
-    page.locator(".workbench").evaluate("el => { el.style.width = '700px'; el.style.height = '500px'; el.style.margin = '24px 30px'; }")
+    page.locator(".frame-root").evaluate("el => { el.style.width = '700px'; el.style.height = '500px'; el.style.margin = '24px 30px'; }")
     page.wait_for_function("document.querySelector('.frame-overlay-host').getBoundingClientRect().top === document.querySelector('.workbench-body').getBoundingClientRect().top")
     page.get_by_role("button", name="Manage", exact=True).click()
     contained(page, ".frame-menu")
@@ -144,7 +144,7 @@ with sync_playwright() as p:
     page.get_by_role("combobox", name="Bottom choice", exact=True).click()
     contained(page, ".frame-select-popup")
     page.keyboard.press("Escape")
-    page.locator(".workbench").evaluate("el => { for (const key of ['width','height','margin']) el.style.removeProperty(key); }")
+    page.locator(".frame-root").evaluate("el => { for (const key of ['width','height','margin']) el.style.removeProperty(key); }")
     # Density/status changes and very short windows must use the measured body.
     for viewport in [{"width": 720, "height": 420}, {"width": 480, "height": 250}]:
         page.set_viewport_size(viewport)

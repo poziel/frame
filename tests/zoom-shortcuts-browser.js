@@ -3,8 +3,8 @@ async function zoomShortcuts(page) {
     if (!value) throw Error(message);
   };
   await page.goto('http://127.0.0.1:15903/tests/fixtures/appearance/');
-  const left = page.locator('.workbench').nth(0);
-  const right = page.locator('.workbench').nth(1);
+  const left = page.locator('.frame-root').nth(0);
+  const right = page.locator('.frame-root').nth(1);
   const draft = left
     .getByRole('textbox', {name: 'Workspace draft', exact: true})
     .last();

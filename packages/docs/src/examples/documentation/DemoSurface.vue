@@ -126,7 +126,7 @@ const shell = computed(
   () =>
     service.value ||
     [
-      'FrameShell',
+      'FrameRoot',
       'WorkspacePanes',
       'FrameSettings',
       'FrameNotifications',
@@ -187,7 +187,7 @@ const Content = defineComponent({
   setup: () => () => {
     if (service.value)
       return h(
-        Core.FrameShell,
+        Core.FrameRoot,
         {frame: local, titleText: 'API demonstration', showSearch: false},
         {
           default: () =>
@@ -325,12 +325,12 @@ const Content = defineComponent({
         }),
       ]);
     if (shell.value) {
-      if (props.contract.name === 'FrameShell')
-        return h(Core.FrameShell as Component, liveProps.value, slots);
+      if (props.contract.name === 'FrameRoot')
+        return h(Core.FrameRoot as Component, liveProps.value, slots);
       if (props.contract.name === 'FrameNotifications') {
         local.features.notifications = false;
         return h(
-          Core.FrameShell,
+          Core.FrameRoot,
           {
             frame: local,
             titleText: 'Isolated notifications',
@@ -343,7 +343,7 @@ const Content = defineComponent({
         );
       }
       return h(
-        Core.FrameShell,
+        Core.FrameRoot,
         {frame: local, titleText: 'Isolated demo', showSearch: false},
         {default: () => h(target.value, liveProps.value, slots)}
       );

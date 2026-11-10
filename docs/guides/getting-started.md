@@ -1,11 +1,11 @@
 # Build a small application
 
-Install `@frame/core` and Vue, load Core's stylesheet once, create a Frame instance, and render `FrameShell`. Your application supplies the content components.
+Install `@frame/core` and Vue, load Core's stylesheet once, create a Frame instance, and render `FrameRoot`. Your application supplies the content components.
 
 ```vue
 <script setup lang="ts">
 import {onBeforeUnmount} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import '@frame/core/style.css';
 import ProjectTree from './ProjectTree.vue';
 import EditorCanvas from './EditorCanvas.vue';
@@ -25,7 +25,7 @@ onBeforeUnmount(() => frame.dispose());
 </script>
 
 <template>
-  <FrameShell :frame="frame" title-text="My application" />
+  <FrameRoot :frame="frame" title-text="My application" />
 </template>
 ```
 

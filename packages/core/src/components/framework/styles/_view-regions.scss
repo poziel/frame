@@ -185,9 +185,9 @@
   );
 }
 
-.compact .layout-grid .primary-region > .view-bar,
-.compact .layout-grid .primary-region > .side-panel {
-  /* Corner radius for .compact .layout-grid .primary-region > .view-bar, .compact .layout-grid .primary-region > .side-panel. @token --frame-compact-layout-grid-primary-region-view-bar-border-radius */
+[data-frame-density='compact'] .layout-grid .primary-region > .view-bar,
+[data-frame-density='compact'] .layout-grid .primary-region > .side-panel {
+  /* Corner radius for [data-frame-density='compact'] .layout-grid .primary-region > .view-bar, [data-frame-density='compact'] .layout-grid .primary-region > .side-panel. @token --frame-compact-layout-grid-primary-region-view-bar-border-radius */
   --_frame-default-compact-layout-grid-primary-region-view-bar-border-radius-5fbd061c92: 0;
   border-radius: var(
     --frame-compact-layout-grid-primary-region-view-bar-border-radius,

@@ -1,5 +1,5 @@
 import {createApp, h} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import {
   createNotificationHistory,
   NotificationPanel,
@@ -32,7 +32,7 @@ createApp({
         'Move to bottom right'
       ),
       h(
-        FrameShell,
+        FrameRoot,
         {
           frame,
           titleText: 'Notifications fixture',

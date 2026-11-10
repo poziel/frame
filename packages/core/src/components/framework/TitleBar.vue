@@ -228,7 +228,7 @@ function chooseToolbar(item: FrameMenuItem) {
       void nextTick(() => {
         [
           ...(titlebar.value
-            ?.closest('.workbench')
+            ?.closest('.frame-root')
             ?.querySelectorAll<HTMLElement>('[data-status-id]') ?? []),
         ]
           .find(
@@ -287,7 +287,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 <template>
   <header
     ref="titlebar"
-    class="titlebar"
+    class="frame-titlebar"
     @contextmenu="openToolbarMenu"
     @dblclick="doubleClickBackground"
   >
@@ -652,10 +652,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 
 <style lang="scss">
 /* Title and status are part of the app background, without separators. */
-.titlebar {
+.frame-titlebar {
   display: flex;
   align-items: center;
-  /* Minimum width for .titlebar. @token --frame-Title-and-status-are-part-of-the-app-background-min-width */
+  /* Minimum width for .frame-titlebar. @token --frame-Title-and-status-are-part-of-the-app-background-min-width */
   --_frame-default-Title-and-status-are-part-of-the-app-background-min-width-b767f65866: 0;
   min-width: var(
     --frame-Title-and-status-are-part-of-the-app-background-min-width,
@@ -694,20 +694,20 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   place-items: center;
 }
 
-.titlebar button.frame-button.titlebar-button {
-  /* Width for .titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-width */
+.frame-titlebar button.frame-button.titlebar-button {
+  /* Width for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-width */
   --_frame-default-titlebar-button-width-586ce14ef6: 28px;
   width: var(
     --frame-titlebar-button-width,
     var(--_frame-default-titlebar-button-width-586ce14ef6)
   );
-  /* Height for .titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-height */
+  /* Height for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-height */
   --_frame-default-titlebar-button-height-8363be2443: 26px;
   height: var(
     --frame-titlebar-button-height,
     var(--_frame-default-titlebar-button-height-8363be2443)
   );
-  /* Corner radius for .titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-border-radius */
+  /* Corner radius for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-border-radius */
   --_frame-default-titlebar-button-border-radius-579cbd0a4b: var(
     --frame-radius-medium
   );
@@ -718,7 +718,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
   display: inline-grid;
   place-items: center;
-  /* Foreground for .titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-color */
+  /* Foreground for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-color */
   --_frame-default-titlebar-button-color-a9e2cdc731: #959b9e;
   color: var(
     --frame-titlebar-button-color,
@@ -726,8 +726,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.titlebar-button:hover {
-  /* Background for .titlebar button.frame-button.titlebar-button:hover. @token --frame-titlebar-button-hover-background */
+.frame-titlebar button.frame-button.titlebar-button:hover {
+  /* Background for .frame-titlebar button.frame-button.titlebar-button:hover. @token --frame-titlebar-button-hover-background */
   --_frame-default-titlebar-button-hover-background-9df75860ab: #ffffff0b;
   background: var(
     --frame-titlebar-button-hover-background,
@@ -735,8 +735,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.titlebar-button[aria-expanded='true'] {
-  /* Foreground for .titlebar button.frame-button.titlebar-button[aria-expanded='true']. @token --frame-titlebar-button-color-2 */
+.frame-titlebar button.frame-button.titlebar-button[aria-expanded='true'] {
+  /* Foreground for .frame-titlebar button.frame-button.titlebar-button[aria-expanded='true']. @token --frame-titlebar-button-color-2 */
   --_frame-default-titlebar-button-color-2-a57f4314a2: #d4d6d7;
   color: var(
     --frame-titlebar-button-color-2,
@@ -755,23 +755,23 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.workspace-command {
+.frame-titlebar button.frame-button.workspace-command {
   flex: 0 1 370px;
-  /* Minimum width for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-min-width */
+  /* Minimum width for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-min-width */
   --_frame-default-workspace-command-min-width-c8c931dbb9: 100px;
   min-width: var(
     --frame-workspace-command-min-width,
     var(--_frame-default-workspace-command-min-width-c8c931dbb9)
   );
-  /* Height for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-height */
+  /* Height for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-height */
   --_frame-default-workspace-command-height-b38a5fcb88: 24px;
   height: var(
     --frame-workspace-command-height,
     var(--_frame-default-workspace-command-height-b38a5fcb88)
   );
-  /* Border for .titlebar button.frame-button.workspace-command. @token --frame-command-border-color */
+  /* Border for .frame-titlebar button.frame-button.workspace-command. @token --frame-command-border-color */
   --_frame-default-command-border-color-e0ee851e79: #303335;
-  /* Border for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border */
+  /* Border for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border */
   --_frame-default-workspace-command-border-235e3b6271: 1px solid
     var(
       --frame-command-border-color,
@@ -781,7 +781,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     --frame-workspace-command-border,
     var(--_frame-default-workspace-command-border-235e3b6271)
   );
-  /* Corner radius for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border-radius */
+  /* Corner radius for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border-radius */
   --_frame-default-workspace-command-border-radius-7b0c7a0e40: var(
     --frame-radius-large
   );
@@ -790,7 +790,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     --frame-workspace-command-border-radius,
     var(--_frame-default-workspace-command-border-radius-7b0c7a0e40)
   );
-  /* Internal spacing for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-padding */
+  /* Internal spacing for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-padding */
   --_frame-default-workspace-command-padding-a8883f133f: 0 9px;
   padding: var(
     --frame-workspace-command-padding,
@@ -799,25 +799,25 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* Space between children for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-gap */
+  /* Space between children for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-gap */
   --_frame-default-workspace-command-gap-50772785fa: 12px;
   gap: var(
     --frame-workspace-command-gap,
     var(--_frame-default-workspace-command-gap-50772785fa)
   );
-  /* Text size for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-font-size */
+  /* Text size for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-font-size */
   --_frame-default-workspace-command-font-size-1c6c4700ad: 11px;
   font-size: var(
     --frame-workspace-command-font-size,
     var(--_frame-default-workspace-command-font-size-1c6c4700ad)
   );
-  /* Foreground for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-color */
+  /* Foreground for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-color */
   --_frame-default-workspace-command-color-dd2679bc25: #959b9e;
   color: var(
     --frame-workspace-command-color,
     var(--_frame-default-workspace-command-color-dd2679bc25)
   );
-  /* Background for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-background */
+  /* Background for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-background */
   --_frame-default-workspace-command-background-aaf4d267e1: #1b1d1e;
   background: var(
     --frame-workspace-command-background,
@@ -825,14 +825,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.workspace-command > span {
+.frame-titlebar button.frame-button.workspace-command > span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.titlebar button.frame-button.workspace-command:hover {
-  /* Border color for .titlebar button.frame-button.workspace-command:hover. @token --frame-workspace-command-hover-border-color */
+.frame-titlebar button.frame-button.workspace-command:hover {
+  /* Border color for .frame-titlebar button.frame-button.workspace-command:hover. @token --frame-workspace-command-hover-border-color */
   --_frame-default-workspace-command-hover-border-color-28791c49cc: #45494b;
   border-color: var(
     --frame-workspace-command-hover-border-color,
@@ -870,8 +870,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   align-self: stretch;
 }
 
-.titlebar button.frame-button.window-control {
-  /* Width for .titlebar button.frame-button.window-control. @token --frame-window-control-width */
+.frame-titlebar button.frame-button.window-control {
+  /* Width for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-width */
   --_frame-default-window-control-width-c0c3c2bffb: 36px;
   width: var(
     --frame-window-control-width,
@@ -879,7 +879,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
   display: grid;
   place-items: center;
-  /* Foreground for .titlebar button.frame-button.window-control. @token --frame-window-control-color */
+  /* Foreground for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-color */
   --_frame-default-window-control-color-0bca395274: #a8acae;
   color: var(
     --frame-window-control-color,
@@ -887,8 +887,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.window-control:hover:not(:disabled) {
-  /* Background for .titlebar button.frame-button.window-control:hover:not(:disabled). @token --frame-window-control-hover-not-disabled-background */
+.frame-titlebar button.frame-button.window-control:hover:not(:disabled) {
+  /* Background for .frame-titlebar button.frame-button.window-control:hover:not(:disabled). @token --frame-window-control-hover-not-disabled-background */
   --_frame-default-window-control-hover-not-disabled-background-c567805622: #ffffff0f;
   background: var(
     --frame-window-control-hover-not-disabled-background,
@@ -898,14 +898,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.window-close:hover:not(:disabled) {
-  /* Background for .titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-background */
+.frame-titlebar button.frame-button.window-close:hover:not(:disabled) {
+  /* Background for .frame-titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-background */
   --_frame-default-window-close-hover-not-disabled-background-06109414fd: #c42b1c;
   background: var(
     --frame-window-close-hover-not-disabled-background,
     var(--_frame-default-window-close-hover-not-disabled-background-06109414fd)
   );
-  /* Foreground for .titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-color */
+  /* Foreground for .frame-titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-color */
   --_frame-default-window-close-hover-not-disabled-color-c840e4e79c: white;
   color: var(
     --frame-window-close-hover-not-disabled-color,
@@ -913,8 +913,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.window-control:disabled {
-  /* Opacity for .titlebar button.frame-button.window-control:disabled. @token --frame-window-control-disabled-opacity */
+.frame-titlebar button.frame-button.window-control:disabled {
+  /* Opacity for .frame-titlebar button.frame-button.window-control:disabled. @token --frame-window-control-disabled-opacity */
   --_frame-default-window-control-disabled-opacity-c746a95435: 0.4;
   opacity: var(
     --frame-window-control-disabled-opacity,
@@ -932,9 +932,9 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar button.frame-button.workspace-command {
+.frame-titlebar button.frame-button.workspace-command {
   flex: initial;
-  /* Width for .titlebar button.frame-button.workspace-command. @token --frame-workspace-command-width */
+  /* Width for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-width */
   --_frame-default-workspace-command-width-f2d515ca51: 100%;
   width: var(
     --frame-workspace-command-width,
@@ -946,8 +946,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   align-self: stretch;
 }
 
-.titlebar button.frame-button.window-control {
-  /* Height for .titlebar button.frame-button.window-control. @token --frame-window-control-height */
+.frame-titlebar button.frame-button.window-control {
+  /* Height for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-height */
   --_frame-default-window-control-height-28b66ce9a3: 100%;
   height: var(
     --frame-window-control-height,
@@ -974,11 +974,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .titlebar > .command-tooltip {
+  .frame-titlebar > .command-tooltip {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .titlebar > .command-tooltip. @token --frame-titlebar-command-tooltip-width */
+    /* Width for .frame-titlebar > .command-tooltip. @token --frame-titlebar-command-tooltip-width */
     --_frame-default-titlebar-command-tooltip-width-0e04b02f6a: min(
       600px,
       calc(100% - 430px)
@@ -991,9 +991,9 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .titlebar > .command-tooltip,
-  .titlebar > .titlebar-text {
-    /* Width for .titlebar > .command-tooltip, .titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-3 */
+  .frame-titlebar > .command-tooltip,
+  .frame-titlebar > .titlebar-text {
+    /* Width for .frame-titlebar > .command-tooltip, .frame-titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-3 */
     --_frame-default-titlebar-command-tooltip-width-3-72dc0db78b: min(
       600px,
       calc(100% - 580px)
@@ -1074,11 +1074,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .titlebar > .titlebar-center {
+  .frame-titlebar > .titlebar-center {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .titlebar > .titlebar-center. @token --frame-titlebar-titlebar-center-width */
+    /* Width for .frame-titlebar > .titlebar-center. @token --frame-titlebar-titlebar-center-width */
     --_frame-default-titlebar-titlebar-center-width-2ed147e276: min(
       600px,
       calc(100% - 580px)
@@ -1109,7 +1109,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 /* Shell dimensions specialize the shared controls without changing their interaction behavior. */
-.titlebar button.frame-button.window-control {
+.frame-titlebar button.frame-button.window-control {
   aspect-ratio: auto;
   min-height: 0;
   padding: 0;
@@ -1117,18 +1117,18 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   border-radius: 0;
 }
 
-.titlebar button.frame-button.workspace-command {
+.frame-titlebar button.frame-button.workspace-command {
   min-height: 0;
 }
 
-.titlebar button.frame-button.titlebar-button.frame-icon-button-labeled {
+.frame-titlebar button.frame-button.titlebar-button.frame-icon-button-labeled {
   width: auto;
   inline-size: auto;
   display: inline-flex;
 }
 
 /* Title and control sizes retain one position and scale at every window width. */
-.titlebar > .titlebar-center {
+.frame-titlebar > .titlebar-center {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -1140,15 +1140,15 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   pointer-events: auto;
 }
 
-.titlebar > .titlebar-center .titlebar-text {
+.frame-titlebar > .titlebar-center .titlebar-text {
   flex: 1;
   width: 100%;
   min-width: 0;
   text-align: center;
 }
 
-.titlebar > .window-controls,
-.titlebar > .titlebar-layout {
+.frame-titlebar > .window-controls,
+.frame-titlebar > .titlebar-layout {
   flex-shrink: 0;
 }
 </style>

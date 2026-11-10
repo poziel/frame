@@ -2,7 +2,7 @@
 import {computed, h, onBeforeUnmount, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameTextField,
   FrameSelect,
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
       >Live preview · isolated Frame instance</div
     >
     <div class="docs-frame-preview" :class="{docks: isDocks}"
-      ><FrameShell
+      ><FrameRoot
         :frame="frame"
         title-text="Layout playground"
         :show-search="false"
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
             >Type into a registered view, hide or move its panel, then reopen it
             to check state retention.</p
           ></div
-        ></FrameShell
+        ></FrameRoot
       ></div
     >
   </section>

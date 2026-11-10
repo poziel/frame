@@ -20,7 +20,9 @@ frame.placement.move(tools.ref, {
 
 `frame.surfaces.docks.get(id)` returns a controller; `items.value` lists registrations. Controllers expose `ref`, `label`, `component`, `props`, `visible.value` and `available.value`. `setVisible`, `show`, `hide`, `setAvailable`, `enable` and `disable` change presentation without replacing the component. `update` changes metadata and component props while retaining component identity.
 
-Reserved `{edge}` placement consumes shell space. Attached placement uses typed targets: `{kind:'panel', id}`, `{kind:'workspace'}`, `{kind:'panelBar', panelId, barId}`, `{kind:'navigationBar', id}` or `{kind:'statusBar'}`. Docks cannot anchor to docks, which prevents recursive nesting. `inside` and `outside` specify the anchor edge frame; `overlay` remains bounded to its anchor and is separate from floating.
+Reserved `{edge}` placement consumes shell space. Attached placement uses typed targets: `{kind:'panel', id}`, `{kind:'workspace'}`, `{kind:'panelBar', panelId, barId}`, `{kind:'navigationBar', id}` or the shell boundaries `{kind:'titleBar'}` and `{kind:'statusBar'}`. Docks cannot anchor to docks, which prevents recursive nesting. `inside` and `outside` specify the anchor edge frame; `overlay` remains bounded to its anchor and is separate from floating.
+
+Shell boundaries reserve full-width lanes inside the content layout: use only the bottom edge of the title bar or the top edge of the status bar, with `placement: 'outside'`. The header and footer remain outside the layout. See [header and footer boundaries](unified-layout.md#header-and-footer-boundaries).
 
 Hidden or unavailable anchors suppress their attachments. Missing anchors remain unresolved until the matching registration exists. Removing an anchor does not dispose the dock's caller-owned content. Multiple docks on one edge use ascending `order`, then stable surface identity for deterministic ties.
 

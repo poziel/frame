@@ -44,11 +44,11 @@
 .workbench-layout > .navigation-bar-container > .navigation-bar {
   flex: 1;
 }
-.compact .workbench-layout > .navigation-bar-container {
+[data-frame-density='compact'] .workbench-layout > .navigation-bar-container {
   padding: 0;
 }
-.compact .navigation-bar {
-  /* Corner radius for .compact .navigation-bar. @token --frame-compact-canvas-container-border-radius */
+[data-frame-density='compact'] .navigation-bar {
+  /* Corner radius for [data-frame-density='compact'] .navigation-bar. @token --frame-compact-canvas-container-border-radius */
   --_frame-default-compact-canvas-container-border-radius-ed10260111: 0;
   border-radius: var(
     --frame-compact-canvas-container-border-radius,

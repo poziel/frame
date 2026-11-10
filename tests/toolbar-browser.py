@@ -13,7 +13,7 @@ with sync_playwright() as p:
  expect(customize).to_have_class(__import__('re').compile(r'frame-icon-button'))
  expect(page.get_by_role('button',name='Open quick actions',exact=True)).to_have_class(__import__('re').compile(r'frame-button'))
  for name in ['Minimize window','Maximize window','Close window']:
-  button=page.get_by_role('button',name=name,exact=True);expect(button).to_have_class(__import__('re').compile(r'frame-icon-button'));expect(button).to_be_disabled();assert button.bounding_box()['width']==45;assert button.bounding_box()['height']==page.locator('.titlebar').bounding_box()['height']
+  button=page.get_by_role('button',name=name,exact=True);expect(button).to_have_class(__import__('re').compile(r'frame-icon-button'));expect(button).to_be_disabled();assert button.bounding_box()['width']==45;assert button.bounding_box()['height']==page.locator('.frame-titlebar').bounding_box()['height']
  assert page.get_by_role('button',name='Minimize window',exact=True).bounding_box()['x']<page.get_by_role('button',name='Maximize window',exact=True).bounding_box()['x']<page.get_by_role('button',name='Close window',exact=True).bounding_box()['x']
  popup=menu(page.get_by_role('button',name='Customize layout',exact=True))
  expect(popup.get_by_role('menuitem',name="Hide 'Customize Layout…'",exact=True)).to_be_visible()

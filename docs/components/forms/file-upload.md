@@ -2,7 +2,7 @@
 
 ## Features
 
-Import `FrameFileUpload` and `FrameFileDropZone` from `@frame/core`, and load `@frame/core/style.css`. Both work independently of FrameShell. They select browser `File` objects; the host uploads, imports, or opens them.
+Import `FrameFileUpload` and `FrameFileDropZone` from `@frame/core`, and load `@frame/core/style.css`. Both work independently of FrameRoot. They select browser `File` objects; the host uploads, imports, or opens them.
 
 ```vue
 <script setup lang="ts">

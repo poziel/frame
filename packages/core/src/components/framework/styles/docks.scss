@@ -127,10 +127,10 @@
 .frame-dock[data-padding='none'] {
   padding: 0;
 }
-.compact .frame-dock-region {
+[data-frame-density='compact'] .frame-dock-region {
   --dock-gap: 0px;
 }
-.compact .frame-dock {
+[data-frame-density='compact'] .frame-dock {
   border-radius: 0;
 }
 .frame-dock-content > .canvas-centering {
@@ -159,7 +159,7 @@
 .frame-dock-content > .navigation-bar {
   flex: 1;
 }
-.frame-dock-content > .status-bar {
+.frame-dock-content > .frame-statusbar {
   width: 100%;
   height: 100%;
 }
@@ -213,7 +213,9 @@
   background: var(--frame-canvas);
   overflow: hidden;
 }
-.compact .canvas-container.has-outside-docks > .frame-dock-main {
+[data-frame-density='compact']
+  .canvas-container.has-outside-docks
+  > .frame-dock-main {
   border-radius: 0;
 }
 .bottom-region.frame-dock-region {

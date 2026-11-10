@@ -158,12 +158,12 @@ function select(item: FrameMenuItem) {
 }
 
 .status-item,
-.status-bar button.frame-button.status-item {
+.frame-statusbar button.frame-button.status-item {
   display: inline-flex;
   align-items: center;
-  /* Space between children for .status-item, .status-bar button.frame-button.status-item. @token --frame-spacing-small */
+  /* Space between children for .status-item, .frame-statusbar button.frame-button.status-item. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Space between children for .status-item, .status-bar button.frame-button.status-item. @token --frame-status-bar-item-gap */
+  /* Space between children for .status-item, .frame-statusbar button.frame-button.status-item. @token --frame-status-bar-item-gap */
   --_frame-default-status-bar-item-gap-04ae50f042: var(
     --frame-spacing-small,
     var(--_frame-default-spacing-small-3e5e0f3c4b)
@@ -175,9 +175,9 @@ function select(item: FrameMenuItem) {
   min-width: 0;
   min-height: 20px;
   max-width: 100%;
-  /* Space between children for .status-item, .status-bar button.frame-button.status-item. @token --frame-spacing-small */
+  /* Space between children for .status-item, .frame-statusbar button.frame-button.status-item. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Internal spacing for .status-item, .status-bar button.frame-button.status-item. @token --frame-status-item-padding */
+  /* Internal spacing for .status-item, .frame-statusbar button.frame-button.status-item. @token --frame-status-item-padding */
   --_frame-default-status-item-padding-f326e8a036: 2px
     var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b));
   padding: var(

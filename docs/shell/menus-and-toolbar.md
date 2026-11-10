@@ -1,15 +1,15 @@
 # Menu bar and title toolbar
 
-The menu bar groups commands. The toolbar exposes frequently used actions as buttons. Both belong to `FrameShell`; host applications contribute definitions rather than mounting a second title bar.
+The menu bar groups commands. The toolbar exposes frequently used actions as buttons. Both belong to `FrameRoot`; host applications contribute definitions rather than mounting a second title bar.
 
 ## Application menus
 
-`FrameShell` generates View, Layout, and Window menus by default. Pass `menuItems` to replace the complete tree:
+`FrameRoot` generates View, Layout, and Window menus by default. Pass `menuItems` to replace the complete tree:
 
 ```vue
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue';
-import { createFrame, FrameShell, type FrameMenuItem } from '@frame/core';
+import { createFrame, FrameRoot, type FrameMenuItem } from '@frame/core';
 import '@frame/core/style.css';
 
 const frame = createFrame();
@@ -28,7 +28,7 @@ onBeforeUnmount(() => frame.dispose());
 </script>
 
 <template>
-  <FrameShell :frame="frame" :menu-items="menuItems" title-text="My application" />
+  <FrameRoot :frame="frame" :menu-items="menuItems" title-text="My application" />
 </template>
 ```
 

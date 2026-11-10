@@ -43,7 +43,7 @@ function importUserTheme(jsonText: string) {
 }
 ```
 
-Applications own file selection and persistence. Supply Core styles and, optionally, `@frame/tailwind/style.css` as usual. FrameShell handles its shell and portal scopes. Plain content uses the same theme through utilities such as `bg-surface text-foreground p-4 rounded-md` or ordinary CSS variables. Standalone surfaces can use `frame.theme.attach(element)`.
+Applications own file selection and persistence. Supply Core styles and, optionally, `@frame/tailwind/style.css` as usual. FrameRoot handles its shell and portal scopes. Plain content uses the same theme through utilities such as `bg-surface text-foreground p-4 rounded-md` or ordinary CSS variables. Standalone surfaces can use `frame.theme.attach(element)`.
 
 ## VS Code Light 2026
 

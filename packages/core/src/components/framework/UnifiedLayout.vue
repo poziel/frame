@@ -21,6 +21,7 @@ import type {
 } from '../../framework/views/panelTypes';
 import type {
   PlacementOperation,
+  PlacementAttachment,
   PlacementAnchor,
   PlacementEdge,
 } from '../../framework/layout/placementLayout';
@@ -65,15 +66,11 @@ const emit = defineEmits<{
 defineSlots<{
   /** Workspace content stays mounted while shell geometry changes. */
   workspace(): unknown;
-  /** Optional status chrome participates as a stable attachment anchor. */
-  status?(): unknown;
 }>();
 const root = ref<HTMLElement>();
 const boundary = ref<HTMLElement>();
 watch(boundary, (element) => emit('boundaryHost', element), {flush: 'post'});
 const parking = ref<HTMLElement>();
-const status = ref<HTMLElement>();
-const statusHeight = ref(0);
 const width = ref(0),
   height = ref(0);
 const resizePreview = ref<LayoutNode>();
@@ -101,23 +98,42 @@ const dockHosts = new Map<string, HTMLElement>();
 /** Intrinsic navigation measurements remain independent of split preferences. */
 const navigationHosts = new Map<string, HTMLElement>();
 const navigationSizes = shallowReactive(new Map<string, CollapsedPanelBox>());
-const statusInsets = computed(() => {
-  const result = {top: 0, bottom: 0};
-  if (props.frame.panels.maximizedPanelId.value) return result;
-  if (!statusHeight.value) return result;
-  for (const attachment of props.frame.placement.attachments.value) {
-    if (
-      attachment.target.kind !== 'statusBar' ||
-      attachment.placement === 'overlay' ||
-      !['top', 'bottom'].includes(attachment.edge) ||
-      !props.frame.surfaces.docks.get(attachment.surface.id)?.visible.value
-    )
-      continue;
-    result[attachment.edge as 'top' | 'bottom'] +=
-      dockSizes.get(attachment.surface.id)?.height ?? 48;
-  }
-  return result;
-});
+/** Measures shell lanes without making header/footer DOM part of the layout. */
+function shellLaneHeight(surface: LayoutSurfaceRef): number {
+  if (surface.kind === 'dock') return dockSizes.get(surface.id)?.height ?? 48;
+  if (surface.kind === 'navigationBar')
+    return navigationSizes.get(surface.id)?.height ?? 32;
+  return 240;
+}
+/** Boundary attachments occupy full-width lanes inside the content rectangle. */
+function projectShellLanes(attachments: readonly PlacementAttachment[]) {
+  const insets = {top: 0, bottom: 0};
+  const leaves: {node: LayoutNode; rect: UnifiedRect}[] = [];
+  if (!props.frame.panels.maximizedPanelId.value)
+    for (const attachment of attachments) {
+      const title = attachment.target.kind === 'titleBar';
+      if (!title && attachment.target.kind !== 'statusBar') continue;
+      if (!title && !props.frame.layout.statusBarVisible) continue;
+      const node: LayoutNode = {
+        id: 'attached:' + key(attachment.surface),
+        kind: 'surface',
+        surface: attachment.surface,
+      };
+      if (!visible(node)) continue;
+      const extent = Math.min(
+        shellLaneHeight(attachment.surface),
+        Math.max(0, height.value - insets.top - insets.bottom)
+      );
+      const y = title ? insets.top : height.value - insets.bottom - extent;
+      insets[title ? 'top' : 'bottom'] += extent;
+      leaves.push({node, rect: {x: 0, y, width: width.value, height: extent}});
+    }
+  return {insets, leaves};
+}
+const shellLanes = computed(() =>
+  projectShellLanes(props.frame.placement.attachments.value)
+);
+const shellInsets = computed(() => shellLanes.value.insets);
 
 const dockDropBehavior = ref<'split' | 'inside' | 'outside' | 'overlay'>(
   'split'
@@ -129,7 +145,11 @@ const movementContext = shallowRef<{
   point: {x: number; y: number};
   menu: LayoutMoveMenu;
 }>();
-const preview = ref<{operation: PlacementOperation; rect: UnifiedRect}>();
+/** Placement operations retain cloneable plain data until the transactional drop. */
+const preview = shallowRef<{
+  operation: PlacementOperation;
+  rect: UnifiedRect;
+}>();
 const floatingPreview = ref<{id: string; rect: UnifiedRect}>();
 const itemPreview = ref<{
   rect: UnifiedRect;
@@ -337,21 +357,31 @@ const spacing = computed(() => {
     (props.frame.layout.density === 'comfortable' ? 1.5 : 1)
   );
 });
-const geometry = computed(() =>
-  unifiedGeometry(
-    resizePreview.value ?? presentation.value.root,
+/** Projects reserved content between the two inward shell boundaries. */
+function reservedGeometry(tree: LayoutNode, insets = shellInsets.value) {
+  const result = unifiedGeometry(
+    tree,
     width.value,
-    Math.max(
-      0,
-      height.value -
-        statusHeight.value -
-        statusInsets.value.top -
-        statusInsets.value.bottom
-    ),
+    Math.max(0, height.value - insets.top - insets.bottom),
     visible,
     spacing.value,
     {horizontal: spacing.value, vertical: 0}
-  )
+  );
+  for (const leaf of result.leaves) {
+    leaf.rect.y = Math.min(
+      height.value - insets.bottom,
+      leaf.rect.y + insets.top
+    );
+    leaf.rect.height = Math.max(
+      0,
+      Math.min(leaf.rect.height, height.value - insets.bottom - leaf.rect.y)
+    );
+  }
+  for (const sash of result.sashes) sash.y += insets.top;
+  return result;
+}
+const geometry = computed(() =>
+  reservedGeometry(resizePreview.value ?? presentation.value.root)
 );
 const leaves = computed(() => {
   const result = geometry.value.leaves.map((leaf) => ({
@@ -378,6 +408,9 @@ const leaves = computed(() => {
       }),
     });
   }
+  result.push(
+    ...shellLanes.value.leaves.map((leaf) => ({...leaf, rect: {...leaf.rect}}))
+  );
   const used = new Map<
     string,
     {left: number; right: number; top: number; bottom: number}
@@ -389,6 +422,11 @@ const leaves = computed(() => {
       a.order - b.order ||
       (key(a.surface) < key(b.surface) ? -1 : 1)
   )) {
+    if (
+      attachment.target.kind === 'titleBar' ||
+      attachment.target.kind === 'statusBar'
+    )
+      continue;
     if (attachment.target.kind === 'panel') {
       const owner = props.frame.panels.get(attachment.target.id);
       if (!owner?.available.value || !owner.visible.value) continue;
@@ -414,8 +452,7 @@ const leaves = computed(() => {
           node.barId === target.barId
       );
       if (!owner.visible.value && !external) continue;
-    } else if (attachment.target.kind === 'statusBar' && !statusHeight.value)
-      continue;
+    }
     const node: LayoutNode = {
       id: `attached:${key(attachment.surface)}`,
       kind: 'surface',
@@ -438,25 +475,18 @@ const leaves = computed(() => {
       );
     });
     const measured =
-      attachment.target.kind === 'statusBar'
-        ? {
-            x: 0,
-            y: height.value - statusHeight.value - statusInsets.value.bottom,
-            width: width.value,
-            height: statusHeight.value,
-          }
-        : attachment.target.kind === 'panelBar'
-          ? anchorRects.get(
-              JSON.stringify([
-                'localbar',
-                attachment.target.panelId,
-                attachment.target.barId,
-              ])
-            )
-          : attachment.target.kind === 'panel' &&
-              attachment.placement === 'inside'
-            ? anchorRects.get(`content:${attachment.target.id}`)
-            : undefined;
+      attachment.target.kind === 'panelBar'
+        ? anchorRects.get(
+            JSON.stringify([
+              'localbar',
+              attachment.target.panelId,
+              attachment.target.barId,
+            ])
+          )
+        : attachment.target.kind === 'panel' &&
+            attachment.placement === 'inside'
+          ? anchorRects.get(`content:${attachment.target.id}`)
+          : undefined;
     if (!anchor && !measured) continue;
     const rect = {...(measured ?? anchor!.rect)};
     const usageKey = JSON.stringify([attachment.target, attachment.placement]);
@@ -470,30 +500,10 @@ const leaves = computed(() => {
     const horizontal =
       attachment.edge === 'top' || attachment.edge === 'bottom';
     const size = dockSizes.get(attachment.surface.id);
-    let extent = Math.min(
+    const extent = Math.min(
       horizontal ? (size?.height ?? 48) : (size?.width ?? 48),
       horizontal ? rect.height : rect.width
     );
-    if (
-      attachment.target.kind === 'statusBar' &&
-      attachment.placement !== 'overlay' &&
-      horizontal
-    ) {
-      extent = Math.min(size?.height ?? 48, height.value);
-      rect.y =
-        attachment.edge === 'top'
-          ? height.value -
-            statusHeight.value -
-            statusInsets.value.bottom -
-            insets.top -
-            extent
-          : height.value - statusInsets.value.bottom + insets.bottom;
-      rect.height = extent;
-      insets[attachment.edge] += extent;
-      used.set(usageKey, insets);
-      result.push({node, rect});
-      continue;
-    }
     if (horizontal) {
       if (attachment.edge === 'bottom') rect.y += rect.height - extent;
       rect.height = extent;
@@ -518,18 +528,41 @@ const leaves = computed(() => {
   }
   const maximized = props.frame.panels.maximizedPanelId.value;
   if (maximized) {
-    const selected = result.find(
+    let selected = result.find(
       ({node}) =>
         node.kind === 'surface' &&
         node.surface.kind === 'panel' &&
         node.surface.id === maximized
     );
+    if (!selected) {
+      const attachment = props.frame.placement.attachments.value.find(
+        (entry) =>
+          entry.surface.kind === 'panel' &&
+          entry.surface.id === maximized &&
+          (entry.target.kind === 'titleBar' ||
+            entry.target.kind === 'statusBar')
+      );
+      if (attachment) {
+        const node: LayoutNode = {
+          id: 'attached:' + key(attachment.surface),
+          kind: 'surface',
+          surface: attachment.surface,
+        };
+        if (visible(node)) {
+          selected = {
+            node,
+            rect: {x: 0, y: 0, width: width.value, height: height.value},
+          };
+          result.push(selected);
+        }
+      }
+    }
     if (selected)
       selected.rect = {
         x: 0,
         y: 0,
         width: width.value,
-        height: Math.max(0, height.value - statusHeight.value),
+        height: height.value,
       };
   }
   return result;
@@ -677,17 +710,19 @@ const attachmentTargets = computed(() => {
         });
     }
   }
-  if (statusHeight.value)
+  const strip = Math.min(24, height.value / 2);
+  targets.push({
+    id: 'title-anchor',
+    label: 'Title bar',
+    target: {kind: 'titleBar'},
+    rect: {x: 0, y: 0, width: width.value, height: strip},
+  });
+  if (props.frame.layout.statusBarVisible)
     targets.push({
       id: 'status-anchor',
       label: 'Status bar',
       target: {kind: 'statusBar'},
-      rect: {
-        x: 0,
-        y: height.value - statusHeight.value - statusInsets.value.bottom,
-        width: width.value,
-        height: statusHeight.value,
-      },
+      rect: {x: 0, y: height.value - strip, width: width.value, height: strip},
     });
   return targets;
 });
@@ -755,8 +790,6 @@ function localRect(rect: DOMRect): UnifiedRect {
 /** Updates only changed measurements to avoid observer/render feedback loops. */
 function measure(): void {
   if (!root.value) return;
-  if (status.value)
-    statusHeight.value = localRect(status.value.getBoundingClientRect()).height;
   for (const [id, element] of anchorHosts) {
     if (!element.isConnected) {
       anchorRects.delete(id);
@@ -894,14 +927,9 @@ function movementMenu(sourceId: string): LayoutMoveMenu | undefined {
       targets.push({id: target.id, label: target.label, anchor: target.target});
   }
   const preferred =
-    unifiedGeometry(
-      props.frame.placement.root.value,
-      width.value,
-      Math.max(0, height.value - statusHeight.value),
-      visible,
-      spacing.value,
-      {horizontal: spacing.value, vertical: 0}
-    ).leaves.find(({node}) => node.id === sourceId)?.rect ?? source.rect;
+    reservedGeometry(props.frame.placement.root.value).leaves.find(
+      ({node}) => node.id === sourceId
+    )?.rect ?? source.rect;
   const menu = buildLayoutMoveMenu(
     props.frame.placement,
     {id: sourceId, surface: source.node.surface, bounds: preferred},
@@ -966,7 +994,7 @@ function surfacePointer(event: PointerEvent, node: LayoutNode): void {
     return;
   const target = event.target as HTMLElement;
   if (
-    target.closest('.unified-layout') !== root.value ||
+    target.closest('.frame-content') !== root.value ||
     target.closest(
       'button,a,input,select,textarea,[contenteditable="true"],[data-unified-item-id]'
     )
@@ -1032,16 +1060,18 @@ function attachmentLane(
     horizontal ? (size?.height ?? 48) : (size?.width ?? 48),
     horizontal ? lane.height : lane.width
   );
-  if (
-    target?.kind === 'statusBar' &&
-    dockDropBehavior.value !== 'overlay' &&
-    horizontal
-  ) {
-    lane.height = size?.height ?? 48;
+  if (target?.kind === 'titleBar' || target?.kind === 'statusBar') {
+    lane.height = Math.min(
+      size?.height ?? 48,
+      Math.max(
+        0,
+        height.value - shellInsets.value.top - shellInsets.value.bottom
+      )
+    );
     lane.y =
-      edge === 'top'
-        ? rect.y - statusInsets.value.top - lane.height
-        : height.value - lane.height;
+      target.kind === 'titleBar'
+        ? shellInsets.value.top
+        : height.value - shellInsets.value.bottom - lane.height;
     return lane;
   }
   if (horizontal) {
@@ -1206,6 +1236,48 @@ function startMove(event: PointerEvent, sourceId: string): void {
     move(point) {
       preview.value = undefined;
       const {x, y} = localPoint(point.x, point.y);
+      const shellTarget = attachmentTargets.value.find(
+        ({target, rect}) =>
+          (target.kind === 'titleBar' || target.kind === 'statusBar') &&
+          x >= rect.x &&
+          x <= rect.x + rect.width &&
+          y >= rect.y &&
+          y <= rect.y + rect.height
+      );
+      if (surface && shellTarget) {
+        const title = shellTarget.target.kind === 'titleBar';
+        const operation: PlacementOperation = {
+          kind: 'place',
+          surface,
+          revision,
+          placement: {
+            mode: 'attached',
+            target: shellTarget.target,
+            edge: title ? 'bottom' : 'top',
+            placement: 'outside',
+            order:
+              Math.max(
+                -1,
+                ...props.frame.placement.attachments.value.map(
+                  (entry) => entry.order
+                )
+              ) + 1,
+          },
+        };
+        const validation = props.frame.placement.preview(operation, {
+          source: 'user',
+        });
+        if (validation.ok && validation.candidate) {
+          const lane = projectShellLanes(
+            validation.candidate.attachments
+          ).leaves.find(
+            ({node}) =>
+              node.kind === 'surface' && key(node.surface) === key(surface)
+          );
+          if (lane) preview.value = {operation, rect: lane.rect};
+        }
+        return;
+      }
       if (surface?.kind === 'dock' && dockDropBehavior.value !== 'split') {
         const target = [...attachmentTargets.value]
           .sort(
@@ -1275,19 +1347,9 @@ function startMove(event: PointerEvent, sourceId: string): void {
       });
       if (!validated.ok || !validated.candidate) return;
       const source = leaves.value.find(({node}) => node.id === sourceId)?.node;
-      const solved = unifiedGeometry(
+      const solved = reservedGeometry(
         validated.candidate.root,
-        width.value,
-        Math.max(
-          0,
-          height.value -
-            statusHeight.value -
-            statusInsets.value.top -
-            statusInsets.value.bottom
-        ),
-        visible,
-        spacing.value,
-        {horizontal: spacing.value, vertical: 0}
+        projectShellLanes(validated.candidate.attachments).insets
       );
       const moved = solved.leaves.find(
         ({node}) =>
@@ -1347,7 +1409,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof Element) ||
-        hit.closest('.unified-layout') !== root.value
+        hit.closest('.frame-content') !== root.value
       )
         return;
       const panelElement = hit.closest<HTMLElement>('[data-unified-panel-id]');
@@ -1450,7 +1512,7 @@ function startNavigationDrag(
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof Element) ||
-        hit.closest('.unified-layout') !== root.value
+        hit.closest('.frame-content') !== root.value
       )
         return;
       const owner = hit.closest<HTMLElement>('[data-unified-navigation]');
@@ -1578,7 +1640,6 @@ onMounted(() => {
     measure();
   });
   observer.observe(root.value!);
-  if (status.value) observer.observe(status.value);
   dockHosts.forEach((element) => observer!.observe(element));
   navigationHosts.forEach((element) => observer!.observe(element));
   anchorHosts.forEach((element) => observer!.observe(element));
@@ -1740,20 +1801,18 @@ watch(
 <template>
   <div
     ref="root"
-    class="unified-layout"
+    class="frame-content"
     :data-density="frame.layout.density"
     :class="resizingAxis ? `unified-resizing-${resizingAxis}` : undefined"
   >
     <div
       ref="boundary"
+      class="unified-content-boundary"
       aria-hidden="true"
       :style="{
-        position: 'sticky',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: `${Math.max(0, height - statusHeight - statusInsets.top - statusInsets.bottom)}px`,
-        pointerEvents: 'none',
+        top: shellInsets.top + 'px',
+        height:
+          Math.max(0, height - shellInsets.top - shellInsets.bottom) + 'px',
       }"
     ></div>
     <div
@@ -2045,18 +2104,11 @@ watch(
       @select="chooseMovement"
     />
     <span class="unified-announcement" role="status">{{ message }}</span>
-    <div
-      v-if="$slots.status"
-      ref="status"
-      class="unified-status"
-      :style="{bottom: `${statusInsets.bottom}px`}"
-      ><slot name="status"
-    /></div>
   </div>
 </template>
 
 <style lang="scss">
-.unified-layout {
+.frame-content {
   position: relative;
   flex: 1;
   min-width: 0;
@@ -2075,11 +2127,11 @@ watch(
   overflow: auto;
 }
 
-.unified-layout {
+.frame-content {
   --unified-surface-radius: var(--frame-panel-radius);
 }
 
-.unified-layout[data-density='compact'] {
+.frame-content[data-density='compact'] {
   --unified-surface-radius: 0px;
 }
 
@@ -2133,11 +2185,11 @@ watch(
   display: none;
 }
 
-.unified-status {
+.unified-content-boundary {
   position: absolute;
-  bottom: 0;
   left: 0;
-  right: 0;
+  width: 100%;
+  pointer-events: none;
 }
 
 .unified-floating {
@@ -2172,13 +2224,13 @@ watch(
   background: var(--frame-accent);
 }
 
-.unified-layout.unified-resizing-x,
-.unified-layout.unified-resizing-x * {
+.frame-content.unified-resizing-x,
+.frame-content.unified-resizing-x * {
   cursor: col-resize !important;
 }
 
-.unified-layout.unified-resizing-y,
-.unified-layout.unified-resizing-y * {
+.frame-content.unified-resizing-y,
+.frame-content.unified-resizing-y * {
   cursor: row-resize !important;
 }
 

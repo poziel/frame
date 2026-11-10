@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, h} from 'vue';
-import {FrameShell} from '@frame/core';
+import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary} = createShellFixture();
@@ -62,7 +62,7 @@ createApp({
         )
       ),
       h(
-        FrameShell,
+        FrameRoot,
         {frame, style: 'height:650px;min-height:0'},
         {'status-actions': () => h('button', 'Notification history')}
       ),

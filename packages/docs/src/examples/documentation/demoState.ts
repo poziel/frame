@@ -573,7 +573,7 @@ export function serializeUsage(
       'TerminalView',
     ].includes(contract.name);
   if (needsShell) {
-    imports.add('FrameShell');
+    imports.add('FrameRoot');
     if (!coreImports.includes('createFrame')) coreImports.push('createFrame');
     if (!lines.includes('const frame = createFrame();'))
       lines.unshift('const frame = createFrame();');
@@ -648,8 +648,8 @@ export function serializeUsage(
   if (needsShell)
     markup =
       contract.name === 'FrameNotifications'
-        ? `<FrameShell :frame="frame"><template #overlays>\n${markup}\n</template></FrameShell>`
-        : `<FrameShell :frame="frame">\n${markup}\n</FrameShell>`;
+        ? `<FrameRoot :frame="frame"><template #overlays>\n${markup}\n</template></FrameRoot>`
+        : `<FrameRoot :frame="frame">\n${markup}\n</FrameRoot>`;
   const cleanup = fixtures.filter((f) =>
     ['frame', 'history', 'terminal', 'chat'].includes(f)
   );
@@ -667,7 +667,7 @@ export function serializeUsage(
     );
   if (service) {
     imports.delete(contract.name);
-    imports.add('FrameShell');
+    imports.add('FrameRoot');
     const valuesCode = Object.entries(values)
       .filter(
         ([name, value]) =>
@@ -714,14 +714,14 @@ export function serializeUsage(
       `function runExample() { serviceCleanup?.(); serviceCleanup = undefined; ${call} }`
     );
     markup =
-      '<FrameShell :frame="frame"><button type="button" @click="runExample">Run ' +
+      '<FrameRoot :frame="frame"><button type="button" @click="runExample">Run ' +
       contract.name +
-      '</button></FrameShell>';
+      '</button></FrameRoot>';
   }
   const componentImports = [...imports].filter(
-    (name) => !(extras && name === 'FrameShell')
+    (name) => !(extras && name === 'FrameRoot')
   );
-  if (extras && needsShell) coreImports.push('FrameShell');
+  if (extras && needsShell) coreImports.push('FrameRoot');
   return (
     `<script setup lang="ts">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { ${componentImports.join(', ')} } from '${extras ? '@frame/core/modules/' + moduleFor(contract.name) : '@frame/core'}';\n${coreImports.length ? `import { ${[...new Set(coreImports)].join(', ')} } from '@frame/core';\n` : ''}${extraImports
       .map(

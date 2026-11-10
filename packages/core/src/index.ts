@@ -48,7 +48,7 @@ export type {
   QuickMenuAction,
   QuickPickOptions,
 } from './components/framework/quickPick';
-export {default as FrameShell} from './components/framework/FrameShell.vue';
+export {default as FrameRoot} from './components/framework/FrameRoot.vue';
 export {default as FrameTooltip} from './components/overlays/FrameTooltip.vue';
 export {default as FrameQuickMenu} from './components/framework/FrameQuickMenu.vue';
 export {default as FrameQuickPanel} from './components/framework/FrameQuickPanel.vue';

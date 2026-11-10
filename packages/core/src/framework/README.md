@@ -28,7 +28,7 @@ host API calls. Keep component-only helpers beside their component group. New
 files should enter the owning domain rather than accumulate at this root. Stateful services use classes; pure helpers, Vue composables, and convenience
 constructors remain functions.
 
-Construct a root with `new Frame(options)`, then render it through `FrameShell`.
+Construct a root with `new Frame(options)`, then render it through `FrameRoot`.
 `createFrame(options)` is a convenience function returning the same class. The
 class declares service properties and owns the coordination methods; it does not
 wrap a second application object or forward to an older factory implementation.

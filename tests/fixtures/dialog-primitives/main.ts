@@ -1,7 +1,7 @@
 import {createApp, defineComponent, h, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameSelect,
   FrameQuickPanel,
@@ -116,7 +116,7 @@ frame.setWorkspacePane(frame.workspace.initialPaneId, {
 createApp({
   render: () =>
     h('div', [
-      h(FrameShell, {frame, showSearch: false}),
+      h(FrameRoot, {frame, showSearch: false}),
       panel.value
         ? h(
             FrameQuickPanel,

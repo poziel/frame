@@ -280,58 +280,58 @@
 .canvas-centering > .resize-handle::after {
   inset: 0 1px;
 }
-.compact .workbench-body {
-  /* Internal spacing for .compact .workbench-body. @token --frame-compact-workbench-body-padding */
+[data-frame-density='compact'] .workbench-body {
+  /* Internal spacing for [data-frame-density='compact'] .workbench-body. @token --frame-compact-workbench-body-padding */
   --_frame-default-compact-workbench-body-padding-5d7c10461e: 0;
   padding: var(
     --frame-compact-workbench-body-padding,
     var(--_frame-default-compact-workbench-body-padding-5d7c10461e)
   );
 }
-.compact .canvas-container,
-.compact .primary-region,
-.compact .bottom-panel {
-  /* Corner radius for .compact .canvas-container, .compact .primary-region, .compact .bottom-panel. @token --frame-compact-canvas-container-border-radius */
+[data-frame-density='compact'] .canvas-container,
+[data-frame-density='compact'] .primary-region,
+[data-frame-density='compact'] .bottom-panel {
+  /* Corner radius for [data-frame-density='compact'] .canvas-container, [data-frame-density='compact'] .primary-region, [data-frame-density='compact'] .bottom-panel. @token --frame-compact-canvas-container-border-radius */
   --_frame-default-compact-canvas-container-border-radius-ed10260111: 0;
   border-radius: var(
     --frame-compact-canvas-container-border-radius,
     var(--_frame-default-compact-canvas-container-border-radius-ed10260111)
   );
 }
-.compact .status-bar {
+[data-frame-density='compact'] .frame-statusbar {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-top: 1px solid var(--frame-line);
 }
-.compact .titlebar {
+[data-frame-density='compact'] .frame-titlebar {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-bottom: 1px solid var(--frame-line);
 }
-.compact .layout-grid {
-  /* Space between columns for .compact .layout-grid. @token --frame-compact-layout-grid-column-gap */
+[data-frame-density='compact'] .layout-grid {
+  /* Space between columns for [data-frame-density='compact'] .layout-grid. @token --frame-compact-layout-grid-column-gap */
   --_frame-default-compact-layout-grid-column-gap-8001c3bcaa: 0;
   column-gap: var(
     --frame-compact-layout-grid-column-gap,
     var(--_frame-default-compact-layout-grid-column-gap-8001c3bcaa)
   );
-  /* Space between rows for .compact .layout-grid. @token --frame-compact-layout-grid-row-gap */
+  /* Space between rows for [data-frame-density='compact'] .layout-grid. @token --frame-compact-layout-grid-row-gap */
   --_frame-default-compact-layout-grid-row-gap-91dfce7b54: 0;
   row-gap: var(
     --frame-compact-layout-grid-row-gap,
     var(--_frame-default-compact-layout-grid-row-gap-91dfce7b54)
   );
 }
-.compact .canvas-container,
-.compact .primary-region,
-.compact .bottom-panel {
-  /* Top border for .compact .canvas-container, .compact .primary-region, .compact .bottom-panel. @token --frame-compact-canvas-container-border-top */
+[data-frame-density='compact'] .canvas-container,
+[data-frame-density='compact'] .primary-region,
+[data-frame-density='compact'] .bottom-panel {
+  /* Top border for [data-frame-density='compact'] .canvas-container, [data-frame-density='compact'] .primary-region, [data-frame-density='compact'] .bottom-panel. @token --frame-compact-canvas-container-border-top */
   --_frame-default-compact-canvas-container-border-top-51f8a1a4c2: 0;
   border-top: var(
     --frame-compact-canvas-container-border-top,
     var(--_frame-default-compact-canvas-container-border-top-51f8a1a4c2)
   );
 }
-.compact .view-bar {
-  /* Top internal spacing for .compact .view-bar. @token --frame-compact-view-bar-padding-top */
+[data-frame-density='compact'] .view-bar {
+  /* Top internal spacing for [data-frame-density='compact'] .view-bar. @token --frame-compact-view-bar-padding-top */
   --_frame-default-compact-view-bar-padding-top-2d9d24b0c1: 2px;
   padding-top: var(
     --frame-compact-view-bar-padding-top,

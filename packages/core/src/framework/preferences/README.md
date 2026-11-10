@@ -27,7 +27,7 @@ Returning to the form discards unsaved JSON changes.
 
 ## Presentation ownership
 
-`FrameShell` creates `PreferencesPresentation` and registers its bound `dispose`
+`FrameRoot` creates `PreferencesPresentation` and registers its bound `dispose`
 method for unmount. The coordinator owns two independent
 `PreferencePresentation` objects, each with its own document kind and watcher
 scope. Their request watchers present existing Frame-owned surfaces rather than

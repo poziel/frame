@@ -21,7 +21,7 @@ with sync_playwright() as p:
   page.locator('.layout-grid').evaluate('(e,side)=>e.classList.toggle("primary-right",side==="right")',side)
   region.evaluate('(e,side)=>e.dataset.sidebarSide=side',side)
   for compact in [False,True]:
-   page.locator('.workbench').evaluate('(e,on)=>e.classList.toggle("compact",on)',compact)
+   page.locator('.frame-root').evaluate('(e,on)=>e.classList.toggle("compact",on)',compact)
    if region.locator('.rail-button[data-view-id][aria-pressed=true]').count():toggle(region.locator('.rail-button[data-view-id][aria-pressed=true]').first)
    closed=geometry()
    for button in buttons.all():

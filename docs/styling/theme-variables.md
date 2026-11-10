@@ -43,7 +43,7 @@ function importTheme(jsonText: string) {
 frame.theme.reset(); // Inherit document CSS tokens again.
 ```
 
-`frame.theme.current.value` is the readonly reactive selection, or `null` when inheriting document CSS. Definitions are validated defensive immutable copies. `FrameShell` automatically applies the selected theme to its root and external overlay host. Different Frame instances can use different themes, including their menus and Reka popups. Explicit partial themes fill missing shared keys from Frame defaults. Omitted component tokens retain their existing CSS fallback/inheritance. Replacing a theme discards all previous overrides.
+`frame.theme.current.value` is the readonly reactive selection, or `null` when inheriting document CSS. Definitions are validated defensive immutable copies. `FrameRoot` automatically applies the selected theme to its root and external overlay host. Different Frame instances can use different themes, including their menus and Reka popups. Explicit partial themes fill missing shared keys from Frame defaults. Omitted component tokens retain their existing CSS fallback/inheritance. Replacing a theme discards all previous overrides.
 
 For application-owned surfaces, including standalone controls, attach a scope explicitly:
 

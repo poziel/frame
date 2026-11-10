@@ -1,10 +1,10 @@
 # Framework presentation
 
-This folder contains FrameShell and the components that render framework services:
+This folder contains FrameRoot and the components that render framework services:
 bars, sidebars, panels, settings surfaces, overlays, and workspace presentation.
 Shared application presentation styles live in `styles/`.
 
-FrameShell's content body uses UnifiedLayout. Its keyed retained hosts render
+FrameRoot's content body uses UnifiedLayout. Its keyed retained hosts render
 workspace content, grouped panel views, docks and navigation bars independently
 of split reparenting. `unifiedGeometry.ts` derives effective rectangles from the
 authoritative placement tree without overwriting preferred sizes. UnifiedPanel,

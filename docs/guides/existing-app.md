@@ -4,7 +4,7 @@ Keep your application in its own repository and consume Frame's public packages.
 
 ## Keep a stable shell
 
-Mount one `FrameShell` at the application layout level. Place your screen components or router view inside its workspace content. Navigation should not recreate the Frame instance. Stores, authentication, backend calls, and business rules remain application-owned.
+Mount one `FrameRoot` at the application layout level. Place your screen components or router view inside its workspace content. Navigation should not recreate the Frame instance. Stores, authentication, backend calls, and business rules remain application-owned.
 
 Register supporting content as [views](../shell/views.md). Use the [navigation bar](../shell/navigation-bar.md) to invoke your router or commands. Frame does not automatically map routes to workspace tabs.
 

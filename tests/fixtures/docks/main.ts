@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h, ref} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 
 const frame = createFrame();
 const simple = defineComponent({render: () => h('div', 'Anchor content')});
@@ -54,7 +54,7 @@ function add(
 }
 createApp({
   render: () =>
-    h(FrameShell, {frame, titleText: 'Dock fixture'}, () =>
+    h(FrameRoot, {frame, titleText: 'Dock fixture'}, () =>
       h(
         'div',
         {style: {height: '100%', background: 'var(--frame-canvas)'}},

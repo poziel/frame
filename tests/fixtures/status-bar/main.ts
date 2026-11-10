@@ -1,5 +1,5 @@
 import {createApp, h, ref} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import {
   createNotificationHistory,
   NotificationPanel,
@@ -110,7 +110,7 @@ createApp({
       h('output', {id: 'runs'}, String(runs.value)),
       mounted.value
         ? h(
-            FrameShell,
+            FrameRoot,
             {
               frame,
               style: 'height:450px;min-height:0',
@@ -122,7 +122,7 @@ createApp({
       h(
         'div',
         {id: 'other-shell'},
-        h(FrameShell, {
+        h(FrameRoot, {
           frame: other,
           style: 'height:250px;min-height:0',
           titleText: 'Other frame',

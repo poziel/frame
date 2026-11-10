@@ -19,13 +19,13 @@ host-layout, and third-party selectors express actual relationships; they are
 not substitutes for opting unrelated components into a shared appearance.
 
 `packages/core/src/styles/index.scss` composes shell foundations and shared
-integration rules in deliberate order. `FrameShell.vue` imports it. Inputs and
+integration rules in deliberate order. `FrameRoot.vue` imports it. Inputs and
 workspace-tab foundations precede generated theme defaults, shell resets/layout,
 and later integration specializations. The explicit `@use` list is authoritative;
 do not sort it. Repeated selector phases remain where cascade order matters.
 
 The unexported legacy `WorkspaceCanvas.vue` keeps its private rules embedded.
-FrameShell explicitly imports that Vue style block through Vite's style query
+FrameRoot explicitly imports that Vue style block through Vite's style query
 to retain the existing canvas classes in distributed CSS without mounting or
 exporting another view. Keep its style-block index in sync when editing it.
 

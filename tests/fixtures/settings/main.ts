@@ -1,6 +1,6 @@
 import {createApp, h, markRaw} from 'vue';
 import CustomField from './CustomField.vue';
-import {Frame, FrameShell} from '@frame/core';
+import {Frame, FrameRoot} from '@frame/core';
 import {editorModule} from '@frame/core/modules/editor';
 import '../../../packages/core/src/styles/index.scss';
 
@@ -90,5 +90,5 @@ Object.assign(window, {
   },
 });
 createApp({
-  render: () => h(FrameShell, {frame, style: 'height:100vh;min-height:0'}),
+  render: () => h(FrameRoot, {frame, style: 'height:100vh;min-height:0'}),
 }).mount('#app');

@@ -16,11 +16,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.skip-link {
-  position: fixed;
-  left: 70px;
-  top: -50px;
-  /* Internal spacing for .skip-link. @token --frame-skip-link-padding */
+.frame-skip-link {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+  /* Internal spacing for .frame-skip-link. @token --frame-skip-link-padding */
   --_frame-default-skip-link-padding-f8bb906a62: 10px;
   padding: var(
     --frame-skip-link-padding,
@@ -28,7 +31,7 @@
   );
   /* Shared interaction color for keyboard focus, active actions, and accent-filled controls. @token --frame-accent @context */
   background: var(--frame-accent);
-  /* Foreground for .skip-link. @token --frame-skip-link-color */
+  /* Foreground for .frame-skip-link. @token --frame-skip-link-color */
   --_frame-default-skip-link-color-da20738e69: #191b1d;
   color: var(
     --frame-skip-link-color,
@@ -36,8 +39,9 @@
   );
   z-index: 20;
 }
-.skip-link:focus {
-  top: 5px;
+.frame-skip-link:focus {
+  clip-path: none;
+  pointer-events: auto;
 }
 @media (max-width: 700px) {
   .navigation-container.expanded {

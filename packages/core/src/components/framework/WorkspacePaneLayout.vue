@@ -237,8 +237,8 @@ onBeforeUnmount(() => {
   );
 }
 
-.compact .workspace-pane.multiple {
-  /* Corner radius for .compact .workspace-pane.multiple. @token --frame-compact-workspace-pane-multiple-border-radius */
+[data-frame-density='compact'] .workspace-pane.multiple {
+  /* Corner radius for [data-frame-density='compact'] .workspace-pane.multiple. @token --frame-compact-workspace-pane-multiple-border-radius */
   --_frame-default-compact-workspace-pane-multiple-border-radius-fef47e4cad: 0;
   border-radius: var(
     --frame-compact-workspace-pane-multiple-border-radius,

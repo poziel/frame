@@ -29,8 +29,8 @@
   z-index: 2;
 }
 
-.compact .workspace-banner {
-  /* Corner radius for .compact .workspace-banner. @token --frame-compact-workspace-banner-border-radius */
+[data-frame-density='compact'] .workspace-banner {
+  /* Corner radius for [data-frame-density='compact'] .workspace-banner. @token --frame-compact-workspace-banner-border-radius */
   --_frame-default-compact-workspace-banner-border-radius-7048e91963: 0;
   border-radius: var(
     --frame-compact-workspace-banner-border-radius,

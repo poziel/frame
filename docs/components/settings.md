@@ -24,17 +24,17 @@ Compose this API with application-owned content. Use the actions in this example
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameSettings, FrameShell } from '@frame/core';
+import { FrameSettings, FrameRoot } from '@frame/core';
 import { createFrame } from '@frame/core';
 const frame = createFrame();
 onBeforeUnmount(() => { frame.dispose(); });
 </script>
 <template>
-<FrameShell :frame="frame">
+<FrameRoot :frame="frame">
 <FrameSettings >
   <template #default><span v-text="&quot;Example content&quot;" /></template>
 </FrameSettings>
-</FrameShell>
+</FrameRoot>
 </template>
 ```
 

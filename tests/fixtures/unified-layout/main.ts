@@ -7,7 +7,7 @@ import {
   reactive,
   ref,
 } from 'vue';
-import {Frame, FrameShell, useFrame} from '../../../packages/core/src/index';
+import {Frame, FrameRoot, useFrame} from '../../../packages/core/src/index';
 
 const mounts = reactive<Record<string, number>>({});
 const actions = reactive({count: 0, previewUnmounts: 0});
@@ -257,7 +257,7 @@ createApp({
   render: () =>
     h('div', {style: 'height:100vh; display:flex'}, [
       h(
-        FrameShell,
+        FrameRoot,
         {frame, titleText: 'Unified layout fixture'},
         {default: () => h(WorkspaceContent)}
       ),

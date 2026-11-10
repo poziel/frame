@@ -76,7 +76,7 @@ export class ShellLayout {
     bannerVisible: 'banner',
   } as const;
 
-  /** Feature-guarded preferences consumed by FrameShell. */
+  /** Feature-guarded preferences consumed by FrameRoot. */
   readonly layout: ShellLayoutState;
 
   /** Retained common chrome visibility while Zen Mode is active. */

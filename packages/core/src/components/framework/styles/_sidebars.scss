@@ -410,8 +410,8 @@
     var(--_frame-default-preference-margin-8c75edffbc)
   );
 }
-.preference :where(.workbench, .frame-menu, .palette-backdrop) strong {
-  /* Text size for .preference :where(.workbench, .frame-menu, .palette-backdrop) strong. @token --frame-preference-where-workbench-font-size */
+.preference :where(.frame-root, .frame-menu, .palette-backdrop) strong {
+  /* Text size for .preference :where(.frame-root, .frame-menu, .palette-backdrop) strong. @token --frame-preference-where-workbench-font-size */
   --_frame-default-preference-where-workbench-font-size-fa78a39a2d: 11px;
   font-size: var(
     --frame-preference-where-workbench-font-size,

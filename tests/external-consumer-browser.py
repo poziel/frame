@@ -88,7 +88,7 @@ with consumer_server(), sync_playwright() as p:
         if control.count():
             expect(control).to_be_disabled()
     checks.append("unsupported native window buttons are absent or disabled in browser")
-    background = page.locator(".workbench").evaluate("(el) => getComputedStyle(el).backgroundColor")
+    background = page.locator(".frame-root").evaluate("(el) => getComputedStyle(el).backgroundColor")
     assert background != "rgba(0, 0, 0, 0)", background
     expect(page.locator(".frame-button.primary")).to_have_css("background-color", "rgb(0, 120, 212)")
     page.wait_for_function("Array.from(document.querySelectorAll('.app-mark img')).every(img => img.complete && img.naturalWidth > 0)")

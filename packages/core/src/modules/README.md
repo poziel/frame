@@ -102,7 +102,7 @@ The same color override applies when reduced motion is enabled.
 ```vue
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue';
-import { createFrame, FrameShell } from '@frame/core';
+import { createFrame, FrameRoot } from '@frame/core';
 import { createNotificationHistory, NotificationPanel } from '@frame/core/modules/notifications';
 import '@frame/core/style.css';
 
@@ -111,9 +111,9 @@ const history = createNotificationHistory(frame, { limit: 200, statusBar: true }
 onBeforeUnmount(() => { history.dispose(); frame.dispose(); });
 </script>
 <template>
-  <FrameShell :frame="frame">
+  <FrameRoot :frame="frame">
     <template #overlays><NotificationPanel :frame="frame" :history="history" /></template>
-  </FrameShell>
+  </FrameRoot>
 </template>
 ```
 

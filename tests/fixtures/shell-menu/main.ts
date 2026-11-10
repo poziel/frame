@@ -1,7 +1,7 @@
 import {createApp, defineComponent, h, ref} from 'vue';
 import {
   createFrame,
-  FrameShell,
+  FrameRoot,
   FrameButton,
   FrameMenu,
   ContextMenu,
@@ -148,7 +148,7 @@ createApp({
             id: 'host-' + i,
             style: 'width:520px;height:400px;display:inline-block',
           },
-          [h(FrameShell, {frame, showSearch: false})]
+          [h(FrameRoot, {frame, showSearch: false})]
         )
       ),
     ]),

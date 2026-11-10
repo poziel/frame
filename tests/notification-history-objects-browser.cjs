@@ -96,11 +96,11 @@ const path = require('node:path');
           .getByRole('button', {name: 'Notifications', exact: true})
           .waitFor();
         assert.equal(
-          await page.locator('.status-bar .notification-toggle').count(),
+          await page.locator('.frame-statusbar .notification-toggle').count(),
           0
         );
       } else {
-        await page.locator('.status-bar .notification-toggle').waitFor();
+        await page.locator('.frame-statusbar .notification-toggle').waitFor();
       }
     }
     await page.locator('#notify').click();

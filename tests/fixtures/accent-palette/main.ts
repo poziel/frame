@@ -1,6 +1,6 @@
 import {resizeFixturePanel} from '../shellFixture';
 import {createApp, h} from 'vue';
-import {createFrame, FrameShell} from '@frame/core';
+import {createFrame, FrameRoot} from '@frame/core';
 import AccentPalette from '../../../packages/docs/src/examples/AccentPalette.vue';
 import '../../../packages/core/src/styles/index.scss';
 
@@ -19,6 +19,6 @@ panel.registerItem({
 });
 panel.open('palette');
 resizeFixturePanel(frame, 'fixture.panel', 320);
-createApp({render: () => h(FrameShell, {frame, style: 'height:800px'})}).mount(
+createApp({render: () => h(FrameRoot, {frame, style: 'height:800px'})}).mount(
   '#app'
 );
