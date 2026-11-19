@@ -61,7 +61,7 @@ const assert = require('node:assert/strict');
     await page.waitForURL('**/#/guide/getting-started');
     await page.goBack();
     await page
-      .getByRole('heading', {name: 'What Is Frame?', exact: true})
+      .getByRole('heading', {name: 'What is Frame?', exact: true})
       .waitFor();
     await page.goForward();
     await page.waitForURL('**/#/guide/getting-started');
