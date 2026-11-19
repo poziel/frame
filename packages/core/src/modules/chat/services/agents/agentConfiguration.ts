@@ -52,6 +52,12 @@ export class AgentConfiguration {
   /** Prevents late session creation from attaching to a disposed owner. */
   private disposed = false;
 
+  /** An in-flight opening, including any native cleanup for a late session. */
+  private opening?: Promise<boolean>;
+
+  /** Shared completion for repeated disposal calls. */
+  private disposal?: Promise<void>;
+
   /** Namespace used for storage and registration. */
   private readonly settingsId: string;
 
@@ -214,25 +220,51 @@ export class AgentConfiguration {
   }
 
   /** Releases registered settings and all conversations owned by this feature. */
-  async dispose(): Promise<void> {
-    if (this.disposed) return;
+  dispose(): Promise<void> {
+    if (this.disposal) return this.disposal;
     this.disposed = true;
-    this.unregister?.();
     const entries = this.state.conversations;
+    const pending = this.opening;
+    this.disposal = Promise.resolve().then(async () => {
+      const results = await Promise.allSettled([
+        pending,
+        ...entries.map((entry) => entry.session.dispose()),
+      ]);
+      const failure = results.find((result) => result.status === 'rejected');
+      if (failure) throw failure.reason;
+    });
+    this.unregister?.();
     this.state.conversations = [];
     this.state.active = undefined;
     this.state.proposal = undefined;
-    await Promise.all(entries.map((entry) => entry.session.dispose()));
+    return this.disposal;
+  }
+
+  /** Tracks native creation until any replacement or shutdown cleanup has finished. */
+  private open(
+    selection: AgentSelection,
+    previous?: ConfiguredAgentConversation
+  ): Promise<boolean> {
+    const opening = Promise.resolve()
+      .then(() =>
+        this.disposed ? false : this.openSession(selection, previous)
+      )
+      .finally(() => {
+        this.opening = undefined;
+        this.state.pending = false;
+      });
+    this.opening = opening;
+    this.state.pending = true;
+    return opening;
   }
 
   /** Creates a native chat and commits replacement only when the backend accepts it. */
-  private async open(
+  private async openSession(
     selection: AgentSelection,
     previous?: ConfiguredAgentConversation
   ): Promise<boolean> {
     const initial = this.normalize(selection);
     const provider = this.provider(initial.provider);
-    this.state.pending = true;
     this.state.error = '';
     let entry: ConfiguredAgentConversation | undefined;
     try {
@@ -297,14 +329,12 @@ export class AgentConfiguration {
       }
       return true;
     } catch (error) {
-      if (!this.disposed)
-        this.state.error =
-          error instanceof Error
-            ? error.message
-            : 'Could not open an AI session.';
+      if (this.disposed) throw error;
+      this.state.error =
+        error instanceof Error
+          ? error.message
+          : 'Could not open an AI session.';
       return false;
-    } finally {
-      this.state.pending = false;
     }
   }
 
