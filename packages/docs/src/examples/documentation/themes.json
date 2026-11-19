@@ -7053,6 +7053,20 @@
         "description": "Menu and command-center row height, unchanged by density.",
         "selector": ".frame-root",
         "source": "packages/core/src/components/framework/FrameRoot.vue"
+      },
+      {
+        "name": "--frame-view-icon-size",
+        "value": "28px",
+        "description": "Reserve one navigation icon target in narrow headers.",
+        "selector": ".frame-header-navigation-host",
+        "source": "packages/core/src/components/framework/FrameRoot.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Include the target and menu padding.",
+        "selector": ".frame-header-navigation-host",
+        "source": "packages/core/src/components/framework/FrameRoot.vue"
       }
     ]
   },
