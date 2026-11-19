@@ -62,6 +62,8 @@ Header slots retain component state when hidden or relocated. The header, body a
 
 ## Opt into runtime switching
 
+The Docs header demonstrates a centered Command Center and a circular example user menu in the trailing zone. These are host contributions through `header-center` and `header-trailing`, so they coexist with either side navigation or leading header navigation. The example account menu does not authenticate or sign anyone out; its Settings action opens Frame settings, and other sample actions record demo feedback.
+
 ```ts
 const switchable = createFrame({shell: {
   mode: 'desktop',

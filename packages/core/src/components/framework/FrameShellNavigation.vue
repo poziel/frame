@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, toRef, useId} from 'vue';
+import {computed, ref, toRef, useId} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameIcon from '../data-display/FrameIcon.vue';
 import {useFrame} from '../../framework/useFrame';
@@ -22,10 +22,16 @@ const collapseIcon = computed(() =>
     : 'chevron-right'
 );
 const navigation = frame.shell.navigation;
+const root = ref<HTMLElement>();
+// Codicon chevron ink is offset by 0.75 units within its 16-unit viewBox.
+const collapseIconStyle = computed(() => ({
+  translate: `${((collapseIcon.value === 'chevron-right' ? -0.75 : 0.75) / 16) * 100}% 0`,
+}));
 </script>
 
 <template>
   <nav
+    ref="root"
     class="frame-shell-navigation"
     :class="{
       'frame-shell-navigation-side': side,
@@ -61,6 +67,14 @@ const navigation = frame.shell.navigation;
               : undefined
         "
         :boundary="boundary"
+        :dropdown-side="
+          side
+            ? frame.shell.navigationPlacement.value === 'left'
+              ? 'right'
+              : 'left'
+            : 'bottom'
+        "
+        :dropdown-rail="side ? root : undefined"
         :display="frame.shell.effectiveNavigationDisplay.value"
       />
     </div>
@@ -85,7 +99,8 @@ const navigation = frame.shell.navigation;
         :aria-expanded="!frame.shell.effectiveNavigationCollapsed.value"
         :aria-controls="itemsId"
         @click="frame.shell.toggleNavigationCollapsed()"
-        ><span class="bar-icon-slot"><FrameIcon :name="collapseIcon" /></span
+        ><span class="bar-icon-slot"
+          ><FrameIcon :name="collapseIcon" :style="collapseIconStyle" /></span
       ></button>
     </div>
   </nav>
@@ -123,10 +138,12 @@ const navigation = frame.shell.navigation;
 }
 .frame-shell-navigation-controls {
   flex: none;
-  align-self: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  justify-content: flex-end;
 }
 .frame-shell-navigation-collapsed .frame-shell-navigation-controls {
-  align-self: center;
+  justify-content: center;
 }
 .frame-shell-navigation-collapsed {
   /* Compact side strip; the item list remains scrollable and accessible. @token --frame-shell-navigation-collapsed-width */

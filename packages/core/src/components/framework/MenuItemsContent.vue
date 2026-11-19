@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue';
+import {shallowReactive, watch, type ComponentPublicInstance} from 'vue';
 import type {
   MenuItem,
   MenuLinkItem,
@@ -8,13 +8,13 @@ import type {
 import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
-  DropdownMenuContent,
   DropdownMenuPortal,
   DropdownMenuItem,
 } from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
+import MenuDropdownContent from './MenuDropdownContent.vue';
 import './styles/bar-items.scss';
 
 const props = defineProps<{
@@ -38,6 +38,10 @@ const props = defineProps<{
   activeState?: (id: string) => boolean;
   /** Optional shell-level collision region for protected navigation. */
   boundary?: HTMLElement;
+  /** Preferred root popup direction; child dropdowns retain their own anchors. */
+  dropdownSide?: 'left' | 'right' | 'bottom';
+  /** Protected side rail used as the root popup's horizontal anchor. */
+  dropdownRail?: HTMLElement;
 }>();
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
@@ -45,12 +49,50 @@ defineEmits<{
   /** Alt+arrow keys reorder root items without interfering with menus. */
   itemKey: [id: string, event: KeyboardEvent];
 }>();
-const {target, layoutBounds} = useOverlayBoundary();
-const collisionBoundary = computed(
-  () =>
-    props.boundary ??
-    (typeof target.value === 'string' ? undefined : target.value)
+const {target} = useOverlayBoundary();
+const triggers = shallowReactive(new Map<string, HTMLElement>());
+
+type TriggerRef = (value: Element | ComponentPublicInstance | null) => void;
+
+const triggerRefs = new Map<string, TriggerRef>();
+/** Stable callbacks prevent ref detach/attach updates from scheduling another render. */
+function triggerRef(id: string): TriggerRef {
+  let capture = triggerRefs.get(id);
+  if (!capture) {
+    capture = (value) => captureTrigger(id, value);
+    triggerRefs.set(id, capture);
+  }
+  return capture;
+}
+watch(
+  () => props.items,
+  (items) => {
+    const ids = new Set(
+      items.filter((item) => item.type === 'dropdown').map((item) => item.id)
+    );
+    for (const id of triggerRefs.keys()) {
+      if (!ids.has(id)) {
+        triggerRefs.delete(id);
+        triggers.delete(id);
+      }
+    }
+  },
+  {flush: 'post'}
 );
+/** Keeps row anchors scoped to their currently mounted registration. */
+function captureTrigger(
+  id: string,
+  value: Element | ComponentPublicInstance | null
+): void {
+  const element =
+    value instanceof HTMLElement
+      ? value
+      : value && '$el' in value
+        ? value.$el
+        : undefined;
+  if (element instanceof HTMLElement) triggers.set(id, element);
+  else triggers.delete(id);
+}
 /** Navigation activity remains host state; menu actions never become panel items. */
 function active(item: MenuItem): boolean {
   if (props.activeState) return props.activeState(item.id);
@@ -110,6 +152,7 @@ function followLink(
       />
       <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
         <DropdownMenuTrigger
+          :ref="triggerRef(item.id)"
           :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
           :title="!menu && display === 'icons' ? item.label : undefined"
           :aria-description="
@@ -152,16 +195,11 @@ function followLink(
           ></DropdownMenuTrigger
         >
         <DropdownMenuPortal :to="target">
-          <DropdownMenuContent
-            class="menu-dropdown frame-overlay-surface"
-            :side-offset="4"
-            :collision-boundary="collisionBoundary"
-            :collision-padding="8"
-            :style="{
-              maxWidth: `${Math.max(0, layoutBounds.width - 16)}px`,
-              maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
-              overflow: 'auto',
-            }"
+          <MenuDropdownContent
+            :boundary="boundary"
+            :side="dropdownSide"
+            :rail="dropdownRail"
+            :trigger="triggers.get(item.id)"
           >
             <MenuItemsContent
               :items="item.items"
@@ -174,7 +212,7 @@ function followLink(
               :boundary="boundary"
               menu
             />
-          </DropdownMenuContent>
+          </MenuDropdownContent>
         </DropdownMenuPortal>
       </DropdownMenuRoot>
       <component

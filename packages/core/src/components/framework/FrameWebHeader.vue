@@ -12,7 +12,10 @@ defineSlots<{
 </script>
 
 <template>
-  <header class="frame-header frame-web-header">
+  <header
+    class="frame-header frame-web-header"
+    :class="{'frame-web-header-centered': !!$slots.center}"
+  >
     <div class="frame-web-header-leading"
       ><slot name="navigation" /><slot name="leading"
     /></div>
@@ -55,6 +58,26 @@ defineSlots<{
 }
 .frame-web-header-leading {
   flex: 1;
+}
+.frame-web-header-centered {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(
+      0,
+      min(
+        40%,
+        var(--frame-palette-width, var(--_frame-default-web-command-width))
+      )
+    ) minmax(0, 1fr);
+  /* Preferred Command Center width, shared with desktop presentation. @token --frame-palette-width */
+  --_frame-default-web-command-width: 600px;
+}
+.frame-web-header-centered .frame-web-header-center {
+  max-width: none;
+  width: 100%;
+}
+.frame-web-header-centered .frame-web-header-trailing {
+  max-width: none;
+  justify-content: flex-end;
 }
 .frame-web-header-center,
 .frame-web-header-trailing {

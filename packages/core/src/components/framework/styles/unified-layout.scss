@@ -195,6 +195,12 @@
   );
 }
 .menu .frame-bar-item {
+  /* Space between a menu root icon and its label. @token --frame-button-frame-button-gap */
+  --_frame-default-menu-item-gap: 8px;
+  gap: var(
+    --frame-button-frame-button-gap,
+    var(--_frame-default-menu-item-gap)
+  );
   min-block-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
   padding: var(--_menu-item-padding);
 }

@@ -3,6 +3,8 @@ import {editorModule} from '@frame/core/modules/editor';
 import {h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
 import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
 import ShellControls from './shell/ShellControls.vue';
+import DocsCommandCenter from './shell/DocsCommandCenter.vue';
+import DocsUserMenu from './shell/DocsUserMenu.vue';
 import {documentationNavigation} from './shell/navigation';
 import {
   frameMonokaiDark,
@@ -449,6 +451,8 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
+    <template #header-center><DocsCommandCenter :frame="frame" /></template>
+    <template #header-trailing><DocsUserMenu :frame="frame" /></template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
       <ShellControls :frame="frame" />
