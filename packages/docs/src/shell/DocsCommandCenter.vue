@@ -5,26 +5,33 @@ defineProps<{frame: Frame}>();
 </script>
 
 <template>
-  <FrameButton
-    class="docs-command-center"
-    variant="ghost"
-    aria-label="Open command center"
-    @click="frame.openQuickInput()"
+  <div class="docs-command-center"
+    ><FrameButton
+      variant="ghost"
+      aria-label="Open command center"
+      @click="frame.openQuickInput()"
+    >
+      <FrameIcon name="search" /><span class="docs-command-label"
+        >Search or run a command…</span
+      ><kbd>Ctrl+P</kbd>
+    </FrameButton></div
   >
-    <FrameIcon name="search" /><span>Search or run a command…</span
-    ><kbd>Ctrl+P</kbd>
-  </FrameButton>
 </template>
 
 <style scoped>
 .docs-command-center {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.docs-command-center :deep(.frame-button) {
   width: 100%;
   min-width: 0;
   justify-content: flex-start;
   border: 1px solid var(--frame-line);
   background: var(--frame-surface);
 }
-.docs-command-center > span {
+.docs-command-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
