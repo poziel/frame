@@ -154,11 +154,11 @@ const assert = require('node:assert/strict');
       }
       await placement.selectOption('header');
       const trigger = nav.getByRole('button', {name: 'Guides', exact: true});
+      const triggerBox = await trigger.boundingBox();
       await trigger.click();
       const popup = page.locator('.menu-dropdown:visible');
       await popup.waitFor();
       assert.equal(await popup.getAttribute('data-side'), 'bottom');
-      const triggerBox = await trigger.boundingBox();
       assert((await popup.boundingBox()).y >= triggerBox.y + triggerBox.height);
       await page.keyboard.press('Escape');
     }
