@@ -30,6 +30,16 @@ export interface AgentCapabilities {
   artifacts: boolean;
 }
 
+/** Optional session permission modes the backend can enforce. */
+export interface AgentPermissionModes {
+
+  /** Current mode confirmed during session creation. */
+  readonly activeMode: string;
+
+  /** Modes authorized for this session by the backend. */
+  readonly modes: readonly import('./chatPermissions').ChatPermissionMode[];
+}
+
 /** Host session identity, provider identity, and negotiated capabilities. */
 export interface AgentSession {
 
@@ -44,6 +54,9 @@ export interface AgentSession {
 
   /** Capability flags reported for this session by the host. */
   capabilities: AgentCapabilities;
+
+  /** Omit when the backend does not support session permission changes. */
+  permissions?: AgentPermissionModes;
 }
 
 /** Explicit host parameters for creating or resuming an agent session. */

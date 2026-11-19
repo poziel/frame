@@ -604,6 +604,9 @@ export interface ChatOptions {
 
   /** Ordered conversation snapshots supplied by the owner. */
   messages?: ChatMessage[];
+
+  /** Optional permission controls provided by the conversation's backend. */
+  permissions?: import('./chatPermissions').ChatPermissionController;
 }
 
 /**

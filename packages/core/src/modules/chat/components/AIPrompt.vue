@@ -91,7 +91,7 @@ function focus() {
 function submit() {
   if (canSend.value)
     emit('submit', {
-      text: props.modelValue.trim(),
+      text: props.modelValue,
       attachments: props.attachments.slice(),
     });
 }

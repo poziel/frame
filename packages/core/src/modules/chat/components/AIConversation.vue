@@ -5,6 +5,8 @@ import {FrameIcon, FrameIconButton, type FrameMenuItem} from '../../../index';
 import type {AIChatController, ChatMessage} from '../controllers/aiChat';
 import {groupChatParts} from '../services/content/chatParts';
 import ChatTurn from './conversation/ChatTurn.vue';
+import ChatMarkdown from './content/ChatMarkdown.vue';
+import ChatPermissionSelector from './conversation/ChatPermissionSelector.vue';
 import AIPrompt from './AIPrompt.vue';
 
 const props = withDefaults(
@@ -63,6 +65,10 @@ const nearBottom = ref(true),
   announcement = ref('');
 let timer: ReturnType<typeof setInterval> | undefined;
 const state = computed(() => props.chat.state);
+const permissionBlocked = computed(() => {
+  const permissions = props.chat.permissions?.state;
+  return !!(permissions?.pending || permissions?.error);
+});
 const canSend = computed(
   () =>
     (!!state.value.draft.trim() || !!state.value.attachments.length) &&
@@ -269,14 +275,14 @@ defineSlots<{
           :chat="chat"
           :now="now"
         />
-        <div
+        <ChatMarkdown
           v-for="part in message.role === 'user'
             ? groupChatParts(message.parts)
             : []"
           :key="part.id"
           class="frame-chat-text"
-          >{{ part.text }}</div
-        >
+          :text="part.text"
+        />
         <div v-if="message.attachments.length" class="frame-chat-attachments"
           ><span
             v-for="item in message.attachments"
@@ -331,6 +337,7 @@ defineSlots<{
       v-model="state.draft"
       v-model:attachments="state.attachments"
       :busy="state.busy"
+      :disabled="permissionBlocked"
       :placeholder="placeholder"
       :attachment-actions="attachmentActions"
       :speech-enabled="speechEnabled"
@@ -368,7 +375,14 @@ defineSlots<{
             @click="chat.cancelRewind()"
         /></div>
       </template>
-      <template #actions><slot name="composer-actions" /></template>
+      <template #actions>
+        <ChatPermissionSelector
+          v-if="chat.permissions"
+          :permissions="chat.permissions"
+          :busy="state.busy"
+        />
+        <slot name="composer-actions" />
+      </template>
     </AIPrompt>
     <span class="sr-only" role="status">{{ announcement }}</span>
   </section>

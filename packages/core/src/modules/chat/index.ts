@@ -17,6 +17,7 @@ export type {
 } from './controllers/aiChatHistory';
 export type {AIChatController} from './controllers/aiChat';
 export type * from './types/chatTypes';
+export type * from './types/chatPermissions';
 export {
   AgentChatSession,
   createAgentChatSession,

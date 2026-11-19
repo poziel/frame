@@ -1,6 +1,7 @@
 import type {AIChatController} from '../../controllers/aiChat';
 import {AgentChatController} from '../../controllers/agentChatController';
 import {AgentChatTurn} from './agentChatTurn';
+import {AgentChatPermissions} from './agentChatPermissions';
 import type {ChatRequest, ChatResponseWriter} from '../../types/chatTypes';
 import type {
   AgentConnection,
@@ -41,7 +42,18 @@ export class AgentChatSession {
     this.options = options;
     this.dispose = this.dispose.bind(this);
     this.chat = new AgentChatController(
-      {respond: (request, writer) => this.respond(request, writer)},
+      {
+        respond: (request, writer) => this.respond(request, writer),
+        permissions: session.permissions?.modes.some(
+          (mode) => mode.id === session.permissions?.activeMode
+        )
+          ? new AgentChatPermissions(
+              connection,
+              session,
+              () => !this.disposed && !this.chat.state.busy
+            )
+          : undefined,
+      },
       () => this.disposed
     );
   }

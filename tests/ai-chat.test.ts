@@ -45,7 +45,7 @@ test("work history is separate from final answers and delivered artifacts withou
 
 test("ordered response parts belong to one explicitly completed generation", async () => {
   const chat = createAIChat({ respond(request, writer) {
-    expect(request.prompt).toBe("Hello");
+    expect(request.prompt).toBe(" Hello ");
     expect(request.messages.map(message => message.role)).toEqual(["user"]);
     const first = writer.thinking("Reading");
     writer.updateThinking(first, "Read the message"); writer.finishThinking(first);

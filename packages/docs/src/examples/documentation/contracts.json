@@ -6027,7 +6027,7 @@
     "packages/core/src/modules/chat/components/AIPrompt.vue": {
       "name": "AIPrompt",
       "source": "packages/core/src/modules/chat/components/AIPrompt.vue",
-      "sourceHash": "5b9e7d59de3820f0ad1b202274373e2698f03e1d05e1d2d0220469feb9833d8b",
+      "sourceHash": "6e36630c8fb0f74762f87bda77d75b36cacf166b210b2bab8985443f1120aa22",
       "props": [
         {
           "name": "modelValue",
@@ -6267,7 +6267,7 @@
     "packages/core/src/modules/chat/components/AIConversation.vue": {
       "name": "AIConversation",
       "source": "packages/core/src/modules/chat/components/AIConversation.vue",
-      "sourceHash": "76736e341a64af077f7ae459eaef0745c1b76d77dd1d8d4094a3aa49e6d30955",
+      "sourceHash": "96be04923a47b7fbc72440cde427cd0b747c36bb520992b9d82d98af4017938a",
       "props": [
         {
           "name": "chat",
