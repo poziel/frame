@@ -449,5 +449,6 @@ export type {
 export type {
   MenuDestinationItem,
   MenuItemUpdate,
+  MenuItemState,
 } from './framework/views/menuItems';
 export type {ShellNavigationAdapter} from './framework/shell/shellTypes';

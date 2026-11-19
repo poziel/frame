@@ -92,7 +92,7 @@ A web shell requires `shell.navigation` with an explicit `items` array. An empty
 
 `frame.shell.mode.value` is read-only. `frame.shell.navigation` belongs to the shell, not `frame.surfaces.menus` or the placement tree. It has no movable surface reference, so panel maximization, Zen Mode, content visibility commands and saved-layout restoration cannot remove it. Desktop menus and fallback menu buttons are not rendered in web mode. `frame.navigation` remains the independent Back/Forward history service.
 
-The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Side placement, destination routing and explicitly enabled switching are delivered separately; this initial shell does not expose a runtime switching control.
+The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Side placement and explicitly enabled switching are delivered separately; this initial shell does not expose a runtime switching control.
 
 ## Host-routed destinations
 

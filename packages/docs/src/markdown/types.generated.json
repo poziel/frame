@@ -1051,6 +1051,42 @@
     "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem;",
     "properties": []
   },
+  "MenuItemState": {
+    "description": "Read-only presentation and host-policy state returned by `frame.shell.navigation.getItemState(id)`. Active groups project a visible, available current descendant. State changes use the owning menu's methods; host routing state is not serialized into content layouts.",
+    "code": "export interface MenuItemState {\n\n  /** Requested visibility preference, independent of host availability. */\n  readonly visible: boolean;\n\n  /** Whether the host permits this contribution to be presented and activated. */\n  readonly available: boolean;\n\n  /** Whether activation is temporarily disabled. */\n  readonly disabled: boolean;\n\n  /** Host-projected current destination or current descendant group. */\n  readonly active: boolean;\n\n  /** Whether the item's badge is requested. */\n  readonly badgeVisible: boolean;\n\n  /** Effective badge override or registered value. */\n  readonly badge: ItemBadge | undefined;\n}",
+    "properties": [
+      {
+        "name": "visible",
+        "type": "boolean",
+        "description": "Requested visibility preference, independent of host availability."
+      },
+      {
+        "name": "available",
+        "type": "boolean",
+        "description": "Whether the host permits this contribution to be presented and activated."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "Whether activation is temporarily disabled."
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "description": "Host-projected current destination or current descendant group."
+      },
+      {
+        "name": "badgeVisible",
+        "type": "boolean",
+        "description": "Whether the item's badge is requested."
+      },
+      {
+        "name": "badge",
+        "type": "ItemBadge | undefined",
+        "description": "Effective badge override or registered value."
+      }
+    ]
+  },
   "MenuLinkItem": {
     "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
     "code": "export interface MenuLinkItem extends NamedMenuItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'link';\n\n  /** Host navigation destination for this link. */\n  href: string;\n\n  /** Optional host target for opening the link. */\n  target?: string;\n\n  /** Optional relationship attributes supplied to the host link adapter. */\n  rel?: string;\n\n  /** Optional application-owned navigation override for this link. */\n  onNavigate?: (href: string) => void | Promise<void>;\n\n  /** Static or reactive indication that this navigation destination is selected. */\n  active?: boolean | (() => boolean);\n}",

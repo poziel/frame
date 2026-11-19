@@ -158,6 +158,44 @@
     "properties": [],
     "package": "@frame/core"
   },
+  "MenuItemState": {
+    "description": "Effective presentation and host policy for one registered menu contribution.",
+    "usage": "Import MenuItemState from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface MenuItemState {\n\n  /** Requested visibility preference, independent of host availability. */\n  readonly visible: boolean;\n\n  /** Whether the host permits this contribution to be presented and activated. */\n  readonly available: boolean;\n\n  /** Whether activation is temporarily disabled. */\n  readonly disabled: boolean;\n\n  /** Host-projected current destination or current descendant group. */\n  readonly active: boolean;\n\n  /** Whether the item's badge is requested. */\n  readonly badgeVisible: boolean;\n\n  /** Effective badge override or registered value. */\n  readonly badge: ItemBadge | undefined;\n}",
+    "properties": [
+      {
+        "name": "visible",
+        "type": "boolean",
+        "description": "Requested visibility preference, independent of host availability."
+      },
+      {
+        "name": "available",
+        "type": "boolean",
+        "description": "Whether the host permits this contribution to be presented and activated."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "Whether activation is temporarily disabled."
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "description": "Host-projected current destination or current descendant group."
+      },
+      {
+        "name": "badgeVisible",
+        "type": "boolean",
+        "description": "Whether the item's badge is requested."
+      },
+      {
+        "name": "badge",
+        "type": "ItemBadge | undefined",
+        "description": "Effective badge override or registered value."
+      }
+    ],
+    "package": "@frame/core"
+  },
   "PanelAction": {
     "description": "Action displayed by a item or shell surface, optionally opening a nested menu.",
     "usage": "Import PanelAction from @frame/core. The definition below is the source contract; optional fields may be omitted.",

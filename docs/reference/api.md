@@ -53,6 +53,7 @@ These articles combine source-derived declarations and member tables with author
 - [MenuDestinationItem](api/MenuDestinationItem.md)
 - [MenuDropdownItem](api/MenuDropdownItem.md)
 - [MenuItem](api/MenuItem.md)
+- [MenuItemState](api/MenuItemState.md)
 - [MenuLinkItem](api/MenuLinkItem.md)
 - [MenuSeparatorItem](api/MenuSeparatorItem.md)
 - [ModalDefinition](api/ModalDefinition.md)

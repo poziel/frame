@@ -49,6 +49,7 @@ test('destinations project host routing and active state without changing worksp
     expect(await frame.shell.navigation.activate('reports')).toBe(true);
     expect(routes).toEqual(['?page=reports']);
     expect(frame.shell.navigation.getItemState('reports')?.active).toBe(true);
+    expect(frame.shell.navigation.getItemState('group')?.active).toBe(true);
     active.value = 'home'; // Host direct-route/Back/Forward synchronization.
     expect(frame.shell.navigation.getItemState('reports')?.active).toBe(false);
     expect(frame.workspace).toBe(workspace);

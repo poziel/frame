@@ -116,7 +116,29 @@ export type MenuItemUpdate = Partial<
   | Omit<MenuSeparatorItem, 'id' | 'type'>
 >;
 
-/** Menu services contract used by its owning shell controller. */
+/** Effective presentation and host policy for one registered menu contribution. */
+export interface MenuItemState {
+
+  /** Requested visibility preference, independent of host availability. */
+  readonly visible: boolean;
+
+  /** Whether the host permits this contribution to be presented and activated. */
+  readonly available: boolean;
+
+  /** Whether activation is temporarily disabled. */
+  readonly disabled: boolean;
+
+  /** Host-projected current destination or current descendant group. */
+  readonly active: boolean;
+
+  /** Whether the item's badge is requested. */
+  readonly badgeVisible: boolean;
+
+  /** Effective badge override or registered value. */
+  readonly badge: ItemBadge | undefined;
+}
+
+/** Host callbacks shared by menu contribution owners. */
 export interface MenuServices {
 
   /** Optional host route adapter for page destinations. */
@@ -350,7 +372,7 @@ export class MenuItems {
   }
 
   /** Reads effective item visibility and badge preferences without exposing mutable maps. */
-  getItemState(id: string) {
+  getItemState(id: string): MenuItemState | undefined {
     const item = this.find(id);
     if (!item) return undefined;
     return Object.freeze({
@@ -358,8 +380,13 @@ export class MenuItems {
       available: item.available !== false,
       disabled: item.type !== 'separator' && !!item.disabled,
       active:
-        'active' in item &&
-        (typeof item.active === 'function' ? item.active() : !!item.active),
+        item.type === 'dropdown'
+          ? item.items.some((child) => {
+              const state = this.getItemState(child.id);
+              return state?.visible && state.available && state.active;
+            })
+          : 'active' in item &&
+            (typeof item.active === 'function' ? item.active() : !!item.active),
       badgeVisible: item.type !== 'separator' && (this.badges.get(id) ?? true),
       badge:
         item.type === 'separator'

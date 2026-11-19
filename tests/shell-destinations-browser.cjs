@@ -24,6 +24,9 @@ const assert = require('node:assert/strict');
     const home = nav.getByRole('link', {name: 'Home', exact: true});
     const reports = nav.getByRole('link', {name: 'Reports', exact: true});
     await home.waitFor();
+    const inactiveColor = await reports.evaluate(
+      (element) => getComputedStyle(element).color
+    );
     assert.equal(await home.getAttribute('aria-current'), 'page');
     assert.equal(await reports.getAttribute('href'), '?page=reports');
     await web
@@ -35,6 +38,10 @@ const assert = require('node:assert/strict');
       () => window.shellsFixture.route.value === 'reports'
     );
     assert.equal(await reports.getAttribute('aria-current'), 'page');
+    assert.notEqual(
+      await reports.evaluate((element) => getComputedStyle(element).color),
+      inactiveColor
+    );
     assert.equal(
       await web
         .getByRole('textbox', {name: 'Workspace draft', exact: true})
@@ -46,6 +53,10 @@ const assert = require('node:assert/strict');
       () => window.shellsFixture.route.value === 'home'
     );
     assert.equal(await home.getAttribute('aria-current'), 'page');
+    assert.equal(
+      await reports.evaluate((element) => getComputedStyle(element).color),
+      inactiveColor
+    );
     await page.goForward();
     await page.waitForFunction(
       () => window.shellsFixture.route.value === 'reports'
@@ -78,6 +89,12 @@ const assert = require('node:assert/strict');
     await nested.click();
     await page.waitForFunction(
       () => window.shellsFixture.route.value === 'settings'
+    );
+    assert.equal(
+      await nav
+        .getByRole('button', {name: 'Tools', exact: true})
+        .getAttribute('aria-description'),
+      'Contains current destination'
     );
     await nav.getByRole('button', {name: 'Tools', exact: true}).click();
     const nestedPopup = context.waitForEvent('page');

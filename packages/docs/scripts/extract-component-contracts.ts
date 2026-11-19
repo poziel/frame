@@ -391,6 +391,7 @@ writeFileSync(
 const referenced = new Set<string>([
   'MenuActionItem',
   'MenuDestinationItem',
+  'MenuItemState',
   'MenuLinkItem',
   'MenuDropdownItem',
   'MenuSeparatorItem',

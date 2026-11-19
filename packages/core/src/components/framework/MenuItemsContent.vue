@@ -47,6 +47,8 @@ const collisionBoundary = computed(() =>
 /** Navigation activity remains host state; menu actions never become panel items. */
 function active(item: MenuItem): boolean {
   if (props.activeState) return props.activeState(item.id);
+  if (item.type === 'dropdown')
+    return item.items.some((child) => props.visible(child.id) && active(child));
   return (
     (item.type === 'action' ||
       item.type === 'link' ||
@@ -101,6 +103,10 @@ function followLink(
       />
       <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
         <DropdownMenuTrigger
+          :class="{'menu-item-active': active(item)}"
+          :aria-description="
+            active(item) ? 'Contains current destination' : undefined
+          "
           :disabled="!enabled(item.id)"
           :data-menu-item="item.id"
           :aria-label="item.label"
@@ -174,6 +180,7 @@ function followLink(
         "
       >
         <a
+          :class="{'menu-item-active': active(item)}"
           v-if="item.type === 'link' || item.type === 'destination'"
           :href="enabled(item.id) ? item.href : undefined"
           :target="item.target"
@@ -196,6 +203,7 @@ function followLink(
           >
         </a>
         <button
+          :class="{'menu-item-active': active(item)}"
           v-else
           type="button"
           :disabled="!enabled(item.id)"
@@ -219,3 +227,12 @@ function followLink(
     </template>
   </template>
 </template>
+
+<style scoped lang="scss">
+.menu-item-active {
+  /* Current destination and ancestor-group foreground. @token --frame-accent @context */
+  color: var(--frame-accent);
+  /* Selected navigation surface, also used by menu focus treatments. @token --frame-menu-hover @context */
+  background: var(--frame-menu-hover);
+}
+</style>
