@@ -556,9 +556,13 @@ onBeforeUnmount(() => {
   min-width: 0;
   min-height: 0;
   max-width: 40%;
+  /* Shared spacing fallback for the body inset. @token --frame-spacing-small */
+  --_frame-default-navigation-spacing: 4px;
   /* Match the body edge inset on the outside of protected side navigation. @token --frame-workbench-body-gap */
-  --_frame-default-navigation-body-gap: var(--frame-spacing-small, 4px);
-  /* Shared spacing fallback for the body inset. @token --frame-spacing-small @context */
+  --_frame-default-navigation-body-gap: var(
+    --frame-spacing-small,
+    var(--_frame-default-navigation-spacing)
+  );
   --_frame-navigation-edge-gap: calc(
     var(--frame-workbench-body-gap, var(--_frame-default-navigation-body-gap)) *
       var(--_frame-density-factor, 1)
