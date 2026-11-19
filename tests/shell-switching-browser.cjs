@@ -134,12 +134,12 @@ const assert = require('node:assert/strict');
       frame.shell.setMode('desktop');
     });
     await settle();
-    assert(await web.locator('header').isVisible());
-    assert.equal(await web.locator('footer').isVisible(), false);
+    assert(await web.locator('header.frame-header').isVisible());
+    assert.equal(await web.locator('footer.frame-footer').isVisible(), false);
     await page.evaluate(() => window.shellsFixture.web.shell.setMode('web'));
     await settle();
-    assert.equal(await web.locator('header').isVisible(), false);
-    assert(await web.locator('footer').isVisible());
+    assert.equal(await web.locator('header.frame-header').isVisible(), false);
+    assert(await web.locator('footer.frame-footer').isVisible());
     assert(
       await nav
         .getByRole('button', {name: 'Expand navigation', exact: true})
