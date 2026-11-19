@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
     assert.equal(await web.locator('output').textContent(), '1');
     const badge = nav
       .getByRole('button', {name: 'Run', exact: true})
-      .locator('.unified-item-badge');
+      .locator('.bar-item-badge');
     assert.equal(await badge.textContent(), '3');
     await page.evaluate(() =>
       window.shellsFixture.web.shell.navigation.setBadge('run', 7)
