@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, toRef, useId} from 'vue';
+import {computed, ref, toRef, useId, watch, onBeforeUnmount} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameIcon from '../data-display/FrameIcon.vue';
 import {useFrame} from '../../framework/useFrame';
@@ -23,6 +23,52 @@ const collapseIcon = computed(() =>
 );
 const navigation = frame.shell.navigation;
 const root = ref<HTMLElement>();
+const emit = defineEmits<{
+  /** Physical viewport center of the side navigation icon column. */
+  iconCenter: [center: number | undefined];
+}>();
+let iconObserver: ResizeObserver | undefined;
+/** Measure owned presentation nodes so arbitrary icon/rail sizing stays aligned. */
+function measureIconCenter(): void {
+  const icon = root.value?.querySelector<HTMLElement>('.bar-icon-slot');
+  const box = icon?.getBoundingClientRect();
+  emit(
+    'iconCenter',
+    frame.shell.mode.value === 'web' &&
+      frame.shell.navigationPlacement.value === 'left' &&
+      box &&
+      box.width > 0
+      ? box.x + box.width / 2
+      : undefined
+  );
+}
+watch(
+  () => [
+    root.value,
+    frame.shell.mode.value,
+    frame.shell.navigationPlacement.value,
+    frame.shell.effectiveNavigationCollapsed.value,
+    frame.layout.density,
+    frame.layout.zoom,
+    navigation.items.value,
+  ],
+  () => {
+    iconObserver?.disconnect();
+    const icon = root.value?.querySelector<HTMLElement>('.bar-icon-slot');
+    if (root.value && icon) {
+      iconObserver = new ResizeObserver(measureIconCenter);
+      iconObserver.observe(root.value);
+      iconObserver.observe(icon);
+    }
+    measureIconCenter();
+  },
+  {flush: 'post'}
+);
+onBeforeUnmount(() => iconObserver?.disconnect());
+defineSlots<{
+  /** Legacy leading header content appended as a custom item to header navigation. */
+  headerContent?(): unknown;
+}>();
 // Codicon chevron ink is offset by 0.75 units within its 16-unit viewBox.
 const collapseIconStyle = computed(() => ({
   translate: `${((collapseIcon.value === 'chevron-right' ? -0.75 : 0.75) / 16) * 100}% 0`,
@@ -55,7 +101,9 @@ const collapseIconStyle = computed(() => ({
         :visible="
           (id) =>
             !!navigation.getItemState(id)?.visible &&
-            !!navigation.getItemState(id)?.available
+            !!navigation.getItemState(id)?.available &&
+            frame.shell.mode.value === 'web' &&
+            (side || frame.shell.headerVisible.value)
         "
         :enabled="navigation.enabled"
         :activate="navigation.activate"
@@ -77,6 +125,9 @@ const collapseIconStyle = computed(() => ({
         :dropdown-rail="side ? root : undefined"
         :display="frame.shell.effectiveNavigationDisplay.value"
       />
+      <div v-if="!side && $slots.headerContent" class="frame-menu-custom"
+        ><slot name="headerContent"
+      /></div>
     </div>
     <div
       v-if="side"

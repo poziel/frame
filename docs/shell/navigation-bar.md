@@ -1,6 +1,19 @@
 # Menus
 
-Menus contain actions, links, application destinations, dropdowns and separators. They are independent registered surfaces. Their items invoke work; panel bars select panel items.
+Menus contain actions, links, application destinations, dropdown categories, titles, separators and custom Vue content. The same item contract serves movable menu surfaces, protected navigation and web header menus. Items invoke work or present content; panel bars select panel items.
+
+Use `type: 'dropdown'` for a nested category. Its `items` can contain the same item types recursively. A `type: 'title'` item displays a noninteractive heading. A `type: 'custom'` item provides a labeled wrapper around an application-owned Vue component:
+
+```ts
+frame.shell.headerMenus.trailing.register({
+  id: 'account', type: 'custom', label: 'Account menu',
+  component: AccountMenu, props: {currentUser},
+});
+```
+
+The component owns its template, script and styles; Frame does not evaluate HTML, CSS or script strings. Custom content is not an action or destination, so `activate` returns `false`. Visibility, availability and ancestor disabling still apply. Root custom components mount on their first presentation and retain their identity when hidden. Updating props preserves the component; replacing its component definition intentionally remounts it. Removing the registration or disposing its owner unmounts it.
+
+Inside a dropdown, custom content mounts with the popup and unmounts when the popup closes. Keep durable data in host-owned reactive state supplied through `props`. A custom item provides a keyboard entry into its controls; typing, arrows, Enter and Tab stay with those controls, while Escape dismisses the dropdown. Clicking custom controls does not select a menu command or automatically close the popup.
 
 Menus take their thickness from the rendered icons, labels, separators, and
 padding. They adapt when items or presentation options change. Split preferences

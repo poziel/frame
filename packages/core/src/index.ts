@@ -112,6 +112,8 @@ export type {
   MenuLinkItem,
   MenuDropdownItem,
   MenuSeparatorItem,
+  MenuTitleItem,
+  MenuCustomItem,
 } from './framework/views/menuItems';
 
 export {default as FrameSlider} from './components/forms/FrameSlider.vue';
@@ -444,6 +446,7 @@ export type {
   FrameShellOptions,
   ShellMode,
   ShellNavigationOptions,
+  ShellHeaderMenusOptions,
 } from './framework/shell/shellTypes';
 
 export type {

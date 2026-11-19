@@ -90,6 +90,36 @@ const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
 
 const cleanups: (() => void)[] = [];
+cleanups.push(
+  frame.shell.headerMenus.leading.register({
+    id: 'docs.help',
+    type: 'dropdown',
+    label: 'Help',
+    icon: () => h(FrameIcon, {name: 'question'}),
+    items: [
+      {id: 'docs.help.title', type: 'title', label: 'Documentation'},
+      {
+        id: 'docs.help.start',
+        type: 'link',
+        label: 'Getting Started',
+        href: '#/guide/getting-started',
+      },
+      {
+        id: 'docs.help.commands',
+        type: 'action',
+        label: 'Command Center',
+        run: () => frame.openQuickInput(),
+      },
+    ],
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.account',
+    type: 'custom',
+    label: 'Account menu',
+    component: markRaw(DocsUserMenu),
+    props: {frame},
+  })
+);
 for (const item of documentationNavigation(frame))
   cleanups.push(frame.shell.navigation.register(item));
 const showDocks = () => openLayout(frame, 'docks');
@@ -468,9 +498,6 @@ onBeforeUnmount(() => {
 <template>
   <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
     <template #header-center><DocsCommandCenter :frame="frame" /></template>
-    <template #header-trailing
-      ><DocsUserMenu v-if="frame.shell.mode.value === 'web'" :frame="frame"
-    /></template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
       <ShellControls :frame="frame" />

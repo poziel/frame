@@ -28,6 +28,7 @@ import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameHeader from './FrameHeader.vue';
 import FrameWebHeader from './FrameWebHeader.vue';
 import FrameShellNavigation from './FrameShellNavigation.vue';
+import FrameShellMenu from './FrameShellMenu.vue';
 import FrameFooter from './FrameFooter.vue';
 import FrameBody from './FrameBody.vue';
 import LayoutSettings from './LayoutSettings.vue';
@@ -115,6 +116,16 @@ const centerHost = ref<HTMLElement>();
 const trailingHost = ref<HTMLElement>();
 const headerNavigationHost = ref<HTMLElement>();
 const sideNavigationHost = ref<HTMLElement>();
+const leadingMenuHost = ref<HTMLElement>();
+const trailingMenuHost = ref<HTMLElement>();
+const navigationIconCenter = ref<number>();
+/** Convert the owned navigation glyph center to local header CSS coordinates. */
+function updateNavigationIconCenter(center: number | undefined): void {
+  navigationIconCenter.value =
+    center !== undefined && root.value
+      ? (center - root.value.getBoundingClientRect().x) / uiScale.value
+      : undefined;
+}
 const navigationTarget = computed(
   () =>
     (frame.shell.navigationPlacement.value === 'header'
@@ -339,6 +350,7 @@ onBeforeUnmount(() => {
       v-show="frame.shell.headerVisible.value"
       :app-icon="appIcon"
       :app-name="appName"
+      :navigation-icon-center="navigationIconCenter"
     >
       <template #navigation
         ><div
@@ -346,14 +358,16 @@ onBeforeUnmount(() => {
           v-show="frame.shell.navigationPlacement.value === 'header'"
           class="frame-header-navigation-host"
       /></template>
-      <template v-if="$slots['header-leading']" #leading
-        ><div ref="leadingHost" class="frame-header-content-host"
+      <template
+        v-if="frame.shell.navigationPlacement.value !== 'header'"
+        #leading
+        ><div ref="leadingMenuHost" class="frame-header-menu-host"
       /></template>
       <template v-if="$slots['header-center']" #center
         ><div ref="centerHost" class="frame-header-content-host"
       /></template>
-      <template v-if="$slots['header-trailing']" #trailing
-        ><div ref="trailingHost" class="frame-header-content-host"
+      <template #trailing
+        ><div ref="trailingMenuHost" class="frame-header-menu-host"
       /></template>
     </FrameWebHeader>
     <div class="frame-middle">
@@ -419,10 +433,63 @@ onBeforeUnmount(() => {
       ><slot name="header-trailing"
     /></Teleport>
     <Teleport
-      v-if="frame.shell.mode.value === 'web' && navigationTarget"
-      :to="navigationTarget"
+      v-if="headerParking && navigationTarget"
+      :to="frame.shell.mode.value === 'web' ? navigationTarget : headerParking"
     >
-      <FrameShellNavigation :boundary="root" :overlay-host="overlayHost" />
+      <FrameShellNavigation
+        :boundary="root"
+        :overlay-host="overlayHost"
+        @icon-center="updateNavigationIconCenter"
+      >
+        <template
+          v-if="
+            frame.shell.mode.value === 'web' &&
+            frame.shell.navigationPlacement.value === 'header' &&
+            $slots['header-leading']
+          "
+          #headerContent
+          ><div ref="leadingHost" class="frame-header-content-host"
+        /></template>
+      </FrameShellNavigation>
+    </Teleport>
+    <Teleport v-if="headerParking" :to="leadingMenuHost ?? headerParking">
+      <FrameShellMenu
+        :controller="frame.shell.headerMenus.leading"
+        :shown="
+          frame.shell.mode.value === 'web' &&
+          frame.shell.headerVisible.value &&
+          frame.shell.navigationPlacement.value !== 'header'
+        "
+        label="Leading header menu"
+        :boundary="root"
+        :overlay-host="overlayHost"
+      >
+        <template
+          v-if="
+            frame.shell.mode.value === 'web' &&
+            frame.shell.navigationPlacement.value !== 'header' &&
+            $slots['header-leading']
+          "
+          ><div ref="leadingHost" class="frame-header-content-host"
+        /></template>
+      </FrameShellMenu>
+    </Teleport>
+    <Teleport v-if="headerParking" :to="trailingMenuHost ?? headerParking">
+      <FrameShellMenu
+        :controller="frame.shell.headerMenus.trailing"
+        :shown="
+          frame.shell.mode.value === 'web' && frame.shell.headerVisible.value
+        "
+        label="Trailing header menu"
+        trailing
+        :boundary="root"
+        :overlay-host="overlayHost"
+      >
+        <template
+          v-if="frame.shell.mode.value === 'web' && $slots['header-trailing']"
+          ><div ref="trailingHost" class="frame-header-content-host"
+        /></template>
+      </FrameShellMenu>
     </Teleport>
     <Teleport to="body"
       ><div
@@ -591,5 +658,10 @@ onBeforeUnmount(() => {
       var(--frame-spacing-small) * 4
   );
   flex: 1;
+}
+.frame-header-menu-host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
 }
 </style>

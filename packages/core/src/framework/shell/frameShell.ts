@@ -29,6 +29,31 @@ export function validateShellOptions(options?: FrameShellOptions): void {
     throw new TypeError('shell.footer must be boolean');
   if (options.mode === 'web' && !options.navigation)
     throw new TypeError('Web shell requires shell.navigation configuration');
+  if (options.headerMenus !== undefined) {
+    if (
+      !options.headerMenus ||
+      typeof options.headerMenus !== 'object' ||
+      Array.isArray(options.headerMenus) ||
+      Object.keys(options.headerMenus).some(
+        (key) => !['leading', 'trailing'].includes(key)
+      )
+    )
+      throw new TypeError(
+        'shell.headerMenus requires leading and/or trailing item arrays'
+      );
+    for (const edge of ['leading', 'trailing'] as const) {
+      const probe = new MenuItems({navigate() {}, reportError() {}});
+      try {
+        const items = options.headerMenus[edge];
+        if (items === undefined) continue;
+        if (!Array.isArray(items))
+          throw new TypeError(`shell.headerMenus.${edge} must be an array`);
+        for (const item of items) probe.register(item);
+      } finally {
+        probe.dispose();
+      }
+    }
+  }
   if (options.navigation !== undefined) {
     if (
       !options.navigation ||
@@ -183,6 +208,9 @@ export class FrameShell {
   /** Shell-owned item tree; it has no move, hide, float or placement reference. */
   readonly navigation: MenuItems;
 
+  /** Retained web header contributions, independent of movable layout surfaces. */
+  readonly headerMenus: Readonly<{leading: MenuItems; trailing: MenuItems}>;
+
   /** Accessible shell navigation name, separate from history controls. */
   readonly navigationLabel: string;
 
@@ -239,14 +267,22 @@ export class FrameShell {
     this.navigationLabel =
       options?.navigation?.label ?? 'Application navigation';
     const adapter = options?.navigation?.adapter;
-    this.navigation = new MenuItems({
+    const menuServices: MenuServices = {
       ...services,
       destination: adapter
         ? (item) => adapter.navigate({id: item.id, href: item.href})
         : services.destination,
-    });
+    };
+    this.navigation = new MenuItems(menuServices);
     for (const item of options?.navigation?.items ?? [])
       this.navigation.register(item);
+    this.headerMenus = Object.freeze({
+      leading: new MenuItems(menuServices),
+      trailing: new MenuItems(menuServices),
+    });
+    for (const edge of ['leading', 'trailing'] as const)
+      for (const item of options?.headerMenus?.[edge] ?? [])
+        this.headerMenus[edge].register(item);
   }
 
   /** Checks immutable host policy and the complete destination profile without mutation. */
@@ -374,6 +410,8 @@ export class FrameShell {
     this.disposed.value = true;
     this.profiles.clear();
     this.navigation.dispose();
+    this.headerMenus.leading.dispose();
+    this.headerMenus.trailing.dispose();
   }
 
   /** Resolves deterministic first-visit defaults without changing live services. */

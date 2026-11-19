@@ -1,8 +1,20 @@
 import {createFrame} from '@frame/core';
 import type {FrameShellOptions} from '@frame/core';
+import {defineComponent} from 'vue';
 
 const shell: FrameShellOptions = {
   mode: 'web',
+  headerMenus: {
+    trailing: [
+      {
+        id: 'profile',
+        type: 'custom',
+        label: 'Profile',
+        component: defineComponent({setup: () => () => null}),
+        props: {name: 'Developer'},
+      },
+    ],
+  },
   navigation: {
     items: [{id: 'help', type: 'link', label: 'Help', href: '/help'}],
     display: 'icons',

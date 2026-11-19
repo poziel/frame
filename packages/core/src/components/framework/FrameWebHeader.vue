@@ -2,11 +2,13 @@
 import type {Component} from 'vue';
 import FrameLogo from './FrameLogo.vue';
 
-defineProps<{
+const props = defineProps<{
   /** Application branding shared with the desktop header. */
   appIcon?: Component;
   /** Accessible application name; defaults to Frame. */
   appName?: string;
+  /** Measured navigation icon-column center in local CSS coordinates. */
+  navigationIconCenter?: number;
 }>();
 
 defineSlots<{
@@ -25,6 +27,13 @@ defineSlots<{
   <header
     class="frame-header frame-web-header"
     :class="{'frame-web-header-centered': !!$slots.center}"
+    :style="
+      props.navigationIconCenter === undefined
+        ? undefined
+        : {
+            '--_frame-default-web-header-padding': `max(0px, calc(${props.navigationIconCenter}px - var(--_frame-web-brand-size) / 2))`,
+          }
+    "
   >
     <div class="frame-web-header-leading"
       ><span
@@ -53,8 +62,19 @@ defineSlots<{
   align-items: center;
   min-width: 0;
   box-sizing: border-box;
-  /* Shared horizontal header gutters. @token --frame-spacing-small @context */
-  padding-inline: calc(var(--frame-spacing-small) * 2);
+  /* Shared horizontal header gutter fallback. @token --frame-spacing-small @context */
+  --_frame-default-web-header-padding: calc(var(--frame-spacing-small) * 2);
+  /* Symmetric header edges; defaults align branding with left navigation when present. @token --frame-web-header-padding-inline */
+  padding-inline: var(
+    --frame-web-header-padding-inline,
+    var(--_frame-default-web-header-padding)
+  );
+  /* Branding box size, independent of the intrinsic logo shape. @token --frame-web-header-brand-size */
+  --_frame-default-web-brand-size: 32px;
+  --_frame-web-brand-size: var(
+    --frame-web-header-brand-size,
+    var(--_frame-default-web-brand-size)
+  );
   /* Roomier web header; explicit shell row-height overrides remain authoritative. @token --frame-titlebar-height */
   --_frame-default-web-header-height: calc(
     56px + (var(--_frame-density-factor, 1) - 1) * 16px
@@ -72,8 +92,8 @@ defineSlots<{
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: var(--_frame-web-brand-size);
+  block-size: var(--_frame-web-brand-size);
 }
 .frame-web-app-mark :deep(svg),
 .frame-web-app-mark :deep(.frame-icon) {
@@ -115,7 +135,8 @@ defineSlots<{
 .frame-web-header-contribution {
   display: flex;
   align-items: center;
-  flex: none;
+  flex: 1;
+  min-width: 0;
 }
 .frame-web-header-centered {
   display: grid;
@@ -146,5 +167,10 @@ defineSlots<{
 .frame-web-header-trailing {
   flex: 0 1 auto;
   max-width: 40%;
+}
+.frame-web-header:not(.frame-web-header-centered) .frame-web-header-trailing {
+  flex: 1;
+  max-width: none;
+  justify-content: flex-end;
 }
 </style>

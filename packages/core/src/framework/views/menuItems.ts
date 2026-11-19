@@ -100,12 +100,37 @@ export interface MenuSeparatorItem extends MenuItemBase {
   allowRemove?: boolean;
 }
 
+/** Noninteractive heading within a menu or nested category. */
+export interface MenuTitleItem extends MenuItemBase {
+
+  /** Selects a heading rather than an activatable command. */
+  type: 'title';
+
+  /** Visible heading text. */
+  label: string;
+}
+
+/** Application-owned Vue content presented within a menu. */
+export interface MenuCustomItem extends Omit<NamedMenuItem, 'icon' | 'badge'> {
+
+  /** Selects custom content without action or navigation semantics. */
+  type: 'custom';
+
+  /** Vue component owning its template, behavior and styles. */
+  component: Component;
+
+  /** Host-owned component inputs; keep durable popup state here. */
+  props?: Record<string, unknown>;
+}
+
 export type MenuItem =
   | MenuActionItem
   | MenuLinkItem
   | MenuDestinationItem
   | MenuDropdownItem
-  | MenuSeparatorItem;
+  | MenuSeparatorItem
+  | MenuTitleItem
+  | MenuCustomItem;
 
 /** Metadata and callback updates; identity, kind and child ownership stay fixed. */
 export type MenuItemUpdate = Partial<
@@ -114,6 +139,8 @@ export type MenuItemUpdate = Partial<
   | Omit<MenuDestinationItem, 'id' | 'type'>
   | Omit<MenuDropdownItem, 'id' | 'type' | 'items'>
   | Omit<MenuSeparatorItem, 'id' | 'type'>
+  | Omit<MenuTitleItem, 'id' | 'type'>
+  | Omit<MenuCustomItem, 'id' | 'type'>
 >;
 
 /** Effective presentation and host policy for one registered menu contribution. */
@@ -262,9 +289,15 @@ export class MenuItems {
       )
         throw new Error(`Invalid or duplicate menu item: ${item?.id}`);
       if (
-        !['action', 'link', 'destination', 'dropdown', 'separator'].includes(
-          item.type
-        )
+        ![
+          'action',
+          'link',
+          'destination',
+          'dropdown',
+          'separator',
+          'title',
+          'custom',
+        ].includes(item.type)
       )
         throw new Error(`Unknown menu item type: ${item.id}`);
       const allowed = new Set([
@@ -276,18 +309,28 @@ export class MenuItems {
         'draggable',
         ...(item.type === 'separator'
           ? ['allowRemove']
-          : ['icon', 'badge', 'disabled']),
+          : item.type === 'title'
+            ? []
+            : item.type === 'custom'
+              ? ['disabled']
+              : ['icon', 'badge', 'disabled']),
         ...(item.type === 'action'
           ? ['run', 'active']
           : item.type === 'link' || item.type === 'destination'
             ? ['href', 'target', 'rel', 'onNavigate', 'active']
             : item.type === 'dropdown'
               ? ['items']
-              : []),
+              : item.type === 'custom'
+                ? ['component', 'props']
+                : []),
       ]);
       if (Object.keys(item).some((key) => !allowed.has(key)))
         throw new Error(`Mixed or unknown navigation fields: ${item.id}`);
-      if ('component' in item || 'region' in item || 'bar' in item)
+      if (
+        (item.type !== 'custom' && 'component' in item) ||
+        'region' in item ||
+        'bar' in item
+      )
         throw new Error('Menu items cannot contain panel placement or content');
       if (item.type !== 'separator' && typeof item.label !== 'string')
         throw new Error(`Menu item requires a label: ${item.id}`);
@@ -298,6 +341,18 @@ export class MenuItems {
         (item.type === 'dropdown' && !Array.isArray(item.items))
       )
         throw new Error(`Invalid menu behavior: ${item.id}`);
+      if (
+        item.type === 'custom' &&
+        (!item.component ||
+          !['function', 'object'].includes(typeof item.component) ||
+          (item.props !== undefined &&
+            (!item.props ||
+              typeof item.props !== 'object' ||
+              Array.isArray(item.props))))
+      )
+        throw new TypeError(
+          `Custom menu item requires a Vue component and optional props: ${item.id}`
+        );
       for (const key of [
         'visible',
         'available',
@@ -329,8 +384,10 @@ export class MenuItems {
       visiting.add(item);
       const definition = {...item} as MenuItem;
       pending.set(item.id, {item: definition, parent});
-      if (definition.type !== 'separator' && definition.icon)
+      if ('icon' in definition && definition.icon)
         definition.icon = markRaw(definition.icon);
+      if (definition.type === 'custom')
+        definition.component = markRaw(definition.component);
       if (definition.type === 'dropdown' && item.type === 'dropdown')
         definition.items = Object.freeze(
           Array.from(item.items, (child) => copy(child, item.id))
@@ -378,7 +435,7 @@ export class MenuItems {
     return Object.freeze({
       visible: this.visibility.get(id) ?? item.visible !== false,
       available: item.available !== false,
-      disabled: item.type !== 'separator' && !!item.disabled,
+      disabled: 'disabled' in item && !!item.disabled,
       active:
         item.type === 'dropdown'
           ? item.items.some((child) => {
@@ -387,9 +444,15 @@ export class MenuItems {
             })
           : 'active' in item &&
             (typeof item.active === 'function' ? item.active() : !!item.active),
-      badgeVisible: item.type !== 'separator' && (this.badges.get(id) ?? true),
+      badgeVisible:
+        item.type !== 'separator' &&
+        item.type !== 'title' &&
+        item.type !== 'custom' &&
+        (this.badges.get(id) ?? true),
       badge:
-        item.type === 'separator'
+        item.type === 'separator' ||
+        item.type === 'title' ||
+        item.type === 'custom'
           ? undefined
           : this.values.has(id)
             ? this.values.get(id)
@@ -418,7 +481,9 @@ export class MenuItems {
       !item ||
       !this.enabled(id) ||
       item.type === 'dropdown' ||
-      item.type === 'separator'
+      item.type === 'separator' ||
+      item.type === 'title' ||
+      item.type === 'custom'
     )
       return false;
     try {
@@ -514,7 +579,13 @@ export class MenuItems {
   /** Updates the badge visibility preference for an existing contribution. */
   setBadgeVisible(id: string, value: boolean) {
     const item = this.find(id);
-    if (!item || item.type === 'separator') return false;
+    if (
+      !item ||
+      item.type === 'separator' ||
+      item.type === 'title' ||
+      item.type === 'custom'
+    )
+      return false;
     this.badges.set(id, value);
     return true;
   }
@@ -522,7 +593,13 @@ export class MenuItems {
   /** Overrides the badge value without changing contribution registration. */
   setBadge(id: string, value?: ItemBadge) {
     const item = this.find(id);
-    if (!item || item.type === 'separator') return false;
+    if (
+      !item ||
+      item.type === 'separator' ||
+      item.type === 'title' ||
+      item.type === 'custom'
+    )
+      return false;
     this.values.set(id, value);
     return true;
   }

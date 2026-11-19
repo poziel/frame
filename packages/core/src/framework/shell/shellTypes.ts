@@ -59,6 +59,19 @@ interface ShellPresentationOptions {
 
   /** Initial footer visibility; desktop defaults true and web defaults false. */
   footer?: boolean;
+
+  /** Web header menus. Header navigation temporarily replaces the leading menu. */
+  headerMenus?: ShellHeaderMenusOptions;
+}
+
+/** Initial contributions for the two protected web header menu regions. */
+export interface ShellHeaderMenusOptions {
+
+  /** Actions shown with side navigation; retained while header navigation is active. */
+  leading?: readonly MenuItem[];
+
+  /** Actions and custom controls shown at the trailing edge in all web placements. */
+  trailing?: readonly MenuItem[];
 }
 
 /** Desktop compatibility default or an explicitly configured web shell. */

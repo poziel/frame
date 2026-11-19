@@ -15,6 +15,7 @@ import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
+import MenuCustomContent from './MenuCustomContent.vue';
 import './styles/bar-items.scss';
 
 const props = defineProps<{
@@ -131,9 +132,22 @@ function followLink(
 
 <template>
   <template v-for="item in items" :key="item.id">
-    <template v-if="visible(item.id)">
+    <MenuCustomContent
+      v-if="item.type === 'custom'"
+      :item="item"
+      :visible="visible(item.id)"
+      :enabled="enabled(item.id)"
+      :menu="menu"
+    />
+    <template v-else-if="visible(item.id)">
+      <span
+        v-if="item.type === 'title'"
+        class="frame-menu-title"
+        :data-menu-item="item.id"
+        >{{ item.label }}</span
+      >
       <hr
-        v-if="item.type === 'separator'"
+        v-else-if="item.type === 'separator'"
         :data-menu-item="item.id"
         aria-label="Separator"
         :tabindex="!menu && canReorder ? 0 : undefined"
@@ -306,6 +320,13 @@ function followLink(
 </template>
 
 <style scoped lang="scss">
+.frame-menu-title {
+  /* Noninteractive category heading. @token --frame-muted @context */
+  color: var(--frame-muted);
+  /* Heading inset matches ordinary menu rows. @token --frame-spacing-small @context */
+  padding: var(--frame-spacing-small);
+  font-weight: 600;
+}
 .menu .menu-item-active,
 .menu-dropdown .menu-item-active {
   /* Readable current destination foreground on the accent fill. @token --frame-accent-foreground @context */
