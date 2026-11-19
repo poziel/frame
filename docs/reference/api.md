@@ -50,6 +50,7 @@ These articles combine source-derived declarations and member tables with author
 - [ItemBadge](api/ItemBadge.md)
 - [Matcher](api/Matcher.md)
 - [MenuActionItem](api/MenuActionItem.md)
+- [MenuDestinationItem](api/MenuDestinationItem.md)
 - [MenuDropdownItem](api/MenuDropdownItem.md)
 - [MenuItem](api/MenuItem.md)
 - [MenuLinkItem](api/MenuLinkItem.md)

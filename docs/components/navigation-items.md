@@ -1,6 +1,6 @@
 # Menu items
 
-Actions, links, dropdowns and separators in a registered movable menu. The host owns actions and destinations; Frame owns presentation and cleanup. Menu items do not register panel content.
+Actions, links, application destinations, dropdowns and separators in a registered movable menu. The host owns actions and destinations; Frame owns presentation and cleanup. Menu items do not register panel content.
 
 ## Features
 
@@ -46,13 +46,14 @@ Source: `packages/core/src/framework/views/menuItems.ts`
 
 #### Properties
 
-| Name        | Type       | Default  | Description                                                     |
-| ----------- | ---------- | -------- | --------------------------------------------------------------- |
-| `type`      | `'action'` | Required | Discriminant selecting the supported item behavior.             |
-| `label`     | `string`   | Omitted  | Human-readable and accessible name for this contribution.       |
-| `id`        | `string`   | Required | Stable identifier within the owning registration collection.    |
-| `visible`   | `boolean`  | Omitted  | Initial visibility preference; hiding retains the registration. |
-| `draggable` | `boolean`  | Omitted  | Whether the user may reorder or move this contribution.         |
+| Name        | Type       | Default  | Description                                                                                                             |
+| ----------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `type`      | `'action'` | Required | Discriminant selecting the supported item behavior. Identifies host-routed page navigation while retaining a real href. |
+| `label`     | `string`   | Omitted  | Human-readable and accessible name for this contribution.                                                               |
+| `id`        | `string`   | Required | Stable identifier within the owning registration collection.                                                            |
+| `visible`   | `boolean`  | Omitted  | Initial visibility preference; hiding retains the registration.                                                         |
+| `available` | `boolean`  | Omitted  | Host availability; unavailable ancestors block their entire subtree.                                                    |
+| `draggable` | `boolean`  | Omitted  | Whether the user may reorder or move this contribution.                                                                 |
 
 #### Events
 

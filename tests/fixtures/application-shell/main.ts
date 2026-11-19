@@ -1,13 +1,49 @@
-import {createApp, defineComponent, h, ref} from 'vue';
+import {createApp, defineComponent, h, ref, onBeforeUnmount} from 'vue';
 import {createFrame, FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const calls = ref(0);
+const route = ref(new URLSearchParams(location.search).get('page') ?? 'home');
+const routes: string[] = [];
+const syncRoute = () => {
+  route.value = new URLSearchParams(location.search).get('page') ?? 'home';
+};
+window.addEventListener('popstate', syncRoute);
 const web = createFrame({
   shell: {
     mode: 'web',
     navigation: {
+      adapter: {
+        navigate(destination) {
+          routes.push(destination.id);
+          history.pushState(null, '', destination.href);
+          route.value = destination.id;
+        },
+      },
       items: [
+        {
+          id: 'home',
+          type: 'destination',
+          label: 'Home',
+          href: '?page=home',
+          active: () => route.value === 'home',
+        },
+        {
+          id: 'reports',
+          type: 'destination',
+          label: 'Reports',
+          href: '?page=reports',
+          active: () => route.value === 'reports',
+        },
+        {
+          id: 'new-tab',
+          type: 'destination',
+          label: 'New tab',
+          href: '?page=reports',
+          target: '_blank',
+          rel: 'noopener',
+        },
+
         {
           id: 'run',
           type: 'action',
@@ -23,6 +59,13 @@ const web = createFrame({
           type: 'dropdown',
           label: 'Tools',
           items: [
+            {
+              id: 'settings',
+              type: 'destination',
+              label: 'Settings page',
+              href: '?page=settings',
+              active: () => route.value === 'settings',
+            },
             {
               id: 'nested',
               type: 'action',
@@ -66,27 +109,32 @@ panel.registerItem({
 panel.open();
 const workspace = input('Workspace draft');
 const snapshot = web.exportLayout();
-Object.assign(window, {shellsFixture: {web, desktop, panel, snapshot}});
+Object.assign(window, {
+  shellsFixture: {web, desktop, panel, snapshot, route, routes},
+});
 createApp({
-  setup: () => () =>
-    h('div', {class: 'shell-fixture'}, [
-      h('section', {'aria-label': 'Web application'}, [
-        h(
-          FrameRoot,
-          {
-            frame: web,
-            menuItems: [{id: 'desktop-only', label: 'Desktop only'}],
-          },
-          {default: () => h(workspace)}
-        ),
-        h('output', String(calls.value)),
-      ]),
-      h('section', {'aria-label': 'Desktop application'}, [
-        h(
-          FrameRoot,
-          {frame: desktop},
-          {default: () => h('p', 'Desktop content')}
-        ),
-      ]),
-    ]),
+  setup: () => {
+    onBeforeUnmount(() => window.removeEventListener('popstate', syncRoute));
+    return () =>
+      h('div', {class: 'shell-fixture'}, [
+        h('section', {'aria-label': 'Web application'}, [
+          h(
+            FrameRoot,
+            {
+              frame: web,
+              menuItems: [{id: 'desktop-only', label: 'Desktop only'}],
+            },
+            {default: () => h(workspace)}
+          ),
+          h('output', String(calls.value)),
+        ]),
+        h('section', {'aria-label': 'Desktop application'}, [
+          h(
+            FrameRoot,
+            {frame: desktop},
+            {default: () => h('p', 'Desktop content')}
+          ),
+        ]),
+      ]);
+  },
 }).mount('#app');

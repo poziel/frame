@@ -1,6 +1,6 @@
 # Menus
 
-Menus contain actions, links, dropdowns and separators. They are independent registered surfaces. Their items invoke work; panel bars select panel items.
+Menus contain actions, links, application destinations, dropdowns and separators. They are independent registered surfaces. Their items invoke work; panel bars select panel items.
 
 Menus take their thickness from the rendered icons, labels, separators, and
 padding. They adapt when items or presentation options change. Split preferences

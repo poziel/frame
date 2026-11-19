@@ -12,6 +12,9 @@ interface MenuItemBase {
   /** Initial visibility preference; hiding retains the registration. */
   visible?: boolean;
 
+  /** Host availability; unavailable ancestors block their entire subtree. */
+  available?: boolean;
+
   /** Whether the user may reorder or move this contribution. */
   draggable?: boolean;
 }
@@ -67,6 +70,13 @@ export interface MenuLinkItem extends NamedMenuItem {
   active?: boolean | (() => boolean);
 }
 
+/** Application page destination delegated to the owning shell's host adapter. */
+export interface MenuDestinationItem extends Omit<MenuLinkItem, 'type'> {
+
+  /** Identifies host-routed page navigation while retaining a real href. */
+  type: 'destination';
+}
+
 /** Menu dropdown item contract used by its owning shell controller. */
 export interface MenuDropdownItem extends NamedMenuItem {
 
@@ -91,10 +101,26 @@ export interface MenuSeparatorItem extends MenuItemBase {
 }
 
 export type MenuItem =
-  MenuActionItem | MenuLinkItem | MenuDropdownItem | MenuSeparatorItem;
+  | MenuActionItem
+  | MenuLinkItem
+  | MenuDestinationItem
+  | MenuDropdownItem
+  | MenuSeparatorItem;
+
+/** Metadata and callback updates; identity, kind and child ownership stay fixed. */
+export type MenuItemUpdate = Partial<
+  | Omit<MenuActionItem, 'id' | 'type'>
+  | Omit<MenuLinkItem, 'id' | 'type'>
+  | Omit<MenuDestinationItem, 'id' | 'type'>
+  | Omit<MenuDropdownItem, 'id' | 'type' | 'items'>
+  | Omit<MenuSeparatorItem, 'id' | 'type'>
+>;
 
 /** Menu services contract used by its owning shell controller. */
 export interface MenuServices {
+
+  /** Optional host route adapter for page destinations. */
+  destination?: (item: MenuDestinationItem) => void | Promise<void>;
 
   /** Optional shared shell command authority for registered surface actions. */
   commands?: import('../commands/commandRegistry').CommandRegistry;
@@ -107,7 +133,7 @@ export interface MenuServices {
 }
 
 /**
- * Owns action, link, dropdown, and separator registrations for navigation.
+ * Owns actions, links, destinations, dropdowns and separators with exact cleanup.
  * Maintains item identity, visibility, badges, and cleanup independently of
  * shell views; navigation actions never create or move view content.
  */
@@ -118,6 +144,9 @@ export class MenuItems {
 
   /** Root navigation registrations in presentation order. */
   private readonly roots: ShallowReactive<MenuItem[]>;
+
+  /** Atomic metadata overlays preserve the original registration cleanup token. */
+  private readonly updates = shallowReactive(new Map<string, MenuItemUpdate>());
 
   /** Current position in the retained navigation history. */
   private readonly index: ShallowReactive<
@@ -172,13 +201,20 @@ export class MenuItems {
     this.removers = new Map<string, () => void>();
     this.disposed = shallowRef(false);
     this.items = computed<readonly MenuItem[]>(() =>
-      this.disposed.value ? [] : Object.freeze([...this.roots])
+      this.disposed.value
+        ? []
+        : Object.freeze(this.roots.map((item) => this.project(item)))
     );
   }
 
   /** Looks up a current registration without creating or replacing its identity. */
   find(id: string) {
-    return this.disposed.value ? undefined : this.index.get(id)?.item;
+    if (this.disposed.value) return undefined;
+    const item = this.index.get(id)?.item;
+    const update = this.updates.get(id);
+    return item && update
+      ? (Object.freeze({...item, ...update}) as MenuItem)
+      : item;
   }
 
   /** Registers a contribution and returns cleanup scoped to that exact registration. */
@@ -203,20 +239,25 @@ export class MenuItems {
         owner.index.has(item.id)
       )
         throw new Error(`Invalid or duplicate menu item: ${item?.id}`);
-      if (!['action', 'link', 'dropdown', 'separator'].includes(item.type))
+      if (
+        !['action', 'link', 'destination', 'dropdown', 'separator'].includes(
+          item.type
+        )
+      )
         throw new Error(`Unknown menu item type: ${item.id}`);
       const allowed = new Set([
         'id',
         'type',
         'label',
         'visible',
+        'available',
         'draggable',
         ...(item.type === 'separator'
           ? ['allowRemove']
           : ['icon', 'badge', 'disabled']),
         ...(item.type === 'action'
           ? ['run', 'active']
-          : item.type === 'link'
+          : item.type === 'link' || item.type === 'destination'
             ? ['href', 'target', 'rel', 'onNavigate', 'active']
             : item.type === 'dropdown'
               ? ['items']
@@ -230,10 +271,39 @@ export class MenuItems {
         throw new Error(`Menu item requires a label: ${item.id}`);
       if (
         (item.type === 'action' && typeof item.run !== 'function') ||
-        (item.type === 'link' && typeof item.href !== 'string') ||
+        ((item.type === 'link' || item.type === 'destination') &&
+          typeof item.href !== 'string') ||
         (item.type === 'dropdown' && !Array.isArray(item.items))
       )
         throw new Error(`Invalid menu behavior: ${item.id}`);
+      for (const key of [
+        'visible',
+        'available',
+        'draggable',
+        'disabled',
+      ] as const) {
+        if (
+          key in item &&
+          typeof item[key as keyof MenuItem] !== 'boolean' &&
+          item[key as keyof MenuItem] !== undefined
+        )
+          throw new TypeError(`Menu item ${key} must be boolean: ${item.id}`);
+      }
+      if (
+        'onNavigate' in item &&
+        item.onNavigate !== undefined &&
+        typeof item.onNavigate !== 'function'
+      )
+        throw new TypeError(`Menu onNavigate must be a function: ${item.id}`);
+      if (
+        'active' in item &&
+        item.active !== undefined &&
+        typeof item.active !== 'boolean' &&
+        typeof item.active !== 'function'
+      )
+        throw new TypeError(
+          `Menu active must be boolean or a getter: ${item.id}`
+        );
       visiting.add(item);
       const definition = {...item} as MenuItem;
       pending.set(item.id, {item: definition, parent});
@@ -256,6 +326,7 @@ export class MenuItems {
       owner.removers.delete(root.id);
       pending.forEach((_entry, id) => {
         owner.index.delete(id);
+        owner.updates.delete(id);
         owner.visibility.delete(id);
         owner.badges.delete(id);
         owner.values.delete(id);
@@ -284,6 +355,11 @@ export class MenuItems {
     if (!item) return undefined;
     return Object.freeze({
       visible: this.visibility.get(id) ?? item.visible !== false,
+      available: item.available !== false,
+      disabled: item.type !== 'separator' && !!item.disabled,
+      active:
+        'active' in item &&
+        (typeof item.active === 'function' ? item.active() : !!item.active),
       badgeVisible: item.type !== 'separator' && (this.badges.get(id) ?? true),
       badge:
         item.type === 'separator'
@@ -301,7 +377,8 @@ export class MenuItems {
       !this.disposed.value &&
       !!entry &&
       !!this.getItemState(id)?.visible &&
-      !(entry.item.type !== 'separator' && entry.item.disabled) &&
+      !!this.getItemState(id)?.available &&
+      !this.getItemState(id)?.disabled &&
       (!entry.parent || this.enabled(entry.parent))
     );
   }
@@ -309,6 +386,7 @@ export class MenuItems {
   /** Executes an available item through its registered action or host navigation service. */
   async activate(id: string) {
     const item = this.find(id);
+    const registration = this.index.get(id);
     if (
       !item ||
       !this.enabled(id) ||
@@ -319,12 +397,62 @@ export class MenuItems {
     try {
       if (item.type === 'action') await item.run();
       else if (item.onNavigate) await item.onNavigate(item.href);
+      else if (item.type === 'destination' && this.services.destination)
+        await this.services.destination(item);
       else await this.services.navigate(item.href, item.target, item.rel);
-      return !this.disposed.value && this.find(id) === item;
+      return !this.disposed.value && this.index.get(id) === registration;
     } catch (error) {
       if (!this.disposed.value) this.services.reportError(item.label, error);
       return false;
     }
+  }
+
+  /** Atomically updates one contribution without replacing its registration ownership. */
+  update(id: string, patch: MenuItemUpdate): boolean {
+    const item = this.find(id);
+    if (!item) return false;
+    if (!patch || ['id', 'type', 'items'].some((key) => key in patch))
+      throw new TypeError(
+        'Menu updates cannot change identity, kind or child registrations'
+      );
+    const update = {...this.updates.get(id), ...patch};
+    const candidate = {...item, ...update} as MenuItem;
+    const probe = new MenuItems({navigate() {}, reportError() {}});
+    try {
+      probe.register(candidate);
+    } finally {
+      probe.dispose();
+    }
+    this.updates.set(id, Object.freeze(update));
+    return true;
+  }
+
+  /** Synchronizes active state after the host router confirms its current page. */
+  setItemActive(id: string, active: boolean): boolean {
+    return this.update(id, {active});
+  }
+
+  /** Changes transient activation permission without removing a contribution. */
+  setItemDisabled(id: string, disabled: boolean): boolean {
+    return this.update(id, {disabled});
+  }
+
+  /** Changes host availability independently of retained registration and state. */
+  setItemAvailable(id: string, available: boolean): boolean {
+    return this.update(id, {available});
+  }
+
+  /** Projects metadata overlays through nested collections without rebuilding ownership. */
+  private project(item: MenuItem): MenuItem {
+    const current = this.find(item.id)!;
+    return current.type === 'dropdown'
+      ? Object.freeze({
+          ...current,
+          items: Object.freeze(
+            current.items.map((child) => this.project(child))
+          ),
+        })
+      : current;
   }
 
   /** Reorders a registered root item while respecting drag restrictions. */
@@ -376,6 +504,7 @@ export class MenuItems {
   dispose() {
     this.disposed.value = true;
     this.roots.splice(0);
+    this.updates.clear();
     this.removers.clear();
     this.index.clear();
     this.visibility.clear();

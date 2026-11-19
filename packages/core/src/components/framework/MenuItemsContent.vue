@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import type {MenuItem} from '../../framework/views/menuItems';
+import type {
+  MenuItem,
+  MenuLinkItem,
+  MenuDestinationItem,
+} from '../../framework/views/menuItems';
 import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
@@ -10,7 +14,7 @@ import {
 } from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
 
-defineProps<{
+const props = defineProps<{
   /** Registered action tree. */
   items: readonly MenuItem[];
   /** Effective item visibility from its owner. */
@@ -27,6 +31,8 @@ defineProps<{
   canReorder?: boolean;
   /** Effective badge value after the owner's independent visibility preference. */
   badge?: (id: string) => string | number | undefined;
+  /** Effective host-projected active state when the owner supports explicit updates. */
+  activeState?: (id: string) => boolean;
 }>();
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
@@ -40,10 +46,35 @@ const collisionBoundary = computed(() =>
 );
 /** Navigation activity remains host state; menu actions never become panel items. */
 function active(item: MenuItem): boolean {
+  if (props.activeState) return props.activeState(item.id);
   return (
-    (item.type === 'action' || item.type === 'link') &&
+    (item.type === 'action' ||
+      item.type === 'link' ||
+      item.type === 'destination') &&
     (typeof item.active === 'function' ? item.active() : !!item.active)
   );
+}
+/** Intercepts only same-context primary activation; modifiers and new tabs remain native. */
+function followLink(
+  event: MouseEvent,
+  item: MenuLinkItem | MenuDestinationItem
+): void {
+  if (!props.enabled(item.id)) {
+    event.preventDefault();
+    return;
+  }
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey ||
+    (item.target && item.target.toLowerCase() !== '_self')
+  )
+    return;
+  event.preventDefault();
+  void props.activate(item.id);
 }
 </script>
 
@@ -117,6 +148,7 @@ function active(item: MenuItem): boolean {
               :activate="activate"
               :display="display"
               :badge="badge"
+              :active-state="activeState"
               menu
             />
           </DropdownMenuContent>
@@ -142,14 +174,14 @@ function active(item: MenuItem): boolean {
         "
       >
         <a
-          v-if="item.type === 'link'"
+          v-if="item.type === 'link' || item.type === 'destination'"
           :href="enabled(item.id) ? item.href : undefined"
           :target="item.target"
           :rel="item.rel"
           :aria-label="item.label"
           :aria-disabled="!enabled(item.id)"
           :aria-current="active(item) ? 'page' : undefined"
-          @click.prevent="enabled(item.id) && activate(item.id)"
+          @click="followLink($event, item)"
         >
           <component
             :is="item.icon"

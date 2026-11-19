@@ -16,17 +16,17 @@ Body and layout area currently share one element and the same bounds. The web sh
 
 ## Movable layouts and their parts
 
-| Name               | Meaning                                                                                                                                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Panel              | A registered container combining panel bars and panel content. Its placement is independent of its identity.                                                                                        |
-| Panel item         | A registered content definition with an identity, component or child items, and lifecycle.                                                                                                          |
-| Panel bar          | A panel-owned strip presenting its shared item collection and selection.                                                                                                                            |
-| Panel bar item     | A selector for a panel item. Hiding this selector does not remove that item's registration or content.                                                                                              |
-| Panel content      | The selected presentation, including its header, actions and item content.                                                                                                                          |
-| Panel item content | The contributed component or child sections, including any item-owned fixed regions. `PanelItemContent.vue` renders this presentation; it is not a panel bar item.                                  |
-| Menu               | A movable layout containing an independent collection of menu items. Use `frame.surfaces.menus`.                                                                                                    |
-| Menu item          | An action, link, dropdown or separator in the implemented `MenuItem` union. Dropdowns contain nested items. Titles and additional group kinds are design possibilities, not implemented item types. |
-| Dock               | A movable layout containing arbitrary retained Vue content without a panel's shared selection.                                                                                                      |
+| Name               | Meaning                                                                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel              | A registered container combining panel bars and panel content. Its placement is independent of its identity.                                                                                                                 |
+| Panel item         | A registered content definition with an identity, component or child items, and lifecycle.                                                                                                                                   |
+| Panel bar          | A panel-owned strip presenting its shared item collection and selection.                                                                                                                                                     |
+| Panel bar item     | A selector for a panel item. Hiding this selector does not remove that item's registration or content.                                                                                                                       |
+| Panel content      | The selected presentation, including its header, actions and item content.                                                                                                                                                   |
+| Panel item content | The contributed component or child sections, including any item-owned fixed regions. `PanelItemContent.vue` renders this presentation; it is not a panel bar item.                                                           |
+| Menu               | A movable layout containing an independent collection of menu items. Use `frame.surfaces.menus`.                                                                                                                             |
+| Menu item          | An action, link, application destination, dropdown or separator in the implemented `MenuItem` union. Dropdowns contain nested items. Titles and additional group kinds are design possibilities, not implemented item types. |
+| Dock               | A movable layout containing arbitrary retained Vue content without a panel's shared selection.                                                                                                                               |
 
 Panels, menus and docks are the movable layout component types. A bar names an actual strip or subpart, not an entire menu. `FramePanel` and `FramePanelBar` render panel containers and selectors. `MenuItemsContent` renders menu contributions. `BarSeparators` is shared by panel bars, menus and the footer's status presentation.
 

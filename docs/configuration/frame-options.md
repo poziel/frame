@@ -93,3 +93,26 @@ A web shell requires `shell.navigation` with an explicit `items` array. An empty
 `frame.shell.mode.value` is read-only. `frame.shell.navigation` belongs to the shell, not `frame.surfaces.menus` or the placement tree. It has no movable surface reference, so panel maximization, Zen Mode, content visibility commands and saved-layout restoration cannot remove it. Desktop menus and fallback menu buttons are not rendered in web mode. `frame.navigation` remains the independent Back/Forward history service.
 
 The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Side placement, destination routing and explicitly enabled switching are delivered separately; this initial shell does not expose a runtime switching control.
+
+## Host-routed destinations
+
+Use `type: 'destination'` for pages handled by the shell's host adapter. Dropdowns group destinations; ordinary `link` and `action` items keep their own behavior.
+
+```ts
+const frame = createFrame({shell: {
+  mode: 'web',
+  navigation: {
+    adapter: {navigate: ({href}) => router.push(href)},
+    items: [{
+      id: 'reports', type: 'destination', label: 'Reports', href: '/reports',
+      active: () => currentRoute.value === '/reports',
+    }],
+  },
+}});
+```
+
+The router and current-route value above are host-owned. Read active state from a reactive getter, or synchronize it explicitly with `frame.shell.navigation.setItemActive(id, boolean)` after the host accepts a route. Direct route changes and browser Back/Forward use that same host integration. Frame does not optimistically select a page or install a second router/history listener.
+
+Destination anchors retain real hrefs and native Ctrl/Meta/Shift clicks, middle clicks and explicit targets such as `_blank`. Ordinary primary activation goes through the adapter; without one, it falls back to browser navigation. A per-item `onNavigate` overrides the shared adapter for that contribution. Disabled or unavailable items and their descendants cannot activate.
+
+Use `setItemAvailable`, `setItemDisabled` and `update(id, patch)` to change current contributions. Updates validate atomically and may replace labels, hrefs or callbacks while preserving original registration cleanup. Identity, item kind and child ownership stay fixed; dispose and register a new tree for structural changes. Removing a registration releases its updates and callbacks, and stale disposers cannot remove a replacement. Host policies and active route state are not written into layout snapshots.

@@ -97,6 +97,19 @@
     ],
     "package": "@frame/core"
   },
+  "MenuDestinationItem": {
+    "description": "Application page destination delegated to the owning shell's host adapter.",
+    "usage": "Import MenuDestinationItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface MenuDestinationItem extends Omit<MenuLinkItem, 'type'> {\n\n  /** Identifies host-routed page navigation while retaining a real href. */\n  type: 'destination';\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'destination'",
+        "description": "Identifies host-routed page navigation while retaining a real href."
+      }
+    ],
+    "package": "@frame/core"
+  },
   "MenuDropdownItem": {
     "description": "Menu dropdown item contract used by its owning shell controller.",
     "usage": "Import MenuDropdownItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
@@ -141,7 +154,7 @@
   "MenuItem": {
     "description": "",
     "usage": "Import MenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type MenuItem =\n  MenuActionItem | MenuLinkItem | MenuDropdownItem | MenuSeparatorItem;",
+    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem;",
     "properties": [],
     "package": "@frame/core"
   },

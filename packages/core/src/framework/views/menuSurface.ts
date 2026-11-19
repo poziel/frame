@@ -211,6 +211,7 @@ export class MenuSurface extends SurfaceState {
         ...state,
         visible:
           state.visible &&
+          state.available &&
           (!command || this.services.commands?.isVisible(command) !== false),
       }
     );
@@ -218,7 +219,14 @@ export class MenuSurface extends SurfaceState {
 
   /** Reads requested preferences without persisting temporary command gates. */
   itemPresentationState(id: string) {
-    return this.registry.getItemState(id);
+    const state = this.registry.getItemState(id);
+    return (
+      state && {
+        visible: state.visible,
+        badgeVisible: state.badgeVisible,
+        badge: state.badge,
+      }
+    );
   }
 
   /** Requires an available visible bar and all item ancestor guards. */

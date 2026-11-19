@@ -10,7 +10,11 @@ Import this contract from `@frame/core`. See [menus](../../shell/navigation-bar.
 
 ```ts
 export type MenuItem =
-  MenuActionItem | MenuLinkItem | MenuDropdownItem | MenuSeparatorItem;
+  | MenuActionItem
+  | MenuLinkItem
+  | MenuDestinationItem
+  | MenuDropdownItem
+  | MenuSeparatorItem;
 ```
 
 No declared entries.

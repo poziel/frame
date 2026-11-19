@@ -19,3 +19,28 @@ const mode: 'desktop' | 'web' = frame.shell.mode.value;
 const invalid: FrameShellOptions = {mode: 'web'};
 void [mode, invalid];
 frame.dispose();
+
+const routed = createFrame({
+  shell: {
+    mode: 'web',
+    navigation: {
+      adapter: {
+        navigate: ({id, href}) => {
+          void [id, href];
+        },
+      },
+      items: [
+        {
+          id: 'reports',
+          type: 'destination',
+          label: 'Reports',
+          href: '/reports',
+        },
+      ],
+    },
+  },
+});
+routed.shell.navigation.setItemActive('reports', true);
+routed.shell.navigation.setItemAvailable('reports', false);
+routed.shell.navigation.update('reports', {label: 'Analytics'});
+routed.dispose();

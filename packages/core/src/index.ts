@@ -445,3 +445,9 @@ export type {
   ShellMode,
   ShellNavigationOptions,
 } from './framework/shell/shellTypes';
+
+export type {
+  MenuDestinationItem,
+  MenuItemUpdate,
+} from './framework/views/menuItems';
+export type {ShellNavigationAdapter} from './framework/shell/shellTypes';

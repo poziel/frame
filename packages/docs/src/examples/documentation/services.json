@@ -757,10 +757,11 @@
         "default": {
           "kind": "required"
         },
-        "description": "Discriminant selecting the supported item behavior.",
+        "description": "Discriminant selecting the supported item behavior.\nIdentifies host-routed page navigation while retaining a real href.",
         "options": [
           "action",
           "link",
+          "destination",
           "dropdown",
           "separator"
         ],
@@ -794,6 +795,16 @@
           "kind": "omitted"
         },
         "description": "Initial visibility preference; hiding retains the registration.",
+        "control": "boolean",
+        "references": []
+      },
+      {
+        "name": "available",
+        "type": "boolean",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Host availability; unavailable ancestors block their entire subtree.",
         "control": "boolean",
         "references": []
       },
@@ -1254,18 +1265,18 @@
         "description": "Selected conversation in scope, including its retained chat state."
       },
       {
-        "name": "dispose",
-        "kind": "method",
-        "parameters": "",
-        "returns": "void",
-        "description": "Disposes every owned chat exactly once and empties history."
-      },
-      {
         "name": "visible",
         "kind": "property",
         "parameters": "",
         "returns": "ComputedRef<AIChatConversation[]>",
         "description": "Unarchived conversations, with pinned entries ordered first."
+      },
+      {
+        "name": "dispose",
+        "kind": "method",
+        "parameters": "",
+        "returns": "void",
+        "description": "Disposes every owned chat exactly once and empties history."
       },
       {
         "name": "archived",

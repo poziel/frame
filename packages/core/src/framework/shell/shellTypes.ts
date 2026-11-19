@@ -1,7 +1,16 @@
-import type {MenuItem} from '../views/menuItems';
+import type {MenuItem, MenuDestinationItem} from '../views/menuItems';
 
 /** Application presentation chosen by the host, independent of native hosting. */
 export type ShellMode = 'desktop' | 'web';
+
+/** Host-owned routing integration; Frame does not install routes or a history listener. */
+export interface ShellNavigationAdapter {
+
+  /** Requests a page; the host updates active state after accepting navigation. */
+  navigate(
+    destination: Pick<MenuDestinationItem, 'id' | 'href'>
+  ): void | Promise<void>;
+}
 
 /** Required shell-owned menu, independent of movable layout registrations. */
 export interface ShellNavigationOptions {
@@ -11,6 +20,9 @@ export interface ShellNavigationOptions {
 
   /** Initial contributions; an explicit empty array supports later registration. */
   items: readonly MenuItem[];
+
+  /** Optional adapter for destination items; plain links keep browser navigation. */
+  adapter?: ShellNavigationAdapter;
 }
 
 /** Shared initial shell preferences, separate from content placement snapshots. */

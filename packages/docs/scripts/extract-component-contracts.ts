@@ -390,6 +390,7 @@ writeFileSync(
 // Union variants deserve reference pages even when no prop names them directly.
 const referenced = new Set<string>([
   'MenuActionItem',
+  'MenuDestinationItem',
   'MenuLinkItem',
   'MenuDropdownItem',
   'MenuSeparatorItem',

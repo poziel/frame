@@ -1019,6 +1019,17 @@
       }
     ]
   },
+  "MenuDestinationItem": {
+    "description": "A real link representing an application page, delegated to the shell navigation adapter on ordinary activation. The host supplies its href and active state; Frame does not create routes or workspace tabs.",
+    "code": "export interface MenuDestinationItem extends Omit<MenuLinkItem, 'type'> {\n\n  /** Identifies host-routed page navigation while retaining a real href. */\n  type: 'destination';\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'destination'",
+        "description": "Identifies host-routed page navigation while retaining a real href."
+      }
+    ]
+  },
   "MenuDropdownItem": {
     "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
     "code": "export interface MenuDropdownItem extends NamedMenuItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'dropdown';\n\n  /** Nested navigation contributions retained in their declared order. */\n  items: readonly MenuItem[];\n}",
@@ -1037,7 +1048,7 @@
   },
   "MenuItem": {
     "description": "A movable menu contribution. Menu items are independent of panel content and shell navigation placement.",
-    "code": "export type MenuItem =\n  MenuActionItem | MenuLinkItem | MenuDropdownItem | MenuSeparatorItem;",
+    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem;",
     "properties": []
   },
   "MenuLinkItem": {

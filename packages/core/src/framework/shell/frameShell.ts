@@ -28,6 +28,12 @@ export function validateShellOptions(options?: FrameShellOptions): void {
         'shell.navigation requires items and a nonempty optional label'
       );
     }
+    if (
+      options.navigation.adapter !== undefined &&
+      (!options.navigation.adapter ||
+        typeof options.navigation.adapter.navigate !== 'function')
+    )
+      throw new TypeError('shell.navigation.adapter requires navigate');
     const menu = new MenuItems({navigate() {}, reportError() {}});
     try {
       for (const item of options.navigation.items) menu.register(item);
@@ -59,7 +65,13 @@ export class FrameShell {
     this.mode = computed(() => this.currentMode.value);
     this.navigationLabel =
       options?.navigation?.label ?? 'Application navigation';
-    this.navigation = new MenuItems(services);
+    const adapter = options?.navigation?.adapter;
+    this.navigation = new MenuItems({
+      ...services,
+      destination: adapter
+        ? (item) => adapter.navigate({id: item.id, href: item.href})
+        : services.destination,
+    });
     for (const item of options?.navigation?.items ?? [])
       this.navigation.register(item);
   }

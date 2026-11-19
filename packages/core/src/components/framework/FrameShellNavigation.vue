@@ -13,9 +13,14 @@ const navigation = frame.shell.navigation;
   >
     <MenuItemsContent
       :items="navigation.items.value"
-      :visible="(id) => navigation.getItemState(id)?.visible ?? false"
+      :visible="
+        (id) =>
+          !!navigation.getItemState(id)?.visible &&
+          !!navigation.getItemState(id)?.available
+      "
       :enabled="navigation.enabled"
       :activate="navigation.activate"
+      :active-state="(id) => navigation.getItemState(id)?.active ?? false"
       :badge="
         (id) =>
           navigation.getItemState(id)?.badgeVisible
