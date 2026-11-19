@@ -24,6 +24,20 @@ const assert = require('node:assert/strict');
       exact: true,
     });
     await draft.fill('retain custom state');
+    assert.deepEqual(
+      await page
+        .getByRole('button', {name: 'Leading draft control', exact: true})
+        .evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [
+            style.display,
+            style.padding,
+            style.borderWidth,
+            style.borderRadius,
+          ];
+        }),
+      ['grid', '0px', '0px', '50%']
+    );
     await leading.getByRole('button', {name: 'Create', exact: true}).click();
     assert.equal(
       await page.evaluate(() => window.headerMenusFixture.calls.value),

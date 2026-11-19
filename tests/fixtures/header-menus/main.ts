@@ -1,6 +1,7 @@
 import {createApp, defineComponent, h, ref, onBeforeUnmount} from 'vue';
 import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
+import './style.css';
 
 const centerVisible = ref(true);
 const calls = ref(0);
@@ -15,14 +16,21 @@ const custom = defineComponent({
     });
     const value = ref('');
     return () =>
-      h('input', {
-        'aria-label': props.label,
-        value: value.value,
-        onInput: (event: Event) => {
-          value.value = (event.target as HTMLInputElement).value;
-        },
-        style: 'width:120px',
-      });
+      h('div', {class: 'custom-group'}, [
+        h('input', {
+          'aria-label': props.label,
+          value: value.value,
+          onInput: (event: Event) => {
+            value.value = (event.target as HTMLInputElement).value;
+          },
+          style: 'width:120px',
+        }),
+        h(
+          'button',
+          {class: 'custom-control', 'aria-label': `${props.label} control`},
+          'C'
+        ),
+      ]);
   },
 });
 const frame = createFrame({
@@ -118,15 +126,13 @@ createApp({
         default: () => h('p', 'Workspace'),
         'header-leading': () =>
           h('button', {'aria-label': 'Legacy leading'}, 'Legacy'),
-        ...(centerVisible.value
-          ? {
-              'header-center': () =>
-                h('input', {
-                  'aria-label': 'Center control',
-                  style: 'width:100%',
-                }),
-            }
-          : {}),
+        'header-center': () =>
+          centerVisible.value
+            ? h('input', {
+                'aria-label': 'Center control',
+                style: 'width:100%',
+              })
+            : null,
       }
     ),
 }).mount('#app');

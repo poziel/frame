@@ -9,6 +9,10 @@ import {
   ref,
   watch,
   useId,
+  Comment,
+  Fragment,
+  Text,
+  isVNode,
 } from 'vue';
 import type {Component} from 'vue';
 import type {Frame} from '../../framework/frame';
@@ -72,7 +76,7 @@ provide(uiScaleKey, uiScale);
 const densityFactor = computed(() =>
   frame.layout.density === 'comfortable' ? 1.5 : 1
 );
-defineSlots<{
+const slots = defineSlots<{
   /** Host header content alongside branding or navigation. */
   'header-leading'?(): unknown;
   /** Host center content; replaces the desktop title/command-center presentation. */
@@ -101,6 +105,22 @@ defineSlots<{
   }
   ): unknown;
 }>();
+/** Empty conditional slots do not reserve a center track. Called during rendering. */
+function hasHeaderCenter(): boolean {
+  return hasRenderedContent(slots['header-center']?.());
+}
+/** Recognize rendered nodes without mounting host content twice. */
+function hasRenderedContent(content: unknown): boolean {
+  if (Array.isArray(content)) return content.some(hasRenderedContent);
+  if (!isVNode(content))
+    return typeof content === 'string'
+      ? !!content.trim()
+      : typeof content === 'number';
+  if (content.type === Comment) return false;
+  if (content.type === Fragment || content.type === Text)
+    return hasRenderedContent(content.children);
+  return true;
+}
 provide(frameKey, frame);
 const root = ref<HTMLElement>();
 watch(
@@ -363,7 +383,7 @@ onBeforeUnmount(() => {
         #leading
         ><div ref="leadingMenuHost" class="frame-header-menu-host"
       /></template>
-      <template v-if="$slots['header-center']" #center
+      <template v-if="hasHeaderCenter()" #center
         ><div ref="centerHost" class="frame-header-content-host"
       /></template>
       <template #trailing

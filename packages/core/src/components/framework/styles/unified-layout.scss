@@ -17,11 +17,12 @@
   background: var(--frame-surface);
 }
 
-.menu button:not(.frame-bar-item),
+// Custom component descendants keep their application-owned control styling.
+.menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
 .unified-section-toggle,
-.menu a:not(.frame-bar-item),
-.menu-dropdown :is(button, a),
-.menu summary {
+.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
+.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)),
+.menu summary:not(:where(.frame-menu-custom *)) {
   display: inline-flex;
   align-items: center;
   gap: var(--frame-gap);
@@ -35,23 +36,24 @@
   text-decoration: none;
 }
 
-.menu button:not(.frame-bar-item):hover,
-.menu a:not(.frame-bar-item):hover,
-.menu-dropdown :is(button, a):hover,
-.menu summary:hover {
+.menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
+.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
+.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)):hover,
+.menu summary:not(:where(.frame-menu-custom *)):hover {
   background: var(--frame-menu-hover);
 }
 
-.menu button:not(.frame-bar-item):focus-visible,
-.menu a:not(.frame-bar-item):focus-visible,
-.menu-dropdown :is(button, a):focus-visible,
-.menu summary:focus-visible {
+.menu
+  button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
+.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
+.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)):focus-visible,
+.menu summary:not(:where(.frame-menu-custom *)):focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;
 }
 
-.menu button:disabled,
-.menu [aria-disabled='true'] {
+.menu button:disabled:not(:where(.frame-menu-custom *)),
+.menu [aria-disabled='true']:not(:where(.frame-menu-custom *)) {
   opacity: 0.5;
   cursor: default;
 }
