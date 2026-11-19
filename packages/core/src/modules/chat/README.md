@@ -102,11 +102,18 @@ const configuration = await AgentConfiguration.create(connection, {
     provider: ['settings'],
     model: ['settings', 'chat'],
     effort: ['settings', 'chat'],
+    speed: ['chat'],
     permission: ['settings', 'chat'],
   },
   recommendedModels: {
     settings: {codex: ['your-approved-model-id']},
     chat: {codex: ['your-approved-model-id']},
+  },
+  presets: {
+    codex: [
+      {model: 'your-approved-model-id', effort: 'low'},
+      {model: 'your-approved-model-id', effort: 'high'},
+    ],
   },
 });
 ```
@@ -117,6 +124,18 @@ empty. Without a settings controller, the application can still supply
 `defaultProvider` and provider-specific `defaults`. The backend owns which
 choices are available. Model recommendations control the initial list, and
 users can expand it to all approved models.
+
+The composer's **Advanced** slider uses the provider's ordered `presets`.
+Each stop selects a model and effort together, with an optional `speed` tier
+advertised by that model. Frame ignores unavailable stops and respects the
+chat placement of each affected field. When a provider has no configured
+presets, Frame can use the model's available effort levels. The labels
+**Faster** and **Smarter** describe the host's ordering.
+
+The **Speed** row and lightning toggle use real service tiers when the backend
+advertises them for the selected model. An explicit standard tier overrides
+accelerated speed for the next turn. With **Provider default**, Frame leaves
+the tier to the provider.
 
 Changes to settings are used when creating new chats. A per-chat change that
 requires a new session leaves a started conversation in the conversation

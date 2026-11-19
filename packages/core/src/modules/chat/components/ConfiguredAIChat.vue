@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import {computed} from 'vue';
-import {FrameButton, FramePopover, FrameSelect} from '../../../index';
+import {computed, onMounted, onBeforeUnmount, ref} from 'vue';
+import {FrameButton, FrameSelect} from '../../../index';
 import AIChat from './AIChat.vue';
-import AgentConfigurationFields from './configuration/AgentConfigurationFields.vue';
+import AgentChatSelector from './configuration/AgentChatSelector.vue';
 import type {AgentConfiguration} from '../services/agents/agentConfiguration';
 import {
   agentConfigurationFields,
@@ -20,6 +20,19 @@ const props = withDefaults(
 );
 
 const state = computed(() => props.configuration.state);
+const section = ref<HTMLElement>();
+const compact = ref(false);
+const selectorOpen = ref(false);
+const advanced = ref(false);
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+  if (!section.value || typeof ResizeObserver === 'undefined') return;
+  observer = new ResizeObserver(([entry]) => {
+    compact.value = entry.contentRect.width < 380;
+  });
+  observer.observe(section.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
 const active = computed(() => state.value.active);
 const permissions = computed(() => active.value?.session.chat.permissions);
 const disabled = computed(
@@ -40,28 +53,24 @@ const entries = computed(() =>
       agentProviderLabels[entry.selection.provider] + ' · Chat ' + (index + 1),
   }))
 );
-const summary = computed(() => {
-  const selection = active.value?.selection;
-  if (!selection) return 'AI configuration';
-  const model = props.configuration
-    .provider(selection.provider)
-    .models.find((item) => item.id === selection.model);
-  const permission = permissions.value?.modes.find(
-    (item) => item.id === selection.permission
-  )?.label;
-  return [
-    agentProviderLabels[selection.provider],
-    model?.label,
-    selection.effort,
-    permission,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-});
+const plusActions = computed(() =>
+  compact.value && showControls.value
+    ? [{id: 'chat-agent-configuration', label: 'AI configuration'}]
+    : []
+);
+async function confirmProviderChange() {
+  const previous = active.value;
+  await props.configuration.confirmNewChat();
+  if (active.value !== previous) selectorOpen.value = true;
+}
 </script>
 
 <template>
-  <section class="configured-agent-chat" aria-label="Configured AI chat">
+  <section
+    ref="section"
+    class="configured-agent-chat"
+    aria-label="Configured AI chat"
+  >
     <div v-if="active" class="configured-agent-chat-history">
       <FrameButton :disabled="state.pending" @click="configuration.createChat()"
         >New chat</FrameButton
@@ -81,9 +90,7 @@ const summary = computed(() => {
         {{ agentProviderLabels[state.proposal.provider] }}? This conversation
         will stay available.</p
       >
-      <FrameButton
-        :disabled="state.pending"
-        @click="configuration.confirmNewChat()"
+      <FrameButton :disabled="state.pending" @click="confirmProviderChange()"
         >Start new chat</FrameButton
       >
       <FrameButton
@@ -98,29 +105,26 @@ const summary = computed(() => {
     <p v-if="state.pending" role="status">Opening AI chat…</p>
     <AIChat
       v-if="active"
-      :key="active.session.session.sessionId"
+      :key="active.viewId"
       :chat="active.session.chat"
       :allow-attachments="allowAttachments"
+      :attachment-actions="plusActions"
       :allow-rewind="false"
       :allow-fork="false"
       :show-permissions="false"
+      @attachment-action="selectorOpen = true"
     >
       <template #composer-actions>
-        <FramePopover
+        <AgentChatSelector
           v-if="showControls"
-          :trigger-label="summary"
-          aria-label="AI configuration"
-          :content-props="{side: 'top', align: 'start'}"
-        >
-          <AgentConfigurationFields
-            :configuration="configuration"
-            :selection="active.selection"
-            :confirmed-permissions="permissions?.modes"
-            :disabled="disabled"
-            surface="chat"
-            @select="(field, value) => configuration.select(field, value)"
-          />
-        </FramePopover>
+          v-model:open="selectorOpen"
+          v-model:advanced="advanced"
+          :compact="compact"
+          :configuration="configuration"
+          :selection="active.selection"
+          :confirmed-permissions="permissions?.modes"
+          :disabled="disabled"
+        />
         <span v-if="permissions?.state.pending" role="status"
           >Updating permissions…</span
         >

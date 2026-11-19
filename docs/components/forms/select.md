@@ -272,6 +272,7 @@ Source: `packages/core/src/components/forms/FrameSelect.vue`
 | `label`            | `string \| undefined`                                 | "Select an option" | Accessible name of the select trigger.                                             |
 | `disabled`         | `boolean \| undefined`                                | false              | Prevents user interaction with the control.                                        |
 | `defaultValue`     | `string \| undefined`                                 | Omitted            | Option value marked with a visible default badge; does not change selection.       |
+| `popupSide`        | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted            | Preferred side for the option list; it can flip to fit the available space.        |
 
 #### Events
 
@@ -281,9 +282,10 @@ Source: `packages/core/src/components/forms/FrameSelect.vue`
 
 #### Slots
 
-| Name      | Parameters | Return type  | Description                                    |
-| --------- | ---------- | ------------ | ---------------------------------------------- |
-| `tooltip` | `None`     | `VNodeChild` | Custom tooltip content for the select trigger. |
+| Name          | Parameters                  | Return type  | Description                                                    |
+| ------------- | --------------------------- | ------------ | -------------------------------------------------------------- |
+| `tooltip`     | `None`                      | `VNodeChild` | Custom tooltip content for the select trigger.                 |
+| `option-icon` | `{ option: SelectOption; }` | `VNodeChild` | Optional icon beside options and the currently selected value. |
 
 #### Exposed API
 

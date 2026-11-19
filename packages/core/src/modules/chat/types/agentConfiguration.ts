@@ -4,7 +4,7 @@ import type {ChatPermissionMode} from './chatPermissions';
 
 /** Values managed independently by an application's placement policy. */
 export type AgentConfigurationField =
-  'provider' | 'model' | 'effort' | 'permission';
+  'provider' | 'model' | 'effort' | 'speed' | 'permission';
 
 /** Controls can be presented on the settings page, beside the composer, or both. */
 export type AgentConfigurationSurface = 'settings' | 'chat';
@@ -26,6 +26,28 @@ export interface AgentConfigurationModel {
 
   /** Model's normal selected effort, when advertised. */
   defaultEffort?: string;
+
+  /** Native model IDs when the provider encodes effort as a model variant. */
+  effortModels?: Readonly<Record<string, string>>;
+
+  /** Standard and accelerated tiers advertised for this model. */
+  speeds?: readonly AgentConfigurationSpeed[];
+}
+
+/** A backend-supported per-turn service tier. */
+export interface AgentConfigurationSpeed {
+
+  /** Native service tier identifier. */
+  id: string;
+
+  /** Display name for the tier. */
+  label: string;
+
+  /** Optional description of the tier and its usage tradeoffs. */
+  description?: string;
+
+  /** Whether the tier accelerates generation. */
+  accelerated?: boolean;
 }
 
 /** One enabled backend and the configuration it can apply. */
@@ -62,8 +84,27 @@ export interface AgentSelection {
   /** Explicit reasoning effort for the selected model. */
   effort?: string;
 
+  /** Explicit per-turn service tier for the selected model. */
+  speed?: string;
+
   /** Provider-native permission mode. */
   permission?: string;
+}
+
+/** One stop on a provider's Faster–Smarter slider. */
+export interface AgentConfigurationPreset {
+
+  /** Approved model identifier for this stop. */
+  model: string;
+
+  /** Native reasoning effort for this stop, or the model default if omitted. */
+  effort?: string;
+
+  /** Optional service tier override. Omit to keep the current speed where supported. */
+  speed?: string;
+
+  /** Optional short description displayed while previewing this stop. */
+  label?: string;
 }
 
 /** Host inputs used to mount settings and create configured sessions. */
@@ -102,12 +143,16 @@ export interface AgentConfigurationOptions extends Omit<
       Partial<Record<AgentProvider, readonly string[]>>
     >
   >;
+
+  /** Provider-specific Faster–Smarter stops, ordered from left to right. */
+  presets?: Partial<Record<AgentProvider, readonly AgentConfigurationPreset[]>>;
 }
 
 export const agentConfigurationFields = [
   'provider',
   'model',
   'effort',
+  'speed',
   'permission',
 ] as const;
 
@@ -118,3 +163,9 @@ export const agentProviderLabels: Record<AgentProvider, string> = {
   copilot: 'GitHub Copilot',
   opencode: 'OpenCode',
 };
+
+/** Formats the provider's effort ID for display without changing the wire value. */
+export function formatAgentEffort(effort: string): string {
+  if (effort === 'xhigh') return 'XHigh';
+  return effort.charAt(0).toUpperCase() + effort.slice(1).toLowerCase();
+}

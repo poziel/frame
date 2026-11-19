@@ -276,8 +276,8 @@ export interface AgentChatOptions extends AgentSessionOptions {
   /** Synchronous host gate for sends while the application is replacing this session. */
   canSend?: () => boolean;
 
-  /** Supplies the explicit model and effort for the next native turn. */
-  turnConfiguration?: () => {model?: string; effort?: string};
+  /** Supplies the explicit model, effort, and service tier for the next native turn. */
+  turnConfiguration?: () => {model?: string; effort?: string; speed?: string};
 
   /**
    * Host validates and snapshots selected files. The returned references are

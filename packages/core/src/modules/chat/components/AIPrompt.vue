@@ -69,14 +69,16 @@ const canSend = computed(
     !props.disabled
 );
 const menuItems = computed<readonly FrameMenuItem[]>(() => [
-  {id: 'chat-files', label: 'Files…'},
-  {id: 'chat-folders', label: 'Folder…'},
-  ...(props.attachmentActions.length
+  ...(props.allowAttachments
     ? [
-        {id: 'chat-separator', type: 'separator' as const},
-        ...props.attachmentActions,
+        {id: 'chat-files', label: 'Files…'},
+        {id: 'chat-folders', label: 'Folder…'},
       ]
     : []),
+  ...(props.allowAttachments && props.attachmentActions.length
+    ? [{id: 'chat-separator', type: 'separator' as const}]
+    : []),
+  ...props.attachmentActions,
 ]);
 function measure() {
   const el = input.value?.element;
@@ -208,14 +210,14 @@ defineSlots<{
     />
     <div class="frame-chat-composer-actions">
       <FrameDropdownMenu
-        v-if="allowAttachments"
+        v-if="menuItems.length"
         v-model:open="menuOpen"
         :items="menuItems"
         label="Add context"
         @select="selectAttachment"
         ><template #trigger
           ><FrameIconButton
-            label="Add attachment"
+            :label="allowAttachments ? 'Add attachment' : 'Composer actions'"
             icon="add"
             :disabled="disabled"
             :tooltip="false" /></template

@@ -20,6 +20,8 @@ bun packages/docs/examples/agent-chat/main.ts <server> <config> <provider> <cwd>
 
 Use `/models` to list available models where the selected backend supports it. Pass the model ID as the final argument to override the provider default.
 
+The browser demo uses the ordered choices in [presets.ts](presets.ts) when it creates its `AgentConfiguration`. Each list is a suggested Faster–Smarter ordering for the example. Frame skips entries that the backend catalog does not offer. Copilot uses three Auto effort levels when the signed-in catalog offers Auto alone.
+
 1. Run the example once per provider. Record the CLI or SDK version and check that the session connects.
 2. Enter `Reply with the words "Frame live test". Do not use tools.` Check that the answer streams and the turn completes.
 3. Ask for a longer reply. Enter `/stop` before it finishes and verify you can send another prompt.

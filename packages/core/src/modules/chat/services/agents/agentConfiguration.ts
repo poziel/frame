@@ -6,7 +6,9 @@ import {AgentChatSession} from './agentChatSession';
 import {
   agentConfigurationFields,
   type AgentConfigurationField,
+  type AgentConfigurationModel,
   type AgentConfigurationOptions,
+  type AgentConfigurationPreset,
   type AgentConfigurationProvider,
   type AgentConfigurationSurface,
   type AgentSelection,
@@ -14,6 +16,9 @@ import {
 
 /** One retained conversation with its current configuration. */
 export interface ConfiguredAgentConversation {
+
+  /** Presentation identity retained when an empty conversation changes its native session. */
+  readonly viewId: string;
 
   /** Native session and its existing Frame chat controller. */
   readonly session: AgentChatSession;
@@ -26,7 +31,7 @@ export interface ConfiguredAgentConversation {
 export class AgentConfiguration {
 
   /** Capabilities and approved choices received from the trusted backend. */
-  readonly providers: readonly AgentConfigurationProvider[];
+  private readonly catalog: AgentConfigurationProvider[];
 
   /** Reactive presentation and retained native conversations. */
   readonly state = shallowReactive({
@@ -69,9 +74,14 @@ export class AgentConfiguration {
   ) {
     this.connection = connection;
     this.options = options;
-    this.providers = providers;
+    this.catalog = shallowReactive([...providers]);
     this.settingsId = options.settingsId ?? 'ai';
     this.registerSettings();
+  }
+
+  /** Advertised providers, including models learned from a live Gemini session. */
+  get providers(): readonly AgentConfigurationProvider[] {
+    return this.catalog;
   }
 
   /** Requests a host-approved catalog and mounts the configured settings contribution. */
@@ -110,6 +120,53 @@ export class AgentConfiguration {
     return this.options.recommendedModels?.[surface]?.[provider];
   }
 
+  /** Returns usable slider stops for the current chat under its placement policy. */
+  presets(selection: AgentSelection): readonly AgentConfigurationPreset[] {
+    const provider = this.provider(selection.provider);
+    const model =
+      provider.models.find((item) => item.id === selection.model) ??
+      provider.models.find((item) => item.efforts?.length);
+    const configured = this.options.presets?.[provider.id];
+    const presets: readonly AgentConfigurationPreset[] =
+      configured ??
+      model?.efforts?.map((effort) => ({
+        model: model.id,
+        effort,
+      })) ??
+      [];
+    return presets.filter((preset) => {
+      if (preset.model !== selection.model && !this.visible('model', 'chat'))
+        return false;
+      const chosen = provider.models.find((item) => item.id === preset.model);
+      if (!chosen) return false;
+      const next = this.presetSelection(selection, preset);
+      if (
+        (!this.visible('effort', 'chat') && next.effort !== selection.effort) ||
+        (!this.visible('speed', 'chat') && next.speed !== selection.speed)
+      )
+        return false;
+      return (
+        (!preset.speed || chosen.speeds?.some(({id}) => id === preset.speed)) &&
+        (!preset.effort ||
+          (provider.effortChange !== 'none' &&
+            chosen.efforts?.includes(preset.effort)))
+      );
+    });
+  }
+
+  /** Resolves the effective selection for displaying or applying a preset. */
+  presetSelection(
+    selection: AgentSelection,
+    preset: AgentConfigurationPreset
+  ): AgentSelection {
+    return this.normalize({
+      ...selection,
+      model: preset.model,
+      effort: preset.effort,
+      speed: preset.speed ?? selection.speed,
+    });
+  }
+
   /** Reads and validates effective defaults, including restored settings values. */
   defaults(provider?: AgentProvider): AgentSelection {
     const fallback = this.options.defaultProvider ?? this.providers[0].id;
@@ -123,6 +180,7 @@ export class AgentConfiguration {
       provider: entry.id,
       model: this.read(this.key(entry.id, 'model'), initial?.model),
       effort: this.read(this.key(entry.id, 'effort'), initial?.effort),
+      speed: this.read(this.key(entry.id, 'speed'), initial?.speed),
       permission: this.read(
         this.key(entry.id, 'permission'),
         initial?.permission
@@ -142,6 +200,8 @@ export class AgentConfiguration {
     this.write(this.key(next.provider, field), next[field] ?? '');
     if (field === 'model' && this.visible('effort', 'settings'))
       this.write(this.key(next.provider, 'effort'), next.effort ?? '');
+    if (field === 'model' && this.visible('speed', 'settings'))
+      this.write(this.key(next.provider, 'speed'), next.speed ?? '');
   }
 
   /** Creates a fresh native conversation from current defaults or a verified selection. */
@@ -189,13 +249,46 @@ export class AgentConfiguration {
       return;
     }
 
+    await this.applySelection(entry, next);
+  }
+
+  /** Applies both values together so a slider stop can replace at most one session. */
+  async selectPreset(index: number): Promise<void> {
+    const entry = this.state.active;
+    if (
+      !entry ||
+      this.disposed ||
+      this.state.pending ||
+      entry.session.chat.state.busy ||
+      entry.session.chat.permissions?.state.pending
+    )
+      return;
+    const preset = this.presets(entry.selection)[index];
+    if (!preset) return;
+    const next = this.presetSelection(entry.selection, preset);
+    if (
+      next.model === entry.selection.model &&
+      next.effort === entry.selection.effort &&
+      next.speed === entry.selection.speed
+    )
+      return;
+    this.state.error = '';
+    this.state.proposal = undefined;
+    await this.applySelection(entry, next);
+  }
+
+  /** Applies a complete selection through the same session transition for both controls. */
+  private async applySelection(
+    entry: ConfiguredAgentConversation,
+    next: AgentSelection
+  ): Promise<void> {
+    const provider = this.provider(next.provider);
     const requiresSession =
       next.provider !== entry.selection.provider ||
-      (field === 'model' &&
-        (!next.model ||
-          this.provider(next.provider).modelChange === 'newSession')) ||
-      (field === 'effort' &&
-        this.provider(next.provider).effortChange === 'newSession');
+      (next.model !== entry.selection.model &&
+        (!next.model || provider.modelChange === 'newSession')) ||
+      (next.effort !== entry.selection.effort &&
+        provider.effortChange === 'newSession');
     if (!requiresSession) {
       entry.selection = next;
       return;
@@ -265,14 +358,19 @@ export class AgentConfiguration {
   ): Promise<boolean> {
     const initial = this.normalize(selection);
     const provider = this.provider(initial.provider);
+    const effortModels = provider.models.find(
+      ({id}) => id === initial.model
+    )?.effortModels;
     this.state.error = '';
     let entry: ConfiguredAgentConversation | undefined;
     try {
       const session = await AgentChatSession.create(this.connection, {
         provider: initial.provider,
-        model: initial.model,
+        model: effortModels?.[initial.effort ?? ''] ?? initial.model,
         effort:
-          provider.effortChange === 'newSession' ? initial.effort : undefined,
+          provider.effortChange === 'newSession' && !effortModels
+            ? initial.effort
+            : undefined,
         permissionMode: initial.permission,
         applicationId: this.options.applicationId,
         cwd: this.options.cwd,
@@ -287,6 +385,7 @@ export class AgentConfiguration {
                 const chosen = entry?.selection ?? initial;
                 return {
                   model: chosen.model,
+                  speed: chosen.speed,
                   effort:
                     provider.effortChange === 'nextTurn'
                       ? chosen.effort
@@ -295,11 +394,33 @@ export class AgentConfiguration {
               }
             : undefined,
       });
+      if (
+        !this.disposed &&
+        provider.id === 'gemini' &&
+        !provider.modelRequired &&
+        !provider.models.length
+      ) {
+        const models = await this.connection
+          .request<AgentConfigurationModel[]>('models/list', {
+            sessionId: session.session.sessionId,
+          })
+          .catch(() => []);
+        if (!this.disposed && models.length) {
+          const index = this.catalog.indexOf(provider);
+          if (index >= 0)
+            this.catalog[index] = {
+              ...provider,
+              models: this.groupGeminiModels(models),
+              effortChange: 'newSession',
+            };
+        }
+      }
       if (this.disposed) {
         await session.dispose();
         return false;
       }
       entry = shallowReactive({
+        viewId: previous?.viewId ?? session.session.sessionId,
         session: markRaw(session),
         selection: {
           ...initial,
@@ -362,6 +483,12 @@ export class AgentConfiguration {
       return;
     const model = provider.models.find((item) => item.id === current.model);
     if (
+      field === 'speed' &&
+      value &&
+      !model?.speeds?.some(({id}) => id === value)
+    )
+      return;
+    if (
       field === 'effort' &&
       (value || model?.effortRequired) &&
       !model?.efforts?.includes(value)
@@ -374,15 +501,22 @@ export class AgentConfiguration {
   private normalize(selection: AgentSelection): AgentSelection {
     const provider = this.provider(selection.provider);
     const model =
-      provider.models.find((item) => item.id === selection.model) ??
-      (provider.modelRequired ? provider.models[0] : undefined);
+      provider.models.find(
+        (item) =>
+          item.id === selection.model ||
+          Object.values(item.effortModels ?? {}).includes(selection.model ?? '')
+      ) ?? (provider.modelRequired ? provider.models[0] : undefined);
     const efforts =
       provider.effortChange === 'none' ? undefined : model?.efforts;
     const defaultEffort = efforts?.includes(model?.defaultEffort ?? '')
       ? model?.defaultEffort
       : undefined;
-    const effort = efforts?.includes(selection.effort ?? '')
-      ? selection.effort
+    const variantEffort = Object.entries(model?.effortModels ?? {}).find(
+      ([, id]) => id === selection.model
+    )?.[0];
+    const chosenEffort = selection.effort ?? variantEffort;
+    const effort = efforts?.includes(chosenEffort ?? '')
+      ? chosenEffort
       : (defaultEffort ?? (model?.effortRequired ? efforts?.[0] : undefined));
     const permission = provider.permissions.find(
       (item) => item.id === selection.permission
@@ -391,8 +525,43 @@ export class AgentConfiguration {
       provider: provider.id,
       model: model?.id,
       effort,
+      speed:
+        provider.modelChange === 'nextTurn'
+          ? model?.speeds?.find(({id}) => id === selection.speed)?.id
+          : undefined,
       permission: permission?.id,
     };
+  }
+
+  /** Groups Gemini ACP variants with recognized ID and label suffixes. */
+  private groupGeminiModels(
+    models: readonly AgentConfigurationModel[]
+  ): AgentConfigurationModel[] {
+    const families = new Map<string, AgentConfigurationModel>();
+    const order = ['low', 'medium', 'high', 'xhigh'];
+    for (const model of models) {
+      const suffix = /-(low|medium|high|xhigh)$/.exec(model.id);
+      const label = /^(.*) \((Low|Medium|High|XHigh)\)$/i.exec(model.label);
+      if (!suffix || !label || suffix[1] !== label[2].toLowerCase()) {
+        families.set(model.id, model);
+        continue;
+      }
+      const id = model.id.slice(0, -suffix[0].length);
+      const effortModels = {
+        ...families.get(id)?.effortModels,
+        [suffix[1]]: model.id,
+      };
+      const efforts = order.filter((effort) => effortModels[effort]);
+      families.set(id, {
+        id,
+        label: label[1],
+        effortModels,
+        efforts,
+        effortRequired: true,
+        defaultEffort: effortModels.medium ? 'medium' : efforts[0],
+      });
+    }
+    return [...families.values()];
   }
 
   /** Opens a single settings entry with persisted fields and the shared configuration form. */
@@ -415,7 +584,7 @@ export class AgentConfiguration {
       : [];
     for (const provider of this.providers) {
       const defaults = this.options.defaults?.[provider.id];
-      for (const name of ['model', 'effort', 'permission'] as const)
+      for (const name of ['model', 'effort', 'speed', 'permission'] as const)
         if (this.visible(name, 'settings'))
           fields.push(field(this.key(provider.id, name), defaults?.[name]));
     }

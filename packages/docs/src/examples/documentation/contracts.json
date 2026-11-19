@@ -1568,7 +1568,7 @@
     "packages/core/src/components/forms/FrameSelect.vue": {
       "name": "FrameSelect",
       "source": "packages/core/src/components/forms/FrameSelect.vue",
-      "sourceHash": "e5328335a125a355166513d062f63b62f7a164bd3c179c4c1d33062ede85d457",
+      "sourceHash": "cfbc9de71eef5e4cdeaad8e57af799991c1f0f63007e0b1880e49abc28dbdd0c",
       "props": [
         {
           "name": "tooltip",
@@ -1700,6 +1700,24 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "popupSide",
+          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred side for the option list; it can flip to fit the available space.",
+          "options": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
         }
       ],
       "emits": [
@@ -1717,6 +1735,13 @@
           "parameters": "",
           "returns": "VNodeChild",
           "description": "Custom tooltip content for the select trigger.",
+          "tags": []
+        },
+        {
+          "name": "option-icon",
+          "parameters": "{ option: SelectOption; }",
+          "returns": "VNodeChild",
+          "description": "Optional icon beside options and the currently selected value.",
           "tags": []
         }
       ],
@@ -1736,6 +1761,7 @@
         "                template",
         "                  SelectSeparator.frame-select-separator",
         "                  SelectItem.frame-reka-select-item",
+        "                    slot",
         "                    SelectItemText",
         "                    small",
         "                    small.select-default",
@@ -6040,7 +6066,7 @@
     "packages/core/src/modules/chat/components/AIPrompt.vue": {
       "name": "AIPrompt",
       "source": "packages/core/src/modules/chat/components/AIPrompt.vue",
-      "sourceHash": "6e36630c8fb0f74762f87bda77d75b36cacf166b210b2bab8985443f1120aa22",
+      "sourceHash": "a168ccbea3fe61ca8d6b189d4aad89faecf06a6adcddd47f165197f82d63ed21",
       "props": [
         {
           "name": "modelValue",
