@@ -7055,6 +7055,20 @@
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
       {
+        "name": "--frame-workbench-body-gap",
+        "value": "var(--frame-spacing-small, 4px)",
+        "description": "Match the body edge inset on the outside of protected side navigation.",
+        "selector": ".frame-side-navigation",
+        "source": "packages/core/src/components/framework/FrameRoot.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Shared spacing fallback for the body inset.",
+        "selector": ".frame-side-navigation",
+        "source": "packages/core/src/components/framework/FrameRoot.vue"
+      },
+      {
         "name": "--frame-view-icon-size",
         "value": "28px",
         "description": "Reserve one navigation icon target in narrow headers.",
