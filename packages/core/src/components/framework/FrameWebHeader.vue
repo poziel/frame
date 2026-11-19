@@ -32,8 +32,12 @@ defineSlots<{
         role="img"
         :aria-label="appName ?? 'Frame'"
         ><component :is="appIcon ?? FrameLogo" /></span
-      ><slot name="navigation" /><slot name="leading"
-    /></div>
+      ><div class="frame-web-header-content"
+        ><slot name="navigation" /><div
+          v-if="$slots.leading"
+          class="frame-web-header-contribution"
+          ><slot name="leading" /></div></div
+    ></div>
     <div v-if="$slots.center" class="frame-web-header-center"
       ><slot name="center"
     /></div>
@@ -99,8 +103,25 @@ defineSlots<{
 .frame-web-header-leading {
   flex: 1;
 }
+.frame-web-header-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  /* Keep secondary content from consuming the navigation target. @token --frame-spacing-small @context */
+  gap: var(--frame-spacing-small);
+}
+.frame-web-header-contribution {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
 .frame-web-header-centered {
   display: grid;
+  /* Separate leading navigation from the centered command control. @token --frame-spacing-small @context */
+  column-gap: calc(var(--frame-spacing-small) * 2);
   grid-template-columns:
     minmax(0, 1fr) minmax(
       0,

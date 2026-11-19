@@ -563,7 +563,13 @@ onBeforeUnmount(() => {
 }
 .frame-header-navigation-host {
   display: flex;
-  min-width: 0;
+  /* Reserve one navigation icon target in narrow headers. @token --frame-view-icon-size */
+  --_frame-default-header-navigation-icon: 28px;
+  /* Include the target and menu padding. @token --frame-spacing-small @context */
+  min-width: calc(
+    var(--frame-view-icon-size, var(--_frame-default-header-navigation-icon)) +
+      var(--frame-spacing-small) * 4
+  );
   flex: 1;
 }
 </style>
