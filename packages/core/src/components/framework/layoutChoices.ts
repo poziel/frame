@@ -68,6 +68,7 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
   ] as const) {
     if (
       frame.features.isAvailable(feature) &&
+      (feature !== 'menuBar' || frame.shell.mode.value === 'desktop') &&
       (feature !== 'banner' || frame.workspaceBanner.value)
     )
       rows.push(

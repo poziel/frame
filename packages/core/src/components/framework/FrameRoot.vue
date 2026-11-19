@@ -26,6 +26,7 @@ import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
 import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameHeader from './FrameHeader.vue';
+import FrameWebHeader from './FrameWebHeader.vue';
 import FrameFooter from './FrameFooter.vue';
 import FrameBody from './FrameBody.vue';
 import LayoutSettings from './LayoutSettings.vue';
@@ -246,6 +247,7 @@ onBeforeUnmount(() => {
     ref="root"
     class="frame-root frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
     :data-frame-density="frame.layout.density"
+    :data-shell="frame.shell.mode.value"
     :style="{
       '--_frame-local-zoom': frame.layout.zoom,
       '--_frame-density-factor': densityFactor,
@@ -257,6 +259,7 @@ onBeforeUnmount(() => {
   >
     <a class="frame-skip-link" :href="`#${workspaceId}`">Skip to workspace</a>
     <FrameHeader
+      v-if="frame.shell.mode.value === 'desktop'"
       :zen-mode="frame.layout.zenMode"
       :maximized="windowControls.maximized.value"
       :app-icon="appIcon"
@@ -268,6 +271,7 @@ onBeforeUnmount(() => {
       @commands="frame.openQuickInput()"
       @execute="frame.executeCommand"
     />
+    <FrameWebHeader v-else />
     <FrameBody :frame="frame" @boundary-host="overlayBoundary = $event">
       <template #workspace>
         <section
@@ -401,6 +405,9 @@ onBeforeUnmount(() => {
   flex: 1;
   min-width: 0;
   min-height: 0;
+}
+.frame-root[data-shell='web'] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .frame-root > .frame-header,
 .frame-root > .frame-body,

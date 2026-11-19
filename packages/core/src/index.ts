@@ -438,3 +438,10 @@ export type {
   ViewBarSize,
   ViewBadge,
 } from './framework/layout/barTypes';
+
+export {FrameShell} from './framework/shell/frameShell';
+export type {
+  FrameShellOptions,
+  ShellMode,
+  ShellNavigationOptions,
+} from './framework/shell/shellTypes';

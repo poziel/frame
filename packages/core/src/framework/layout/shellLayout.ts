@@ -178,8 +178,11 @@ export class ShellLayout {
       manageButtonPosition:
         this.services.options.manageButtonPosition ?? 'bottom',
       navigationVisible: true,
-      menuBarVisible: true,
-      statusBarVisible: true,
+      menuBarVisible: this.services.options.shell?.mode !== 'web',
+      statusBarVisible:
+        this.services.options.shell?.footer ??
+        this.services.options.status?.visible ??
+        this.services.options.shell?.mode !== 'web',
       bannerVisible: false,
       quickInputPosition: 'top',
       density,

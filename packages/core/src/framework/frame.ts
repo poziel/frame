@@ -1,3 +1,5 @@
+import {FrameShell, validateShellOptions} from './shell/frameShell';
+import type {FrameShellOptions} from './shell/shellTypes';
 import type {MenuItem} from './views/menuItems';
 import {navigateBrowserLink} from './views/menuItems';
 import {ManageMenu} from './views/manageMenu';
@@ -64,6 +66,9 @@ import {
 
 /** Initial services, optional features, and presentation defaults for one Frame instance. */
 export interface FrameOptions {
+
+  /** Developer-selected application shell; omitted means desktop. */
+  shell?: FrameShellOptions;
 
   /** Generic reserved layout and user interaction grants; fixed by default. */
   layout?: {
@@ -138,6 +143,9 @@ export interface FrameOptions {
  * ```
  */
 export class Frame {
+
+  /** Shell identity and navigation, independent of movable content placement. */
+  readonly shell: FrameShell;
 
   /** Single generic shell placement authority, separate from chrome preferences. */
   readonly placement!: PlacementLayout;
@@ -405,8 +413,12 @@ export class Frame {
    * @param options - Explicit host adapters, optional features, and shell defaults.
    */
   constructor(options: FrameOptions = {}) {
+    validateShellOptions(options.shell);
     markRaw(this);
-    this.options = options;
+    this.options = {
+      ...options,
+      shell: options.shell ? {...options.shell} : undefined,
+    };
     this.use = this.use.bind(this);
     this.dispose = this.dispose.bind(this);
     this.openSettingsInTab = this.openSettingsInTab.bind(this);
@@ -527,9 +539,19 @@ export class Frame {
     });
     this.status = this.scope.run(
       () =>
-        new Status(this.layout, this.options.status, (id) => {
-          this.manageMenu.onStatusRemove(id, this.layout);
-        })
+        new Status(
+          this.layout,
+          {
+            ...this.options.status,
+            visible:
+              this.options.shell?.footer ??
+              this.options.status?.visible ??
+              this.options.shell?.mode !== 'web',
+          },
+          (id) => {
+            this.manageMenu.onStatusRemove(id, this.layout);
+          }
+        )
     )!;
     this.manageMenu.connect(this.status, this.layout, this.features);
     if (options.layout?.root && options.layout.placements)
@@ -638,7 +660,8 @@ export class Frame {
         new ShellPresentation(
           this.features,
           'menuBar',
-          () => this.layout.menuBarVisible,
+          () =>
+            this.shell.mode.value === 'desktop' && this.layout.menuBarVisible,
           () => {
             this.layout.menuBarVisible = true;
           },
@@ -689,6 +712,13 @@ export class Frame {
           this.permissions
         )
     )!;
+    this.shell = new FrameShell(options.shell, {
+      navigate: navigateBrowserLink,
+      reportError: (label, error) => {
+        this.status.show(`Could not run ${label}`, {severity: 'error'});
+        this.record(String(error));
+      },
+    });
     this.keybindings = this.scope.run(
       () =>
         new Keybindings(
@@ -1138,6 +1168,7 @@ export class Frame {
   /** Releases shell services and retained registrations after module disposal. */
   private disposeServices() {
     this.closeLayoutCustomizer();
+    this.shell.dispose();
     this.panels.dispose();
     this.surfaces.dispose();
     this.placement.dispose();

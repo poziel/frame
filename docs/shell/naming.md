@@ -12,7 +12,7 @@ Frame is the complete application shell, coordinated by a `Frame` instance and r
 | Footer      | Complete bottom shell region. The current desktop presentation contains status items and actions.                             | `FrameFooter.vue`, `<footer class="frame-footer">` |
 | Workspace   | Host application content, including its panes and optional document tabs.                                                     | `WorkspacePanes.vue`                               |
 
-The current desktop shell has no separate shell navigation region, so body and layout area share one element and the same bounds. This preserves the existing measurement and retained-content hosts. Body is a Frame region, not the HTML document's `<body>`. Header and footer name the complete regions; menu bar, toolbar and status bar describe their specific controls or presentations.
+Body and layout area currently share one element and the same bounds. The web shell renders protected navigation in its header, outside that element. This preserves the existing measurement and retained-content hosts. Body is a Frame region, not the HTML document's `<body>`. Header and footer name the complete regions; menu bar, toolbar and status bar describe their specific controls or presentations.
 
 ## Movable layouts and their parts
 

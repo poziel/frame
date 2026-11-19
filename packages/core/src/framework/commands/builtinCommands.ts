@@ -203,6 +203,8 @@ export class BuiltinCommands {
       builtins.push({
         id: `frame.layout.${key}`,
         label: `Layout: Toggle ${label}`,
+        available: () =>
+          key !== 'menuBarVisible' || frame.shell.mode.value === 'desktop',
         run: () => {
           frame.layout[key] = !frame.layout[key];
         },

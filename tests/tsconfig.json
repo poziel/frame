@@ -18,7 +18,8 @@
     "notification-consumer.ts",
     "secondary-bar-consumer.ts",
     "panel-consumer.ts",
-    "status-consumer.ts"
+    "status-consumer.ts",
+    "shell-consumer.ts"
   ],
   "compilerOptions": {
     "paths": {

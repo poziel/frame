@@ -70,3 +70,26 @@ Availability is separate from visibility. Closing a panel retains registration a
 Standalone controls continue to use their own props, events and slots without requiring a Frame instance. Optional runtime modules are installed through typed `.use(descriptor)` capabilities where implemented; Tailwind remains build tooling. See the emitted `FrameOptions` declaration for the complete current option contract.
 
 Read [host integration](../guides/hosts.md), [theme tokens](../styling/theme-variables.md) and [shell contributions](../shell/README.md) for the corresponding ownership contracts.
+
+## Desktop and web shells
+
+Omitting `shell` keeps the desktop header, application menus and status footer. Select the initial web shell explicitly:
+
+```ts
+const frame = createFrame({
+  shell: {
+    mode: 'web',
+    navigation: {
+      label: 'Application navigation',
+      items: [{id: 'help', type: 'link', label: 'Help', href: '/help'}],
+    },
+    footer: false,
+  },
+});
+```
+
+A web shell requires `shell.navigation` with an explicit `items` array. An empty array supports later `frame.shell.navigation.register(item)` contributions. The returned disposer removes only that registration. Actions, links, dropdowns and separators use the shared menu contract; creating Frame does not execute them. Invalid configuration fails before other Frame services initialize.
+
+`frame.shell.mode.value` is read-only. `frame.shell.navigation` belongs to the shell, not `frame.surfaces.menus` or the placement tree. It has no movable surface reference, so panel maximization, Zen Mode, content visibility commands and saved-layout restoration cannot remove it. Desktop menus and fallback menu buttons are not rendered in web mode. `frame.navigation` remains the independent Back/Forward history service.
+
+The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Side placement, destination routing and explicitly enabled switching are delivered separately; this initial shell does not expose a runtime switching control.

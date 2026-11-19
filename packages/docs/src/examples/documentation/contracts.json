@@ -4007,7 +4007,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "b62c3b042265657c2cf9c8fcf29adecf5ed7521c17c083f027a3fe9035c9bb05",
+      "sourceHash": "c0e8160dba1c17877edb2bd77823f12347910f35652a49e14fa517fa8a1987af",
       "props": [
         {
           "name": "frame",
@@ -4152,6 +4152,7 @@
         "div.frame-root.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "  a.frame-skip-link",
         "  FrameHeader",
+        "  FrameWebHeader",
         "  FrameBody",
         "    template",
         "      section.workspace-banner",
