@@ -24,11 +24,15 @@ export class AgentChatPermissions implements ChatPermissionController {
   /** Checks the session's lifetime and whether a turn is running. */
   private readonly canChange: () => boolean;
 
+  /** Tracks pending provider cleanup from a locally stopped turn. */
+  private readonly waitForTurn: () => Promise<void> | undefined;
+
   /** Initializes the control from the backend's negotiated session policy. */
   constructor(
     connection: AgentConnection,
     session: AgentSession,
-    canChange: () => boolean
+    canChange: () => boolean,
+    waitForTurn: () => Promise<void> | undefined
   ) {
     const permissions = session.permissions!;
     this.modes = Object.freeze(
@@ -43,6 +47,7 @@ export class AgentChatPermissions implements ChatPermissionController {
     this.request = connection.request.bind(connection);
     this.sessionId = session.sessionId;
     this.canChange = canChange;
+    this.waitForTurn = waitForTurn;
   }
 
   /** Latest immutable mode state, reactive through both raw and proxied controllers. */
@@ -58,6 +63,12 @@ export class AgentChatPermissions implements ChatPermissionController {
     if (mode === activeMode) return true;
     this.current.value = Object.freeze({activeMode, pending: true});
     try {
+      const draining = this.waitForTurn();
+      if (draining) await draining;
+      if (!this.canChange()) {
+        this.current.value = Object.freeze({activeMode, pending: false});
+        return false;
+      }
       const result = await this.request<{activeMode: string}>(
         'session/setPermissionMode',
         {sessionId: this.sessionId, mode}

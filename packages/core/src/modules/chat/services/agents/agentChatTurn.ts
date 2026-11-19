@@ -13,6 +13,9 @@ export interface AgentChatTurnContext {
   /** Connection carrying provider events and RPC replies. */
   connection: AgentConnection;
 
+  /** Starts the provider turn and retains its acknowledgement for session reuse. */
+  sendRequest: (params: unknown) => Promise<unknown>;
+
   /** Native session to which this turn belongs. */
   session: AgentSession;
 
@@ -41,6 +44,9 @@ export class AgentChatTurn {
 
   /** Connection retained for this turn's explicit RPC operations. */
   private readonly connection: AgentConnection;
+
+  /** Starts the underlying RPC under the owning session's lifetime. */
+  private readonly sendRequest: AgentChatTurnContext['sendRequest'];
 
   /** Session identity used to reject cross-session events. */
   private readonly session: AgentSession;
@@ -108,6 +114,7 @@ export class AgentChatTurn {
   /** Captures dependencies without sending requests or starting a provider turn. */
   constructor(context: AgentChatTurnContext) {
     this.connection = context.connection;
+    this.sendRequest = context.sendRequest;
     this.session = context.session;
     this.request = context.request;
     this.writer = context.writer;
@@ -366,7 +373,7 @@ export class AgentChatTurn {
     }[]
   ) {
     if (!this.accepting || this.request.signal.aborted) return;
-    return this.connection.request('turn/send', {
+    return this.sendRequest({
       sessionId: this.session.sessionId,
       turnId: this.turnId,
       text: this.request.prompt,

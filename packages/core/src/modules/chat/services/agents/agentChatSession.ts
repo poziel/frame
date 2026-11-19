@@ -31,6 +31,9 @@ export class AgentChatSession {
   /** Guards session closure and suppresses later interaction replies. */
   private disposed = false;
 
+  /** Provider request that can still be draining after a local Stop. */
+  private pendingSend?: Promise<void>;
+
   /** Wraps an existing native session without starting requests or registering views. */
   constructor(
     connection: AgentConnection,
@@ -50,7 +53,8 @@ export class AgentChatSession {
           ? new AgentChatPermissions(
               connection,
               session,
-              () => !this.disposed && !this.chat.state.busy
+              () => !this.disposed && !this.chat.state.busy,
+              () => this.pendingSend
             )
           : undefined,
       },
@@ -87,7 +91,28 @@ export class AgentChatSession {
     });
   }
 
-  /** Creates one event-translation owner for an explicitly submitted conversation turn. */
+  /** Tracks the host acknowledgement separately from the locally settled response. */
+  private sendRequest(params: unknown): Promise<unknown> {
+    let resolve!: () => void;
+    const promise = new Promise<void>((finish) => {
+      resolve = finish;
+    });
+    this.pendingSend = promise;
+    const settle = () => {
+      if (this.pendingSend === promise) this.pendingSend = undefined;
+      resolve();
+    };
+    try {
+      const sending = this.connection.request('turn/send', params);
+      void sending.then(settle, settle);
+      return sending;
+    } catch (error) {
+      settle();
+      throw error;
+    }
+  }
+
+  /** Creates one event-translation owner after the previous provider turn has drained. */
   private respond(
     request: ChatRequest,
     writer: ChatResponseWriter
@@ -96,15 +121,22 @@ export class AgentChatSession {
       throw new Error(
         'Native agent attachments require host integration; this connection currently accepts text prompts only.'
       );
-    return new AgentChatTurn({
-      connection: this.connection,
-      session: this.session,
-      request,
-      writer,
-      chat: this.chat,
-      options: this.options,
-      isDisposed: () => this.disposed,
-    }).run();
+    const start = () => {
+      if (request.signal.aborted || this.disposed) return;
+      return new AgentChatTurn({
+        connection: this.connection,
+        sendRequest: (params) => this.sendRequest(params),
+        session: this.session,
+        request,
+        writer,
+        chat: this.chat,
+        options: this.options,
+        isDisposed: () => this.disposed,
+      }).run();
+    };
+    return this.pendingSend
+      ? this.pendingSend.then(start)
+      : (start() ?? Promise.resolve());
   }
 }
 
