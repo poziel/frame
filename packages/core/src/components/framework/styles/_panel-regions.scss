@@ -1,7 +1,7 @@
-.view-sections {
-  /* Minimum height for .view-sections. @token --frame-activity-sections-min-height */
+.panel-item-sections {
+  /* Minimum height for .panel-item-sections. @token --frame-activity-sections-min-height */
   --_frame-default-activity-sections-min-height-0cd14f886b: 80px;
-  /* Minimum height for .view-sections. @token --frame-view-sections-min-height */
+  /* Minimum height for .panel-item-sections. @token --frame-view-sections-min-height */
   --_frame-default-view-sections-min-height-6dbf51ca11: var(
     --frame-activity-sections-min-height,
     var(--_frame-default-activity-sections-min-height-0cd14f886b)
@@ -12,8 +12,8 @@
   );
 }
 
-.nested-view-content > .view-host {
-  /* Minimum height for .nested-view-content > .view-host. @token --frame-nested-view-content-view-host-min-height */
+.nested-panel-item-content > .panel-item-host {
+  /* Minimum height for .nested-panel-item-content > .panel-item-host. @token --frame-nested-view-content-view-host-min-height */
   --_frame-default-nested-view-content-view-host-min-height-7c4b3c1ee2: 100%;
   min-height: var(
     --frame-nested-view-content-view-host-min-height,
@@ -72,11 +72,11 @@
   clip-path: none;
 }
 
-.layout-grid .primary-region > .view-bar {
+.layout-grid .primary-region > .panel-bar {
   box-sizing: border-box;
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border: 1px solid var(--frame-line);
-  /* Corner radius for .layout-grid .primary-region > .view-bar. @token --frame-layout-grid-primary-region-view-bar-border-radius */
+  /* Corner radius for .layout-grid .primary-region > .panel-bar. @token --frame-layout-grid-primary-region-view-bar-border-radius */
   --_frame-default-layout-grid-primary-region-view-bar-border-radius-9dd22b4e4f: var(
     --frame-radius-large
   );
@@ -109,8 +109,8 @@
   background: var(--frame-surface);
 }
 
-.primary-region.expanded:not(.edge-regions) > .view-bar {
-  /* Right border for .primary-region.expanded:not(.edge-regions) > .view-bar. @token --frame-primary-region-expanded-not-edge-regions-view-bar-border-right */
+.primary-region.expanded:not(.edge-regions) > .panel-bar {
+  /* Right border for .primary-region.expanded:not(.edge-regions) > .panel-bar. @token --frame-primary-region-expanded-not-edge-regions-view-bar-border-right */
   --_frame-default-primary-region-expanded-not-edge-regions-view-bar-border-right-82ef91823f: 1px
     solid transparent;
   border-right: var(
@@ -119,7 +119,7 @@
       --_frame-default-primary-region-expanded-not-edge-regions-view-bar-border-right-82ef91823f
     )
   );
-  /* Corner radius for .primary-region.expanded:not(.edge-regions) > .view-bar. @token --frame-primary-region-expanded-not-edge-regions-view-bar-border-radius */
+  /* Corner radius for .primary-region.expanded:not(.edge-regions) > .panel-bar. @token --frame-primary-region-expanded-not-edge-regions-view-bar-border-radius */
   --_frame-default-primary-region-expanded-not-edge-regions-view-bar-border-radius-0ac1e53c9f: var(
       --frame-radius-large
     )
@@ -146,10 +146,10 @@
   );
 }
 
-.primary-right .primary-region.expanded:not(.edge-regions) > .view-bar {
+.primary-right .primary-region.expanded:not(.edge-regions) > .panel-bar {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-right: 1px solid var(--frame-line);
-  /* Left border for .primary-right .primary-region.expanded:not(.edge-regions) > .view-bar. @token --frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-left */
+  /* Left border for .primary-right .primary-region.expanded:not(.edge-regions) > .panel-bar. @token --frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-left */
   --_frame-default-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-left-a27d33263f: 1px
     solid transparent;
   border-left: var(
@@ -158,7 +158,7 @@
       --_frame-default-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-left-a27d33263f
     )
   );
-  /* Corner radius for .primary-right .primary-region.expanded:not(.edge-regions) > .view-bar. @token --frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-radius */
+  /* Corner radius for .primary-right .primary-region.expanded:not(.edge-regions) > .panel-bar. @token --frame-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-radius */
   --_frame-default-primary-right-primary-region-expanded-not-edge-regions-view-bar-border-radius-572b436399: 0
     var(--frame-radius-large) var(--frame-radius-large) 0;
   /* Large shared corner radius used by panel and menu containers. @token --frame-radius-large @context */
@@ -185,9 +185,9 @@
   );
 }
 
-[data-frame-density='compact'] .layout-grid .primary-region > .view-bar,
+[data-frame-density='compact'] .layout-grid .primary-region > .panel-bar,
 [data-frame-density='compact'] .layout-grid .primary-region > .side-panel {
-  /* Corner radius for [data-frame-density='compact'] .layout-grid .primary-region > .view-bar, [data-frame-density='compact'] .layout-grid .primary-region > .side-panel. @token --frame-compact-layout-grid-primary-region-view-bar-border-radius */
+  /* Corner radius for [data-frame-density='compact'] .layout-grid .primary-region > .panel-bar, [data-frame-density='compact'] .layout-grid .primary-region > .side-panel. @token --frame-compact-layout-grid-primary-region-view-bar-border-radius */
   --_frame-default-compact-layout-grid-primary-region-view-bar-border-radius-5fbd061c92: 0;
   border-radius: var(
     --frame-compact-layout-grid-primary-region-view-bar-border-radius,

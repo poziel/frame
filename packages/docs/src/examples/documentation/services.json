@@ -636,14 +636,14 @@
       },
       {
         "name": "badge",
-        "type": "ViewBadge",
+        "type": "ItemBadge",
         "default": {
           "kind": "omitted"
         },
         "description": "Optional selector badge.",
         "control": "json",
         "references": [
-          "ViewBadge"
+          "ItemBadge"
         ]
       },
       {
@@ -740,8 +740,8 @@
       {
         "name": "panel.registerItem",
         "kind": "method",
-        "parameters": "view: PanelItemDefinition",
-        "signature": "(view: PanelItemDefinition): () => void",
+        "parameters": "item: PanelItemDefinition",
+        "signature": "(item: PanelItemDefinition): () => void",
         "returns": "() => void",
         "description": "Registers content; cleanup remains valid even after moving it elsewhere."
       }
@@ -749,7 +749,7 @@
   },
   "navigation-items": {
     "name": "bar.registerItem",
-    "source": "packages/core/src/framework/views/navigationItems.ts",
+    "source": "packages/core/src/framework/views/menuItems.ts",
     "props": [
       {
         "name": "type",
@@ -815,8 +815,8 @@
       {
         "name": "bar.registerItem",
         "kind": "method",
-        "parameters": "item: NavigationItem",
-        "signature": "(item: NavigationItem): () => void",
+        "parameters": "item: MenuItem",
+        "signature": "(item: MenuItem): () => void",
         "returns": "() => void",
         "description": "Adds an item tree with cleanup scoped to that exact registration."
       }

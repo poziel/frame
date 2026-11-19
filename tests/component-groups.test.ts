@@ -43,8 +43,8 @@ test('framework components live together and General is an explicit documentatio
     'FrameModal',
     'FrameSettings',
     'WorkspacePanes',
-    'UnifiedPanel',
-    'UnifiedNavigationItems',
+    'FramePanel',
+    'MenuItemsContent',
   ]) {
     const source = coreComponentSource(name);
     expect(source).toBe(`packages/core/src/components/framework/${name}.vue`);

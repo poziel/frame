@@ -33,9 +33,9 @@ const assert = require('node:assert/strict');
       0
     );
     for (const root of await roots.all()) {
-      assert.equal(await root.locator(':scope > .frame-titlebar').count(), 1);
-      assert.equal(await root.locator(':scope > .frame-content').count(), 1);
-      assert.equal(await root.locator(':scope > .frame-statusbar').count(), 1);
+      assert.equal(await root.locator(':scope > .frame-header').count(), 1);
+      assert.equal(await root.locator(':scope > .frame-body').count(), 1);
+      assert.equal(await root.locator(':scope > .frame-footer').count(), 1);
       assert.equal(await root.locator(':scope > .frame-skip-link').count(), 1);
       const link = root.locator(':scope > .frame-skip-link');
       assert.notEqual(
@@ -91,9 +91,7 @@ const assert = require('node:assert/strict');
         Math.abs(sibling.width - other.width) < 1 &&
           Math.abs(sibling.x - other.x) < 1
       );
-      const header = await left
-        .locator(':scope > .frame-titlebar')
-        .boundingBox();
+      const header = await left.locator(':scope > .frame-header').boundingBox();
       assert(Math.abs(header.height - 34 * zoom) < 1);
     }
     assert.deepEqual(errors, []);

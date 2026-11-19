@@ -55,8 +55,8 @@
   .command-tooltip {
     flex-basis: 260px;
   }
-  .titlebar-layout {
-    /* Right internal spacing for .titlebar-layout. @token --frame-titlebar-layout-padding-right-2 */
+  .header-layout {
+    /* Right internal spacing for .header-layout. @token --frame-titlebar-layout-padding-right-2 */
     --_frame-default-titlebar-layout-padding-right-2-c5394ab014: 2px;
     padding-right: var(
       --frame-titlebar-layout-padding-right-2,
@@ -89,8 +89,8 @@
       )
     );
   }
-  .titlebar-drag {
-    /* Minimum width for .titlebar-drag. @token --frame-titlebar-drag-min-width-2 */
+  .header-drag {
+    /* Minimum width for .header-drag. @token --frame-titlebar-drag-min-width-2 */
     --_frame-default-titlebar-drag-min-width-2-d54e2063ce: 5px;
     min-width: var(
       --frame-titlebar-drag-min-width-2,

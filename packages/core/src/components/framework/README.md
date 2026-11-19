@@ -4,11 +4,11 @@ This folder contains FrameRoot and the components that render framework services
 bars, sidebars, panels, settings surfaces, overlays, and workspace presentation.
 Shared application presentation styles live in `styles/`.
 
-FrameRoot's content body uses UnifiedLayout. Its keyed retained hosts render
-workspace content, grouped panel views, docks and navigation bars independently
+FrameRoot's content body uses FrameBody. Its keyed retained hosts render
+workspace content, grouped panel views, docks and menus independently
 of split reparenting. `unifiedGeometry.ts` derives effective rectangles from the
-authoritative placement tree without overwriting preferred sizes. UnifiedPanel,
-UnifiedPanelBar, UnifiedPanelItem and UnifiedNavigationItems render their
+authoritative placement tree without overwriting preferred sizes. FramePanel,
+FramePanelBar, PanelItemContent and MenuItemsContent render their
 corresponding framework controllers. Pointer and keyboard actions share the
 placement/registration validation paths; LayoutSettings provides policy-gated
 presentation recovery and host-default reset.

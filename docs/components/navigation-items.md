@@ -1,35 +1,40 @@
-# Navigation Items
+# Menu items
 
-Actions, links, menus and separators in the navigation bar.
+Actions, links, dropdowns and separators in a registered movable menu. The host owns actions and destinations; Frame owns presentation and cleanup. Menu items do not register panel content.
 
 ## Features
 
 ### Basic usage
 
-Navigation items are independent of sidebar and panel views. Register them explicitly; the host owns actions and destinations. The navigation bar can dock on any edge.
-
 <!-- frame:example id="navigation-items.basic" -->
 
-```vue
-frame.registerNavigationItem({ id: 'home', type: 'link', label: 'Home', href: '#/home' });
+```ts
+const registration = frame.surfaces.menus.register({
+  id: 'application', label: 'Application', placement: {edge: 'top'},
+});
+const removeItem = registration.controller.registerItem({
+  id: 'home', type: 'link', label: 'Home', href: '#/home',
+});
+// When this contribution ends:
+removeItem();
+registration();
 ```
 
 ### Composition and configuration
 
-Compose this API with application-owned content. Use the actions in this example to inspect the behavior.
-
 <!-- frame:example id="navigation-items.configured" -->
 
-```vue
-<script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { NavigationBar } from '@frame/core';
-
-</script>
-<template>
-<NavigationBar  />
-</template>
+```ts
+const registration = frame.surfaces.menus.register({
+  id: 'tools', label: 'Tools', placement: {edge: 'left'},
+  display: 'both', size: 'compact',
+  items: [{id: 'help', type: 'link', label: 'Help', href: '/help'}],
+});
+registration.controller.hide(); // Retains item registration and preferences.
+registration.controller.show();
 ```
+
+Render the owning Frame with `FrameRoot`. No additional navigation component import is needed. See [menus](../shell/navigation-bar.md) and the [naming migration](../shell/naming.md).
 
 ## APIs
 
@@ -37,7 +42,7 @@ import { NavigationBar } from '@frame/core';
 
 ### bar.registerItem
 
-Source: `packages/core/src/framework/views/navigationItems.ts`
+Source: `packages/core/src/framework/views/menuItems.ts`
 
 #### Properties
 
@@ -59,9 +64,9 @@ No declared entries.
 
 #### Exposed API
 
-| Name               | Parameters             | Return type  | Description                                                       |
-| ------------------ | ---------------------- | ------------ | ----------------------------------------------------------------- |
-| `bar.registerItem` | `item: NavigationItem` | `() => void` | Adds an item tree with cleanup scoped to that exact registration. |
+| Name               | Parameters       | Return type  | Description                                                       |
+| ------------------ | ---------------- | ------------ | ----------------------------------------------------------------- |
+| `bar.registerItem` | `item: MenuItem` | `() => void` | Adds an item tree with cleanup scoped to that exact registration. |
 
 <!-- /frame:generated -->
 

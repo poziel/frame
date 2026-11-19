@@ -95,9 +95,9 @@ h(FrameTooltip, {text: 'Save', delayDuration: 200});
 const invalidSection: FrameAccordionItem = {label: 'Missing value and title'};
 void invalidSection;
 
-import {createFrame, type NavigationBarSurfaceDefinition} from '@frame/core';
+import {createFrame, type MenuSurfaceDefinition} from '@frame/core';
 
-const navigationOptions: NavigationBarSurfaceDefinition = {
+const navigationOptions: MenuSurfaceDefinition = {
   id: 'actions',
   label: 'Actions',
   placement: {edge: 'top'},
@@ -106,9 +106,7 @@ const navigationOptions: NavigationBarSurfaceDefinition = {
 };
 const navigationFrame = createFrame();
 const navigationBar =
-  navigationFrame.surfaces.navigationBars.register(
-    navigationOptions
-  ).controller;
+  navigationFrame.surfaces.menus.register(navigationOptions).controller;
 navigationBar.registerItem({
   id: 'action',
   type: 'action',

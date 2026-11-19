@@ -66,7 +66,7 @@ export function addSurfacePresentation(
       ? frame.panels.get(surface.id)
       : surface.kind === 'dock'
         ? frame.surfaces.docks.get(surface.id)
-        : frame.surfaces.navigationBars.get(surface.id);
+        : frame.surfaces.menus.get(surface.id);
   if (!controller) return menu;
   menu.presentations = new Map();
   const action = (id: string, label: string, run: () => boolean) => {
@@ -77,7 +77,7 @@ export function addSurfacePresentation(
           ? frame.panels.get(surface.id)
           : surface.kind === 'dock'
             ? frame.surfaces.docks.get(surface.id)
-            : frame.surfaces.navigationBars.get(surface.id);
+            : frame.surfaces.menus.get(surface.id);
       return current === controller && run();
     });
   };

@@ -878,25 +878,25 @@ frame.resetWorkspace();`,
   ),
   example(
     'views',
-    'Views and sections',
+    'Panel items and sections',
     'Layout',
-    'App-owned views that move between panels and nested collections.',
-    'A view can hold custom content or child views. Collections share height between expanded sections and preserve preferred sizes. Drag policies control which views may move.',
+    'Panel items that move between panels and nested collections.',
+    'A panel item contributes content or child items. Collections preserve preferred sizes and retained state. Drag policies control which items may move.',
     `const panel = frame.panels.register({id: 'tools', label: 'Tools', placement: {edge: 'left'}}).controller;
 panel.registerItem({id: 'collection', label: 'Collection', children: [{id: 'outline', label: 'Outline', component: Outline}]});
 panel.open('collection');`,
     [
-      ['component / children', 'Blank view or nested collection'],
+      ['component / children', 'Component or nested item collection'],
       ['padding / movable / reorderable', 'Control layout and interaction'],
     ]
   ),
   example(
     'navigation-items',
-    'Navigation items',
+    'Menu items',
     'Navigation',
-    'Actions, links, menus and separators in the navigation bar.',
-    'Navigation items are independent of sidebar and panel views. Register them explicitly; the host owns actions and destinations. The navigation bar can dock on any edge.',
-    `const bar = frame.surfaces.navigationBars.register({id: 'app.actions', label: 'Actions', placement: {edge: 'top'}}).controller;
+    'Actions, links, menus and separators in the menu.',
+    'Menu items are independent of panel item content. Register them explicitly; the host owns actions and destinations. The menu can dock on any edge.',
+    `const bar = frame.surfaces.menus.register({id: 'app.actions', label: 'Actions', placement: {edge: 'top'}}).controller;
 bar.registerItem({id: 'home', type: 'link', label: 'Home', href: '#/home'});`,
     [
       ['type', 'action, link, dropdown, or separator'],

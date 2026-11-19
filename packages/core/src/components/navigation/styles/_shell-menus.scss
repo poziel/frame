@@ -10,14 +10,14 @@
   /* Primary foreground for readable text and icons across shell and application content. @token --frame-text @context */
   color: var(--frame-text);
 }
-.titlebar-text {
-  /* Foreground for .titlebar-text. @token --frame-titlebar-text-color */
+.header-text {
+  /* Foreground for .header-text. @token --frame-titlebar-text-color */
   --_frame-default-titlebar-text-color-c859ff0db1: #b7b7b7;
   color: var(
     --frame-titlebar-text-color,
     var(--_frame-default-titlebar-text-color-c859ff0db1)
   );
-  /* Text size for .titlebar-text. @token --frame-titlebar-text-font-size */
+  /* Text size for .header-text. @token --frame-titlebar-text-font-size */
   --_frame-default-titlebar-text-font-size-ed98a711e3: 12px;
   font-size: var(
     --frame-titlebar-text-font-size,
@@ -27,14 +27,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  /* Minimum width for .titlebar-text. @token --frame-titlebar-text-min-width */
+  /* Minimum width for .header-text. @token --frame-titlebar-text-min-width */
   --_frame-default-titlebar-text-min-width-e13539ec13: 60px;
   min-width: var(
     --frame-titlebar-text-min-width,
     var(--_frame-default-titlebar-text-min-width-e13539ec13)
   );
 }
-.navigation-container.expanded > .view-bar {
+.navigation-container.expanded > .panel-bar {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-right: 1px solid var(--frame-line);
 }
@@ -279,12 +279,12 @@
   color: var(--frame-text);
 }
 @media (min-width: 701px) {
-  .frame-titlebar > .command-tooltip,
-  .frame-titlebar > .titlebar-text {
+  .frame-header > .command-tooltip,
+  .frame-header > .header-text {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .frame-titlebar > .command-tooltip, .frame-titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-2 */
+    /* Width for .frame-header > .command-tooltip, .frame-header > .header-text. @token --frame-titlebar-command-tooltip-width-2 */
     --_frame-default-titlebar-command-tooltip-width-2-ec30c26ed2: min(
       600px,
       calc(100% - 480px)
@@ -296,12 +296,12 @@
   }
 }
 @media (max-width: 700px) {
-  .titlebar-text {
+  .header-text {
     flex: 0 1 260px;
   }
 }
 @media (max-width: 540px) {
-  .titlebar-text {
+  .header-text {
     flex-basis: 140px;
   }
 }

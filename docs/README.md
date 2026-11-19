@@ -19,10 +19,10 @@ For independent sortable rows, see [reorder lists](shell/reorder-list.md).
 
 | Task                                                 | Guide                                           |
 | ---------------------------------------------------- | ----------------------------------------------- |
-| Add sidebar or panel content                         | [Views and sidebars](shell/views.md)            |
+| Add sidebar or panel content                         | [Views and sidebars](shell/panels.md)           |
 | Attach content to a shell edge                       | [Docks](shell/docks.md)                         |
-| Configure the bars that select views                 | [View bars](shell/view-bars.md)                 |
-| Add actions, links, or dropdowns                     | [Navigation bar](shell/navigation-bar.md)       |
+| Configure the bars that select views                 | [Panel bars](shell/panel-bars.md)               |
+| Add actions, links, or dropdowns                     | [Menu](shell/navigation-bar.md)                 |
 | Add application menus and title-bar buttons          | [Menus and toolbar](shell/menus-and-toolbar.md) |
 | Add footer text, buttons, badges, or status messages | [Status bar](shell/status-bar.md)               |
 | Add commands and searchable choices                  | [Commands](shell/commands.md)                   |
@@ -67,3 +67,5 @@ Markdown and an LLM reading index.
 ## Contributing
 
 Read the [coding standards](contributing/coding-standards/README.md) before changing source or documentation. They define language conventions, project overrides, and the shared formatting/check workflow.
+
+Read the [shell and layout naming reference](shell/naming.md) for structural regions, component parts and compatibility migration.

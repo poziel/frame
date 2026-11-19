@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
       .click();
     assert.equal(
       await first
-        .locator('.frame-titlebar')
+        .locator('.frame-header')
         .getByRole('button', {name: 'Toggle primary sidebar', exact: true})
         .count(),
       0
@@ -46,12 +46,12 @@ const assert = require('node:assert/strict');
       .getByRole('menuitem', {name: 'Move to Title Bar', exact: true})
       .click();
     await first
-      .locator('.frame-titlebar')
+      .locator('.frame-header')
       .getByRole('button', {name: 'Toggle primary sidebar', exact: true})
       .waitFor();
     assert.equal(
       await first
-        .locator('.frame-titlebar')
+        .locator('.frame-header')
         .getByRole('button', {name: 'Toggle primary sidebar', exact: true})
         .evaluate((element) => document.activeElement === element),
       true
@@ -73,7 +73,7 @@ const assert = require('node:assert/strict');
     assert.equal(await refresh.isDisabled(), true);
     assert.equal(
       await second
-        .locator('.frame-titlebar')
+        .locator('.frame-header')
         .getByRole('button', {name: 'Toggle primary sidebar', exact: true})
         .count(),
       1

@@ -1,6 +1,6 @@
 # Unified layout
 
-Arrange independently registered panels, docks, and navigation bars around a
+Arrange independently registered panels, docks, and menus around a
 retained workspace. The Playground opens first so you can move and resize the
 example immediately.
 
@@ -8,7 +8,7 @@ example immediately.
 
 One Frame instance coordinates the split tree, selection, visibility, focus,
 and retained component state. Panels own selectable items; docks hold arbitrary
-content; navigation bars invoke actions. Moving a surface preserves its content.
+content; menus invoke actions. Moving a surface preserves its content.
 
 Use Customize layout in the playground to enable user placement controls. Try
 moving items between panels, closing and reopening a panel, resizing dividers,
@@ -35,8 +35,8 @@ registration();
 Grant user movement, resizing, and item transfers explicitly through
 `layout.user`. Trusted host operations use the same placement controller and
 respect target acceptance and feature availability. Read
-[unified layouts](../shell/unified-layout.md), [panels](../shell/views.md),
-[panel bars](../shell/view-bars.md), and [configuration](../configuration/frame-options.md)
+[unified layouts](../shell/unified-layout.md), [panels](../shell/panels.md),
+[panel bars](../shell/panel-bars.md), and [configuration](../configuration/frame-options.md)
 for the full contracts and snapshot behavior.
 
 ## Styling

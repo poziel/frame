@@ -14,7 +14,7 @@ with sync_playwright() as p:
     page.wait_for_function('!!window.fixtureFrame')
     for region, selector, opener in [('primary', '.primary-region', 'openSidePanel'), ('secondary', '.secondary-region', 'openSecondaryPanel'), ('bottom', '.bottom-region', 'openBottomPanel')]:
         page.evaluate('([region, opener]) => { fixtureFrame.moveView("leaf", region); fixtureFrame[opener]("leaf"); }', [region, opener])
-        leaf = page.locator(f'{selector} .view-content').filter(has=page.get_by_role('textbox', name='Retained draft'))
+        leaf = page.locator(f'{selector} .panel-item-content').filter(has=page.get_by_role('textbox', name='Retained draft'))
         expect(leaf).to_be_visible()
         assert leaf.evaluate('el => getComputedStyle(el).overflowY === "auto" && el.scrollHeight > el.clientHeight + 100'), region
         leaf.get_by_role('textbox').fill('kept')
@@ -23,12 +23,12 @@ with sync_playwright() as p:
         leaf.evaluate('el => el.scrollTop = 200')
         assert leaf.evaluate('el => el.scrollTop') == 200
         page.evaluate('([region, opener]) => { fixtureFrame.moveView("groups", region); fixtureFrame[opener]("groups"); }', [region, opener])
-        groups = page.locator(f'{selector} .view-sections')
+        groups = page.locator(f'{selector} .panel-item-sections')
         expect(groups).to_have_count(2)
         for collection in groups.all():
             assert collection.evaluate('el => getComputedStyle(el).overflowY === "hidden"')
         for child_id in ['one', 'two']:
-            child = page.locator(f'#view-section-{child_id} > .view-host > .view-content')
+            child = page.locator(f'#view-section-{child_id} > .panel-item-host > .panel-item-content')
             assert child.evaluate('el => getComputedStyle(el).overflowY === "auto" && el.scrollHeight > el.clientHeight'), child_id
             child.hover()
             expect(page.locator('.frame-overlay-scrollbar.y')).to_have_count(1)

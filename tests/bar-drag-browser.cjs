@@ -131,7 +131,7 @@ const {chromium} = require('playwright'),
         },
         {id, region, controller}
       );
-      const view = page.locator(`[data-view-id="${id}"]`).first();
+      const view = page.locator(`[data-panel-item-id="${id}"]`).first();
       await view.click({button: 'right'});
       assert.deepEqual((await labels(name)).slice(0, 7), [
         'Add Separator',
@@ -145,7 +145,7 @@ const {chromium} = require('playwright'),
       await page.keyboard.press('Escape');
       const viewBox = await view.boundingBox(),
         nextBox = await page
-          .locator(`[data-view-id="${id}-next"]`)
+          .locator(`[data-panel-item-id="${id}-next"]`)
           .first()
           .boundingBox();
       await page.mouse.move(
@@ -167,7 +167,7 @@ const {chromium} = require('playwright'),
       await page.mouse.up();
       const list = page
           .locator('.bar-drop-list')
-          .filter({has: page.locator(`[data-view-id="${id}"]`)}),
+          .filter({has: page.locator(`[data-panel-item-id="${id}"]`)}),
         separator = list.locator('[data-bar-separator=editable]');
       await separator.click({button: 'right'});
       assert.deepEqual((await labels(name)).slice(0, 6), [

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import type {NavigationItem} from '../../framework/views/navigationItems';
+import type {MenuItem} from '../../framework/views/menuItems';
 import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
@@ -12,7 +12,7 @@ import {useOverlayBoundary} from '../overlays/overlays';
 
 defineProps<{
   /** Registered action tree. */
-  items: readonly NavigationItem[];
+  items: readonly MenuItem[];
   /** Effective item visibility from its owner. */
   visible: (id: string) => boolean;
   /** Effective item activation gate including ancestor restrictions. */
@@ -38,8 +38,8 @@ const {target, layoutBounds} = useOverlayBoundary();
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );
-/** Navigation activity remains host state; action items never become items. */
-function active(item: NavigationItem): boolean {
+/** Navigation activity remains host state; menu actions never become panel items. */
+function active(item: MenuItem): boolean {
   return (
     (item.type === 'action' || item.type === 'link') &&
     (typeof item.active === 'function' ? item.active() : !!item.active)
@@ -52,7 +52,7 @@ function active(item: NavigationItem): boolean {
     <template v-if="visible(item.id)">
       <hr
         v-if="item.type === 'separator'"
-        :data-unified-nav-item="item.id"
+        :data-menu-item="item.id"
         aria-label="Separator"
         :tabindex="!menu && canReorder ? 0 : undefined"
         @pointerdown="
@@ -71,7 +71,7 @@ function active(item: NavigationItem): boolean {
       <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
         <DropdownMenuTrigger
           :disabled="!enabled(item.id)"
-          :data-unified-nav-item="item.id"
+          :data-menu-item="item.id"
           :aria-label="item.label"
           @pointerdown="
             !menu &&
@@ -100,7 +100,7 @@ function active(item: NavigationItem): boolean {
         >
         <DropdownMenuPortal :to="target">
           <DropdownMenuContent
-            class="unified-navigation-menu frame-overlay-surface"
+            class="menu-dropdown frame-overlay-surface"
             :side-offset="4"
             :collision-boundary="collisionBoundary"
             :collision-padding="8"
@@ -110,7 +110,7 @@ function active(item: NavigationItem): boolean {
               overflow: 'auto',
             }"
           >
-            <UnifiedNavigationItems
+            <MenuItemsContent
               :items="item.items"
               :visible="visible"
               :enabled="enabled"
@@ -127,7 +127,7 @@ function active(item: NavigationItem): boolean {
         v-else
         :as-child="menu ? true : undefined"
         :disabled="menu ? !enabled(item.id) : undefined"
-        :data-unified-nav-item="item.id"
+        :data-menu-item="item.id"
         @pointerdown="
           !menu &&
           canReorder &&

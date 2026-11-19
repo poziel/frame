@@ -17,7 +17,7 @@ const path = require('node:path');
     await page.goto(
       `${process.env.FRAME_TEST_URL || 'http://localhost:1448'}/@fs/${fixture}`
     );
-    const bar = page.locator('.frame-statusbar').first();
+    const bar = page.locator('.frame-footer').first();
     const item = (id) => bar.locator(`[data-status-id="${id}"]`);
     const button = (name) => page.getByRole('button', {name, exact: true});
     const popup = page.getByRole('menu', {
@@ -141,14 +141,14 @@ const path = require('node:path');
     await context(item('frame.manage'));
     await choose('Move to Title Bar');
     await page
-      .locator('.frame-titlebar')
+      .locator('.frame-header')
       .first()
       .getByRole('button', {name: 'Manage', exact: true})
       .waitFor();
     assert.equal(await item('frame.manage').count(), 0);
     await context(
       page
-        .locator('.frame-titlebar')
+        .locator('.frame-header')
         .first()
         .getByRole('button', {name: 'Manage', exact: true})
     );
@@ -178,12 +178,12 @@ const path = require('node:path');
     await context(bar.locator('.status-message'));
     await choose('Hide Status Bar');
     await bar.waitFor({state: 'hidden'});
-    assert(await page.locator('#other-shell .frame-statusbar').isVisible());
+    assert(await page.locator('#other-shell .frame-footer').isVisible());
     await button('Show status bar').click();
     await bar.waitFor();
     await page.setViewportSize({width: 1280, height: 900});
     await page.goto(process.env.FRAME_TEST_URL || 'http://localhost:1448');
-    const docsBar = page.locator('.frame-statusbar');
+    const docsBar = page.locator('.frame-footer');
     await docsBar.getByRole('button', {name: 'Manage', exact: true}).waitFor();
     await docsBar
       .getByRole('button', {name: 'Notification history', exact: true})

@@ -172,8 +172,8 @@ const serviceSpecs: Record<
   },
   'navigation-items': {
     name: 'bar.registerItem',
-    type: 'NavigationItem',
-    source: 'packages/core/src/framework/views/navigationItems.ts',
+    type: 'MenuItem',
+    source: 'packages/core/src/framework/views/menuItems.ts',
   },
   'quick-input': {
     name: 'frame.showQuickPick',
@@ -236,7 +236,7 @@ for (const [id, spec] of Object.entries(serviceSpecs)) {
       id === 'views'
         ? 'packages/core/src/framework/views/panelContainer.ts'
         : id === 'navigation-items'
-          ? 'packages/core/src/framework/views/navigationBarsSurface.ts'
+          ? 'packages/core/src/framework/views/menuSurface.ts'
           : 'packages/core/src/framework/frame.ts'
     )
   )!;
@@ -247,7 +247,7 @@ for (const [id, spec] of Object.entries(serviceSpecs)) {
         (id === 'views'
           ? 'PanelContainer'
           : id === 'navigation-items'
-            ? 'NavigationBarSurface'
+            ? 'MenuSurface'
             : 'Frame')
   )!;
   const frameType = checker.getTypeAtLocation(frameNode);
@@ -387,7 +387,13 @@ writeFileSync(
   resolve(root, 'packages/docs/src/examples/documentation/services.json'),
   JSON.stringify(services, null, 2) + '\n'
 );
-const referenced = new Set<string>();
+// Union variants deserve reference pages even when no prop names them directly.
+const referenced = new Set<string>([
+  'MenuActionItem',
+  'MenuLinkItem',
+  'MenuDropdownItem',
+  'MenuSeparatorItem',
+]);
 for (const spec of Object.values(serviceSpecs)) referenced.add(spec.type);
 for (const contract of [
   ...Object.values(contracts),

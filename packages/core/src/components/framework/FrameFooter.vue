@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
 import {useFrame} from '../../framework/useFrame';
-import ViewBarSeparators from './ViewBarSeparators.vue';
+import BarSeparators from './BarSeparators.vue';
 import StatusBarItem from './StatusBarItem.vue';
 import FrameTooltip from '../overlays/FrameTooltip.vue';
 import StatusItemMenu from './StatusItemMenu.vue';
@@ -36,7 +36,7 @@ function context(event: MouseEvent, id?: string) {
   <footer
     ref="root"
     v-show="frame.layout.statusBarVisible"
-    class="frame-statusbar frame-shell-label"
+    class="frame-footer frame-shell-label"
     aria-label="Status bar"
     @contextmenu="context"
   >
@@ -49,15 +49,13 @@ function context(event: MouseEvent, id?: string) {
         :key="item.id"
         ><span
           class="status-drop-gap"
-          :data-bar-drop-before="item.id" /><ViewBarSeparators
+          :data-bar-drop-before="item.id" /><BarSeparators
           :items="frame.status.separators.value"
           :before="item.id"
           :move="frame.status.moveSeparator"
           :can-move="frame.status.allowMove.value"
           @context="context" /><StatusBarItem :item="item" /></template
-      ><span
-        class="status-drop-gap"
-        data-bar-drop-before="" /><ViewBarSeparators
+      ><span class="status-drop-gap" data-bar-drop-before="" /><BarSeparators
         :items="frame.status.separators.value"
         :move="frame.status.moveSeparator"
         :can-move="frame.status.allowMove.value"
@@ -88,7 +86,7 @@ function context(event: MouseEvent, id?: string) {
         :key="item.id"
         ><span
           class="status-drop-gap"
-          :data-bar-drop-before="item.id" /><ViewBarSeparators
+          :data-bar-drop-before="item.id" /><BarSeparators
           :items="frame.status.separators.value"
           :before="item.id"
           :move="frame.status.moveSeparator"
@@ -106,7 +104,7 @@ function context(event: MouseEvent, id?: string) {
 </template>
 
 <style lang="scss">
-.frame-statusbar {
+.frame-footer {
   display: grid;
   /* Normal status bar matches the shell header height. @token --frame-titlebar-height */
   --_frame-default-titlebar-height: calc(
@@ -123,9 +121,9 @@ function context(event: MouseEvent, id?: string) {
   );
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  /* Space between children for .frame-statusbar. @token --frame-spacing-small */
+  /* Space between children for .frame-footer. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Space between children for .frame-statusbar. @token --frame-status-bar-gap */
+  /* Space between children for .frame-footer. @token --frame-status-bar-gap */
   --_frame-default-status-bar-gap-1010f56dc2: var(
     --frame-spacing-small,
     var(--_frame-default-spacing-small-3e5e0f3c4b)
@@ -134,15 +132,15 @@ function context(event: MouseEvent, id?: string) {
     --frame-status-bar-gap,
     var(--_frame-default-status-bar-gap-1010f56dc2)
   );
-  /* Minimum width for .frame-statusbar. @token --frame-status-bar-min-width */
+  /* Minimum width for .frame-footer. @token --frame-status-bar-min-width */
   --_frame-default-status-bar-min-width-d2a6c839b3: 0;
   min-width: var(
     --frame-status-bar-min-width,
     var(--_frame-default-status-bar-min-width-d2a6c839b3)
   );
-  /* Space between children for .frame-statusbar. @token --frame-spacing-small */
+  /* Space between children for .frame-footer. @token --frame-spacing-small */
   --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-  /* Internal spacing for .frame-statusbar. @token --frame-status-bar-padding */
+  /* Internal spacing for .frame-footer. @token --frame-status-bar-padding */
   --_frame-default-status-bar-padding-4ac44f64ef: 0
     var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b));
   padding: var(
@@ -151,13 +149,13 @@ function context(event: MouseEvent, id?: string) {
   );
   /* Base shell background behind its registered regions and content. @token --frame-bg @context */
   background: var(--frame-bg);
-  /* Text size for .frame-statusbar. @token --frame-status-bar-font-size */
+  /* Text size for .frame-footer. @token --frame-status-bar-font-size */
   --_frame-default-status-bar-font-size-2508e91689: 10px;
   font-size: var(
     --frame-status-bar-font-size,
     var(--_frame-default-status-bar-font-size-2508e91689)
   );
-  /* Foreground for .frame-statusbar. @token --frame-status-bar-color */
+  /* Foreground for .frame-footer. @token --frame-status-bar-color */
   --_frame-default-status-bar-color-2bacf8f493: #8f999e;
   color: var(
     --frame-status-bar-color,
@@ -165,7 +163,7 @@ function context(event: MouseEvent, id?: string) {
   );
 }
 
-[data-frame-density='compact'] .frame-statusbar {
+[data-frame-density='compact'] .frame-footer {
   /* Minimum height of the compact status bar; header height stays unchanged. @token --frame-compact-status-bar-height */
   --_frame-default-compact-status-bar-height: 24px;
   min-height: var(
@@ -200,7 +198,7 @@ function context(event: MouseEvent, id?: string) {
   justify-content: flex-end;
 }
 
-.frame-statusbar > .status-message-tooltip {
+.frame-footer > .status-message-tooltip {
   display: block;
   min-width: 0;
   width: 100%;
@@ -234,8 +232,8 @@ function context(event: MouseEvent, id?: string) {
   );
 }
 
-.frame-statusbar button:hover {
-  /* Background for .frame-statusbar button:hover. @token --frame-status-bar-button-hover-background */
+.frame-footer button:hover {
+  /* Background for .frame-footer button:hover. @token --frame-status-bar-button-hover-background */
   --_frame-default-status-bar-button-hover-background-20996b813b: #ffffff0b;
   background: var(
     --frame-status-bar-button-hover-background,
@@ -244,10 +242,10 @@ function context(event: MouseEvent, id?: string) {
 }
 
 @media (max-width: 540px) {
-  .frame-statusbar {
-    /* Space between children for .frame-statusbar. @token --frame-spacing-small */
+  .frame-footer {
+    /* Space between children for .frame-footer. @token --frame-spacing-small */
     --_frame-default-spacing-small-3e5e0f3c4b: 4px;
-    /* Space between children for .frame-statusbar. @token --frame-status-bar-gap-2 */
+    /* Space between children for .frame-footer. @token --frame-status-bar-gap-2 */
     --_frame-default-status-bar-gap-2-c7379bd963: var(
       --frame-spacing-small,
       var(--_frame-default-spacing-small-3e5e0f3c4b)

@@ -7,13 +7,13 @@ with sync_playwright() as p:
  fixture=(Path(__file__).parent/'fixtures/shell-toolbar/index.html').resolve().as_posix()
  page.goto(os.environ.get('FRAME_TEST_URL','http://localhost:1448').rstrip('/')+'/@fs/'+fixture)
  def menu(target=None):
-  (target if target is not None else page.locator('.titlebar-text,.workspace-command').first).click(button='right')
+  (target if target is not None else page.locator('.header-text,.workspace-command').first).click(button='right')
   popup=page.get_by_role('menu',name='Title bar actions',exact=True);expect(popup).to_be_visible();return popup
  customize=page.get_by_role('button',name='Customize layout',exact=True)
  expect(customize).to_have_class(__import__('re').compile(r'frame-icon-button'))
  expect(page.get_by_role('button',name='Open quick actions',exact=True)).to_have_class(__import__('re').compile(r'frame-button'))
  for name in ['Minimize window','Maximize window','Close window']:
-  button=page.get_by_role('button',name=name,exact=True);expect(button).to_have_class(__import__('re').compile(r'frame-icon-button'));expect(button).to_be_disabled();assert button.bounding_box()['width']==45;assert button.bounding_box()['height']==page.locator('.frame-titlebar').bounding_box()['height']
+  button=page.get_by_role('button',name=name,exact=True);expect(button).to_have_class(__import__('re').compile(r'frame-icon-button'));expect(button).to_be_disabled();assert button.bounding_box()['width']==45;assert button.bounding_box()['height']==page.locator('.frame-header').bounding_box()['height']
  assert page.get_by_role('button',name='Minimize window',exact=True).bounding_box()['x']<page.get_by_role('button',name='Maximize window',exact=True).bounding_box()['x']<page.get_by_role('button',name='Close window',exact=True).bounding_box()['x']
  popup=menu(page.get_by_role('button',name='Customize layout',exact=True))
  expect(popup.get_by_role('menuitem',name="Hide 'Customize Layout…'",exact=True)).to_be_visible()
@@ -42,9 +42,9 @@ with sync_playwright() as p:
  expect(page.get_by_role('button',name='Toggle primary sidebar',exact=True)).to_be_visible()
  menu().get_by_role('menuitemcheckbox',name='Command Center',exact=True).click()
  expect(page.get_by_role('button',name='Open quick actions',exact=True)).to_have_count(0)
- expect(page.locator('.titlebar-text')).to_have_text('Toolbar fixture')
+ expect(page.locator('.header-text')).to_have_text('Toolbar fixture')
  menu().get_by_role('menuitemcheckbox',name='Layout Controls',exact=True).click()
- expect(page.locator('.titlebar-layout')).to_have_count(0)
+ expect(page.locator('.header-layout')).to_have_count(0)
  menu().get_by_role('menuitemcheckbox',name='Layout Controls',exact=True).click()
  expect(page.get_by_role('button',name='Customize layout',exact=True)).to_be_visible()
  menu(page.get_by_role('button',name='Customize layout',exact=True)).get_by_role('menuitem',name="Hide 'Customize Layout…'",exact=True).click()

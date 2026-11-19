@@ -44,7 +44,7 @@ Use `panel.setItemVisible`, `panel.setItemAvailable`, and `panel.setItemCollapse
 for item state. Host operations and user movement requests use the same controller
 while enforcing their respective permission rules.
 
-Read [panels](../shell/views.md), [panel bars](../shell/view-bars.md), and
+Read [panels](../shell/panels.md), [panel bars](../shell/panel-bars.md), and
 [unified placement](../shell/unified-layout.md) for registration, sizing,
 maximization, snapshots, and retained component identity.
 

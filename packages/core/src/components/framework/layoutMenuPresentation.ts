@@ -131,7 +131,7 @@ export function layoutMenuPresentation(
         ? frame.panels.get(item.id.slice(6))
         : kind === 'dock'
           ? frame.surfaces.docks.get(item.id.slice(5))
-          : frame.surfaces.navigationBars.get(item.id.slice(11));
+          : frame.surfaces.menus.get(item.id.slice(11));
     const visible = controller?.visible.value ?? false;
     const visibilityAction = children.find((child) =>
       child.id.endsWith(':surface:visibility')
@@ -148,7 +148,7 @@ export function layoutMenuPresentation(
               ? 'Panel visibility'
               : kind === 'dock'
                 ? 'Dock visibility'
-                : 'Navigation bar visibility',
+                : 'Menu visibility',
           icon:
             kind === 'panel'
               ? 'layout-sidebar-right'

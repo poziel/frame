@@ -90,7 +90,7 @@ Items require `id` and `label`, accept `detail`, `icon` (a bundled icon name or 
 
 Enable `createFrame({ navigation: true })` to track workspace content changes and opened views. Use `frame.navigation.back()`, `forward()`, and `clear()`. `canGoBack` and `canGoForward` are reactive boolean getters. Group synchronous changes with `navigation.record(() => { /* navigate */ })`.
 
-History does not undo domain edits or pane geometry and does not replace the host router. `frame.layout.navigationVisible` hides arrows while preserving history. Disabling `frame.features.navigation` clears it. The separate [navigation bar](navigation-bar.md) holds application actions and links.
+History does not undo domain edits or pane geometry and does not replace the host router. `frame.layout.navigationVisible` hides arrows while preserving history. Disabling `frame.features.navigation` clears it. The separate [menu](navigation-bar.md) holds application actions and links.
 
 ## Cleanup and logging
 

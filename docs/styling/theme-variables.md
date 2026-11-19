@@ -132,7 +132,7 @@ Tailwind's full entry uses these scales by default. `p-4` is four spacing units;
 | `--frame-font-body`               | `"Segoe UI", sans-serif`                                            | Body family; `font-frame-body`                                                                    |
 | `--frame-font-mono`               | `Consolas, monospace`                                               | Code family; `font-frame-mono`                                                                    |
 | `--frame-font-size-body`          | `12px`                                                              | Base size; `text-frame-body`                                                                      |
-| `--frame-content-padding`         | `12px`                                                              | Content spacing; `p-frame-content`                                                                |
+| `--frame-content-padding`         | `12px`                                                              | Content spacing; `p-frame-body`                                                                   |
 | `--frame-control-padding-x`       | `10px`                                                              | Control horizontal padding; `px-frame-control-x`                                                  |
 | `--frame-control-padding-y`       | `5px`                                                               | Control vertical padding; `py-frame-control-y`                                                    |
 | `--frame-gap`                     | `6px`                                                               | Content gap; `gap-frame-gap`                                                                      |
@@ -204,15 +204,15 @@ Override `--frame-radius-small`, `--frame-radius-medium`, and `--frame-radius-la
 
 ## Shared spacing
 
-`--frame-spacing-small` defaults to `4px`; `--frame-spacing-normal` defaults to `10px`. Menus and view bars use small spacing through their own padding overrides. View item padding uses `--frame-activity-item-padding`. Section headers have no imposed minimum height and default to small vertical padding, normal horizontal padding, and a normal gap. View bar cross-axis dimensions follow their contents and are measured into the shell layout.
+`--frame-spacing-small` defaults to `4px`; `--frame-spacing-normal` defaults to `10px`. Menus and panel bars use small spacing through their own padding overrides. Panel item padding uses `--frame-activity-item-padding`. Section headers have no imposed minimum height and default to small vertical padding, normal horizontal padding, and a normal gap. Panel bar cross-axis dimensions follow their contents and are measured into the shell layout.
 
-View bars use 28px icons and 14px labels by default; compact mode uses 18px icons and 11px labels. Override `--frame-view-icon-size`, `--frame-activity-font-size`, and their `--frame-view-compact-*` equivalents independently. Compact item padding defaults to 75% of the small spacing (a 25% reduction), while rail padding stays at the full small spacing; `--frame-view-compact-item-padding` and `--frame-view-compact-rail-padding` override them. Side content defaults to small vertical and normal horizontal padding through `--frame-side-content-padding`.
+Panel bars use 28px icons and 14px labels by default; compact mode uses 18px icons and 11px labels. Override `--frame-view-icon-size`, `--frame-activity-font-size`, and their `--frame-view-compact-*` equivalents independently. Compact item padding defaults to 75% of the small spacing (a 25% reduction), while rail padding stays at the full small spacing; `--frame-view-compact-item-padding` and `--frame-view-compact-rail-padding` override them. Side content defaults to small vertical and normal horizontal padding through `--frame-side-content-padding`.
 
 ## Icon button geometry
 
 FrameIconButton preserves source SVG viewBoxes inside a square CSS icon slot. Icon-only buttons are square; `showLabel` displays the accessible label alongside the icon and permits a wider button. `--frame-icon-button-label-end-padding` defaults to `2px`. View labels inherit it through `--frame-view-label-end-padding`; set either to `0px` to remove the optical adjustment. Standalone FrameIcon dimensions are unchanged. No JavaScript measurement of SVG artwork is used.
 
-View bars use 28px/18px icon sizes, except horizontal icon-and-text bars at default size use 22px icons. The labeled-icon tokens remain available as explicit overrides. Item gaps remain at small spacing in both sizes; icon-to-label gaps also default to small spacing.
+Panel bars use 28px/18px icon sizes, except horizontal icon-and-text bars at default size use 22px icons. The labeled-icon tokens remain available as explicit overrides. Item gaps remain at small spacing in both sizes; icon-to-label gaps also default to small spacing.
 
 ## Select popup
 
@@ -222,11 +222,11 @@ FrameSelect uses menu surface defaults and quick-action accent highlighting, wit
 
 `--frame-border-color` supplies the default menu and control border color. `--frame-menu-border` and `--frame-control-border` remain independent overrides. Text inputs, text areas, select triggers and composed form inputs use `--frame-input-radius`, which defaults to the menu outer radius (7px). Component-specific radius overrides remain available; ordinary buttons retain their medium radius. Accent focus styling remains separate from resting borders.
 
-## View and navigation bars
+## View and menus
 
-The primary, secondary, and panel selectors are view bars. Shared canonical item variables use `--frame-view-*`, with the corresponding existing `--frame-activity-*` variables retained as fallback overrides. Common values include `--frame-view-icon-size`, `--frame-view-compact-icon-size`, `--frame-view-font-size` (14px), `--frame-view-compact-font-size` (11px), `--frame-view-item-padding`, `--frame-view-compact-item-padding`, `--frame-view-rail-padding`, and `--frame-view-rail-gap`.
+The primary, secondary, and panel selectors are panel bars. Shared canonical item variables use `--frame-view-*`, with the corresponding existing `--frame-activity-*` variables retained as fallback overrides. Common values include `--frame-view-icon-size`, `--frame-view-compact-icon-size`, `--frame-view-font-size` (14px), `--frame-view-compact-font-size` (11px), `--frame-view-item-padding`, `--frame-view-compact-item-padding`, `--frame-view-rail-padding`, and `--frame-view-rail-gap`.
 
-The navigation bar uses these shared defaults and supports icon overrides through `--frame-navigation-icon-size` and `--frame-navigation-compact-icon-size`. Its four-sided border uses `--frame-line`, radius uses `--frame-panel-radius`, and outer inset uses `--frame-spacing-small`. Native links, actions, and dropdown triggers share presentation while retaining their own semantics.
+The menu uses these shared defaults and supports icon overrides through `--frame-navigation-icon-size` and `--frame-navigation-compact-icon-size`. Its four-sided border uses `--frame-line`, radius uses `--frame-panel-radius`, and outer inset uses `--frame-spacing-small`. Native links, actions, and dropdown triggers share presentation while retaining their own semantics.
 
 Side-docked nav bars cap their cross-axis width with `--frame-navigation-max-width` (default `min(30vw, 320px)`). Longer labels truncate visually while retaining their full accessible names and titles.
 

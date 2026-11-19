@@ -23,7 +23,7 @@ sidebar registration adapter.
 
 ## Retention and persistence
 
-UnifiedLayout keeps keyed component hosts as geometry or visibility changes.
+FrameBody keeps keyed component hosts as geometry or visibility changes.
 Closing content retains registration; unregistering ends that registration.
 Frame layout snapshots contain placement and presentation preferences, without
 application callbacks, resource instances or feature/interaction grants. Restore

@@ -261,7 +261,7 @@ test('availability survives history, zen and reset without granting features', (
     label: 'Details',
     available: false,
   }).controller;
-  const navigation = f.surfaces.navigationBars.register({
+  const navigation = f.surfaces.menus.register({
     id: 'navigation',
     label: 'Navigation',
     available: false,
@@ -312,7 +312,7 @@ test('toolbar and independent navigation actions obey command gates and clean up
       runs++;
     },
   });
-  const bar = f.surfaces.navigationBars.register({
+  const bar = f.surfaces.menus.register({
     id: 'navigation',
     label: 'Navigation',
   }).controller;

@@ -10,9 +10,9 @@ Render `FrameRoot` inside the host application's Vue mount element. The host own
 <div id="app">
   <div class="frame-root">
     <a class="frame-skip-link" href="#frame-workspace-unique">Skip to workspace</a>
-    <header class="frame-titlebar">...</header>
-    <div class="frame-content">...</div>
-    <footer class="frame-statusbar">...</footer>
+    <header class="frame-header">...</header>
+    <div class="frame-body">...</div>
+    <footer class="frame-footer">...</footer>
   </div>
 </div>
 ```
@@ -35,7 +35,7 @@ A panel item supplies a Vue component, metadata, and optional props. Register a 
 
 Hiding a region preserves its registered content. Unregistering ends the presentation and unmounts its component. Disposing a host-owned controller or backend remains a separate decision.
 
-See [views](../shell/views.md), [workspace](../shell/workspace.md), and [layout](../configuration/layout.md) for complete contracts.
+See [views](../shell/panels.md), [workspace](../shell/workspace.md), and [layout](../configuration/layout.md) for complete contracts.
 
 ## Packages follow responsibility
 

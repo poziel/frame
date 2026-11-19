@@ -218,7 +218,7 @@ frame.surfaces.docks.register({
   label: 'Tools',
   component: Tools,
 });
-frame.surfaces.navigationBars.register({
+frame.surfaces.menus.register({
   id: 'actions',
   label: 'Document actions',
   display: 'text',

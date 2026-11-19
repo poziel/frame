@@ -691,7 +691,7 @@ export function serializeUsage(
       contract.name === 'panel.registerItem'
         ? `const panel = frame.panels.register({id: 'example-panel', label: 'Example panel', placement: {edge: 'right'}}); const removeItem = panel.controller.registerItem({ ${valuesCode} }); panel.controller.open(${JSON.stringify(values.id)}); serviceCleanup = () => { removeItem(); panel(); };`
         : contract.name === 'bar.registerItem'
-          ? `const bar = frame.surfaces.navigationBars.register({id: 'example-actions', label: 'Example actions', placement: {edge: 'top'}}); const removeItem = bar.controller.registerItem({ ${valuesCode} }); serviceCleanup = () => { removeItem(); bar(); };`
+          ? `const bar = frame.surfaces.menus.register({id: 'example-actions', label: 'Example actions', placement: {edge: 'top'}}); const removeItem = bar.controller.registerItem({ ${valuesCode} }); serviceCleanup = () => { removeItem(); bar(); };`
           : contract.name === 'frame.setWorkspacePane'
             ? `frame.setWorkspacePane(frame.workspace.activePane.value, { ${valuesCode} });`
             : contract.name === 'frame.showQuickPick'

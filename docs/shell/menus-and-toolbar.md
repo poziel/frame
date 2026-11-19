@@ -36,7 +36,7 @@ An item requires `id` and `label`. Optional fields are `type: 'item'`, `command`
 
 There is no arbitrary `run` field on `FrameMenuItem`. Checkbox state belongs to the host; use a computed tree if checked/disabled fields depend on reactive state. Selection routes through `frame.executeCommand`.
 
-Set `frame.layout.menuBarVisible = false` to hide the menu bar. The same menu tree is offered by the primary view bar's menu button when that bar is available. Replacing the menu tree does not unregister built-in commands.
+Set `frame.layout.menuBarVisible = false` to hide the menu bar. The same menu tree is offered by the primary panel bar's menu button when that bar is available. Replacing the menu tree does not unregister built-in commands.
 
 ## Toolbar actions
 

@@ -27,17 +27,17 @@ const path = require('node:path');
         .waitFor();
       assert.equal(await manage.count(), 1);
     };
-    await inRegion('.frame-statusbar');
+    await inRegion('.frame-footer');
     assert(
       (await manage.boundingBox()).x >
         (await button('Notification history').boundingBox()).x
     );
     for (const position of ['default', 'top', 'bottom']) {
       await button(`Activity ${position}`).click();
-      await inRegion('.frame-statusbar');
+      await inRegion('.frame-footer');
       assert.equal(
         await page
-          .locator('.view-bar')
+          .locator('.panel-bar')
           .getByRole('button', {name: 'Manage', exact: true})
           .count(),
         0
@@ -68,22 +68,22 @@ const path = require('node:path');
         .click();
     }
     await move('Top');
-    await inRegion('.frame-titlebar');
+    await inRegion('.frame-header');
     await manage.click();
     await menu.waitFor();
     assert((await menu.boundingBox()).y > (await manage.boundingBox()).y);
     await page.keyboard.press('Escape');
     await move('Bottom', true);
-    await inRegion('.frame-statusbar');
+    await inRegion('.frame-footer');
     await button('API top').click();
     await button('Hide layout controls').click();
-    await inRegion('.frame-titlebar');
+    await inRegion('.frame-header');
     await button('API bottom').click();
-    await inRegion('.frame-statusbar');
+    await inRegion('.frame-footer');
     await button('Toggle settings').click();
     await manage.waitFor({state: 'detached'});
     await button('Toggle settings').click();
-    await inRegion('.frame-statusbar');
+    await inRegion('.frame-footer');
     assert.deepEqual(errors, []);
     console.log(
       'Manage placement, Settings dispatch, dropdown direction, pointer/keyboard position menu, API changes, and disabled settings passed.'

@@ -15,9 +15,9 @@ import FrameIconButton from '../actions/FrameIconButton.vue';
 import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import BarItemContent from './BarItemContent.vue';
-import ViewBarSeparators from './ViewBarSeparators.vue';
+import BarSeparators from './BarSeparators.vue';
 import './styles/bar-items.scss';
-import './styles/view-bars.scss';
+import './styles/panel-bars.scss';
 import {runLayoutMoveMenu, type LayoutMoveMenu} from './layoutMoveMenu';
 
 const props = defineProps<{
@@ -48,15 +48,15 @@ const horizontal = computed(() =>
   ['top', 'bottom'].includes(props.bar.edge.value)
 );
 const shown = computed(() =>
-  props.bar.items.value.filter((view) => shownIds.value.includes(view.id))
+  props.bar.items.value.filter((item) => shownIds.value.includes(item.id))
 );
 const hidden = computed(() =>
-  props.bar.items.value.filter((view) => !shownIds.value.includes(view.id))
+  props.bar.items.value.filter((item) => !shownIds.value.includes(item.id))
 );
 let observer: ResizeObserver | undefined;
 let measurementFrame: number | undefined;
 let disposed = false;
-/** Reserves an overflow target and keeps the selected contribution in view. */
+/** Reserves an overflow target and keeps the selected contribution in item. */
 function measure(): void {
   if (!root.value || !measureRoot.value) return;
   const axis = horizontal.value ? 'width' : 'height';
@@ -87,20 +87,20 @@ function measure(): void {
   }
   const items = props.bar.items.value;
   let remaining = budget;
-  let ids = items.map((view) => view.id);
+  let ids = items.map((item) => item.id);
   if (ids.reduce((sum, id) => sum + (sizes.get(id) ?? 0), 0) - gap > budget) {
     remaining -= 30;
     ids = [];
     const active = items.find(
-      (view) => view.id === props.bar.selectedItemId.value
+      (item) => item.id === props.bar.selectedItemId.value
     );
     const ordered = active
-      ? [active, ...items.filter((view) => view !== active)]
+      ? [active, ...items.filter((item) => item !== active)]
       : items;
-    for (const view of ordered) {
-      const size = sizes.get(view.id) ?? 0;
+    for (const item of ordered) {
+      const size = sizes.get(item.id) ?? 0;
       if (size <= remaining) {
-        ids.push(view.id);
+        ids.push(item.id);
         remaining -= size;
       }
     }
@@ -146,7 +146,7 @@ function badge(id: string) {
   const state = props.bar.getItemState(id);
   return state?.badgeVisible ? state.badge : undefined;
 }
-/** Opens the existing themed context menu for a view, separator or bar. */
+/** Opens the existing themed context menu for a item, separator or bar. */
 function openContext(event: MouseEvent | KeyboardEvent, id = ''): void {
   event.preventDefault();
   event.stopPropagation();
@@ -167,19 +167,19 @@ function contextKey(event: KeyboardEvent, id = ''): void {
 }
 const contextItems = computed<FrameMenuItem[]>(() => {
   const items: FrameMenuItem[] = [...(capturedMovementMenu.value?.items ?? [])];
-  const view = props.frame.panels
+  const item = props.frame.panels
     .get(props.panelId)
     ?.items.value.find((item) => item.id === contextId.value);
   const separator = props.bar.separators.value.find(
     (item) => item.id === contextId.value
   );
-  if (view) {
+  if (item) {
     items.push(
       {id: 'hide', label: 'Hide'},
       {
         id: 'badge',
         label: 'Show Badge',
-        checked: props.bar.getItemState(view.id)?.badgeVisible,
+        checked: props.bar.getItemState(item.id)?.badgeVisible,
       }
     );
     items.push({
@@ -191,13 +191,13 @@ const contextItems = computed<FrameMenuItem[]>(() => {
         .map((panel) => ({
           id: `move:${panel.id}`,
           label: panel.label,
-          disabled: !props.frame.panels.canRequestItemMove(view.id, {
+          disabled: !props.frame.panels.canRequestItemMove(item.id, {
             panelId: panel.id,
           }),
         })),
     });
     const siblings = props.frame.panels.get(props.panelId)!.items.value;
-    const at = siblings.findIndex((item) => item.id === view.id);
+    const at = siblings.findIndex((candidate) => candidate.id === item.id);
     items.push(
       {
         id: 'earlier',
@@ -226,7 +226,7 @@ const contextItems = computed<FrameMenuItem[]>(() => {
   if (items.length) items.push({id: 'items-divider', type: 'separator'});
   for (const item of props.frame.panels.get(props.panelId)?.items.value ?? [])
     items.push({
-      id: `view:${item.id}`,
+      id: `item:${item.id}`,
       label: item.label,
       checked: props.bar.getItemState(item.id)?.visible,
     });
@@ -310,7 +310,7 @@ function choose(item: FrameMenuItem): void {
   else if (item.id === 'earlier' || item.id === 'later') {
     if (!props.frame.placement.canInteract('contextMenu', 'reorder')) return;
     const items = props.frame.panels.get(props.panelId)?.items.value ?? [];
-    const at = items.findIndex((view) => view.id === id);
+    const at = items.findIndex((item) => item.id === id);
     props.frame.panels.requestItemMove(id, {
       panelId: props.panelId,
       before: items[at + (item.id === 'earlier' ? -1 : 2)]?.id,
@@ -318,9 +318,9 @@ function choose(item: FrameMenuItem): void {
   } else if (item.id === 'separator:add')
     props.bar.addSeparator(state ? id : undefined);
   else if (item.id === 'separator:remove') props.bar.removeSeparator(id);
-  else if (item.id.startsWith('view:')) {
-    const viewId = item.id.slice(5);
-    props.bar.setItemVisible(viewId, !props.bar.getItemState(viewId)?.visible);
+  else if (item.id.startsWith('item:')) {
+    const itemId = item.id.slice(5);
+    props.bar.setItemVisible(itemId, !props.bar.getItemState(itemId)?.visible);
   } else if (item.id.startsWith('edge:'))
     props.bar.setEdge(item.id.slice(5) as 'left' | 'right' | 'top' | 'bottom');
   else if (item.id.startsWith('size:'))
@@ -349,7 +349,7 @@ async function navigate(event: KeyboardEvent): Promise<void> {
   if (!items.length) return;
   event.preventDefault();
   const at = items.findIndex(
-    (view) => view.id === props.bar.selectedItemId.value
+    (item) => item.id === props.bar.selectedItemId.value
   );
   const next =
     event.key === 'Home'
@@ -364,10 +364,10 @@ async function navigate(event: KeyboardEvent): Promise<void> {
   focusSelected();
 }
 const overflowItems = computed<FrameMenuItem[]>(() =>
-  hidden.value.map((view) => ({
-    id: view.id,
-    label: view.label,
-    checked: props.bar.selectedItemId.value === view.id,
+  hidden.value.map((item) => ({
+    id: item.id,
+    label: item.label,
+    checked: props.bar.selectedItemId.value === item.id,
   }))
 );
 </script>
@@ -376,16 +376,16 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   <nav
     v-if="bar.visible.value && bar.available.value"
     ref="root"
-    class="unified-panel-bar view-bar frame-shell-label"
+    class="frame-panel-bar panel-bar frame-shell-label"
     :class="{
-      'view-bar-horizontal': horizontal,
-      'view-bar-compact': bar.size.value === 'compact',
-      [`view-bar-display-${bar.display.value}`]: true,
+      'panel-bar-horizontal': horizontal,
+      'panel-bar-compact': bar.size.value === 'compact',
+      [`panel-bar-display-${bar.display.value}`]: true,
       [`unified-bar-${bar.edge.value}`]: true,
     }"
     :data-size="bar.size.value"
     :data-panel-bar-id="bar.id"
-    :data-unified-panel-id="panelId"
+    :data-frame-panel-id="panelId"
     :data-bar-axis="horizontal ? 'x' : 'y'"
     role="toolbar"
     :aria-label="`${label} items`"
@@ -394,14 +394,14 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
     @keydown.self="contextKey($event)"
   >
     <div
-      class="view-bar-items bar-drop-list"
+      class="panel-bar-items bar-drop-list"
       :data-bar-axis="horizontal ? 'x' : 'y'"
       @keydown="navigate"
     >
-      <template v-for="(view, index) in shown" :key="view.id">
-        <ViewBarSeparators
+      <template v-for="(item, index) in shown" :key="item.id">
+        <BarSeparators
           :items="bar.separators.value"
-          :before="view.id"
+          :before="item.id"
           :can-move="frame.placement.can('reorder')"
           :move="
             (id, before) =>
@@ -412,40 +412,40 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
         <span
           class="bar-drop-gap"
           :class="{'bar-drop-edge': index === 0}"
-          :data-bar-drop-before="view.id"
+          :data-bar-drop-before="item.id"
           aria-hidden="true"
         />
         <span
-          class="unified-item-item"
-          :data-unified-item-id="view.id"
-          :data-unified-panel-id="panelId"
+          class="panel-bar-item"
+          :data-panel-item-id="item.id"
+          :data-frame-panel-id="panelId"
         >
           <FrameIconButton
             class="rail-button"
-            :class="{selected: bar.selectedItemId.value === view.id}"
-            :label="view.label"
+            :class="{selected: bar.selectedItemId.value === item.id}"
+            :label="item.label"
             :style="{
-              color: view.titleColor,
-              '--unified-item-icon-color': view.iconColor,
+              color: item.titleColor,
+              '--unified-item-icon-color': item.iconColor,
             }"
-            :aria-pressed="bar.selectedItemId.value === view.id"
-            :tabindex="bar.selectedItemId.value === view.id ? 0 : -1"
+            :aria-pressed="bar.selectedItemId.value === item.id"
+            :tabindex="bar.selectedItemId.value === item.id ? 0 : -1"
             :draggable="false"
-            @pointerdown="emit('itemDrag', view.id, $event)"
-            @contextmenu="openContext($event, view.id)"
-            @keydown="contextKey($event, view.id)"
-            @click="bar.select(view.id)"
+            @pointerdown="emit('itemDrag', item.id, $event)"
+            @contextmenu="openContext($event, item.id)"
+            @keydown="contextKey($event, item.id)"
+            @click="bar.select(item.id)"
           >
             <BarItemContent
-              :label="view.label"
-              :icon="view.icon"
-              :badge="badge(view.id)"
+              :label="item.label"
+              :icon="item.icon"
+              :badge="badge(item.id)"
               :display="bar.display.value"
             />
           </FrameIconButton>
         </span>
       </template>
-      <ViewBarSeparators
+      <BarSeparators
         :items="bar.separators.value"
         :can-move="frame.placement.can('reorder')"
         :move="
@@ -473,26 +473,26 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
           : ($event.currentTarget as HTMLElement);
       "
     />
-    <div ref="measureRoot" class="view-bar-measure" aria-hidden="true" inert>
-      <template v-for="view in bar.items.value" :key="view.id">
-        <ViewBarSeparators
+    <div ref="measureRoot" class="panel-bar-measure" aria-hidden="true" inert>
+      <template v-for="item in bar.items.value" :key="item.id">
+        <BarSeparators
           :items="bar.separators.value"
-          :before="view.id"
+          :before="item.id"
           :move="() => false"
           measure
         />
         <button
           class="frame-button rail-button"
-          :data-measure-id="view.id"
+          :data-measure-id="item.id"
           tabindex="-1"
           ><BarItemContent
-            :label="view.label"
-            :icon="view.icon"
-            :badge="badge(view.id)"
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge(item.id)"
             :display="bar.display.value"
         /></button>
       </template>
-      <ViewBarSeparators
+      <BarSeparators
         :items="bar.separators.value"
         :move="() => false"
         measure
@@ -522,7 +522,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
 </template>
 
 <style lang="scss">
-.unified-panel-bar.view-bar {
+.frame-panel-bar.panel-bar {
   width: auto;
   height: 100%;
   max-width: 100%;
@@ -542,45 +542,45 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   overflow: hidden;
 }
 
-.unified-panel-bar.view-bar-horizontal {
+.frame-panel-bar.panel-bar-horizontal {
   width: 100%;
   height: auto;
 }
 
-.unified-panel-bar.unified-bar-left {
+.frame-panel-bar.unified-bar-left {
   border-right: 1px solid var(--frame-line);
 }
 
-.unified-panel-bar.unified-bar-right {
+.frame-panel-bar.unified-bar-right {
   border-left: 1px solid var(--frame-line);
 }
 
-.unified-panel-bar.unified-bar-top {
+.frame-panel-bar.unified-bar-top {
   border-bottom: 1px solid var(--frame-line);
 }
 
-.unified-panel-bar.unified-bar-bottom {
+.frame-panel-bar.unified-bar-bottom {
   border-top: 1px solid var(--frame-line);
 }
 
-.unified-panel-bar .view-bar-items {
+.frame-panel-bar .panel-bar-items {
   overflow: hidden;
 }
 
-.unified-panel-bar .view-bar-measure {
+.frame-panel-bar .panel-bar-measure {
   width: max-content;
   height: max-content;
 }
 
-.unified-panel-bar .unified-item-item {
+.frame-panel-bar .panel-bar-item {
   display: inline-flex;
 }
 
-.unified-panel-bar .rail-button {
+.frame-panel-bar .rail-button {
   touch-action: none;
 }
 
-.unified-panel-bar {
+.frame-panel-bar {
   /* Text size for panel selectors at default density. @token --frame-view-font-size */
   --_frame-default-view-font-size-unified: 14px;
   font-size: var(
@@ -589,7 +589,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   );
 }
 
-.unified-panel-bar[data-size='compact'] {
+.frame-panel-bar[data-size='compact'] {
   /* Text size for compact shell selectors. @token --frame-view-compact-font-size */
   --_frame-default-view-compact-font-size-unified: 11px;
   font-size: var(
@@ -598,7 +598,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   );
 }
 
-.unified-panel-bar .bar-icon-slot {
+.frame-panel-bar .bar-icon-slot {
   color: var(--unified-item-icon-color, inherit);
 }
 </style>

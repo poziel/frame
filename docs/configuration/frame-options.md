@@ -45,7 +45,7 @@ No storage is written automatically; persistence remains host-owned.
 
 `layout.floating` explicitly enables floating geometry. A bounded dock overlay remains a different placement. Neither configuration nor registration creates native windows or starts backend work.
 
-Live geometry belongs to `frame.placement`. Panel collection, selection and local selectors belong to `frame.panels`; docks and navigation bars belong to `frame.surfaces`. [Unified layouts](../shell/unified-layout.md) covers operations and snapshots.
+Live geometry belongs to `frame.placement`. Panel collection, selection and local selectors belong to `frame.panels`; docks and menus belong to `frame.surfaces`. [Unified layouts](../shell/unified-layout.md) covers operations and snapshots.
 
 ## Availability and presentation
 
@@ -61,7 +61,7 @@ Availability is separate from visibility. Closing a panel retains registration a
 | `theme`         | A validated theme; omission inherits document tokens.                      |
 | `settings`      | Enable the settings service or supply its storage and editing integration. |
 | `notifications` | Configure transient notification presentation.                             |
-| `navigation`    | Enable Back/Forward history; independent of registered navigation bars.    |
+| `navigation`    | Enable Back/Forward history; independent of registered menus.              |
 | `status`        | Initial status service configuration and items.                            |
 | `workspace`     | Pane and document-tab behavior.                                            |
 | `toolbar`       | Application title toolbar presentation.                                    |

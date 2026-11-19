@@ -106,8 +106,8 @@ async function unifiedLayoutInteractions(page) {
   assert(
     (await page.evaluate(
       () =>
-        window.unifiedFixture.frame.surfaces.navigationBars.get('main-nav')
-          .items.value[1].id
+        window.unifiedFixture.frame.surfaces.menus.get('main-nav').items
+          .value[1].id
     )) === 'action',
     'Keyboard navigation ordering failed'
   );

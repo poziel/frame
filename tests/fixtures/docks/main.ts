@@ -16,7 +16,7 @@ for (const [id, edge] of [
   panel.registerItem({id: `${id}.content`, label: id, component: simple});
   panel.open(`${id}.content`);
 }
-frame.surfaces.navigationBars.register({
+frame.surfaces.menus.register({
   id: 'actions',
   label: 'Actions',
   placement: {edge: 'top'},

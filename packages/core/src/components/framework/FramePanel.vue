@@ -2,7 +2,7 @@
 import {computed} from 'vue';
 import type {Frame} from '../../framework/frame';
 import type {PanelContainer} from '../../framework/views/panelContainer';
-import UnifiedPanelBar from './UnifiedPanelBar.vue';
+import FramePanelBar from './FramePanelBar.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
 import PanelActions from './PanelActions.vue';
 import type {LayoutMoveMenu} from './layoutMoveMenu';
@@ -54,24 +54,24 @@ function barStyle(id: string): Record<string, string> {
     paddingRight: `${inset?.right ?? 0}px`,
   };
 }
-const selectedView = computed(() =>
+const selectedItem = computed(() =>
   props.panel.items.value.find(
-    (view) => view.id === props.panel.selectedItemId.value
+    (item) => item.id === props.panel.selectedItemId.value
   )
 );
 </script>
 
 <template>
   <section
-    class="unified-panel"
+    class="frame-panel"
     :aria-label="panel.label"
-    :data-unified-panel-id="panel.id"
+    :data-frame-panel-id="panel.id"
   >
-    <div class="unified-panel-grid">
+    <div class="frame-panel-grid">
       <div
         v-for="edge in edges"
         :key="edge"
-        class="unified-panel-bars-edge"
+        class="frame-panel-bars-edge"
         :class="`unified-bar-${edge}`"
       >
         <div
@@ -83,9 +83,9 @@ const selectedView = computed(() =>
           )"
           :key="bar.id"
           :ref="(element) => $emit('barHost', bar.id, element)"
-          class="unified-panel-bar-frame"
+          class="frame-panel-bar-frame"
           :style="barStyle(bar.id)"
-          ><UnifiedPanelBar
+          ><FramePanelBar
             :bar="bar"
             :label="panel.label"
             :frame="frame"
@@ -97,17 +97,17 @@ const selectedView = computed(() =>
       <div
         v-if="panel.visible.value"
         :ref="(element) => $emit('contentHost', element)"
-        class="unified-panel-content"
+        class="frame-panel-content"
       >
         <header
-          v-if="selectedView && selectedView.showHeader !== false"
+          v-if="selectedItem && selectedItem.showHeader !== false"
           class="section-header unified-item-header"
         >
-          <h2 class="side-title" :style="{color: selectedView.titleColor}">{{
-            selectedView.label
+          <h2 class="side-title" :style="{color: selectedItem.titleColor}">{{
+            selectedItem.label
           }}</h2>
           <PanelActions
-            :actions="selectedView.actions"
+            :actions="selectedItem.actions"
             :feature="panel.featureId"
           />
           <div class="unified-item-actions">
@@ -139,7 +139,7 @@ const selectedView = computed(() =>
           </div>
         </header>
         <div
-          class="unified-panel-inner"
+          class="frame-panel-inner"
           :style="{
             paddingTop: `${contentInsets?.top ?? 0}px`,
             paddingBottom: `${contentInsets?.bottom ?? 0}px`,
@@ -154,7 +154,7 @@ const selectedView = computed(() =>
 </template>
 
 <style lang="scss">
-.unified-panel {
+.frame-panel {
   display: flex;
   flex-direction: column;
 }
@@ -176,7 +176,7 @@ const selectedView = computed(() =>
   margin-inline-start: auto;
 }
 
-.unified-panel-grid {
+.frame-panel-grid {
   display: grid;
   flex: 1;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -185,7 +185,7 @@ const selectedView = computed(() =>
   overflow: hidden;
 }
 
-.unified-panel-content {
+.frame-panel-content {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -195,7 +195,7 @@ const selectedView = computed(() =>
   overflow: auto;
 }
 
-.unified-panel-inner {
+.frame-panel-inner {
   flex: 1;
   overflow: auto;
   box-sizing: border-box;
@@ -204,30 +204,30 @@ const selectedView = computed(() =>
   min-height: 0;
 }
 
-.unified-panel-bars-edge {
+.frame-panel-bars-edge {
   display: flex;
   min-width: 0;
   min-height: 0;
 }
 
-.unified-panel-bars-edge.unified-bar-top,
-.unified-panel-bars-edge.unified-bar-bottom {
+.frame-panel-bars-edge.unified-bar-top,
+.frame-panel-bars-edge.unified-bar-bottom {
   flex-direction: column;
 }
 
-.unified-panel-bar-frame {
+.frame-panel-bar-frame {
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
 }
 
-.unified-panel-bars-edge.unified-bar-left .unified-panel-bar-frame,
-.unified-panel-bars-edge.unified-bar-right .unified-panel-bar-frame {
+.frame-panel-bars-edge.unified-bar-left .frame-panel-bar-frame,
+.frame-panel-bars-edge.unified-bar-right .frame-panel-bar-frame {
   height: 100%;
 }
 
-.unified-panel-bars-edge.unified-bar-top .unified-panel-bar-frame,
-.unified-panel-bars-edge.unified-bar-bottom .unified-panel-bar-frame {
+.frame-panel-bars-edge.unified-bar-top .frame-panel-bar-frame,
+.frame-panel-bars-edge.unified-bar-bottom .frame-panel-bar-frame {
   width: 100%;
 }
 </style>

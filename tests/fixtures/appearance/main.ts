@@ -52,7 +52,7 @@ const tools = left.panels.register({
 }).controller;
 tools.registerItem({id: 'tool', label: 'Tool settings', component: body});
 tools.open('tool');
-left.surfaces.navigationBars.register({
+left.surfaces.menus.register({
   id: 'actions',
   label: 'Document actions',
   placement: {edge: 'top'},

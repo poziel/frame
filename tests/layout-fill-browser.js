@@ -42,7 +42,7 @@ async function layoutFill(page) {
     window.unifiedFixture.frame.placement.resize('body', 1, 300)
   );
   const region = page.getByRole('region', {name: 'Parameters', exact: true});
-  const root = page.locator('.frame-content');
+  const root = page.locator('.frame-body');
   const before = await region.boundingBox(),
     bounds = await root.boundingBox();
   const inset = await root.evaluate(

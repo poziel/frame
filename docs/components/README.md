@@ -100,5 +100,5 @@ Each page contains Features, APIs and Styling. On the website, Playground opens 
 - [Quick Panel](quick-panel.md)
 - [Banner](banner.md)
 - [Workspace Panes](workspace.md)
-- [Views And Sections](views.md)
+- [Panel items and sections](panels.md)
 - [Navigation Items](navigation-items.md)

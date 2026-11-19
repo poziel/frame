@@ -45,3 +45,5 @@ Website deployments also provide complete individual `.md` files under
 hiding and disposal are distinct operations; ordinary controls need no Frame
 instance. Missing descriptions are explicitly identified in generated references
 rather than inferred from property names.
+
+Read the [shell and layout naming reference](docs/shell/naming.md) for structural regions, component parts and compatibility migration.

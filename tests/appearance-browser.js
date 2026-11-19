@@ -51,7 +51,7 @@ async function appearance(page) {
       zoom
     );
     const rect = await left.boundingBox(),
-      header = await left.locator(':scope > .frame-titlebar').boundingBox();
+      header = await left.locator(':scope > .frame-header').boundingBox();
     check(
       Math.abs(rect.width - baseline.width) < 1 &&
         Math.abs(rect.height - baseline.height) < 1,
@@ -259,7 +259,7 @@ async function appearance(page) {
   });
   const nested = left.locator('.frame-root').first();
   const nestedHeader = await nested
-    .locator(':scope > .frame-titlebar')
+    .locator(':scope > .frame-header')
     .boundingBox();
   check(
     Math.abs(nestedHeader.height - 34 * 1.5 * 0.8) < 1,

@@ -82,7 +82,7 @@ test('surface registrations reject duplicates and stale cleanup cannot remove re
   ).toThrow();
 });
 
-test('navigation bars reuse explicit actions, links, ancestor guards and error reporting', async () => {
+test('menus reuse explicit actions, links, ancestor guards and error reporting', async () => {
   const {surfaces, calls, errors} = setup();
   const remove = surfaces.navigationBars.register({
     id: 'main',
@@ -141,7 +141,7 @@ test('navigation bars reuse explicit actions, links, ancestor guards and error r
   expect(() => bar.registerItem({id: 'late', type: 'separator'})).toThrow();
 });
 
-test('navigation registration is atomic and item cleanup remains exact across bar replacements', () => {
+test('menu registration is atomic and item cleanup remains exact across bar replacements', () => {
   const {surfaces} = setup();
   expect(() =>
     surfaces.navigationBars.register({
@@ -166,7 +166,7 @@ test('navigation registration is atomic and item cleanup remains exact across ba
   expect(surfaces.navigationBars.get('bar')).toBeUndefined();
 });
 
-test('navigation orientation and effective collapse follow placement while retaining preferences', () => {
+test('menu orientation and effective collapse follow placement while retaining preferences', () => {
   const {surfaces, placement} = setup();
   const bar = surfaces.navigationBars.register({
     id: 'tools',

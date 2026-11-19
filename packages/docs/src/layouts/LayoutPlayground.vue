@@ -6,7 +6,7 @@ import {
   FrameButton,
   FrameTextField,
   FrameSelect,
-  type NavigationItem,
+  type MenuItem,
 } from '@frame/core';
 import {frameMonokaiDark} from '@frame/themes';
 import {playgroundOptions} from './playgroundOptions';
@@ -55,7 +55,7 @@ const panel = hasPanel
     }).controller
   : undefined;
 const navigation = isNavigation
-  ? frame.surfaces.navigationBars.register({
+  ? frame.surfaces.menus.register({
       id: 'actions',
       label: 'Actions',
       placement: {edge: 'top'},
@@ -64,7 +64,7 @@ const navigation = isNavigation
   : undefined;
 const bar = panel?.bars.get('main');
 const label = ref('My item');
-const kind = ref<NavigationItem['type']>('action');
+const kind = ref<MenuItem['type']>('action');
 const entries = ref<{id: string; label: string}[]>([]);
 const removers = new Map<string, () => void>();
 const feedback = ref('Add a contribution to begin.');
@@ -101,7 +101,7 @@ function addItem() {
     });
     panel.open(id);
   } else if (navigation) {
-    const item: NavigationItem =
+    const item: MenuItem =
       kind.value === 'separator'
         ? {id, type: 'separator', label: text}
         : kind.value === 'link'
@@ -256,7 +256,9 @@ onBeforeUnmount(() => {
         title-text="Layout playground"
         :show-search="false"
         :menu-items="isMenu ? menuItems : []"
-        ><DockPlayground v-if="isDocks" /><div v-else class="preview-content"
+        ><DockPlayground v-if="isDocks" /><div
+          v-else
+          class="prepanel-item-content"
           ><h2>Workspace</h2
           ><p
             >Type into a registered view, hide or move its panel, then reopen it
@@ -285,7 +287,7 @@ onBeforeUnmount(() => {
   list-style: none;
   padding: 0;
 }
-.preview-content {
+.prepanel-item-content {
   padding: var(--frame-spacing-large);
   color: var(--frame-text);
 }

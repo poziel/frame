@@ -3805,7 +3805,7 @@
       {
         "id": "basic",
         "title": "Basic usage",
-        "description": "A view can hold custom content or child views. Collections share height between expanded sections and preserve preferred sizes. Drag policies control which views may move.",
+        "description": "A panel item contributes custom content or child panel items. Collections share height between expanded sections and preserve preferred sizes. Drag policies control which items may move.",
         "code": "const panel = frame.panels.register({id: 'collection.panel', label: 'Collection', placement: {edge: 'left'}}).controller;\npanel.registerItem({ id: 'collection', label: 'Collection', children: [{ id: 'outline', label: 'Outline', component: Outline }] });\npanel.open('collection');",
         "variant": "default",
         "preview": true
@@ -3826,16 +3826,16 @@
       {
         "id": "basic",
         "title": "Basic usage",
-        "description": "Navigation items are independent of sidebar and panel views. Register them explicitly; the host owns actions and destinations. The navigation bar can dock on any edge.",
-        "code": "frame.registerNavigationItem({ id: 'home', type: 'link', label: 'Home', href: '#/home' });",
+        "description": "",
+        "code": "const registration = frame.surfaces.menus.register({\n  id: 'application', label: 'Application', placement: {edge: 'top'},\n});\nconst removeItem = registration.controller.registerItem({\n  id: 'home', type: 'link', label: 'Home', href: '#/home',\n});\n// When this contribution ends:\nremoveItem();\nregistration();",
         "variant": "default",
         "preview": true
       },
       {
         "id": "configured",
         "title": "Composition and configuration",
-        "description": "Compose this API with application-owned content. Use the actions in this example to inspect the behavior.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { NavigationBar } from '@frame/core';\n\n</script>\n<template>\n<NavigationBar  />\n</template>",
+        "description": "",
+        "code": "const registration = frame.surfaces.menus.register({\n  id: 'tools', label: 'Tools', placement: {edge: 'left'},\n  display: 'both', size: 'compact',\n  items: [{id: 'help', type: 'link', label: 'Help', href: '/help'}],\n});\nregistration.controller.hide(); // Retains item registration and preferences.\nregistration.controller.show();",
         "variant": "configured",
         "values": {},
         "preview": true

@@ -32,7 +32,7 @@
   grid-column: 3;
   grid-row: 1;
 }
-.layout-grid .primary-region > .view-bar {
+.layout-grid .primary-region > .panel-bar {
   flex: 0 0 var(--rail-width);
   width: var(--rail-width);
 }
@@ -70,8 +70,8 @@
     0 var(--workspace-height)
   );
 }
-.primary-right .primary-region.expanded > .view-bar {
-  /* Right border for .primary-right .primary-region.expanded > .view-bar. @token --frame-primary-right-primary-region-expanded-view-bar-border-right */
+.primary-right .primary-region.expanded > .panel-bar {
+  /* Right border for .primary-right .primary-region.expanded > .panel-bar. @token --frame-primary-right-primary-region-expanded-view-bar-border-right */
   --_frame-default-primary-right-primary-region-expanded-view-bar-border-right-ec64853cac: 0;
   border-right: var(
     --frame-primary-right-primary-region-expanded-view-bar-border-right,
@@ -298,11 +298,11 @@
     var(--_frame-default-compact-canvas-container-border-radius-ed10260111)
   );
 }
-[data-frame-density='compact'] .frame-statusbar {
+[data-frame-density='compact'] .frame-footer {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-top: 1px solid var(--frame-line);
 }
-[data-frame-density='compact'] .frame-titlebar {
+[data-frame-density='compact'] .frame-header {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-bottom: 1px solid var(--frame-line);
 }
@@ -330,8 +330,8 @@
     var(--_frame-default-compact-canvas-container-border-top-51f8a1a4c2)
   );
 }
-[data-frame-density='compact'] .view-bar {
-  /* Top internal spacing for [data-frame-density='compact'] .view-bar. @token --frame-compact-view-bar-padding-top */
+[data-frame-density='compact'] .panel-bar {
+  /* Top internal spacing for [data-frame-density='compact'] .panel-bar. @token --frame-compact-view-bar-padding-top */
   --_frame-default-compact-view-bar-padding-top-2d9d24b0c1: 2px;
   padding-top: var(
     --frame-compact-view-bar-padding-top,

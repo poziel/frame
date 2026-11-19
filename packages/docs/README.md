@@ -6,7 +6,7 @@ Run `bun run dev` or `bun run build` here, or use the root scripts. src/App.vue 
 
 Use the primary view bar and sidebar to browse the docs. **Layouts** lists dedicated playground pages for navigation, sidebars, view bars, panels, menus/toolbar, status, workspace, and docks. Each page renders a separate Frame inside the workspace, with interactive controls and cleanup on leaving. The docs shell has no navigation items, secondary views, or panel demos registered by default. Direct links use `#/layouts/<page-id>`; `#/docks` remains an alias for the docks playground.
 
-Primary Sidebar, Secondary Sidebar, and Panel each include their associated View Bar controls on one page. Old `primary-view-bar`, `secondary-view-bar`, and `panel-view-bar` routes open these combined pages. Documentation display names use Title Case with spaces; Vue components use PascalCase and TypeScript module filenames use camelCase.
+Primary Sidebar, Secondary Sidebar, and Panel each include their associated View Bar controls on one page. Old `primary-panel-bar`, `secondary-panel-bar`, and `panel-panel-bar` routes open these combined pages. Documentation display names use Title Case with spaces; Vue components use PascalCase and TypeScript module filenames use camelCase.
 
 Playground forms use Frame controls. Nested layout and chat shells use Frame Monokai Dark through their own Frame instance, including their portalled menus. Frame Monokai Dark and Light are both available in Settings → Appearance → Theme. `src/layouts/playground.css` styles only the preview boundary and label, keeping preview chrome separate from Core styling and the outer documentation shell.
 

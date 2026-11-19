@@ -127,7 +127,7 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
           ? frame.panels.get(surface.id)
           : surface.kind === 'dock'
             ? frame.surfaces.docks.get(surface.id)
-            : frame.surfaces.navigationBars.get(surface.id);
+            : frame.surfaces.menus.get(surface.id);
       if (controller?.available.value)
         targets.push({
           id: node.id,
@@ -291,9 +291,8 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
       ...group(`dock:${dock.id}`, dock.label, surfaceChoices(dock.ref)),
       disabled: !dock.available.value,
     });
-  if (frame.surfaces.navigationBars.items.value.length)
-    heading('Navigation bars');
-  for (const bar of frame.surfaces.navigationBars.items.value) {
+  if (frame.surfaces.menus.items.value.length) heading('Menus');
+  for (const bar of frame.surfaces.menus.items.value) {
     const prefix = `navigation:${bar.id}`;
     rows.push({
       ...group(prefix, bar.label, [

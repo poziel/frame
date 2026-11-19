@@ -36,10 +36,10 @@ import {
   type UnifiedRect,
   type UnifiedSash,
 } from './unifiedGeometry';
-import UnifiedPanel from './UnifiedPanel.vue';
-import UnifiedPanelBar from './UnifiedPanelBar.vue';
-import UnifiedNavigationItems from './UnifiedNavigationItems.vue';
-import UnifiedPanelItem from './UnifiedPanelItem.vue';
+import FramePanel from './FramePanel.vue';
+import FramePanelBar from './FramePanelBar.vue';
+import MenuItemsContent from './MenuItemsContent.vue';
+import PanelItemContent from './PanelItemContent.vue';
 import './styles/unified-layout.scss';
 import {
   projectCollapsedLayout,
@@ -77,7 +77,7 @@ const resizePreview = ref<LayoutNode>();
 const resizingAxis = ref<'x' | 'y'>();
 const resizingBoundary = ref<string>();
 const hosts = shallowReactive(new Map<string, HTMLElement>());
-const viewHosts = shallowReactive(new Map<string, HTMLElement>());
+const panelItemHosts = shallowReactive(new Map<string, HTMLElement>());
 const fixedHosts = shallowReactive(new Map<string, HTMLElement>());
 const fixedContent = computed(() =>
   props.frame.panels.allItems.value.flatMap((item) =>
@@ -153,7 +153,7 @@ const preview = shallowRef<{
 const floatingPreview = ref<{id: string; rect: UnifiedRect}>();
 const itemPreview = ref<{
   rect: UnifiedRect;
-  viewId: string;
+  itemId: string;
   destination: PanelItemDestination;
 }>();
 const navPreview = ref<{
@@ -239,7 +239,7 @@ function visible(node: LayoutNode): boolean {
       ? props.frame.panels.get(node.surface.id)
       : node.surface.kind === 'dock'
         ? props.frame.surfaces.docks.get(node.surface.id)
-        : props.frame.surfaces.navigationBars.get(node.surface.id);
+        : props.frame.surfaces.menus.get(node.surface.id);
   if (node.surface.kind === 'panel') {
     const panel = props.frame.panels.get(node.surface.id);
     return !!(
@@ -431,9 +431,7 @@ const leaves = computed(() => {
       const owner = props.frame.panels.get(attachment.target.id);
       if (!owner?.available.value || !owner.visible.value) continue;
     } else if (attachment.target.kind === 'navigationBar') {
-      const owner = props.frame.surfaces.navigationBars.get(
-        attachment.target.id
-      );
+      const owner = props.frame.surfaces.menus.get(attachment.target.id);
       if (!owner?.available.value || !owner.visible.value) continue;
     } else if (attachment.target.kind === 'panelBar') {
       const target = attachment.target;
@@ -845,30 +843,30 @@ function target(id: string): HTMLElement | undefined {
 }
 /** Matches retained leaves through the selected root's visible expanded path. */
 function selectedContains(
-  view: Readonly<PanelItemDefinition>,
+  item: Readonly<PanelItemDefinition>,
   id: string
 ): boolean {
-  if (view.visible === false || view.available === false) return false;
-  if (view.id === id) return true;
-  if (view.children)
+  if (item.visible === false || item.available === false) return false;
+  if (item.id === id) return true;
+  if (item.children)
     return (
-      !view.collapsed &&
-      view.children.some((child) => selectedContains(child, id))
+      !item.collapsed &&
+      item.children.some((child) => selectedContains(child, id))
     );
-  return view.id === id;
+  return item.id === id;
 }
 /** Finds retained panel content's current owning selection. */
-function viewTarget(id: string): HTMLElement | undefined {
+function panelItemTarget(id: string): HTMLElement | undefined {
   const panel = props.frame.panels.getItemPanel(id);
   const selected = panel?.items.value.find(
-    (view) => view.id === panel.selectedItemId.value
+    (item) => item.id === panel.selectedItemId.value
   );
   return panel &&
     selected &&
     selectedContains(selected, id) &&
     panel.visible.value &&
     panel.available.value
-    ? (viewHosts.get(id) ?? parking.value)
+    ? (panelItemHosts.get(id) ?? parking.value)
     : parking.value;
 }
 /** Fixed components follow the same expanded ownership path as their main item. */
@@ -893,7 +891,7 @@ function label(node: LayoutNode): string {
     return (
       (node.surface.kind === 'dock'
         ? props.frame.surfaces.docks.get(node.surface.id)?.label
-        : props.frame.surfaces.navigationBars.get(node.surface.id)?.label) ??
+        : props.frame.surfaces.menus.get(node.surface.id)?.label) ??
       node.surface.id
     );
   }
@@ -994,9 +992,9 @@ function surfacePointer(event: PointerEvent, node: LayoutNode): void {
     return;
   const target = event.target as HTMLElement;
   if (
-    target.closest('.frame-content') !== root.value ||
+    target.closest('.frame-body') !== root.value ||
     target.closest(
-      'button,a,input,select,textarea,[contenteditable="true"],[data-unified-item-id]'
+      'button,a,input,select,textarea,[contenteditable="true"],[data-panel-item-id]'
     )
   )
     return;
@@ -1226,7 +1224,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
       : surface?.kind === 'panel'
         ? props.frame.panels.get(surface.id)
         : surface
-          ? props.frame.surfaces.navigationBars.get(surface.id)
+          ? props.frame.surfaces.menus.get(surface.id)
           : undefined;
   const revision = props.frame.placement.revision;
   gesture?.cancel();
@@ -1369,7 +1367,7 @@ function startMove(event: PointerEvent, sourceId: string): void {
           : surface?.kind === 'panel'
             ? props.frame.panels.get(surface.id)
             : surface
-              ? props.frame.surfaces.navigationBars.get(surface.id)
+              ? props.frame.surfaces.menus.get(surface.id)
               : undefined;
       if (current !== registration) return;
       const result = props.frame.placement.request(preview.value.operation);
@@ -1409,16 +1407,16 @@ function startItemDrag(id: string, event: PointerEvent): void {
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof Element) ||
-        hit.closest('.frame-content') !== root.value
+        hit.closest('.frame-body') !== root.value
       )
         return;
-      const panelElement = hit.closest<HTMLElement>('[data-unified-panel-id]');
-      const panelId = panelElement?.dataset.unifiedPanelId;
+      const panelElement = hit.closest<HTMLElement>('[data-frame-panel-id]');
+      const panelId = panelElement?.dataset.framePanelId;
       if (!panelId) return;
       const panel = props.frame.panels.get(panelId);
       if (!panel?.available.value || !panel.visible.value) return;
-      const item = hit.closest<HTMLElement>('[data-unified-item-id]');
-      const targetId = item?.dataset.unifiedItemId;
+      const item = hit.closest<HTMLElement>('[data-panel-item-id]');
+      const targetId = item?.dataset.panelItemId;
       const vertical =
         item
           ?.closest('[aria-orientation]')
@@ -1429,7 +1427,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
         (vertical
           ? point.y >= rect.top + rect.height / 2
           : point.x >= rect.left + rect.width / 2);
-      const index = panel.items.value.findIndex((view) => view.id === targetId);
+      const index = panel.items.value.findIndex((item) => item.id === targetId);
       const before = targetId
         ? after
           ? panel.items.value[index + 1]?.id
@@ -1445,7 +1443,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
         marker.x += after ? marker.width - 3 : 0;
         marker.width = 3;
       }
-      itemPreview.value = {rect: marker, viewId: id, destination};
+      itemPreview.value = {rect: marker, itemId: id, destination};
     },
     drop() {
       const candidate = itemPreview.value;
@@ -1460,8 +1458,8 @@ function startItemDrag(id: string, event: PointerEvent): void {
         candidate.destination
       );
       message.value = moved
-        ? 'View moved'
-        : 'View movement is no longer available';
+        ? 'Panel item moved'
+        : 'Panel item movement is no longer available';
     },
     end() {
       itemPreview.value = undefined;
@@ -1473,7 +1471,7 @@ function startItemDrag(id: string, event: PointerEvent): void {
 function navigationKey(barId: string, id: string, event: KeyboardEvent): void {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key))
     return;
-  const bar = props.frame.surfaces.navigationBars.get(barId);
+  const bar = props.frame.surfaces.menus.get(barId);
   if (!bar) return;
   const index = bar.items.value.findIndex((item) => item.id === id);
   const delta = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
@@ -1494,7 +1492,7 @@ function startNavigationDrag(
   if (event.button !== 0) return;
   if (!root.value || !props.frame.placement.canInteract('drag', 'reorder'))
     return;
-  const bar = props.frame.surfaces.navigationBars.get(barId);
+  const bar = props.frame.surfaces.menus.get(barId);
   const source = bar?.find(id);
   if (!bar || !source || source.draggable === false) return;
   gesture?.cancel();
@@ -1512,13 +1510,13 @@ function startNavigationDrag(
       const hit = dragElementFromPoint(document, point.x, point.y);
       if (
         !(hit instanceof Element) ||
-        hit.closest('.frame-content') !== root.value
+        hit.closest('.frame-body') !== root.value
       )
         return;
-      const owner = hit.closest<HTMLElement>('[data-unified-navigation]');
-      if (owner?.dataset.unifiedNavigation !== barId) return;
-      const item = hit.closest<HTMLElement>('[data-unified-nav-item]');
-      const targetId = item?.dataset.unifiedNavItem;
+      const owner = hit.closest<HTMLElement>('[data-menu]');
+      if (owner?.dataset.menu !== barId) return;
+      const item = hit.closest<HTMLElement>('[data-menu-item]');
+      const targetId = item?.dataset.menuItem;
       if (!targetId || targetId === id || !item) return;
       const index = bar.items.value.findIndex((item) => item.id === targetId);
       const rect = item.getBoundingClientRect();
@@ -1546,7 +1544,7 @@ function startNavigationDrag(
       if (!props.frame.placement.canInteract('drag', 'reorder')) return;
       if (
         !candidate ||
-        props.frame.surfaces.navigationBars.get(barId) !== bar ||
+        props.frame.surfaces.menus.get(barId) !== bar ||
         bar.find(id) !== source
       )
         return;
@@ -1664,13 +1662,14 @@ watch(
     props.frame.panels.items.value,
     props.frame.panels.allItems.value,
     props.frame.surfaces.docks.items.value,
-    props.frame.surfaces.navigationBars.items.value,
+    props.frame.surfaces.menus.items.value,
   ],
   () => {
     const items = new Set(
-      props.frame.panels.allItems.value.map((view) => view.id)
+      props.frame.panels.allItems.value.map((item) => item.id)
     );
-    for (const id of viewHosts.keys()) if (!items.has(id)) viewHosts.delete(id);
+    for (const id of panelItemHosts.keys())
+      if (!items.has(id)) panelItemHosts.delete(id);
     for (const key of fixedHosts.keys())
       if (!fixedContent.value.some((region) => region.key === key))
         fixedHosts.delete(key);
@@ -1684,7 +1683,7 @@ watch(
       dockSizes.delete(id);
     }
     const navigation = new Set(
-      props.frame.surfaces.navigationBars.items.value.map((bar) => bar.id)
+      props.frame.surfaces.menus.items.value.map((bar) => bar.id)
     );
     for (const [id, element] of navigationHosts) {
       if (navigation.has(id)) continue;
@@ -1707,9 +1706,7 @@ watch(
         key({kind: 'panel', id: panel.id})
       ),
       ...props.frame.surfaces.docks.items.value.map((dock) => key(dock.ref)),
-      ...props.frame.surfaces.navigationBars.items.value.map((bar) =>
-        key(bar.ref)
-      ),
+      ...props.frame.surfaces.menus.items.value.map((bar) => key(bar.ref)),
       ...externalBars.value.map(({node}) => nodeKey(node)),
     ]);
     for (const id of hosts.keys()) if (!registrations.has(id)) hosts.delete(id);
@@ -1727,17 +1724,17 @@ watch(
         panel.available.value,
         panel.visible.value,
       ]),
-      props.frame.panels.allItems.value.map((view) => [
-        view.id,
-        view.available,
-        view.visible,
+      props.frame.panels.allItems.value.map((item) => [
+        item.id,
+        item.available,
+        item.visible,
       ]),
       props.frame.surfaces.docks.items.value.map((dock) => [
         dock.id,
         dock.available.value,
         dock.visible.value,
       ]),
-      props.frame.surfaces.navigationBars.items.value.map((bar) => [
+      props.frame.surfaces.menus.items.value.map((bar) => [
         bar.id,
         bar.available.value,
         bar.visible.value,
@@ -1779,7 +1776,7 @@ watch(
   () => [
     props.frame.theme.current.value,
     props.frame.layout.density,
-    ...props.frame.surfaces.navigationBars.items.value.map((bar) => [
+    ...props.frame.surfaces.menus.items.value.map((bar) => [
       bar.items.value,
       bar.effectiveDisplay.value,
       bar.size.value,
@@ -1801,7 +1798,7 @@ watch(
 <template>
   <div
     ref="root"
-    class="frame-content"
+    class="frame-body frame-layout-area"
     :data-density="frame.layout.density"
     :class="resizingAxis ? `unified-resizing-${resizingAxis}` : undefined"
   >
@@ -1923,7 +1920,7 @@ watch(
       :key="key({kind: 'panel', id: panel.id})"
       :to="target(key({kind: 'panel', id: panel.id}))"
     >
-      <UnifiedPanel
+      <FramePanel
         :frame="frame"
         :panel="panel"
         :node-id="
@@ -1961,34 +1958,34 @@ watch(
                 .map((bar) => bar.barId)
         "
       >
-        <UnifiedPanelItem
-          v-for="view in panel.items.value.filter(
+        <PanelItemContent
+          v-for="item in panel.items.value.filter(
             (item) => item.id === panel.selectedItemId.value
           )"
-          :key="view.id"
-          :item="view"
+          :key="item.id"
+          :item="item"
           root
           :panel="panel"
-          :host="(id, element) => host(viewHosts, id, element)"
+          :host="(id, element) => host(panelItemHosts, id, element)"
           :fixed-host="
             (id, edge, element) =>
               host(fixedHosts, JSON.stringify([id, edge]), element)
           "
         />
         <p v-if="!panel.selectedItemId.value" class="unified-empty"
-          >No view selected</p
+          >No item selected</p
         >
-      </UnifiedPanel>
+      </FramePanel>
     </Teleport>
     <Teleport
-      v-for="view in frame.panels.allItems.value"
+      v-for="item in frame.panels.allItems.value"
       v-if="parking"
-      :key="view.id"
-      :to="viewTarget(view.id)"
+      :key="item.id"
+      :to="panelItemTarget(item.id)"
       ><component
-        v-if="view.component"
-        :is="view.component"
-        v-bind="view.props"
+        v-if="item.component"
+        :is="item.component"
+        v-bind="item.props"
     /></Teleport>
     <Teleport
       v-for="region in fixedContent"
@@ -2002,7 +1999,7 @@ watch(
       v-if="parking"
       :key="nodeKey(entry.node)"
       :to="target(nodeKey(entry.node))"
-      ><UnifiedPanelBar
+      ><FramePanelBar
         v-if="frame.panels.get(entry.panelId)?.bars.get(entry.barId)"
         :bar="frame.panels.get(entry.panelId)!.bars.get(entry.barId)!"
         :label="frame.panels.get(entry.panelId)!.label"
@@ -2032,19 +2029,19 @@ watch(
         ><component :is="dock.component" v-bind="dock.props" /></div
     ></Teleport>
     <Teleport
-      v-for="bar in frame.surfaces.navigationBars.items.value"
+      v-for="bar in frame.surfaces.menus.items.value"
       v-if="parking"
       :key="key(bar.ref)"
       :to="target(key(bar.ref))"
       ><nav
         :ref="(element) => navigationHost(bar.id, element)"
-        class="unified-navigation"
-        :class="`unified-navigation-${bar.orientation.value}`"
+        class="menu"
+        :class="`menu-${bar.orientation.value}`"
         :data-size="bar.size.value"
         :aria-label="bar.label"
-        :data-unified-navigation="bar.id"
+        :data-menu="bar.id"
         :data-justification="bar.justification.value"
-        ><UnifiedNavigationItems
+        ><MenuItemsContent
           :items="bar.items.value"
           :visible="(id) => !!bar.getItemState(id)?.visible"
           :enabled="(id) => bar.enabled(id)"
@@ -2108,7 +2105,7 @@ watch(
 </template>
 
 <style lang="scss">
-.frame-content {
+.frame-body {
   position: relative;
   flex: 1;
   min-width: 0;
@@ -2127,11 +2124,11 @@ watch(
   overflow: auto;
 }
 
-.frame-content {
+.frame-body {
   --unified-surface-radius: var(--frame-panel-radius);
 }
 
-.frame-content[data-density='compact'] {
+.frame-body[data-density='compact'] {
   --unified-surface-radius: 0px;
 }
 
@@ -2224,13 +2221,13 @@ watch(
   background: var(--frame-accent);
 }
 
-.frame-content.unified-resizing-x,
-.frame-content.unified-resizing-x * {
+.frame-body.unified-resizing-x,
+.frame-body.unified-resizing-x * {
   cursor: col-resize !important;
 }
 
-.frame-content.unified-resizing-y,
-.frame-content.unified-resizing-y * {
+.frame-body.unified-resizing-y,
+.frame-body.unified-resizing-y * {
   cursor: row-resize !important;
 }
 

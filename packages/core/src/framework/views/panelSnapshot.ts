@@ -22,7 +22,7 @@ export interface PanelState {
 /** Stable membership and presentation for a leaf or group registration. */
 export interface PanelItemState {
 
-  /** Global view identity. */
+  /** Global item identity. */
   id: string;
 
   /** Assigned panel, or explicit parking. */
@@ -50,7 +50,7 @@ export interface PanelPresentationSnapshot {
   /** Panel preferences and root order. */
   panels: PanelState[];
 
-  /** View hierarchy, membership and requested presentation. */
+  /** Panel item hierarchy, membership and requested presentation. */
   items: PanelItemState[];
 }
 
@@ -175,10 +175,10 @@ export function validatePanelSnapshot(value: unknown): string[] {
       }
     }
   }
-  for (const view of Array.from(value.items)) {
+  for (const item of Array.from(value.items)) {
     if (
-      !record(view) ||
-      !fields(view, [
+      !record(item) ||
+      !fields(item, [
         'id',
         'panelId',
         'parentId',
@@ -186,27 +186,27 @@ export function validatePanelSnapshot(value: unknown): string[] {
         'visible',
         'collapsed',
       ]) ||
-      !id(view.id) ||
-      items.has(view.id) ||
-      !(view.panelId === null || id(view.panelId)) ||
-      !(view.parentId === null || id(view.parentId)) ||
-      !ids(view.children) ||
-      typeof view.visible !== 'boolean' ||
-      typeof view.collapsed !== 'boolean'
+      !id(item.id) ||
+      items.has(item.id) ||
+      !(item.panelId === null || id(item.panelId)) ||
+      !(item.parentId === null || id(item.parentId)) ||
+      !ids(item.children) ||
+      typeof item.visible !== 'boolean' ||
+      typeof item.collapsed !== 'boolean'
     ) {
-      errors.push('Invalid or duplicate view state');
+      errors.push('Invalid or duplicate item state');
       continue;
     }
-    items.set(view.id, view);
+    items.set(item.id, item);
   }
   const assigned = new Set<string>();
   for (const panel of panels.values()) {
     for (const root of panel.items as string[]) {
-      const view = items.get(root);
+      const item = items.get(root);
       if (
-        !view ||
-        view.panelId !== panel.id ||
-        view.parentId !== null ||
+        !item ||
+        item.panelId !== panel.id ||
+        item.parentId !== null ||
         assigned.has(root)
       )
         errors.push('Invalid root membership');
@@ -218,27 +218,27 @@ export function validatePanelSnapshot(value: unknown): string[] {
     )
       errors.push('Selection must reference a panel root');
   }
-  for (const view of items.values()) {
-    if (view.panelId !== null && !panels.has(view.panelId as string))
+  for (const item of items.values()) {
+    if (item.panelId !== null && !panels.has(item.panelId as string))
       errors.push('Unknown panel membership');
-    if (view.parentId !== null && !items.has(view.parentId as string))
+    if (item.parentId !== null && !items.has(item.parentId as string))
       errors.push('Unknown parent membership');
-    for (const child of view.children as string[]) {
+    for (const child of item.children as string[]) {
       const entry = items.get(child);
       if (
         !entry ||
-        entry.parentId !== view.id ||
-        entry.panelId !== view.panelId ||
+        entry.parentId !== item.id ||
+        entry.panelId !== item.panelId ||
         assigned.has(child)
       )
         errors.push('Invalid child membership');
       assigned.add(child);
     }
     const chain = new Set<string>();
-    let current: Record<string, unknown> | undefined = view;
+    let current: Record<string, unknown> | undefined = item;
     while (current) {
       if (chain.has(current.id as string)) {
-        errors.push('Cyclic view hierarchy');
+        errors.push('Cyclic item hierarchy');
         break;
       }
       chain.add(current.id as string);
@@ -248,11 +248,11 @@ export function validatePanelSnapshot(value: unknown): string[] {
           : items.get(current.parentId as string);
     }
   }
-  for (const view of items.values())
+  for (const item of items.values())
     if (
-      !assigned.has(view.id as string) &&
-      (view.panelId !== null || view.parentId !== null)
+      !assigned.has(item.id as string) &&
+      (item.panelId !== null || item.parentId !== null)
     )
-      errors.push('Unassigned view membership');
+      errors.push('Unassigned item membership');
   return errors;
 }

@@ -1,5 +1,5 @@
-import type {NavigationItem} from './views/navigationItems';
-import {navigateBrowserLink} from './views/navigationItems';
+import type {MenuItem} from './views/menuItems';
+import {navigateBrowserLink} from './views/menuItems';
 import {ManageMenu} from './views/manageMenu';
 import type {FramePickerRequest} from './commands/quickInputController';
 import type {FrameNavigationLocation} from './views/shellNavigation';
@@ -591,7 +591,7 @@ export class Frame {
           ? this.panels.get(current.surface.id)
           : current.surface.kind === 'dock'
             ? this.surfaces.docks.get(current.surface.id)
-            : this.surfaces.navigationBars.get(current.surface.id)
+            : this.surfaces.menus.get(current.surface.id)
         : undefined;
     this.placement.configure({
       available: (id) =>
@@ -613,10 +613,7 @@ export class Frame {
       watch(
         () => [
           this.surfaces.docks.items.value,
-          this.surfaces.navigationBars.items.value.map((bar) => [
-            bar,
-            bar.items.value,
-          ]),
+          this.surfaces.menus.items.value.map((bar) => [bar, bar.items.value]),
         ],
         () => this.applyPendingSurfaces(),
         {flush: 'sync'}
@@ -858,7 +855,7 @@ export class Frame {
         ? this.panels.get(ref.id)
         : ref.kind === 'dock'
           ? this.surfaces.docks.get(ref.id)
-          : this.surfaces.navigationBars.get(ref.id);
+          : this.surfaces.menus.get(ref.id);
     if (
       this.disposed ||
       !surface?.available.value ||
@@ -872,7 +869,7 @@ export class Frame {
         : this.panels.get(ref.id)!.close();
     return ref.kind === 'dock'
       ? this.surfaces.docks.get(ref.id)!.setVisible(visible)
-      : this.surfaces.navigationBars.get(ref.id)!.setVisible(visible);
+      : this.surfaces.menus.get(ref.id)!.setVisible(visible);
   }
 
   /** Exports framework geometry and presentation without host data or grants. */
@@ -892,13 +889,13 @@ export class Frame {
         structuredClone(state),
       ]) ?? []
     );
-    for (const bar of this.surfaces.navigationBars.items.value) {
+    for (const bar of this.surfaces.menus.items.value) {
       const snapshot = bar.snapshot();
       const pending = this.pendingLayoutSurfaces?.navigationBars.find(
         (state) => state.id === bar.id
       );
-      const entries: NavigationItem[] = [];
-      const visit = (items: readonly NavigationItem[]) => {
+      const entries: MenuItem[] = [];
+      const visit = (items: readonly MenuItem[]) => {
         for (const item of items) {
           entries.push(item);
           if (item.type === 'dropdown') visit(item.items);
@@ -1014,7 +1011,7 @@ export class Frame {
         });
       this.pendingLayoutSurfaces.navigationBars =
         this.pendingLayoutSurfaces.navigationBars.filter((state) => {
-          const bar = this.surfaces.navigationBars.get(state.id);
+          const bar = this.surfaces.menus.get(state.id);
           if (!bar) return true;
           const ids = bar.items.value.map((item) => item.id);
           const previous = this.appliedNavigationItems.get(bar);

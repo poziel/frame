@@ -76,7 +76,7 @@ async function dragFeedback(page) {
     'Invalid drop location hides source identity'
   );
   const card = await ghost.boundingBox();
-  const bounds = await page.locator('.frame-content').boundingBox();
+  const bounds = await page.locator('.frame-body').boundingBox();
   assert(
     card.x >= bounds.x - 1 &&
       card.y >= bounds.y - 1 &&
@@ -223,7 +223,7 @@ async function dragFeedback(page) {
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const exampleHeader = page
     .locator(
-      '.unified-panel[data-unified-panel-id="parameters"] .unified-item-header'
+      '.frame-panel[data-frame-panel-id="parameters"] .unified-item-header'
     )
     .first();
   await begin(exampleHeader);

@@ -254,17 +254,17 @@ export function defaultLayout(): LayoutState {
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(value, Math.max(min, max)));
 
-/** Optional measured view-bar dimensions used instead of default size estimates. */
+/** Optional measured panel-bar dimensions used instead of default size estimates. */
 export interface ViewBarMeasurements {
 
-  /** Measured primary view-bar width or height, overriding the size estimate. */
+  /** Measured primary panel-bar width or height, overriding the size estimate. */
   primary?: {width?: number; height?: number};
 
-  /** Measured secondary view-bar width or height, overriding the size estimate. */
+  /** Measured secondary panel-bar width or height, overriding the size estimate. */
   secondary?: {width?: number; height?: number};
 }
 
-/** Calculates maximized bounds while preserving protected view-bar rails. */
+/** Calculates maximized bounds while preserving protected panel-bar rails. */
 export function maximizedRegionBounds(
   layout: LayoutState,
   width: number,

@@ -23,7 +23,7 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
 <template>
   <section
     v-if="item.available !== false && item.visible !== false"
-    class="unified-panel-item"
+    class="frame-panel-item"
     :class="{'unified-root-item': root}"
     :aria-label="root ? undefined : item.label"
   >
@@ -68,7 +68,7 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
         :class="{'unified-item-padded': item.padding !== false}"
       >
         <template v-if="item.children">
-          <UnifiedPanelItem
+          <PanelItemContent
             v-for="child in item.children"
             :key="child.id"
             :item="child"
@@ -101,14 +101,14 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
   padding-left: var(--frame-spacing-small);
 }
 
-.unified-panel-item {
+.frame-panel-item {
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.unified-panel-item.unified-root-item {
+.frame-panel-item.unified-root-item {
   height: 100%;
 }
 

@@ -1,6 +1,6 @@
 import type {PlacementSnapshot} from '../layout/placementLayout';
 import type {PanelPresentationSnapshot} from '../views/panelSnapshot';
-import type {ViewBadge} from '../layout/barTypes';
+import type {ItemBadge} from '../layout/barTypes';
 import {validAppearance, type LayoutDensity} from '../layout/shellAppearance';
 
 /** Serializable item preferences; no application callbacks or registrations. */
@@ -16,7 +16,7 @@ export interface NavigationItemLayoutState {
   badgeVisible: boolean;
 
   /** Optional badge override. */
-  badge?: ViewBadge;
+  badge?: ItemBadge;
 }
 
 /** Presentation owned by an independent action bar. */

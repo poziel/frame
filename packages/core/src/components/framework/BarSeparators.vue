@@ -31,7 +31,7 @@ onBeforeUnmount(drag.cancel);
   <span
     v-for="item in entries"
     :key="item.id"
-    class="view-bar-separator"
+    class="bar-separator"
     :data-bar-separator="item.id"
     :data-bar-separator-before="before ?? ''"
     role="separator"

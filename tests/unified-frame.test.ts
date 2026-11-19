@@ -36,7 +36,7 @@ test('full snapshots round trip without restoring grants or caller resources', (
   }).controller;
   panel.registerItem({id: 'v', label: 'View', component: {render: () => null}});
   panel.open('v');
-  const nav = frame.surfaces.navigationBars.register({
+  const nav = frame.surfaces.menus.register({
     id: 'main',
     label: 'Main',
     placement: {edge: 'top'},
@@ -99,7 +99,7 @@ test('restore before registration retains late identities and feature gates', ()
 
 test('restored navigation preferences survive item registration after the bar', () => {
   const source = new Frame();
-  const bar = source.surfaces.navigationBars.register({
+  const bar = source.surfaces.menus.register({
     id: 'n',
     label: 'Nav',
     items: [{id: 'a', type: 'link', label: 'A', href: '/a'}],
@@ -109,7 +109,7 @@ test('restored navigation preferences survive item registration after the bar', 
   const snapshot = source.exportLayout();
   const destination = new Frame();
   destination.restoreLayout(snapshot);
-  const late = destination.surfaces.navigationBars.register({
+  const late = destination.surfaces.menus.register({
     id: 'n',
     label: 'Nav',
   }).controller;
@@ -177,7 +177,7 @@ test('initial disabled panels retain intended placement without allowing movemen
 test('shell availability closes every contribution and prevents navigation actions', async () => {
   const frame = new Frame();
   let calls = 0;
-  const nav = frame.surfaces.navigationBars.register({
+  const nav = frame.surfaces.menus.register({
     id: 'n',
     label: 'Nav',
     items: [
@@ -211,7 +211,7 @@ test('shell availability closes every contribution and prevents navigation actio
 
 test('trusted snapshot order is restored while user item locks stay authoritative', () => {
   const frame = new Frame({layout: {user: {reorder: true}}});
-  const bar = frame.surfaces.navigationBars.register({
+  const bar = frame.surfaces.menus.register({
     id: 'n',
     label: 'Nav',
     items: [
@@ -229,7 +229,7 @@ test('trusted snapshot order is restored while user item locks stay authoritativ
 
 test('dormant navigation items do not undo later live reordering', () => {
   const frame = new Frame();
-  const bar = frame.surfaces.navigationBars.register({
+  const bar = frame.surfaces.menus.register({
     id: 'n',
     label: 'Nav',
     items: [

@@ -49,7 +49,7 @@ test('navigation resize is structural while adjacent content remains resizable',
       },
     },
   });
-  frame.surfaces.navigationBars.register({id: 'actions', label: 'Actions'});
+  frame.surfaces.menus.register({id: 'actions', label: 'Actions'});
   frame.panels.register({id: 'tools', label: 'Tools'});
   const before = frame.placement.snapshot();
   expect(frame.placement.can('resize', 'nav')).toBe(false);

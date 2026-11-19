@@ -152,14 +152,12 @@ async function dragInteraction(page) {
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const nestedHeader = page
     .locator(
-      '.unified-panel[data-unified-panel-id="parameters"] .unified-item-header'
+      '.frame-panel[data-frame-panel-id="parameters"] .unified-item-header'
     )
     .first();
   const nestedBox = await nestedHeader.boundingBox();
   const outerItem = page
-    .locator(
-      '.unified-panel[data-unified-panel-id="docs.navigation"] .rail-button'
-    )
+    .locator('.frame-panel[data-frame-panel-id="docs.navigation"] .rail-button')
     .first();
   const outerBox = await outerItem.boundingBox();
   await page.mouse.move(nestedBox.x + 6, nestedBox.y + 10);

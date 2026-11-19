@@ -5,9 +5,7 @@ async function panelPresentation(page) {
   await page.goto(
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
-  const panel = page.locator(
-    '[data-unified-panel-id="parameters"].unified-panel'
-  );
+  const panel = page.locator('[data-frame-panel-id="parameters"].frame-panel');
   await panel.waitFor();
   assert(
     await panel.evaluate(
@@ -16,10 +14,10 @@ async function panelPresentation(page) {
     'Default panel lost rounded container'
   );
   assert(
-    (await panel.locator('.unified-panel-title').count()) === 0,
+    (await panel.locator('.frame-panel-title').count()) === 0,
     'Panel registration name is rendered as an extra title'
   );
-  const bar = panel.locator('.unified-panel-bar').first();
+  const bar = panel.locator('.frame-panel-bar').first();
   assert(
     (await bar.locator('.unified-item-drag-handle').count()) === 0,
     'View items gained separate drag handles'
@@ -151,11 +149,11 @@ async function panelPresentation(page) {
   );
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const docsPanel = page.locator(
-    '.unified-panel[data-unified-panel-id="docs.navigation"]'
+    '.frame-panel[data-frame-panel-id="docs.navigation"]'
   );
   const docsBefore = await docsPanel.boundingBox();
   const docsSash = page
-    .locator('.frame-content')
+    .locator('.frame-body')
     .first()
     .locator(':scope > .unified-layout-sash[aria-orientation="vertical"]');
   const docsHandle = await docsSash.boundingBox();

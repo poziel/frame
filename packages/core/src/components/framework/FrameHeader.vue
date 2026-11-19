@@ -49,7 +49,7 @@ function measureTitlebar() {
   const right =
     (el.querySelector<HTMLElement>('.window-controls')?.getBoundingClientRect()
       .width ?? 0) +
-    (el.querySelector<HTMLElement>('.titlebar-layout')?.getBoundingClientRect()
+    (el.querySelector<HTMLElement>('.header-layout')?.getBoundingClientRect()
       .width ?? 0);
   const mark = el.querySelector<HTMLElement>('.app-mark');
   const leftInset = mark
@@ -63,7 +63,7 @@ function measureTitlebar() {
         Math.max(
           right + 12,
           (el
-            .querySelector<HTMLElement>('.titlebar-leading')
+            .querySelector<HTMLElement>('.header-leading')
             ?.getBoundingClientRect().width ?? leftInset) + 12
         )
   );
@@ -73,7 +73,7 @@ onMounted(() => {
   if (titlebar.value) {
     titlebarObserver.observe(titlebar.value);
     for (const el of titlebar.value.querySelectorAll(
-      '.window-controls,.titlebar-layout,.titlebar-leading'
+      '.window-controls,.header-layout,.header-leading'
     ))
       titlebarObserver.observe(el);
   }
@@ -287,11 +287,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 <template>
   <header
     ref="titlebar"
-    class="frame-titlebar"
+    class="frame-header"
     @contextmenu="openToolbarMenu"
     @dblclick="doubleClickBackground"
   >
-    <div class="titlebar-leading">
+    <div class="header-leading">
       <span v-if="!zenMode" class="app-mark" :aria-label="appName ?? 'Frame'"
         ><component :is="appIcon ?? FrameLogo"
       /></span>
@@ -309,11 +309,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           frame.features.navigation &&
           frame.layout.navigationVisible
         "
-        class="titlebar-navigation"
+        class="header-navigation"
         aria-label="Navigation history"
       >
         <FrameIconButton
-          class="titlebar-button"
+          class="header-button"
           label="Back"
           icon="arrow-left"
           :icon-size="16"
@@ -321,7 +321,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           @click="frame.commands.execute('frame.navigation.back')"
         />
         <FrameIconButton
-          class="titlebar-button"
+          class="header-button"
           label="Forward"
           icon="arrow-right"
           :icon-size="16"
@@ -331,7 +331,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       </nav>
     </div>
     <div
-      class="titlebar-drag"
+      class="header-drag"
       :style="
         frame.host.window.dragRegion === 'css'
           ? 'app-region: drag; -webkit-app-region: drag'
@@ -340,7 +340,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       @mousedown.left="startDragging"
     />
     <div
-      class="titlebar-center"
+      class="header-center"
       :style="{
         width: 'min(var(--frame-palette-width, 600px), ' + centerWidth + 'px)',
       }"
@@ -351,11 +351,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           frame.features.navigation &&
           frame.layout.navigationVisible
         "
-        class="titlebar-navigation"
+        class="header-navigation"
         aria-label="Navigation history"
       >
         <FrameIconButton
-          class="titlebar-button"
+          class="header-button"
           label="Back"
           icon="arrow-left"
           :icon-size="16"
@@ -363,7 +363,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           @click="frame.commands.execute('frame.navigation.back')"
         />
         <FrameIconButton
-          class="titlebar-button"
+          class="header-button"
           label="Forward"
           icon="arrow-right"
           :icon-size="16"
@@ -390,7 +390,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       </FrameTooltip>
       <div
         v-if="!commandCenterVisible"
-        class="titlebar-text"
+        class="header-text"
         :style="
           frame.host.window.dragRegion === 'css'
             ? 'app-region: drag; -webkit-app-region: drag'
@@ -401,7 +401,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       >
     </div>
     <div
-      class="titlebar-drag"
+      class="header-drag"
       :style="
         frame.host.window.dragRegion === 'css'
           ? 'app-region: drag; -webkit-app-region: drag'
@@ -414,7 +414,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         frame.toolbar.isVisible('layoutControls') ||
         (frame.layout.manageButtonPosition === 'top' && frame.features.settings)
       "
-      class="titlebar-layout"
+      class="header-layout"
     >
       <ManageButton v-if="frame.layout.manageButtonPosition === 'top'" />
       <template v-if="frame.toolbar.isVisible('layoutControls')">
@@ -425,7 +425,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           "
           data-toolbar-control="customize"
           :disabled="!frame.commands.isEnabled('frame.layout.customize')"
-          class="titlebar-button"
+          class="header-button"
           label="Customize layout"
           icon="layout"
           :icon-size="16"
@@ -435,7 +435,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           v-for="action in activeToolbarActions.filter((item) => item.visible)"
           :key="action.id"
           :data-toolbar-control="'action:' + action.id"
-          class="titlebar-button"
+          class="header-button"
           :label="action.label"
           :icon="action.icon"
           :show-label="!action.icon"
@@ -445,7 +445,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         />
         <FrameIconButton
           v-if="overflowMenu.length"
-          class="titlebar-button"
+          class="header-button"
           label="More Actions…"
           icon="ellipsis"
           :icon-size="16"
@@ -520,11 +520,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   </header>
 </template>
 <style lang="scss">
-.titlebar-leading {
+.header-leading {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  /* Left internal spacing for .titlebar-leading. @token --frame-titlebar-leading-padding-left */
+  /* Left internal spacing for .header-leading. @token --frame-titlebar-leading-padding-left */
   --_frame-default-titlebar-leading-padding-left-efeaa00b84: 6px;
   padding-left: var(
     --frame-titlebar-leading-padding-left,
@@ -532,10 +532,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-drag {
+.header-drag {
   align-self: stretch;
   flex: 1;
-  /* Minimum width for .titlebar-drag. @token --frame-titlebar-drag-min-width */
+  /* Minimum width for .header-drag. @token --frame-titlebar-drag-min-width */
   --_frame-default-titlebar-drag-min-width-339bd34b4f: 12px;
   min-width: var(
     --frame-titlebar-drag-min-width,
@@ -543,15 +543,15 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-layout {
+.header-layout {
   display: flex;
-  /* Right internal spacing for .titlebar-layout. @token --frame-titlebar-layout-padding-right */
+  /* Right internal spacing for .header-layout. @token --frame-titlebar-layout-padding-right */
   --_frame-default-titlebar-layout-padding-right-86eab8aff7: 8px;
   padding-right: var(
     --frame-titlebar-layout-padding-right,
     var(--_frame-default-titlebar-layout-padding-right-86eab8aff7)
   );
-  /* Space between children for .titlebar-layout. @token --frame-titlebar-layout-gap */
+  /* Space between children for .header-layout. @token --frame-titlebar-layout-gap */
   --_frame-default-titlebar-layout-gap-0b6242b44b: 2px;
   gap: var(
     --frame-titlebar-layout-gap,
@@ -559,20 +559,20 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-layout > .context-menu-target {
+.header-layout > .context-menu-target {
   display: flex;
 }
 
-.titlebar-center {
+.header-center {
   display: flex;
   align-items: center;
-  /* Space between children for .titlebar-center. @token --frame-titlebar-center-gap */
+  /* Space between children for .header-center. @token --frame-titlebar-center-gap */
   --_frame-default-titlebar-center-gap-d1c195d7fd: 6px;
   gap: var(
     --frame-titlebar-center-gap,
     var(--_frame-default-titlebar-center-gap-d1c195d7fd)
   );
-  /* Minimum width for .titlebar-center. @token --frame-titlebar-center-min-width */
+  /* Minimum width for .header-center. @token --frame-titlebar-center-min-width */
   --_frame-default-titlebar-center-min-width-988dac48d7: 0;
   min-width: var(
     --frame-titlebar-center-min-width,
@@ -581,10 +581,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   flex: 0 1 600px;
 }
 
-.titlebar-center .command-tooltip,
-.titlebar-center .titlebar-text {
+.header-center .command-tooltip,
+.header-center .header-text {
   flex: 1;
-  /* Minimum width for .titlebar-center .command-tooltip, .titlebar-center .titlebar-text. @token --frame-titlebar-center-command-tooltip-min-width */
+  /* Minimum width for .header-center .command-tooltip, .header-center .header-text. @token --frame-titlebar-center-command-tooltip-min-width */
   --_frame-default-titlebar-center-command-tooltip-min-width-2073f1825c: 0;
   min-width: var(
     --frame-titlebar-center-command-tooltip-min-width,
@@ -592,10 +592,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-navigation {
+.header-navigation {
   display: flex;
   align-items: center;
-  /* Space between children for .titlebar-navigation. @token --frame-titlebar-navigation-gap */
+  /* Space between children for .header-navigation. @token --frame-titlebar-navigation-gap */
   --_frame-default-titlebar-navigation-gap-9bf348eefb: 2px;
   gap: var(
     --frame-titlebar-navigation-gap,
@@ -604,8 +604,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   flex: none;
 }
 
-.titlebar-leading > .titlebar-navigation {
-  /* Space between children for .titlebar-leading > .titlebar-navigation. @token --frame-titlebar-center-gap */
+.header-leading > .header-navigation {
+  /* Space between children for .header-leading > .header-navigation. @token --frame-titlebar-center-gap */
   --_frame-default-titlebar-center-gap-d1c195d7fd: 6px;
   margin-left: var(
     --frame-titlebar-center-gap,
@@ -613,12 +613,12 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-center button.frame-button.workspace-command {
+.header-center button.frame-button.workspace-command {
   min-width: 0;
 }
 
-.titlebar-navigation button:disabled {
-  /* Opacity for .titlebar-navigation button:disabled. @token --frame-titlebar-navigation-button-disabled-opacity */
+.header-navigation button:disabled {
+  /* Opacity for .header-navigation button:disabled. @token --frame-titlebar-navigation-button-disabled-opacity */
   --_frame-default-titlebar-navigation-button-disabled-opacity-61540859ab: 0.35;
   opacity: var(
     --frame-titlebar-navigation-button-disabled-opacity,
@@ -628,15 +628,15 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (max-width: 700px) {
-  .titlebar-center {
+  .header-center {
     flex-basis: 260px;
   }
 }
 
 @media (max-width: 540px) {
-  .titlebar-center {
+  .header-center {
     flex-basis: 180px;
-    /* Space between children for .titlebar-center. @token --frame-titlebar-center-gap-2 */
+    /* Space between children for .header-center. @token --frame-titlebar-center-gap-2 */
     --_frame-default-titlebar-center-gap-2-6feed306c9: 2px;
     gap: var(
       --frame-titlebar-center-gap-2,
@@ -645,17 +645,17 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   }
 }
 
-.titlebar-center > * {
+.header-center > * {
   pointer-events: auto;
 }
 </style>
 
 <style lang="scss">
 /* Title and status are part of the app background, without separators. */
-.frame-titlebar {
+.frame-header {
   display: flex;
   align-items: center;
-  /* Minimum width for .frame-titlebar. @token --frame-Title-and-status-are-part-of-the-app-background-min-width */
+  /* Minimum width for .frame-header. @token --frame-Title-and-status-are-part-of-the-app-background-min-width */
   --_frame-default-Title-and-status-are-part-of-the-app-background-min-width-b767f65866: 0;
   min-width: var(
     --frame-Title-and-status-are-part-of-the-app-background-min-width,
@@ -670,11 +670,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   z-index: 5;
 }
 
-.titlebar-leading {
+.header-leading {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  /* Left internal spacing for .titlebar-leading. @token --frame-titlebar-leading-padding-left */
+  /* Left internal spacing for .header-leading. @token --frame-titlebar-leading-padding-left */
   --_frame-default-titlebar-leading-padding-left-efeaa00b84: 6px;
   padding-left: var(
     --frame-titlebar-leading-padding-left,
@@ -694,20 +694,20 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   place-items: center;
 }
 
-.frame-titlebar button.frame-button.titlebar-button {
-  /* Width for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-width */
+.frame-header button.frame-button.header-button {
+  /* Width for .frame-header button.frame-button.header-button. @token --frame-titlebar-button-width */
   --_frame-default-titlebar-button-width-586ce14ef6: 28px;
   width: var(
     --frame-titlebar-button-width,
     var(--_frame-default-titlebar-button-width-586ce14ef6)
   );
-  /* Height for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-height */
+  /* Height for .frame-header button.frame-button.header-button. @token --frame-titlebar-button-height */
   --_frame-default-titlebar-button-height-8363be2443: 26px;
   height: var(
     --frame-titlebar-button-height,
     var(--_frame-default-titlebar-button-height-8363be2443)
   );
-  /* Corner radius for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-border-radius */
+  /* Corner radius for .frame-header button.frame-button.header-button. @token --frame-titlebar-button-border-radius */
   --_frame-default-titlebar-button-border-radius-579cbd0a4b: var(
     --frame-radius-medium
   );
@@ -718,7 +718,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
   display: inline-grid;
   place-items: center;
-  /* Foreground for .frame-titlebar button.frame-button.titlebar-button. @token --frame-titlebar-button-color */
+  /* Foreground for .frame-header button.frame-button.header-button. @token --frame-titlebar-button-color */
   --_frame-default-titlebar-button-color-a9e2cdc731: #959b9e;
   color: var(
     --frame-titlebar-button-color,
@@ -726,8 +726,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.titlebar-button:hover {
-  /* Background for .frame-titlebar button.frame-button.titlebar-button:hover. @token --frame-titlebar-button-hover-background */
+.frame-header button.frame-button.header-button:hover {
+  /* Background for .frame-header button.frame-button.header-button:hover. @token --frame-titlebar-button-hover-background */
   --_frame-default-titlebar-button-hover-background-9df75860ab: #ffffff0b;
   background: var(
     --frame-titlebar-button-hover-background,
@@ -735,8 +735,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.titlebar-button[aria-expanded='true'] {
-  /* Foreground for .frame-titlebar button.frame-button.titlebar-button[aria-expanded='true']. @token --frame-titlebar-button-color-2 */
+.frame-header button.frame-button.header-button[aria-expanded='true'] {
+  /* Foreground for .frame-header button.frame-button.header-button[aria-expanded='true']. @token --frame-titlebar-button-color-2 */
   --_frame-default-titlebar-button-color-2-a57f4314a2: #d4d6d7;
   color: var(
     --frame-titlebar-button-color-2,
@@ -744,10 +744,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-drag {
+.header-drag {
   align-self: stretch;
   flex: 1;
-  /* Minimum width for .titlebar-drag. @token --frame-titlebar-drag-min-width */
+  /* Minimum width for .header-drag. @token --frame-titlebar-drag-min-width */
   --_frame-default-titlebar-drag-min-width-339bd34b4f: 12px;
   min-width: var(
     --frame-titlebar-drag-min-width,
@@ -755,23 +755,23 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.workspace-command {
+.frame-header button.frame-button.workspace-command {
   flex: 0 1 370px;
-  /* Minimum width for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-min-width */
+  /* Minimum width for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-min-width */
   --_frame-default-workspace-command-min-width-c8c931dbb9: 100px;
   min-width: var(
     --frame-workspace-command-min-width,
     var(--_frame-default-workspace-command-min-width-c8c931dbb9)
   );
-  /* Height for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-height */
+  /* Height for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-height */
   --_frame-default-workspace-command-height-b38a5fcb88: 24px;
   height: var(
     --frame-workspace-command-height,
     var(--_frame-default-workspace-command-height-b38a5fcb88)
   );
-  /* Border for .frame-titlebar button.frame-button.workspace-command. @token --frame-command-border-color */
+  /* Border for .frame-header button.frame-button.workspace-command. @token --frame-command-border-color */
   --_frame-default-command-border-color-e0ee851e79: #303335;
-  /* Border for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border */
+  /* Border for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-border */
   --_frame-default-workspace-command-border-235e3b6271: 1px solid
     var(
       --frame-command-border-color,
@@ -781,7 +781,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     --frame-workspace-command-border,
     var(--_frame-default-workspace-command-border-235e3b6271)
   );
-  /* Corner radius for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-border-radius */
+  /* Corner radius for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-border-radius */
   --_frame-default-workspace-command-border-radius-7b0c7a0e40: var(
     --frame-radius-large
   );
@@ -790,7 +790,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     --frame-workspace-command-border-radius,
     var(--_frame-default-workspace-command-border-radius-7b0c7a0e40)
   );
-  /* Internal spacing for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-padding */
+  /* Internal spacing for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-padding */
   --_frame-default-workspace-command-padding-a8883f133f: 0 9px;
   padding: var(
     --frame-workspace-command-padding,
@@ -799,25 +799,25 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* Space between children for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-gap */
+  /* Space between children for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-gap */
   --_frame-default-workspace-command-gap-50772785fa: 12px;
   gap: var(
     --frame-workspace-command-gap,
     var(--_frame-default-workspace-command-gap-50772785fa)
   );
-  /* Text size for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-font-size */
+  /* Text size for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-font-size */
   --_frame-default-workspace-command-font-size-1c6c4700ad: 11px;
   font-size: var(
     --frame-workspace-command-font-size,
     var(--_frame-default-workspace-command-font-size-1c6c4700ad)
   );
-  /* Foreground for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-color */
+  /* Foreground for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-color */
   --_frame-default-workspace-command-color-dd2679bc25: #959b9e;
   color: var(
     --frame-workspace-command-color,
     var(--_frame-default-workspace-command-color-dd2679bc25)
   );
-  /* Background for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-background */
+  /* Background for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-background */
   --_frame-default-workspace-command-background-aaf4d267e1: #1b1d1e;
   background: var(
     --frame-workspace-command-background,
@@ -825,14 +825,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.workspace-command > span {
+.frame-header button.frame-button.workspace-command > span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.frame-titlebar button.frame-button.workspace-command:hover {
-  /* Border color for .frame-titlebar button.frame-button.workspace-command:hover. @token --frame-workspace-command-hover-border-color */
+.frame-header button.frame-button.workspace-command:hover {
+  /* Border color for .frame-header button.frame-button.workspace-command:hover. @token --frame-workspace-command-hover-border-color */
   --_frame-default-workspace-command-hover-border-color-28791c49cc: #45494b;
   border-color: var(
     --frame-workspace-command-hover-border-color,
@@ -849,15 +849,15 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-layout {
+.header-layout {
   display: flex;
-  /* Right internal spacing for .titlebar-layout. @token --frame-titlebar-layout-padding-right */
+  /* Right internal spacing for .header-layout. @token --frame-titlebar-layout-padding-right */
   --_frame-default-titlebar-layout-padding-right-86eab8aff7: 8px;
   padding-right: var(
     --frame-titlebar-layout-padding-right,
     var(--_frame-default-titlebar-layout-padding-right-86eab8aff7)
   );
-  /* Space between children for .titlebar-layout. @token --frame-titlebar-layout-gap */
+  /* Space between children for .header-layout. @token --frame-titlebar-layout-gap */
   --_frame-default-titlebar-layout-gap-0b6242b44b: 2px;
   gap: var(
     --frame-titlebar-layout-gap,
@@ -870,8 +870,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   align-self: stretch;
 }
 
-.frame-titlebar button.frame-button.window-control {
-  /* Width for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-width */
+.frame-header button.frame-button.window-control {
+  /* Width for .frame-header button.frame-button.window-control. @token --frame-window-control-width */
   --_frame-default-window-control-width-c0c3c2bffb: 36px;
   width: var(
     --frame-window-control-width,
@@ -879,7 +879,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
   display: grid;
   place-items: center;
-  /* Foreground for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-color */
+  /* Foreground for .frame-header button.frame-button.window-control. @token --frame-window-control-color */
   --_frame-default-window-control-color-0bca395274: #a8acae;
   color: var(
     --frame-window-control-color,
@@ -887,8 +887,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.window-control:hover:not(:disabled) {
-  /* Background for .frame-titlebar button.frame-button.window-control:hover:not(:disabled). @token --frame-window-control-hover-not-disabled-background */
+.frame-header button.frame-button.window-control:hover:not(:disabled) {
+  /* Background for .frame-header button.frame-button.window-control:hover:not(:disabled). @token --frame-window-control-hover-not-disabled-background */
   --_frame-default-window-control-hover-not-disabled-background-c567805622: #ffffff0f;
   background: var(
     --frame-window-control-hover-not-disabled-background,
@@ -898,14 +898,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.window-close:hover:not(:disabled) {
-  /* Background for .frame-titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-background */
+.frame-header button.frame-button.window-close:hover:not(:disabled) {
+  /* Background for .frame-header button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-background */
   --_frame-default-window-close-hover-not-disabled-background-06109414fd: #c42b1c;
   background: var(
     --frame-window-close-hover-not-disabled-background,
     var(--_frame-default-window-close-hover-not-disabled-background-06109414fd)
   );
-  /* Foreground for .frame-titlebar button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-color */
+  /* Foreground for .frame-header button.frame-button.window-close:hover:not(:disabled). @token --frame-window-close-hover-not-disabled-color */
   --_frame-default-window-close-hover-not-disabled-color-c840e4e79c: white;
   color: var(
     --frame-window-close-hover-not-disabled-color,
@@ -913,8 +913,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.window-control:disabled {
-  /* Opacity for .frame-titlebar button.frame-button.window-control:disabled. @token --frame-window-control-disabled-opacity */
+.frame-header button.frame-button.window-control:disabled {
+  /* Opacity for .frame-header button.frame-button.window-control:disabled. @token --frame-window-control-disabled-opacity */
   --_frame-default-window-control-disabled-opacity-c746a95435: 0.4;
   opacity: var(
     --frame-window-control-disabled-opacity,
@@ -932,9 +932,9 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.frame-titlebar button.frame-button.workspace-command {
+.frame-header button.frame-button.workspace-command {
   flex: initial;
-  /* Width for .frame-titlebar button.frame-button.workspace-command. @token --frame-workspace-command-width */
+  /* Width for .frame-header button.frame-button.workspace-command. @token --frame-workspace-command-width */
   --_frame-default-workspace-command-width-f2d515ca51: 100%;
   width: var(
     --frame-workspace-command-width,
@@ -946,8 +946,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   align-self: stretch;
 }
 
-.frame-titlebar button.frame-button.window-control {
-  /* Height for .frame-titlebar button.frame-button.window-control. @token --frame-window-control-height */
+.frame-header button.frame-button.window-control {
+  /* Height for .frame-header button.frame-button.window-control. @token --frame-window-control-height */
   --_frame-default-window-control-height-28b66ce9a3: 100%;
   height: var(
     --frame-window-control-height,
@@ -974,11 +974,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .frame-titlebar > .command-tooltip {
+  .frame-header > .command-tooltip {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .frame-titlebar > .command-tooltip. @token --frame-titlebar-command-tooltip-width */
+    /* Width for .frame-header > .command-tooltip. @token --frame-titlebar-command-tooltip-width */
     --_frame-default-titlebar-command-tooltip-width-0e04b02f6a: min(
       600px,
       calc(100% - 430px)
@@ -991,9 +991,9 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .frame-titlebar > .command-tooltip,
-  .frame-titlebar > .titlebar-text {
-    /* Width for .frame-titlebar > .command-tooltip, .frame-titlebar > .titlebar-text. @token --frame-titlebar-command-tooltip-width-3 */
+  .frame-header > .command-tooltip,
+  .frame-header > .header-text {
+    /* Width for .frame-header > .command-tooltip, .frame-header > .header-text. @token --frame-titlebar-command-tooltip-width-3 */
     --_frame-default-titlebar-command-tooltip-width-3-72dc0db78b: min(
       600px,
       calc(100% - 580px)
@@ -1005,20 +1005,20 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   }
 }
 
-.titlebar-layout > .context-menu-target {
+.header-layout > .context-menu-target {
   display: flex;
 }
 
-.titlebar-center {
+.header-center {
   display: flex;
   align-items: center;
-  /* Space between children for .titlebar-center. @token --frame-titlebar-center-gap */
+  /* Space between children for .header-center. @token --frame-titlebar-center-gap */
   --_frame-default-titlebar-center-gap-d1c195d7fd: 6px;
   gap: var(
     --frame-titlebar-center-gap,
     var(--_frame-default-titlebar-center-gap-d1c195d7fd)
   );
-  /* Minimum width for .titlebar-center. @token --frame-titlebar-center-min-width */
+  /* Minimum width for .header-center. @token --frame-titlebar-center-min-width */
   --_frame-default-titlebar-center-min-width-988dac48d7: 0;
   min-width: var(
     --frame-titlebar-center-min-width,
@@ -1027,10 +1027,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   flex: 0 1 600px;
 }
 
-.titlebar-center .command-tooltip,
-.titlebar-center .titlebar-text {
+.header-center .command-tooltip,
+.header-center .header-text {
   flex: 1;
-  /* Minimum width for .titlebar-center .command-tooltip, .titlebar-center .titlebar-text. @token --frame-titlebar-center-command-tooltip-min-width */
+  /* Minimum width for .header-center .command-tooltip, .header-center .header-text. @token --frame-titlebar-center-command-tooltip-min-width */
   --_frame-default-titlebar-center-command-tooltip-min-width-2073f1825c: 0;
   min-width: var(
     --frame-titlebar-center-command-tooltip-min-width,
@@ -1038,10 +1038,10 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-navigation {
+.header-navigation {
   display: flex;
   align-items: center;
-  /* Space between children for .titlebar-navigation. @token --frame-titlebar-navigation-gap */
+  /* Space between children for .header-navigation. @token --frame-titlebar-navigation-gap */
   --_frame-default-titlebar-navigation-gap-9bf348eefb: 2px;
   gap: var(
     --frame-titlebar-navigation-gap,
@@ -1050,8 +1050,8 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   flex: none;
 }
 
-.titlebar-leading > .titlebar-navigation {
-  /* Space between children for .titlebar-leading > .titlebar-navigation. @token --frame-titlebar-center-gap */
+.header-leading > .header-navigation {
+  /* Space between children for .header-leading > .header-navigation. @token --frame-titlebar-center-gap */
   --_frame-default-titlebar-center-gap-d1c195d7fd: 6px;
   margin-left: var(
     --frame-titlebar-center-gap,
@@ -1059,12 +1059,12 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   );
 }
 
-.titlebar-center button.frame-button.workspace-command {
+.header-center button.frame-button.workspace-command {
   min-width: 0;
 }
 
-.titlebar-navigation button:disabled {
-  /* Opacity for .titlebar-navigation button:disabled. @token --frame-titlebar-navigation-button-disabled-opacity */
+.header-navigation button:disabled {
+  /* Opacity for .header-navigation button:disabled. @token --frame-titlebar-navigation-button-disabled-opacity */
   --_frame-default-titlebar-navigation-button-disabled-opacity-61540859ab: 0.35;
   opacity: var(
     --frame-titlebar-navigation-button-disabled-opacity,
@@ -1074,11 +1074,11 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (min-width: 701px) {
-  .frame-titlebar > .titlebar-center {
+  .frame-header > .header-center {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* Width for .frame-titlebar > .titlebar-center. @token --frame-titlebar-titlebar-center-width */
+    /* Width for .frame-header > .header-center. @token --frame-titlebar-titlebar-center-width */
     --_frame-default-titlebar-titlebar-center-width-2ed147e276: min(
       600px,
       calc(100% - 580px)
@@ -1091,15 +1091,15 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 @media (max-width: 700px) {
-  .titlebar-center {
+  .header-center {
     flex-basis: 260px;
   }
 }
 
 @media (max-width: 540px) {
-  .titlebar-center {
+  .header-center {
     flex-basis: 180px;
-    /* Space between children for .titlebar-center. @token --frame-titlebar-center-gap-2 */
+    /* Space between children for .header-center. @token --frame-titlebar-center-gap-2 */
     --_frame-default-titlebar-center-gap-2-6feed306c9: 2px;
     gap: var(
       --frame-titlebar-center-gap-2,
@@ -1109,7 +1109,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 }
 
 /* Shell dimensions specialize the shared controls without changing their interaction behavior. */
-.frame-titlebar button.frame-button.window-control {
+.frame-header button.frame-button.window-control {
   aspect-ratio: auto;
   min-height: 0;
   padding: 0;
@@ -1117,18 +1117,18 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   border-radius: 0;
 }
 
-.frame-titlebar button.frame-button.workspace-command {
+.frame-header button.frame-button.workspace-command {
   min-height: 0;
 }
 
-.frame-titlebar button.frame-button.titlebar-button.frame-icon-button-labeled {
+.frame-header button.frame-button.header-button.frame-icon-button-labeled {
   width: auto;
   inline-size: auto;
   display: inline-flex;
 }
 
 /* Title and control sizes retain one position and scale at every window width. */
-.frame-titlebar > .titlebar-center {
+.frame-header > .header-center {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -1136,19 +1136,19 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
   pointer-events: none;
 }
 
-.titlebar-center > * {
+.header-center > * {
   pointer-events: auto;
 }
 
-.frame-titlebar > .titlebar-center .titlebar-text {
+.frame-header > .header-center .header-text {
   flex: 1;
   width: 100%;
   min-width: 0;
   text-align: center;
 }
 
-.frame-titlebar > .window-controls,
-.frame-titlebar > .titlebar-layout {
+.frame-header > .window-controls,
+.frame-header > .header-layout {
   flex-shrink: 0;
 }
 </style>

@@ -4,10 +4,10 @@ Create one stable `Frame` instance and pass it to `FrameRoot`. Frame owns regist
 
 | Contribution                                       | Entry point                                           | Guide                                |
 | -------------------------------------------------- | ----------------------------------------------------- | ------------------------------------ |
-| Named panel with selectable items                  | `frame.panels.register`, then `panel.registerItem`    | [Panels](views.md)                   |
-| Panel bars sharing a panel's collection            | `panel.bars.register`                                 | [Panel bars](view-bars.md)           |
+| Named panel with selectable items                  | `frame.panels.register`, then `panel.registerItem`    | [Panels](panels.md)                  |
+| Panel bars sharing a panel's collection            | `panel.bars.register`                                 | [Panel bars](panel-bars.md)          |
 | Arbitrary retained content                         | `frame.surfaces.docks.register`                       | [Docks](docks.md)                    |
-| Independent action/link bars                       | `frame.surfaces.navigationBars.register`              | [Navigation bars](navigation-bar.md) |
+| Independent action/link bars                       | `frame.surfaces.menus.register`                       | [Menus](navigation-bar.md)           |
 | Reserved splits, attachments and floating geometry | `frame.placement`                                     | [Unified layouts](unified-layout.md) |
 | Application menus and toolbar actions              | `FrameRoot` menus and `frame.registerToolbarAction`   | [Menus](menus-and-toolbar.md)        |
 | Footer text and actions                            | `frame.status.register`                               | [Status](status-bar.md)              |
@@ -19,3 +19,5 @@ Panel registration does not create an item or open its content. Opening reveals 
 Use `frame.placement` for live shell geometry and the registered controllers for visibility. Historical sidebar/bottom-panel registration and fixed layout properties are obsolete for `FrameRoot`. Register named panels and surfaces for rendered shell contributions. There is no legacy rendering adapter.
 
 Inside shell descendants, `useFrame()` resolves the same root instance. Ordinary controls remain independently usable through props, events and slots.
+
+Read the [shell and layout naming reference](naming.md) for structural regions, component parts and compatibility migration.

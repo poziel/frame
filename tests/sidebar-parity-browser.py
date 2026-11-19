@@ -51,7 +51,7 @@ with sync_playwright() as p:
  for region,target in [('primary','Primary view 10'),('secondary','Secondary view 10')]:
   bar=rail(region);more=bar.get_by_role('button',name='More Views',exact=True);expect(more).to_be_visible()
   assert bar.evaluate('e=>e.scrollWidth===e.clientWidth')
-  items=bar.locator('.view-bar-items');bounds=items.bounding_box();box=more.bounding_box()
+  items=bar.locator('.panel-bar-items');bounds=items.bounding_box();box=more.bounding_box()
   assert abs(bounds['x']+bounds['width']-box['x']-box['width'])<=1,(region,bounds,box)
   row=items.locator('.rail-button').all()
   if row:

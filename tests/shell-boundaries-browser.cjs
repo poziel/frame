@@ -42,7 +42,7 @@ const fs = require('node:fs');
         assert(
           await page.locator('.frame-root').evaluate((shell) => {
             const header = shell.querySelector(':scope > header');
-            const body = shell.querySelector(':scope > .frame-content');
+            const body = shell.querySelector(':scope > .frame-body');
             const footer = shell.querySelector(':scope > footer');
             return !!header && !!body && !!footer && !body.contains(footer);
           })
@@ -74,7 +74,7 @@ const fs = require('node:fs');
             await leaf(surface).waitFor();
             await settle();
             const bounds = await leaf(surface).boundingBox();
-            const layout = await page.locator('.frame-content').boundingBox();
+            const layout = await page.locator('.frame-body').boundingBox();
             assert(
               Math.abs(bounds.x - layout.x) < 1,
               'Lane left edge must span beyond side panels'
@@ -165,7 +165,7 @@ const fs = require('node:fs');
       .locator('[data-layout-node]')
       .filter({has: page.getByLabel('tools draft', {exact: true})});
     const from = await dragged.boundingBox();
-    const layout = await page.locator('.frame-content').boundingBox();
+    const layout = await page.locator('.frame-body').boundingBox();
     await page.mouse.move(from.x + 3, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(
@@ -257,7 +257,7 @@ const fs = require('node:fs');
       .click();
     await settle();
     const maximized = await parameters.locator('..').boundingBox();
-    const contentBounds = await page.locator('.frame-content').boundingBox();
+    const contentBounds = await page.locator('.frame-body').boundingBox();
     assert(
       Math.abs(maximized.height - contentBounds.height) < 1,
       JSON.stringify({

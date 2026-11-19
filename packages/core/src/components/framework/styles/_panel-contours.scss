@@ -1,4 +1,4 @@
-.layout-grid.primary-right .primary-region.edge-regions > .view-bar {
+.layout-grid.primary-right .primary-region.edge-regions > .panel-bar {
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border: 1px solid var(--frame-line);
 }
@@ -6,7 +6,7 @@
 .layout-grid > .primary-region {
   pointer-events: none;
 }
-.layout-grid .primary-region > .view-bar,
+.layout-grid .primary-region > .panel-bar,
 .layout-grid .primary-region > .side-panel {
   pointer-events: auto;
 }

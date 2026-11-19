@@ -1,6 +1,6 @@
 // Shared contracts across unified panel, bar, navigation, and workspace owners.
 .unified-workspace,
-.unified-panel,
+.frame-panel,
 .unified-item-host {
   width: 100%;
   height: 100%;
@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-.unified-panel,
+.frame-panel,
 .unified-workspace {
   box-sizing: border-box;
   overflow: hidden;
@@ -17,11 +17,11 @@
   background: var(--frame-surface);
 }
 
-.unified-navigation button,
+.menu button,
 .unified-section-toggle,
-.unified-navigation a,
-.unified-navigation-menu :is(button, a),
-.unified-navigation summary {
+.menu a,
+.menu-dropdown :is(button, a),
+.menu summary {
   display: inline-flex;
   align-items: center;
   gap: var(--frame-gap);
@@ -35,23 +35,23 @@
   text-decoration: none;
 }
 
-.unified-navigation button:hover,
-.unified-navigation a:hover,
-.unified-navigation-menu :is(button, a):hover,
-.unified-navigation summary:hover {
+.menu button:hover,
+.menu a:hover,
+.menu-dropdown :is(button, a):hover,
+.menu summary:hover {
   background: var(--frame-menu-hover);
 }
 
-.unified-navigation button:focus-visible,
-.unified-navigation a:focus-visible,
-.unified-navigation-menu :is(button, a):focus-visible,
-.unified-navigation summary:focus-visible {
+.menu button:focus-visible,
+.menu a:focus-visible,
+.menu-dropdown :is(button, a):focus-visible,
+.menu summary:focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;
 }
 
-.unified-navigation button:disabled,
-.unified-navigation [aria-disabled='true'] {
+.menu button:disabled,
+.menu [aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }
@@ -90,28 +90,28 @@
   flex: none;
 }
 
-.unified-navigation {
+.menu {
   display: flex;
   gap: var(--frame-gap);
   align-items: center;
   padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
 }
-.unified-navigation > [data-unified-nav-item] {
+.menu > [data-menu-item] {
   flex: none;
 }
 
-.unified-navigation-vertical {
+.menu-vertical {
   flex-direction: column;
   align-items: stretch;
   width: max-content;
 }
 
-.unified-navigation-dropdown {
+.menu-dropdown {
   position: relative;
 }
 
-.unified-navigation-menu {
+.menu-dropdown {
   // Reka measures its wrapper; keep content in flow for collision detection.
   position: relative;
   z-index: 6;
@@ -129,13 +129,13 @@
   box-shadow: var(--frame-overlay-shadow);
 }
 
-.unified-item-item {
+.panel-bar-item {
   display: inline-flex;
   flex: none;
   align-items: center;
 }
 
-.unified-navigation[data-size='compact'] {
+.menu[data-size='compact'] {
   /* Text size for compact shell selectors. @token --frame-view-compact-font-size */
   --_frame-default-view-compact-font-size-unified: 11px;
   font-size: var(
@@ -144,7 +144,7 @@
   );
 }
 
-.unified-navigation[data-size='compact'] .unified-item-icon {
+.menu[data-size='compact'] .unified-item-icon {
   /* Size of shell navigation and panel selector icons. @token --frame-view-compact-icon-size */
   --_frame-default-view-compact-icon-size-unified: 18px;
   width: var(
@@ -159,41 +159,41 @@
   );
 }
 
-.unified-can-drag > .unified-panel .unified-item-header,
+.unified-can-drag > .frame-panel .unified-item-header,
 .unified-can-drag > .unified-dock-content,
-.unified-can-drag > .unified-navigation {
+.unified-can-drag > .menu {
   cursor: grab;
   touch-action: none;
 }
 
-.unified-navigation [data-unified-nav-item] {
+.menu [data-menu-item] {
   touch-action: none;
 }
 
 /* Horizontal bars align their item group; vertical bars align each full-width control. */
-.unified-navigation {
+.menu {
   --_unified-navigation-justification: flex-start;
 }
-.unified-navigation[data-justification='center'] {
+.menu[data-justification='center'] {
   --_unified-navigation-justification: center;
 }
-.unified-navigation[data-justification='right'] {
+.menu[data-justification='right'] {
   --_unified-navigation-justification: flex-end;
 }
-.unified-navigation-horizontal {
+.menu-horizontal {
   justify-content: var(--_unified-navigation-justification);
 }
-.unified-navigation-vertical > [data-unified-nav-item] {
+.menu-vertical > [data-menu-item] {
   width: 100%;
 }
-.unified-navigation-vertical > [data-unified-nav-item] > :is(button, a),
-.unified-navigation-vertical > button {
+.menu-vertical > [data-menu-item] > :is(button, a),
+.menu-vertical > button {
   width: 100%;
   justify-content: var(--_unified-navigation-justification);
 }
 
-.unified-navigation > hr,
-.unified-navigation-menu > hr {
+.menu > hr,
+.menu-dropdown > hr {
   flex: none;
   align-self: stretch;
   margin: 0;
@@ -201,11 +201,11 @@
   background: var(--frame-line);
 }
 
-.unified-navigation-horizontal > hr {
+.menu-horizontal > hr {
   width: 1px;
 }
 
-.unified-navigation-vertical > hr,
-.unified-navigation-menu > hr {
+.menu-vertical > hr,
+.menu-dropdown > hr {
   height: 1px;
 }

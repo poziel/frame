@@ -988,10 +988,114 @@
       }
     ]
   },
+  "ItemBadge": {
+    "description": "Shared text or number badge content for panel, menu and status items.",
+    "code": "export type ItemBadge = string | number;",
+    "properties": []
+  },
   "Matcher": {
     "description": "Public type declared in node_modules/.bun/reka-ui@2.11.0+501eebc2bdcde416/node_modules/reka-ui/dist/index2.d.ts.",
     "code": "type Matcher = (date: DateValue$2) => boolean;",
     "properties": []
+  },
+  "MenuActionItem": {
+    "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
+    "code": "export interface MenuActionItem extends NamedMenuItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'action';\n\n  /** Action invoked when this contribution is activated. */\n  run: () => void | Promise<void>;\n\n  /** Static or reactive indication that this navigation destination is selected. */\n  active?: boolean | (() => boolean);\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'action'",
+        "description": "Discriminant selecting the supported item behavior."
+      },
+      {
+        "name": "run",
+        "type": "() => void | Promise<void>",
+        "description": "Action invoked when this contribution is activated."
+      },
+      {
+        "name": "active",
+        "type": "boolean | (() => boolean)",
+        "description": "Static or reactive indication that this navigation destination is selected."
+      }
+    ]
+  },
+  "MenuDropdownItem": {
+    "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
+    "code": "export interface MenuDropdownItem extends NamedMenuItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'dropdown';\n\n  /** Nested navigation contributions retained in their declared order. */\n  items: readonly MenuItem[];\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'dropdown'",
+        "description": "Discriminant selecting the supported item behavior."
+      },
+      {
+        "name": "items",
+        "type": "readonly MenuItem[]",
+        "description": "Nested navigation contributions retained in their declared order."
+      }
+    ]
+  },
+  "MenuItem": {
+    "description": "A movable menu contribution. Menu items are independent of panel content and shell navigation placement.",
+    "code": "export type MenuItem =\n  MenuActionItem | MenuLinkItem | MenuDropdownItem | MenuSeparatorItem;",
+    "properties": []
+  },
+  "MenuLinkItem": {
+    "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
+    "code": "export interface MenuLinkItem extends NamedMenuItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'link';\n\n  /** Host navigation destination for this link. */\n  href: string;\n\n  /** Optional host target for opening the link. */\n  target?: string;\n\n  /** Optional relationship attributes supplied to the host link adapter. */\n  rel?: string;\n\n  /** Optional application-owned navigation override for this link. */\n  onNavigate?: (href: string) => void | Promise<void>;\n\n  /** Static or reactive indication that this navigation destination is selected. */\n  active?: boolean | (() => boolean);\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'link'",
+        "description": "Discriminant selecting the supported item behavior."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "description": "Host navigation destination for this link."
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Optional host target for opening the link."
+      },
+      {
+        "name": "rel",
+        "type": "string",
+        "description": "Optional relationship attributes supplied to the host link adapter."
+      },
+      {
+        "name": "onNavigate",
+        "type": "(href: string) => void | Promise<void>",
+        "description": "Optional application-owned navigation override for this link."
+      },
+      {
+        "name": "active",
+        "type": "boolean | (() => boolean)",
+        "description": "Static or reactive indication that this navigation destination is selected."
+      }
+    ]
+  },
+  "MenuSeparatorItem": {
+    "description": "A typed variant of [MenuItem](MenuItem.md). See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.",
+    "code": "export interface MenuSeparatorItem extends MenuItemBase {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'separator';\n\n  /** Human-readable and accessible name for this contribution. */\n  label?: string;\n\n  /** Whether user-facing removal of this separator is permitted. */\n  allowRemove?: boolean;\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'separator'",
+        "description": "Discriminant selecting the supported item behavior."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "Human-readable and accessible name for this contribution."
+      },
+      {
+        "name": "allowRemove",
+        "type": "boolean",
+        "description": "Whether user-facing removal of this separator is permitted."
+      }
+    ]
   },
   "ModalDefinition": {
     "description": "Public object contract exported by @frame/core.",
@@ -1046,56 +1150,14 @@
     ]
   },
   "NavigationActionItem": {
-    "description": "Public interface declared in packages/core/src/framework/views/navigationItems.ts.",
-    "code": "export interface NavigationActionItem extends NamedNavigationItem {\n\n  /** Discriminant selecting the supported item behavior. */\n  type: 'action';\n\n  /** Action invoked when this contribution is activated. */\n  run: () => void | Promise<void>;\n\n  /** Static or reactive indication that this navigation destination is selected. */\n  active?: boolean | (() => boolean);\n}",
-    "properties": [
-      {
-        "name": "type",
-        "type": "'action'",
-        "description": "Native input/button behavior."
-      },
-      {
-        "name": "run",
-        "type": "() => void | Promise<void>",
-        "description": "Run configuration for this component; see its Features examples for usage."
-      },
-      {
-        "name": "active",
-        "type": "boolean | (() => boolean)",
-        "description": "Shows the loading presentation while retaining the mounted content."
-      }
-    ]
+    "description": "Deprecated compatibility alias for [MenuActionItem](MenuActionItem.md). Existing imports remain supported; new code should import `MenuActionItem` from `@frame/core`. See the [naming migration](../../shell/naming.md).",
+    "code": "import type {MenuActionItem} from '@frame/core';\ntype NavigationActionItem = MenuActionItem;",
+    "properties": []
   },
   "NavigationItem": {
-    "description": "A navigation-only union: action, link, dropdown, or separator. Navigation items never own sidebar/panel content.",
-    "code": "frame.registerNavigationItem({ id: 'home', type: 'link', label: 'Home', href: '#/home' });",
-    "properties": [
-      {
-        "name": "type",
-        "type": "'action' | 'link' | 'dropdown' | 'separator'",
-        "description": "Explicit behavior discriminator."
-      },
-      {
-        "name": "id",
-        "type": "string",
-        "description": "Unique throughout one navigation tree; separate from view ids."
-      },
-      {
-        "name": "run",
-        "type": "() => void | Promise<void>",
-        "description": "Required only for an action."
-      },
-      {
-        "name": "href / onNavigate",
-        "type": "string / optional callback",
-        "description": "A link destination and optional host router integration."
-      },
-      {
-        "name": "items",
-        "type": "readonly NavigationItem[]",
-        "description": "Required for dropdowns; nested dropdowns are supported."
-      }
-    ]
+    "description": "Deprecated compatibility alias for [MenuItem](MenuItem.md). Existing imports remain supported; new code should import `MenuItem` from `@frame/core`. See the [naming migration](../../shell/naming.md).",
+    "code": "import type {MenuItem} from '@frame/core';\ntype NavigationItem = MenuItem;",
+    "properties": []
   },
   "NotificationAction": {
     "description": "An optional labeled application action displayed inside a notification.",
@@ -1683,8 +1745,8 @@
     ]
   },
   "ViewBadge": {
-    "description": "Public type declared in packages/core/src/framework/layout/barTypes.ts.",
-    "code": "export type ViewBadge = string | number;",
+    "description": "Deprecated compatibility alias for [ItemBadge](ItemBadge.md). Existing imports remain supported; new code should import `ItemBadge` from `@frame/core`. See the [naming migration](../../shell/naming.md).",
+    "code": "import type {ItemBadge} from '@frame/core';\ntype ViewBadge = ItemBadge;",
     "properties": []
   },
   "ViewerFile": {

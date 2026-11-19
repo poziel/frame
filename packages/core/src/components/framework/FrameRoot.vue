@@ -25,9 +25,9 @@ import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter
 import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
 import {provideOverlayBoundary} from '../overlays/overlays';
-import TitleBar from './TitleBar.vue';
-import StatusBar from './StatusBar.vue';
-import UnifiedLayout from './UnifiedLayout.vue';
+import FrameHeader from './FrameHeader.vue';
+import FrameFooter from './FrameFooter.vue';
+import FrameBody from './FrameBody.vue';
 import LayoutSettings from './LayoutSettings.vue';
 import WorkspacePanes from './WorkspacePanes.vue';
 import FrameModal from './FrameModal.vue';
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
     @contextmenu.prevent
   >
     <a class="frame-skip-link" :href="`#${workspaceId}`">Skip to workspace</a>
-    <TitleBar
+    <FrameHeader
       :zen-mode="frame.layout.zenMode"
       :maximized="windowControls.maximized.value"
       :app-icon="appIcon"
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
       @commands="frame.openQuickInput()"
       @execute="frame.executeCommand"
     />
-    <UnifiedLayout :frame="frame" @boundary-host="overlayBoundary = $event">
+    <FrameBody :frame="frame" @boundary-host="overlayBoundary = $event">
       <template #workspace>
         <section
           v-if="frame.workspaceBanner.value"
@@ -297,11 +297,11 @@ onBeforeUnmount(() => {
           /></template>
         </WorkspacePanes>
       </template>
-    </UnifiedLayout>
-    <StatusBar>
+    </FrameBody>
+    <FrameFooter>
       <template #leading><slot name="status-leading-actions" /></template>
       <template #actions><slot name="status-actions" /></template>
-    </StatusBar>
+    </FrameFooter>
     <Teleport to="body"
       ><div
         :id="overlayId"
@@ -402,9 +402,9 @@ onBeforeUnmount(() => {
   min-width: 0;
   min-height: 0;
 }
-.frame-root > .frame-titlebar,
-.frame-root > .frame-content,
-.frame-root > .frame-statusbar,
+.frame-root > .frame-header,
+.frame-root > .frame-body,
+.frame-root > .frame-footer,
 .frame-root > .frame-skip-link {
   zoom: var(--_frame-local-zoom, 1);
 }

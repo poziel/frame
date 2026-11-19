@@ -6,7 +6,7 @@ Expose application commands in menus and place frequent actions in the title bar
 
 Pass `FrameMenuItem[]` through `FrameRoot`'s `menu-items` prop to replace the application menu tree. A menu leaf names a registered command. Checked and disabled menu state can follow host-owned reactive values.
 
-Hiding the menu bar retains the same tree in the primary view-bar menu button when that bar is available. Toolbar actions have independent pinning, availability, and placement. An unpinned available action remains in More Actions; an unavailable feature is suppressed.
+Hiding the menu bar retains the same tree in the primary panel-bar menu button when that bar is available. Toolbar actions have independent pinning, availability, and placement. An unpinned available action remains in More Actions; an unavailable feature is suppressed.
 
 Toolbar buttons can move between the title bar and either status side without recreating their command or state. Each shell owns its registrations and preferences. The Playground has its own Frame instance and resets when you leave this page.
 

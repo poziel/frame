@@ -113,7 +113,7 @@ const path = require('node:path');
     await page
       .locator('.frame-root')
       .nth(1)
-      .locator('.frame-statusbar')
+      .locator('.frame-footer')
       .click({position: {x: 300, y: 10}});
     await page.keyboard.press('Control+Shift+y');
     await page.waitForFunction(

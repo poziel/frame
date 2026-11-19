@@ -49,7 +49,7 @@ test('panel and navigation identities, badges, disposal and instances remain iso
     component,
     badge: 0,
   });
-  const navigation = frame.surfaces.navigationBars.register({
+  const navigation = frame.surfaces.menus.register({
     id: 'nav',
     label: 'Navigation',
     items: [{id: 'same', type: 'action', label: 'Action', badge: 4, run() {}}],

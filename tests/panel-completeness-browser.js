@@ -31,7 +31,7 @@ async function panelCompleteness(page) {
   const original = await panel.boundingBox();
   await page.getByRole('button', {name: 'Maximize panel', exact: true}).click();
   const maximized = await panel.boundingBox();
-  const body = await page.locator('.frame-content').boundingBox();
+  const body = await page.locator('.frame-body').boundingBox();
   const status = await page
     .getByRole('contentinfo', {name: 'Status bar'})
     .boundingBox();

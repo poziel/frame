@@ -49,7 +49,7 @@ test('layout choices preserve application controls and use validated surface act
     component: {render: () => null},
     placement: {edge: 'left'},
   });
-  const nav = frame.surfaces.navigationBars.register({
+  const nav = frame.surfaces.menus.register({
     id: 'actions',
     label: 'Actions',
     placement: {edge: 'top'},

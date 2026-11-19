@@ -35,7 +35,7 @@ with sync_playwright() as p:
  bar.get_by_role('button',name='Chat',exact=True).focus()
  page.locator('#narrow').evaluate('e=>e.click()');expect(bar.get_by_role('button',name='More Views',exact=True)).to_be_visible()
  assert bar.evaluate('e=>e.contains(document.activeElement)')
- if bar.locator('.view-bar-items [data-view-id]').count()==0:
+ if bar.locator('.panel-bar-items [data-panel-item-id]').count()==0:
   assert bar.bounding_box()['x']+bar.bounding_box()['width']-bar.get_by_role('button',name='More Views',exact=True).bounding_box()['x']-bar.get_by_role('button',name='More Views',exact=True).bounding_box()['width']<=6
  bar.get_by_role('button',name='More Views',exact=True).click()
  popup=page.get_by_role('menu',name='More Views',exact=True)
@@ -47,7 +47,7 @@ with sync_playwright() as p:
  popup=page.get_by_role('menu',name='View actions',exact=True)
  popup.get_by_role('menuitem',name='New Chat',exact=True).click();expect(page.locator('#runs')).to_have_text('1')
  header=secondary.locator('.section-header');assert header.evaluate('e=>e.scrollWidth<=e.clientWidth'),header.evaluate('e=>[e.scrollWidth,e.clientWidth]')
- page.screenshot(path='.tmp/secondary-view-bar-narrow.png')
+ page.screenshot(path='.tmp/secondary-panel-bar-narrow.png')
  page.locator('#wide').click();expect(bar.get_by_role('button',name='Chat',exact=True)).to_be_visible()
  context().get_by_role('menuitem',name='Move To',exact=True).hover()
  page.get_by_role('menuitem',name='Primary Sidebar',exact=True).click();expect(page.locator('#region-state')).to_have_text('primary')
@@ -58,7 +58,7 @@ with sync_playwright() as p:
  page.get_by_role('menuitem',name='Panel',exact=True).click();expect(page.locator('#region-state')).to_have_text('bottom')
  expect(page.locator('.bottom-region').get_by_role('textbox',name='Draft message',exact=True)).to_be_visible()
  assert not errors,errors
- page.screenshot(path='.tmp/secondary-view-bar.png');b.close()
+ page.screenshot(path='.tmp/secondary-panel-bar.png');b.close()
 print('Secondary view bar: context actions, badges, display/size, mirror layout, retained state, tab/action overflow and movement passed.')
 
 

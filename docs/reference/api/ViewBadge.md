@@ -1,25 +1,10 @@
 # ViewBadge
 
-Public type declared in packages/core/src/framework/layout/barTypes.ts.
+Deprecated compatibility alias for [ItemBadge](ItemBadge.md). Existing imports remain supported; new code should import `ItemBadge` from `@frame/core`. See the [naming migration](../../shell/naming.md).
 
-## Usage
-
-Import ViewBadge from @frame/core. The definition below is the source contract; optional fields may be omitted.
-
-```typescript
-export type ViewBadge = string | number;
-```
-
-## Reference
-
-<!-- frame:generated type="ViewBadge" -->
+## Compatibility type
 
 ```ts
-export type ViewBadge = string | number;
+import type {ItemBadge} from '@frame/core';
+type ViewBadge = ItemBadge;
 ```
-
-No declared entries.
-
-<!-- /frame:generated -->
-
-## Notes

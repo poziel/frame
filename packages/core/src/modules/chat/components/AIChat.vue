@@ -120,7 +120,7 @@ defineSlots<{
           ><template #composer-actions
             ><slot name="composer-actions" /></template></AIHistory
       ></aside>
-      <div class="frame-ai-view-content">
+      <div class="frame-ai-panel-item-content">
         <FrameIconButton
           v-if="history && current && !showingHistory"
           class="frame-ai-view-back"
@@ -174,7 +174,7 @@ defineSlots<{
   color: var(--frame-text);
 }
 
-.frame-ai-view-content {
+.frame-ai-panel-item-content {
   position: relative;
   display: flex;
   flex: 1;
@@ -190,7 +190,7 @@ defineSlots<{
   min-height: 0;
 }
 
-.frame-ai-view-content > .frame-ai-chat {
+.frame-ai-panel-item-content > .frame-ai-chat {
   flex: 1;
   min-height: 0;
 }
@@ -210,7 +210,7 @@ defineSlots<{
   flex: 1;
 }
 
-.frame-ai-view:where(.show-history) .frame-ai-view-content {
+.frame-ai-view:where(.show-history) .frame-ai-panel-item-content {
   flex: 0 0 auto;
 }
 
@@ -254,7 +254,8 @@ defineSlots<{
   display: none;
 }
 
-.frame-ai-view.show-history:not(.has-conversation) .frame-ai-view-content {
+.frame-ai-view.show-history:not(.has-conversation)
+  .frame-ai-panel-item-content {
   display: none;
 }
 
@@ -274,7 +275,7 @@ defineSlots<{
     /* Border right for .frame-ai-view .frame-ai-view-history; line. @token --frame-line @context */
     border-right: 1px solid var(--frame-line);
   }
-  .frame-ai-view .frame-ai-view-content {
+  .frame-ai-view .frame-ai-panel-item-content {
     flex: 1;
   }
   .frame-ai-view .frame-ai-view-back {
