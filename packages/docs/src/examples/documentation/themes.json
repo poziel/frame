@@ -7055,16 +7055,16 @@
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
       {
-        "name": "--frame-workbench-body-gap",
-        "value": "var(--frame-spacing-small, 4px)",
-        "description": "Match the body edge inset on the outside of protected side navigation.",
+        "name": "--frame-spacing-small",
+        "value": "4px",
+        "description": "Shared spacing fallback for the body inset.",
         "selector": ".frame-side-navigation",
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
       {
-        "name": "--frame-spacing-small",
-        "value": "",
-        "description": "Shared spacing fallback for the body inset.",
+        "name": "--frame-workbench-body-gap",
+        "value": "var(\n    --frame-spacing-small,\n    4px\n  )",
+        "description": "Match the body edge inset on the outside of protected side navigation.",
         "selector": ".frame-side-navigation",
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
