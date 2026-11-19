@@ -151,6 +151,7 @@
   padding: var(--_menu-item-padding);
 }
 .menu[data-size='compact'] .frame-bar-item {
+  /* Activity baseline for compact menu label typography. @token --frame-activity-compact-font-size @context */
   /* Compact panel/menu label size. @token --frame-view-compact-font-size */
   font-size: var(
     --frame-view-compact-font-size,
