@@ -16,6 +16,12 @@ const navigation = frame.shell.navigation;
       :visible="(id) => navigation.getItemState(id)?.visible ?? false"
       :enabled="navigation.enabled"
       :activate="navigation.activate"
+      :badge="
+        (id) =>
+          navigation.getItemState(id)?.badgeVisible
+            ? navigation.getItemState(id)?.badge
+            : undefined
+      "
       display="both"
     />
   </nav>

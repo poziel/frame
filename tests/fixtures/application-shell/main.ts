@@ -12,6 +12,7 @@ const web = createFrame({
           id: 'run',
           type: 'action',
           label: 'Run',
+          badge: 3,
           run: () => {
             calls.value++;
           },
