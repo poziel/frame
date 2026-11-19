@@ -65,6 +65,9 @@ defineSlots<{
   min-width: 0;
   overflow: auto;
 }
+.frame-shell-menu[data-justification='right'] {
+  justify-content: safe flex-end;
+}
 .frame-menu-custom {
   display: flex;
   align-items: center;

@@ -64,6 +64,14 @@ const assert = require('node:assert/strict');
     }
     assert.equal(await draft.inputValue(), 'retain custom state');
     await page.evaluate(() =>
+      window.headerMenusFixture.frame.shell.setHeaderVisible(false)
+    );
+    assert.equal(await draft.isVisible(), false);
+    await page.evaluate(() =>
+      window.headerMenusFixture.frame.shell.setHeaderVisible(true)
+    );
+    assert.equal(await draft.inputValue(), 'retain custom state');
+    await page.evaluate(() =>
       window.headerMenusFixture.frame.shell.setMode('desktop')
     );
     assert.equal(await draft.isVisible(), false);

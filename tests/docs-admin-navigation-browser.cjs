@@ -103,6 +103,27 @@ const assert = require('node:assert/strict');
         await placement.selectOption(edge);
         for (const compact of [false, true]) {
           await collapsed.setChecked(compact);
+          await page.waitForFunction((edge) => {
+            const row = document
+              .querySelector(
+                '.frame-shell-navigation [data-menu-item="guides"]'
+              )
+              ?.getBoundingClientRect();
+            const workspace = document
+              .querySelector('.frame-body .unified-workspace')
+              ?.getBoundingClientRect();
+            const root = document
+              .querySelector('.frame-root')
+              ?.getBoundingClientRect();
+            if (!row || !workspace || !root) return false;
+            const outer =
+              edge === 'left' ? row.x - root.x : root.right - row.right;
+            const inner =
+              edge === 'left'
+                ? workspace.x - row.right
+                : row.x - workspace.right;
+            return Math.abs(outer - inner) < 1;
+          }, edge);
           const navBox = await nav.boundingBox();
           const rowBox = await nav
             .getByRole('button', {name: 'Guides', exact: true})
