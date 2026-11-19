@@ -31,6 +31,8 @@ const props = withDefaults(
     allowRewind?: boolean;
     /** Offers conversation branching controls when supported. */
     allowFork?: boolean;
+    /** Shows the built-in native permission control when available. */
+    showPermissions?: boolean;
     /** Offers file and folder attachment controls; files remain host-owned until submitted. */
     allowAttachments?: boolean;
   }>(),
@@ -377,7 +379,7 @@ defineSlots<{
       </template>
       <template #actions>
         <ChatPermissionSelector
-          v-if="chat.permissions"
+          v-if="showPermissions !== false && chat.permissions"
           :permissions="chat.permissions"
           :busy="state.busy"
         />

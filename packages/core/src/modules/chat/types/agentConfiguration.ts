@@ -1,0 +1,120 @@
+import type {Settings} from '../../../framework/settings/settings';
+import type {AgentChatOptions, AgentProvider} from './agentTypes';
+import type {ChatPermissionMode} from './chatPermissions';
+
+/** Values managed independently by an application's placement policy. */
+export type AgentConfigurationField =
+  'provider' | 'model' | 'effort' | 'permission';
+
+/** Controls can be presented on the settings page, beside the composer, or both. */
+export type AgentConfigurationSurface = 'settings' | 'chat';
+
+/** A backend-advertised model and its native effort choices. */
+export interface AgentConfigurationModel {
+
+  /** Stable backend model identifier. */
+  id: string;
+
+  /** Display name supplied by the backend. */
+  label: string;
+
+  /** Native effort values supported by this model. */
+  efforts?: readonly string[];
+
+  /** Requires an explicit effort when using this model. */
+  effortRequired?: boolean;
+
+  /** Model's normal selected effort, when advertised. */
+  defaultEffort?: string;
+}
+
+/** One enabled backend and the configuration it can apply. */
+export interface AgentConfigurationProvider {
+
+  /** Identifier used by session/create. */
+  id: AgentProvider;
+
+  /** Models available to this host. */
+  models: readonly AgentConfigurationModel[];
+
+  /** Host requires selection of an approved model. */
+  modelRequired?: boolean;
+
+  /** When a model change can take effect. */
+  modelChange: 'nextTurn' | 'newSession';
+
+  /** When an effort change can take effect. */
+  effortChange: 'nextTurn' | 'newSession' | 'none';
+
+  /** Native permission modes the host can request at session creation. */
+  permissions: readonly ChatPermissionMode[];
+}
+
+/** Configuration associated with a new chat or an existing conversation. */
+export interface AgentSelection {
+
+  /** Configured backend for the conversation. */
+  provider: AgentProvider;
+
+  /** Explicit provider model, if selected. */
+  model?: string;
+
+  /** Explicit reasoning effort for the selected model. */
+  effort?: string;
+
+  /** Provider-native permission mode. */
+  permission?: string;
+}
+
+/** Host inputs used to mount settings and create configured sessions. */
+export interface AgentConfigurationOptions extends Omit<
+  AgentChatOptions,
+  | 'provider'
+  | 'model'
+  | 'effort'
+  | 'resumeId'
+  | 'permissionMode'
+  | 'turnConfiguration'
+  | 'canSend'
+> {
+
+  /** Opt into a section of an existing Frame settings controller. */
+  settings?: Settings;
+
+  /** Registration id and persistence namespace, defaulting to ai. */
+  settingsId?: string;
+
+  /** Choose the visible surfaces per field. Omitted fields follow the enabled surfaces. */
+  placement?: Partial<
+    Record<AgentConfigurationField, readonly AgentConfigurationSurface[]>
+  >;
+
+  /** Optional initial provider, before persisted overrides. */
+  defaultProvider?: AgentProvider;
+
+  /** Optional initial selections before persisted overrides. */
+  defaults?: Partial<Record<AgentProvider, Omit<AgentSelection, 'provider'>>>;
+
+  /** Presentation-only model subsets. The full approved list remains available. */
+  recommendedModels?: Partial<
+    Record<
+      AgentConfigurationSurface,
+      Partial<Record<AgentProvider, readonly string[]>>
+    >
+  >;
+}
+
+export const agentConfigurationFields = [
+  'provider',
+  'model',
+  'effort',
+  'permission',
+] as const;
+
+export const agentProviderLabels: Record<AgentProvider, string> = {
+  codex: 'Codex',
+  claude: 'Claude Code',
+  gemini: 'Gemini',
+  copilot: 'GitHub Copilot',
+  opencode: 'OpenCode',
+};

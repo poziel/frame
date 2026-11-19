@@ -58,7 +58,7 @@ export class AgentChatSession {
             )
           : undefined,
       },
-      () => this.disposed
+      () => this.disposed || options.canSend?.() === false
     );
   }
 
@@ -67,8 +67,14 @@ export class AgentChatSession {
     connection: AgentConnection,
     options: AgentChatOptions
   ): Promise<AgentChatSession> {
-    const {resolveArtifact, onMetadata, prepareAttachments, ...sessionOptions} =
-      options;
+    const {
+      resolveArtifact,
+      onMetadata,
+      prepareAttachments,
+      canSend,
+      turnConfiguration,
+      ...sessionOptions
+    } = options;
     const session = await connection.request<AgentSession>(
       'session/create',
       sessionOptions
@@ -78,6 +84,8 @@ export class AgentChatSession {
       resolveArtifact,
       onMetadata,
       prepareAttachments,
+      canSend,
+      turnConfiguration,
     });
   }
 
@@ -92,7 +100,7 @@ export class AgentChatSession {
   }
 
   /** Tracks the host acknowledgement separately from the locally settled response. */
-  private sendRequest(params: unknown): Promise<unknown> {
+  private sendRequest(params: Record<string, unknown>): Promise<unknown> {
     let resolve!: () => void;
     const promise = new Promise<void>((finish) => {
       resolve = finish;
@@ -103,7 +111,11 @@ export class AgentChatSession {
       resolve();
     };
     try {
-      const sending = this.connection.request('turn/send', params);
+      const configuration = this.options.turnConfiguration?.();
+      const sending = this.connection.request('turn/send', {
+        ...params,
+        ...configuration,
+      });
       void sending.then(settle, settle);
       return sending;
     } catch (error) {

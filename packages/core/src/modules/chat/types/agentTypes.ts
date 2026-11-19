@@ -74,6 +74,12 @@ export interface AgentSessionOptions {
   /** Optional provider model selection forwarded to the host. */
   model?: string;
 
+  /** Session-scoped effort for backends that apply it during creation. */
+  effort?: string;
+
+  /** Initial permission requested and confirmed by the backend before the first turn. */
+  permissionMode?: string;
+
   /** Optional system instructions forwarded when creating the session. */
   systemPrompt?: string;
 
@@ -266,6 +272,12 @@ export interface AgentConnection {
  * Session configuration with host attachment, artifact, and metadata adapters.
  */
 export interface AgentChatOptions extends AgentSessionOptions {
+
+  /** Synchronous host gate for sends while the application is replacing this session. */
+  canSend?: () => boolean;
+
+  /** Supplies the explicit model and effort for the next native turn. */
+  turnConfiguration?: () => {model?: string; effort?: string};
 
   /**
    * Host validates and snapshots selected files. The returned references are

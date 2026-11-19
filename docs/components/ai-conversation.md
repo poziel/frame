@@ -86,6 +86,7 @@ Source: `packages/core/src/modules/chat/components/AIConversation.vue`
 | `speechEnabled`      | `boolean \| undefined`                  | false                   | Shows the speech action; the host handles the emitted speech request.                   |
 | `allowRewind`        | `boolean \| undefined`                  | true                    | Hide unsupported actions for native provider sessions.                                  |
 | `allowFork`          | `boolean \| undefined`                  | true                    | Offers conversation branching controls when supported.                                  |
+| `showPermissions`    | `boolean \| undefined`                  | false                   | Shows the built-in native permission control when available.                            |
 | `allowAttachments`   | `boolean \| undefined`                  | true                    | Offers file and folder attachment controls; files remain host-owned until submitted.    |
 
 #### Events
@@ -117,10 +118,11 @@ Source: `packages/core/src/modules/chat/controllers/aiChat.ts`
 
 #### Properties
 
-| Name       | Type                         | Default  | Description                                                                   |
-| ---------- | ---------------------------- | -------- | ----------------------------------------------------------------------------- |
-| `respond`  | `ChatResponder`              | Required | Host callback that produces responses when the conversation explicitly sends. |
-| `messages` | `ChatMessage[] \| undefined` | Omitted  | Ordered conversation snapshots supplied by the owner.                         |
+| Name          | Type                                    | Default  | Description                                                                   |
+| ------------- | --------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| `respond`     | `ChatResponder`                         | Required | Host callback that produces responses when the conversation explicitly sends. |
+| `messages`    | `ChatMessage[] \| undefined`            | Omitted  | Ordered conversation snapshots supplied by the owner.                         |
+| `permissions` | `ChatPermissionController \| undefined` | Omitted  | Optional permission controls provided by the conversation's backend.          |
 
 #### Events
 
@@ -132,20 +134,21 @@ No declared entries.
 
 #### Exposed API
 
-| Name                | Parameters                                   | Return type        | Description                                                                         |
-| ------------------- | -------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| `createAIChat`      | `options: ChatOptions`                       | `AIChatController` | Creates a class-backed conversation through the existing public factory.            |
-| `clear`             | `None`                                       | `void`             | Stops the response and clears local history, draft, attachments, and rewind state.  |
-| `state`             | `None`                                       | `ChatState`        | Reactive conversation state shared by its visual presentations.                     |
-| `cancelRewind`      | `None`                                       | `void`             | Restores the saved draft and attachments without changing message history.          |
-| `rewind`            | `messageId: string`                          | `void`             | Previews replacement of a user message while retaining the prior unsent draft.      |
-| `stop`              | `None`                                       | `void`             | Stops the active response without waiting for the host responder.                   |
-| `fork`              | `messageId: string`                          | `ChatMessage[]`    | Returns an independent conversation prefix ending at a completed assistant message. |
-| `send`              | `None`                                       | `Promise<boolean>` | Sends the draft once and resolves when its owned response completes or stops.       |
-| `resolveApproval`   | `id: string, decision: ChatApprovalDecision` | `boolean`          | Resolves an approval only in the active generation.                                 |
-| `answerQuestions`   | `id: string, answers: ChatQuestionAnswer[]`  | `boolean`          | Submits validated answers only to the active generation.                            |
-| `cancelInteraction` | `id: string`                                 | `boolean`          | Cancels one interaction only in the active generation.                              |
-| `dispose`           | `None`                                       | `void`             | Permanently stops this conversation while leaving host services caller-owned.       |
+| Name                | Parameters                                   | Return type                             | Description                                                                         |
+| ------------------- | -------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `createAIChat`      | `options: ChatOptions`                       | `AIChatController`                      | Creates a class-backed conversation through the existing public factory.            |
+| `clear`             | `None`                                       | `void`                                  | Stops the response and clears local history, draft, attachments, and rewind state.  |
+| `state`             | `None`                                       | `ChatState`                             | Reactive conversation state shared by its visual presentations.                     |
+| `permissions`       | `None`                                       | `ChatPermissionController \| undefined` | Optional permission mode control advertised by the host backend.                    |
+| `cancelRewind`      | `None`                                       | `void`                                  | Restores the saved draft and attachments without changing message history.          |
+| `rewind`            | `messageId: string`                          | `void`                                  | Previews replacement of a user message while retaining the prior unsent draft.      |
+| `stop`              | `None`                                       | `void`                                  | Stops the active response without waiting for the host responder.                   |
+| `fork`              | `messageId: string`                          | `ChatMessage[]`                         | Returns an independent conversation prefix ending at a completed assistant message. |
+| `send`              | `None`                                       | `Promise<boolean>`                      | Sends the draft once and resolves when its owned response completes or stops.       |
+| `resolveApproval`   | `id: string, decision: ChatApprovalDecision` | `boolean`                               | Resolves an approval only in the active generation.                                 |
+| `answerQuestions`   | `id: string, answers: ChatQuestionAnswer[]`  | `boolean`                               | Submits validated answers only to the active generation.                            |
+| `cancelInteraction` | `id: string`                                 | `boolean`                               | Cancels one interaction only in the active generation.                              |
+| `dispose`           | `None`                                       | `void`                                  | Permanently stops this conversation while leaving host services caller-owned.       |
 
 <!-- /frame:generated -->
 

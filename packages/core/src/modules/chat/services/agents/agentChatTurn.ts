@@ -14,7 +14,7 @@ export interface AgentChatTurnContext {
   connection: AgentConnection;
 
   /** Starts the provider turn and retains its acknowledgement for session reuse. */
-  sendRequest: (params: unknown) => Promise<unknown>;
+  sendRequest: (params: Record<string, unknown>) => Promise<unknown>;
 
   /** Native session to which this turn belongs. */
   session: AgentSession;

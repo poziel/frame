@@ -82,6 +82,50 @@ before mutating history. Disposal stops its chat and requests session closure,
 while leaving a shared connection caller-owned. Host attachment preparation and
 artifact authorization callbacks retain their existing responsibilities.
 
+## AI defaults and conversation controls
+
+Opt in by creating an `AgentConfiguration` after your host connects to a
+backend implementing `configuration/list`. Pass the Frame settings controller
+to register the **AI** section. Its defaults use Frame's existing storage,
+when configured. Mount `ConfiguredAIChat` wherever the application owns chat
+presentation.
+
+```ts
+import {AgentConfiguration} from '@frame/core/modules/chat';
+
+const configuration = await AgentConfiguration.create(connection, {
+  applicationId: 'my-app',
+  cwd: workspace,
+  settings: frame.settings,
+  defaultProvider: 'codex',
+  placement: {
+    provider: ['settings'],
+    model: ['settings', 'chat'],
+    effort: ['settings', 'chat'],
+    permission: ['settings', 'chat'],
+  },
+  recommendedModels: {
+    settings: {codex: ['your-approved-model-id']},
+    chat: {codex: ['your-approved-model-id']},
+  },
+});
+```
+
+Pass `configuration` as the prop of `ConfiguredAIChat`. The chat uses a
+compact control beside the attachment menu. Each placement array can also be
+empty. Without a settings controller, the application can still supply
+`defaultProvider` and provider-specific `defaults`. The backend owns which
+choices are available. Model recommendations control the initial list, and
+users can expand it to all approved models.
+
+Changes to settings are used when creating new chats. A per-chat change that
+requires a new session leaves a started conversation in the conversation
+picker. Frame sends the new provider only the new session configuration and
+subsequent user messages. When the backend can apply model or effort changes
+on the next turn, the conversation continues in the same session. Permission
+changes are confirmed by the backend before appearing as active. Call
+`await configuration.dispose()` when the host ends this feature.
+
 ## Contracts and snapshots
 
 `types/chatTypes.ts` describes conversation data, ordered response parts,

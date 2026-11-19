@@ -30,3 +30,8 @@ export {
 export {ChatController} from './controllers/aiChat';
 export {ChatHistoryController} from './controllers/aiChatHistory';
 export type * from './types/agentTypes';
+
+export {AgentConfiguration} from './services/agents/agentConfiguration';
+export type {ConfiguredAgentConversation} from './services/agents/agentConfiguration';
+export type * from './types/agentConfiguration';
+export {default as ConfiguredAIChat} from './components/ConfiguredAIChat.vue';

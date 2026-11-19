@@ -5573,7 +5573,7 @@
     "packages/core/src/modules/chat/components/AIChat.vue": {
       "name": "AIChat",
       "source": "packages/core/src/modules/chat/components/AIChat.vue",
-      "sourceHash": "cae22f179c6f1f41b94acb248c32078df6a02218e68a2696440e04fc657d34d0",
+      "sourceHash": "b14d407d2355d25332fe179c9ec72e3caa84dece6c8f3ab4153535523bfdf2ef",
       "props": [
         {
           "name": "chat",
@@ -5721,6 +5721,19 @@
             "value": "true"
           },
           "description": "Offers conversation branching controls when supported.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "showPermissions",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the built-in native permission control when available.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -6267,7 +6280,7 @@
     "packages/core/src/modules/chat/components/AIConversation.vue": {
       "name": "AIConversation",
       "source": "packages/core/src/modules/chat/components/AIConversation.vue",
-      "sourceHash": "96be04923a47b7fbc72440cde427cd0b747c36bb520992b9d82d98af4017938a",
+      "sourceHash": "2df88e0644de6fea158bca964f800f39a2772492329277f76192e2dd5ce1f276",
       "props": [
         {
           "name": "chat",
@@ -6411,6 +6424,19 @@
           "tags": []
         },
         {
+          "name": "showPermissions",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the built-in native permission control when available.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "allowAttachments",
           "type": "boolean | undefined",
           "required": false,
@@ -6498,7 +6524,7 @@
         "    article.frame-chat-message",
         "      span.frame-chat-edit-label",
         "      ChatTurn",
-        "      div.frame-chat-text",
+        "      ChatMarkdown.frame-chat-text",
         "      div.frame-chat-attachments",
         "        span.frame-chat-chip",
         "      p.frame-chat-error",
@@ -6519,6 +6545,7 @@
         "        button.frame-chat-original-prompt",
         "        FrameIconButton",
         "    template",
+        "      ChatPermissionSelector",
         "      slot",
         "  span.sr-only"
       ],

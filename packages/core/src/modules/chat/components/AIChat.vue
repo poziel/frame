@@ -35,6 +35,8 @@ const props = withDefaults(
     allowRewind?: boolean;
     /** Offers conversation branching controls when supported. */
     allowFork?: boolean;
+    /** Shows the built-in native permission control when available. */
+    showPermissions?: boolean;
     /** Offers file and folder attachment controls; files remain host-owned until submitted. */
     allowAttachments?: boolean;
     /** Adds application actions to the history row menu; emits historyAction. */
@@ -133,6 +135,7 @@ defineSlots<{
           :empty-message="emptyMessage"
           :allow-rewind="allowRewind"
           :allow-fork="allowFork"
+          :show-permissions="showPermissions ?? true"
           :allow-attachments="allowAttachments"
           v-if="current"
           :class="{'history-hidden-conversation': showingHistory && history}"
