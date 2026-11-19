@@ -135,7 +135,8 @@ createApp({
             },
             {
               default: () => h(workspace),
-              'header-leading': () => h('span', 'Breadcrumbs'),
+              'header-leading': () =>
+                h('button', {'aria-label': 'Header breadcrumb'}, 'Breadcrumbs'),
               'header-center': () => h(headerInput),
               'header-trailing': () =>
                 h('button', {'aria-label': 'Account'}, 'User'),

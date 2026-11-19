@@ -96,6 +96,25 @@ const assert = require('node:assert/strict');
     await page.setViewportSize({width: 360, height: 720});
     await nav.getByRole('button', {name: 'Tools', exact: true}).click();
     await page.keyboard.press('Escape');
+    const breadcrumb = web.getByRole('button', {
+      name: 'Header breadcrumb',
+      exact: true,
+    });
+    await breadcrumb.focus();
+    await breadcrumb.click();
+    assert(
+      await breadcrumb.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return element.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2
+          )
+        );
+      })
+    );
+    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log(
       'Application shells: protected navigation, keyboard dropdown, desktop defaults, retained content and narrow header passed'

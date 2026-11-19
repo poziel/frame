@@ -108,15 +108,14 @@ defineSlots<{
   align-items: center;
   flex: 1;
   min-width: 0;
+  overflow: auto;
   /* Keep secondary content from consuming the navigation target. @token --frame-spacing-small @context */
   gap: var(--frame-spacing-small);
 }
 .frame-web-header-contribution {
   display: flex;
   align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: none;
 }
 .frame-web-header-centered {
   display: grid;
