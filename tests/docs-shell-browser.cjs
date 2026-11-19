@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
       exact: true,
     });
     await mode.waitFor({timeout: 60000});
-    const filter = page.getByRole('textbox', {
+    const filter = page.getByRole('searchbox', {
       name: 'Filter guides',
       exact: true,
     });
@@ -58,6 +58,12 @@ const assert = require('node:assert/strict');
     });
     await gettingStarted.focus();
     await page.keyboard.press('Enter');
+    await page.waitForURL('**/#/guide/getting-started');
+    await page.goBack();
+    await page
+      .getByRole('heading', {name: 'What Is Frame?', exact: true})
+      .waitFor();
+    await page.goForward();
     await page.waitForURL('**/#/guide/getting-started');
     await guides.click();
     assert.equal(
@@ -147,6 +153,24 @@ const assert = require('node:assert/strict');
         exact: true,
       })
       .waitFor();
+    for (const [path, group, label] of [
+      ['guides/getting-started.md', 'Guides', 'Getting Started'],
+      ['reference/api/MenuItem.md', 'API', 'MenuItem'],
+    ]) {
+      await page.evaluate((path) => {
+        location.hash = `#/docs/${encodeURIComponent(path)}`;
+      }, path);
+      const trigger = nav.getByRole('button', {name: group, exact: true});
+      await trigger.click();
+      await page.waitForFunction(
+        (label) =>
+          Array.from(
+            document.querySelectorAll('[role="menuitem"][aria-current="page"]')
+          ).some((item) => item.getAttribute('aria-label') === label),
+        label
+      );
+      await page.keyboard.press('Escape');
+    }
     await mode.selectOption('desktop');
     assert.equal(await filter.inputValue(), 'Frame');
     assert.equal(await nav.count(), 0);

@@ -384,8 +384,11 @@ if (navigationNode && initialRoot.kind === 'split')
     245
   );
 frame.record('Documentation opened');
-if (!location.hash) openGuide(frame, 'overview', false);
 function loadTypeReference() {
+  if (!location.hash) {
+    openGuide(frame, 'overview', false);
+    return;
+  }
   const documentRoute = location.hash.match(/^#\/docs\/([^?]+)/);
   if (documentRoute) {
     try {

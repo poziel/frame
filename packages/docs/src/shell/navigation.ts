@@ -21,13 +21,25 @@ export function documentationNavigation(frame: Frame): MenuItem[] {
     href: string,
     key: string,
     value: string
-  ): MenuDestinationItem => ({
-    id,
-    type: 'destination',
-    label,
-    href,
-    active: () => current.value?.[key] === value,
-  });
+  ): MenuDestinationItem => {
+    const path =
+      key === 'name'
+        ? `reference/api/${value}.md`
+        : key === 'componentId'
+          ? (componentPages as Record<string, string>)[value]
+          : key === 'pageId'
+            ? `${guidePages.some((page) => page.id === value) ? 'guides' : 'layouts'}/${value}.md`
+            : value;
+    return {
+      id,
+      type: 'destination',
+      label,
+      href,
+      active: () =>
+        current.value?.[key] === value ||
+        (path !== undefined && current.value?.path === path),
+    };
+  };
   const components = (modules: boolean): MenuItem[] =>
     componentExamples
       .filter((item) => (item.group === 'Modules') === modules)
