@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, ref, type VNode} from 'vue';
 import {DropdownMenuContent} from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
@@ -39,6 +39,14 @@ const reference = computed(() => {
   };
 });
 const surface = ref<HTMLElement>();
+/** Reka's as-child slot replaces template refs, so capture the native vnode instead. */
+function mountSurface(node: VNode): void {
+  surface.value = node.el instanceof HTMLElement ? node.el : undefined;
+}
+/** Releases observers when Presence removes this exact popup node. */
+function unmountSurface(node: VNode): void {
+  if (surface.value === node.el) surface.value = undefined;
+}
 </script>
 
 <template>
@@ -59,7 +67,8 @@ const surface = ref<HTMLElement>();
       maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
       overflow: 'auto',
     }"
-    ><div ref="surface"><slot /></div
+    ><div @vue:mounted="mountSurface" @vue:unmounted="unmountSurface"
+      ><slot /></div
   ></DropdownMenuContent>
   <OverlayScrollbars v-if="surface" :root="surface" />
 </template>
