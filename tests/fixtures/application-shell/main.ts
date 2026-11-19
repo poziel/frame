@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h, ref, onBeforeUnmount} from 'vue';
-import {createFrame, FrameRoot} from '@frame/core';
+import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const calls = ref(0);
@@ -26,6 +26,7 @@ const web = createFrame({
           id: 'home',
           type: 'destination',
           label: 'Home',
+          icon: () => h(FrameIcon, {name: 'home'}),
           href: '?page=home',
           active: () => route.value === 'home',
         },
@@ -33,6 +34,7 @@ const web = createFrame({
           id: 'reports',
           type: 'destination',
           label: 'Reports',
+          icon: () => h(FrameIcon, {name: 'graph'}),
           href: '?page=reports',
           active: () => route.value === 'reports',
         },
@@ -59,11 +61,13 @@ const web = createFrame({
           id: 'tools',
           type: 'dropdown',
           label: 'Tools',
+          icon: () => h(FrameIcon, {name: 'tools'}),
           items: [
             {
               id: 'settings',
               type: 'destination',
               label: 'Settings page',
+              icon: () => h(FrameIcon, {name: 'settings-gear'}),
               href: '?page=settings',
               active: () => route.value === 'settings',
             },

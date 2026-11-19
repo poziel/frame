@@ -26,7 +26,7 @@ const navigation = frame.shell.navigation;
 
 <template>
   <nav
-    class="frame-shell-navigation menu"
+    class="frame-shell-navigation"
     :class="{
       'frame-shell-navigation-side': side,
       'frame-shell-navigation-collapsed':
@@ -47,7 +47,14 @@ const navigation = frame.shell.navigation;
       :aria-controls="itemsId"
       @click="frame.shell.toggleNavigationCollapsed()"
     />
-    <div :id="itemsId" class="frame-shell-navigation-items">
+    <div
+      :id="itemsId"
+      class="frame-shell-navigation-items menu"
+      :class="side ? 'menu-vertical' : 'menu-horizontal'"
+      :data-justification="
+        frame.shell.effectiveNavigationCollapsed.value ? 'center' : 'left'
+      "
+    >
       <MenuItemsContent
         :items="navigation.items.value"
         :visible="
@@ -84,14 +91,12 @@ const navigation = frame.shell.navigation;
   gap: var(--frame-gap);
 }
 .frame-shell-navigation-items {
-  display: flex;
   flex: 1;
-  flex-direction: inherit;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  /* Navigation item spacing. @token --frame-gap @context */
-  gap: var(--frame-gap);
 }
 .frame-shell-navigation-side {
   flex-direction: column;

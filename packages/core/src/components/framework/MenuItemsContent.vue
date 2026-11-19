@@ -156,7 +156,7 @@ function followLink(
               :visible="visible"
               :enabled="enabled"
               :activate="activate"
-              :display="display"
+              :display="display === 'icons' ? 'both' : display"
               :badge="badge"
               :active-state="activeState"
               :boundary="boundary"
