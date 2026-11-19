@@ -113,6 +113,26 @@ const assert = require('node:assert/strict');
         .isVisible(),
       true
     );
+    await page.setViewportSize({width: 1440, height: 950});
+    const centerToggle = page.getByRole('checkbox', {
+      name: 'Command Center',
+      exact: true,
+    });
+    await centerToggle.setChecked(false);
+    await command.waitFor({state: 'hidden'});
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('.frame-web-header')
+          ?.classList.contains('frame-web-header-centered')
+    );
+    assert(
+      await page
+        .getByRole('group', {name: 'Trailing header menu', exact: true})
+        .isVisible()
+    );
+    await centerToggle.setChecked(true);
+    await command.waitFor();
     assert.deepEqual(errors, []);
     console.log(
       'PASS web-only user menu, shared branding, consistent 56px header, equal gutters and Command Center alignment with narrow boundary clamping'

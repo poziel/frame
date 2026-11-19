@@ -88,6 +88,7 @@ const removeStatusVersion = frame.status.register({
 });
 const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
+const webCommandCenterVisible = ref(true);
 
 const cleanups: (() => void)[] = [];
 cleanups.push(
@@ -497,10 +498,17 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
-    <template #header-center><DocsCommandCenter :frame="frame" /></template>
+    <template #header-center
+      ><DocsCommandCenter
+        v-if="frame.shell.mode.value === 'desktop' || webCommandCenterVisible"
+        :frame="frame"
+    /></template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
-      <ShellControls :frame="frame" />
+      <ShellControls
+        :frame="frame"
+        v-model:command-center="webCommandCenterVisible"
+      />
     </template>
   </FrameRoot>
 </template>

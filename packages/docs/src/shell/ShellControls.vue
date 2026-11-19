@@ -8,6 +8,8 @@ import type {
 
 const props = defineProps<{frame: Frame}>();
 const shell = props.frame.shell;
+/** Docs-owned center contribution, independent of Core shell availability. */
+const commandCenter = defineModel<boolean>('commandCenter', {default: true});
 
 /** Uses the public transition path and reflects rejected requests immediately. */
 function changeMode(event: Event) {
@@ -51,6 +53,10 @@ function changeDisplay(event: Event) {
     <details>
       <summary>Shell options</summary>
       <div class="docs-shell-options">
+        <label v-if="shell.mode.value === 'web'"
+          ><input type="checkbox" v-model="commandCenter" />Command
+          Center</label
+        >
         <label v-if="shell.mode.value === 'web'"
           >Navigation
           <select
