@@ -17,6 +17,20 @@ const assert = require('node:assert/strict');
       exact: true,
     });
     await mode.waitFor({timeout: 60000});
+    assert.equal(
+      await page
+        .locator('header.frame-header')
+        .getByText('Frame Docs', {exact: true})
+        .count(),
+      0
+    );
+    assert.equal(
+      await page
+        .locator('header.frame-header')
+        .getByRole('button', {name: 'Notifications', exact: true})
+        .count(),
+      0
+    );
     const filter = page.getByRole('searchbox', {
       name: 'Filter guides',
       exact: true,
@@ -49,6 +63,14 @@ const assert = require('node:assert/strict');
     );
     await mode.selectOption('web');
     const guides = nav.getByRole('button', {name: 'Guides', exact: true});
+    const rootItems = nav.locator(
+      '.frame-shell-navigation-items > [data-menu-item]'
+    );
+    assert.equal(await rootItems.count(), 5);
+    for (const item of await rootItems.all()) {
+      assert.equal(await item.locator('.unified-item-icon svg').count(), 1);
+      assert((await item.innerText()).trim().length > 0);
+    }
     await guides.focus();
     await page.keyboard.press('Enter');
     await page.getByRole('menu').waitFor();
@@ -93,6 +115,11 @@ const assert = require('node:assert/strict');
       await controls
         .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
         .check();
+      for (const item of await rootItems.all()) {
+        assert.equal(await item.locator('.unified-item-icon svg').count(), 1);
+        assert.equal((await item.innerText()).trim(), '');
+        assert((await item.getAttribute('aria-label')).length > 0);
+      }
       await page.setViewportSize({width: 390, height: 844});
       await guides.click();
       await page
@@ -125,15 +152,15 @@ const assert = require('node:assert/strict');
       await page
         .locator('header.frame-header')
         .getByText('Frame Docs', {exact: true})
-        .isVisible(),
-      true
+        .count(),
+      0
     );
     assert.equal(
       await page
         .locator('header.frame-header')
         .getByRole('button', {name: 'Notifications', exact: true})
-        .isVisible(),
-      true
+        .count(),
+      0
     );
     assert.equal(
       await controls

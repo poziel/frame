@@ -449,12 +449,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
-    <template #header-leading><strong>Frame Docs</strong></template>
-    <template #header-trailing>
-      <button type="button" @click="notificationHistory.toggle"
-        >Notifications</button
-      >
-    </template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
       <ShellControls :frame="frame" />

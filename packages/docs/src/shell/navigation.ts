@@ -1,4 +1,5 @@
-import {computed} from 'vue';
+import {computed, h} from 'vue';
+import {FrameIcon} from '@frame/core';
 import type {Frame, MenuItem, MenuDestinationItem} from '@frame/core';
 import {guidePages} from '../guides/pages';
 import {layoutPages} from '../layouts/layoutPages';
@@ -63,6 +64,7 @@ export function documentationNavigation(frame: Frame): MenuItem[] {
       id: 'guides',
       type: 'dropdown',
       label: 'Guides',
+      icon: () => h(FrameIcon, {name: 'book'}),
       items: [
         ...guidePages.map((page) =>
           destination(
@@ -86,6 +88,7 @@ export function documentationNavigation(frame: Frame): MenuItem[] {
       id: 'layouts',
       type: 'dropdown',
       label: 'Layouts',
+      icon: () => h(FrameIcon, {name: 'layout'}),
       items: layoutPages.map((page) =>
         destination(
           `layout.${page.id}`,
@@ -100,18 +103,21 @@ export function documentationNavigation(frame: Frame): MenuItem[] {
       id: 'components',
       type: 'dropdown',
       label: 'Components',
+      icon: () => h(FrameIcon, {name: 'symbol-class'}),
       items: components(false),
     },
     {
       id: 'modules',
       type: 'dropdown',
       label: 'Modules',
+      icon: () => h(FrameIcon, {name: 'package'}),
       items: components(true),
     },
     {
       id: 'api',
       type: 'dropdown',
       label: 'API',
+      icon: () => h(FrameIcon, {name: 'references'}),
       items: Object.keys(typeDocs).map((name) =>
         destination(
           `api.${name}`,
