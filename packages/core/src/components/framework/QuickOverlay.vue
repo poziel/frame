@@ -34,6 +34,8 @@ let surfaceObserver: ResizeObserver | undefined;
 function measureSurface(): void {
   surfaceWidth.value = surface.value?.getBoundingClientRect().width ?? 0;
 }
+// CSS zoom changes physical width without changing ResizeObserver's CSS content box.
+watch(scale, measureSurface, {flush: 'post'});
 watch(
   surface,
   (element) => {
