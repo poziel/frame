@@ -395,6 +395,9 @@ const referenced = new Set<string>([
   'MenuLinkItem',
   'MenuDropdownItem',
   'MenuSeparatorItem',
+  'MenuTitleItem',
+  'MenuCustomItem',
+  'ShellHeaderMenusOptions',
 ]);
 for (const spec of Object.values(serviceSpecs)) referenced.add(spec.type);
 for (const contract of [

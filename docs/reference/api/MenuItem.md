@@ -1,6 +1,6 @@
 # MenuItem
 
-A movable menu contribution. Menu items are independent of panel content and shell navigation placement.
+A shared menu contribution used by movable menus, protected navigation and web header menus. Actions and links invoke work; titles and custom components provide menu content independently of panel selection.
 
 Import this contract from `@frame/core`. See [menus](../../shell/navigation-bar.md) for registration, item behavior and cleanup.
 
@@ -14,7 +14,9 @@ export type MenuItem =
   | MenuLinkItem
   | MenuDestinationItem
   | MenuDropdownItem
-  | MenuSeparatorItem;
+  | MenuSeparatorItem
+  | MenuTitleItem
+  | MenuCustomItem;
 ```
 
 No declared entries.
