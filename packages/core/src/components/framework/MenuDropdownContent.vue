@@ -38,20 +38,13 @@ const reference = computed(() => {
     },
   };
 });
-const content = ref<{$el: HTMLElement}>();
-const surface = computed(() => {
-  const element = content.value?.$el;
-  return element instanceof HTMLElement
-    ? (element.querySelector<HTMLElement>('[data-reka-menu-content]') ??
-        element)
-    : undefined;
-});
+const surface = ref<HTMLElement>();
 </script>
 
 <template>
   <DropdownMenuContent
-    ref="content"
-    class="menu-dropdown frame-overlay-surface frame-scroll-scope frame-scrollbar-host"
+    as-child
+    class="menu-dropdown frame-overlay-surface frame-box-scope frame-scroll-scope frame-scrollbar-host"
     :side="side ?? 'bottom'"
     align="start"
     :side-flip="!sideNavigation"
@@ -66,8 +59,8 @@ const surface = computed(() => {
       maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
       overflow: 'auto',
     }"
-    ><slot
-  /></DropdownMenuContent>
+    ><div ref="surface"><slot /></div
+  ></DropdownMenuContent>
   <OverlayScrollbars v-if="surface" :root="surface" />
 </template>
 
