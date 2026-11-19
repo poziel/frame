@@ -96,54 +96,102 @@
   align-items: center;
   padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
-  /* Default menu glyphs share panel selector sizing. @token --frame-activity-icon-size */
-  --_frame-default-menu-icon-size: var(--frame-activity-icon-size, 28px);
+  /* Activity glyph baseline for menu roots. @token --frame-activity-icon-size */
+  --_frame-default-menu-activity-icon: 28px;
   /* Panel and menu icon dimension. @token --frame-view-icon-size */
+  --_frame-default-menu-view-icon: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-menu-activity-icon)
+  );
   --bar-icon-size: var(
     --frame-view-icon-size,
-    var(--_frame-default-menu-icon-size)
+    var(--_frame-default-menu-view-icon)
+  );
+  /* Shared small spacing for selector targets. @token --frame-spacing-small */
+  --_frame-default-menu-spacing: 4px;
+  /* Activity target padding shared with panel selectors. @token --frame-activity-item-padding */
+  --_frame-default-menu-activity-padding: var(
+    --frame-spacing-small,
+    var(--_frame-default-menu-spacing)
   );
   /* Shared panel/menu target padding. @token --frame-view-item-padding */
+  --_frame-default-menu-view-padding: var(
+    --frame-activity-item-padding,
+    var(--_frame-default-menu-activity-padding)
+  );
   --_menu-item-padding: var(
     --frame-view-item-padding,
-    var(--frame-activity-item-padding, var(--frame-spacing-small))
+    var(--_frame-default-menu-view-padding)
   );
 }
 .menu[data-display='both'] {
-  /* Local fallback keeps labeled sizing documented in its selector context. @token --frame-activity-icon-size */
-  --_frame-default-menu-icon-size: var(--frame-activity-icon-size, 28px);
+  /* Activity glyph baseline for labeled menu roots. @token --frame-activity-icon-size */
+  --_frame-default-menu-activity-icon: 28px;
+  /* Panel glyph fallback for labeled menu roots. @token --frame-view-icon-size */
+  --_frame-default-menu-view-icon: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-menu-activity-icon)
+  );
+  /* Activity glyph sizing when a label is present. @token --frame-activity-labeled-icon-size */
+  --_frame-default-menu-activity-labeled-icon: var(
+    --frame-view-icon-size,
+    var(--_frame-default-menu-view-icon)
+  );
   /* Shared labeled panel/menu glyph size. @token --frame-view-labeled-icon-size */
+  --_frame-default-menu-view-labeled-icon: var(
+    --frame-activity-labeled-icon-size,
+    var(--_frame-default-menu-activity-labeled-icon)
+  );
   --bar-icon-size: var(
     --frame-view-labeled-icon-size,
-    var(
-      --frame-activity-labeled-icon-size,
-      var(--frame-view-icon-size, var(--_frame-default-menu-icon-size))
-    )
+    var(--_frame-default-menu-view-labeled-icon)
   );
 }
 .menu[data-size='compact'] {
+  /* Compact activity glyph baseline. @token --frame-activity-compact-icon-size */
+  --_frame-default-menu-activity-compact-icon: 18px;
   /* Compact panel/menu glyph size. @token --frame-view-compact-icon-size */
+  --_frame-default-menu-view-compact-icon: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-menu-activity-compact-icon)
+  );
   --bar-icon-size: var(
     --frame-view-compact-icon-size,
-    var(--frame-activity-compact-icon-size, 18px)
+    var(--_frame-default-menu-view-compact-icon)
   );
+  /* Compact activity target padding. @token --frame-activity-compact-item-padding */
+  --_frame-default-menu-activity-compact-padding: 2px;
   /* Compact panel/menu target padding. @token --frame-view-compact-item-padding */
+  --_frame-default-menu-view-compact-padding: var(
+    --frame-activity-compact-item-padding,
+    var(--_frame-default-menu-activity-compact-padding)
+  );
   --_menu-item-padding: var(
     --frame-view-compact-item-padding,
-    var(--frame-activity-compact-item-padding, 2px)
+    var(--_frame-default-menu-view-compact-padding)
   );
 }
 .menu[data-size='compact'][data-display='both'] {
+  /* Compact activity glyph baseline for labeled roots. @token --frame-activity-compact-icon-size */
+  --_frame-default-menu-activity-compact-icon: 18px;
+  /* Compact panel glyph fallback for labeled roots. @token --frame-view-compact-icon-size */
+  --_frame-default-menu-view-compact-icon: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-menu-activity-compact-icon)
+  );
+  /* Compact activity glyph size beside a label. @token --frame-activity-compact-labeled-icon-size */
+  --_frame-default-menu-activity-compact-labeled-icon: var(
+    --frame-view-compact-icon-size,
+    var(--_frame-default-menu-view-compact-icon)
+  );
   /* Compact labeled panel/menu glyph size. @token --frame-view-compact-labeled-icon-size */
+  --_frame-default-menu-view-compact-labeled-icon: var(
+    --frame-activity-compact-labeled-icon-size,
+    var(--_frame-default-menu-activity-compact-labeled-icon)
+  );
   --bar-icon-size: var(
     --frame-view-compact-labeled-icon-size,
-    var(
-      --frame-activity-compact-labeled-icon-size,
-      var(
-        --frame-view-compact-icon-size,
-        var(--frame-activity-compact-icon-size, 18px)
-      )
-    )
+    var(--_frame-default-menu-view-compact-labeled-icon)
   );
 }
 .menu .frame-bar-item {
@@ -151,11 +199,16 @@
   padding: var(--_menu-item-padding);
 }
 .menu[data-size='compact'] .frame-bar-item {
-  /* Activity baseline for compact menu label typography. @token --frame-activity-compact-font-size @context */
+  /* Activity baseline for compact menu label typography. @token --frame-activity-compact-font-size */
+  --_frame-default-menu-activity-compact-font: 11px;
   /* Compact panel/menu label size. @token --frame-view-compact-font-size */
+  --_frame-default-menu-view-compact-font: var(
+    --frame-activity-compact-font-size,
+    var(--_frame-default-menu-activity-compact-font)
+  );
   font-size: var(
     --frame-view-compact-font-size,
-    var(--frame-activity-compact-font-size, 11px)
+    var(--_frame-default-menu-view-compact-font)
   );
 }
 .menu[data-display='icons'] > [data-menu-item] {
