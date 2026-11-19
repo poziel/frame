@@ -92,7 +92,7 @@ A web shell requires `shell.navigation` with an explicit `items` array. An empty
 
 `frame.shell.mode.value` is read-only. `frame.shell.navigation` belongs to the shell, not `frame.surfaces.menus` or the placement tree. It has no movable surface reference, so panel maximization, Zen Mode, content visibility commands and saved-layout restoration cannot remove it. Desktop menus and fallback menu buttons are not rendered in web mode. `frame.navigation` remains the independent Back/Forward history service.
 
-The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Side placement and explicitly enabled switching are delivered separately; this initial shell does not expose a runtime switching control.
+The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Runtime desktop/web switching is disabled by default; navigation placement and optional regions are controlled independently below.
 
 ## Host-routed destinations
 
@@ -116,3 +116,37 @@ The router and current-route value above are host-owned. Read active state from 
 Destination anchors retain real hrefs and native Ctrl/Meta/Shift clicks, middle clicks and explicit targets such as `_blank`. Ordinary primary activation goes through the adapter; without one, it falls back to browser navigation. A per-item `onNavigate` overrides the shared adapter for that contribution. Disabled or unavailable items and their descendants cannot activate.
 
 Use `setItemAvailable`, `setItemDisabled` and `update(id, patch)` to change current contributions. Updates validate atomically and may replace labels, hrefs or callbacks while preserving original registration cleanup. Identity, item kind and child ownership stay fixed; dispose and register a new tree for structural changes. Removing a registration releases its updates and callbacks, and stale disposers cannot remove a replacement. Host policies and active route state are not written into layout snapshots.
+
+## Navigation placement and optional regions
+
+```ts
+const frame = createFrame({shell: {
+  mode: 'web', header: false, footer: true,
+  navigation: {placement: 'left', collapsed: false, items: []},
+}});
+frame.shell.setHeaderVisible(true);
+frame.shell.setNavigationPlacement('right');
+frame.shell.setNavigationCollapsed(true);
+frame.status.setBarVisible(false);
+```
+
+Choose `header` (the default), `left` or `right`. Side navigation is a sibling of the body in the middle row, between the full-width header and footer. It never enters the movable layout tree. Header navigation shares its header with other contributions and does not create a side copy. A single retained renderer moves between these hosts; workspace, panel and application header components keep their identities.
+
+`header: false` omits header presentation when navigation is on a side. Header placement requires a visible header: invalid initial configuration throws before allocation, and `setHeaderVisible(false)` or `setNavigationPlacement('header')` returns false when it would strand navigation. Show the header first before moving navigation into it. Footer visibility continues through the existing status controller; no second footer store is introduced.
+
+`navigationPlacement`, `headerVisible`, `navigationCollapsed` and `effectiveNavigationCollapsed` are read-only computed values on `frame.shell`. Requested collapse is retained when navigation moves into the header, where it is not applied. Side navigation has an accessible collapse/expand button and scrollable items, including labels without icons. Header items scroll when needed; Frame does not automatically change placement or remove destinations. These preferences and host availability are independent of content-layout snapshots.
+
+### Application header content
+
+`FrameRoot` accepts `header-leading`, `header-center` and `header-trailing` slots. They share the web header with navigation or remain available while navigation is on a side. On desktop, leading content follows branding/menu/history, center content replaces the default title/Command Center, and trailing controls precede native window controls. Empty slots preserve the existing desktop arrangement. Header components retain local state when the header is hidden or navigation is relocated.
+
+```vue
+<FrameRoot :frame="frame">
+  <ApplicationPage />
+  <template #header-leading><Breadcrumbs /></template>
+  <template #header-center><ApplicationSearch /></template>
+  <template #header-trailing><UserMenu /></template>
+</FrameRoot>
+```
+
+The host chooses which controls fit its application. Web header regions and navigation remain scrollable instead of silently hiding controls. Side width uses `--frame-shell-navigation-width` (220px default), bounded to 40% of the middle row, and `--frame-shell-navigation-collapsed-width` (48px default). Navigation dropdowns use the shell collision region while keeping the same instance-owned themed portal host; body overlays retain their existing boundary.

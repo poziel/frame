@@ -3,6 +3,9 @@ import type {MenuItem, MenuDestinationItem} from '../views/menuItems';
 /** Application presentation chosen by the host, independent of native hosting. */
 export type ShellMode = 'desktop' | 'web';
 
+/** Protected web navigation location, independent of movable layouts. */
+export type ShellNavigationPlacement = 'header' | 'left' | 'right';
+
 /** Host-owned routing integration; Frame does not install routes or a history listener. */
 export interface ShellNavigationAdapter {
 
@@ -23,10 +26,19 @@ export interface ShellNavigationOptions {
 
   /** Optional adapter for destination items; plain links keep browser navigation. */
   adapter?: ShellNavigationAdapter;
+
+  /** Header by default; side navigation sits between the full-width header/footer. */
+  placement?: ShellNavigationPlacement;
+
+  /** Requested side collapse preference; header presentation always stays expanded. */
+  collapsed?: boolean;
 }
 
 /** Shared initial shell preferences, separate from content placement snapshots. */
 interface ShellPresentationOptions {
+
+  /** Initial header visibility; required while navigation is in the header. */
+  header?: boolean;
 
   /** Initial footer visibility; desktop defaults true and web defaults false. */
   footer?: boolean;

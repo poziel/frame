@@ -108,6 +108,7 @@ panel.registerItem({
 });
 panel.open();
 const workspace = input('Workspace draft');
+const headerInput = input('Header draft');
 const snapshot = web.exportLayout();
 Object.assign(window, {
   shellsFixture: {web, desktop, panel, snapshot, route, routes},
@@ -124,7 +125,13 @@ createApp({
               frame: web,
               menuItems: [{id: 'desktop-only', label: 'Desktop only'}],
             },
-            {default: () => h(workspace)}
+            {
+              default: () => h(workspace),
+              'header-leading': () => h('span', 'Breadcrumbs'),
+              'header-center': () => h(headerInput),
+              'header-trailing': () =>
+                h('button', {'aria-label': 'Account'}, 'User'),
+            }
           ),
           h('output', String(calls.value)),
         ]),

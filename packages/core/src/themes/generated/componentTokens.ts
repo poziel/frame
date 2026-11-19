@@ -937,6 +937,8 @@ export const componentTokenNames = [
   "--frame-settings-tree-row-selected-background",
   "--frame-settings-tree-row-selected-color",
   "--frame-settings-tree-row-selected-font-weight",
+  "--frame-shell-navigation-collapsed-width",
+  "--frame-shell-navigation-width",
   "--frame-shortcut-border-color",
   "--frame-showcase-eyebrow-color",
   "--frame-showcase-eyebrow-font-size",

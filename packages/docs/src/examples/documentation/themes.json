@@ -6762,6 +6762,22 @@
       {
         "name": ".frame-scroll-scope",
         "description": ""
+      },
+      {
+        "name": ".frame-middle",
+        "description": ""
+      },
+      {
+        "name": ".frame-side-navigation",
+        "description": ""
+      },
+      {
+        "name": ".frame-header-content-host",
+        "description": ""
+      },
+      {
+        "name": ".frame-header-navigation-host",
+        "description": ""
       }
     ],
     "tokens": [

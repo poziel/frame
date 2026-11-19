@@ -42,7 +42,9 @@ const fs = require('node:fs');
         assert(
           await page.locator('.frame-root').evaluate((shell) => {
             const header = shell.querySelector(':scope > header');
-            const body = shell.querySelector(':scope > .frame-body');
+            const body = shell.querySelector(
+              ':scope > .frame-middle > .frame-body'
+            );
             const footer = shell.querySelector(':scope > footer');
             return !!header && !!body && !!footer && !body.contains(footer);
           })

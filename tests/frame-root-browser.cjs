@@ -34,7 +34,10 @@ const assert = require('node:assert/strict');
     );
     for (const root of await roots.all()) {
       assert.equal(await root.locator(':scope > .frame-header').count(), 1);
-      assert.equal(await root.locator(':scope > .frame-body').count(), 1);
+      assert.equal(
+        await root.locator(':scope > .frame-middle > .frame-body').count(),
+        1
+      );
       assert.equal(await root.locator(':scope > .frame-footer').count(), 1);
       assert.equal(await root.locator(':scope > .frame-skip-link').count(), 1);
       const link = root.locator(':scope > .frame-skip-link');

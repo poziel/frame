@@ -113,7 +113,12 @@ function projectShellLanes(attachments: readonly PlacementAttachment[]) {
     for (const attachment of attachments) {
       const title = attachment.target.kind === 'titleBar';
       if (!title && attachment.target.kind !== 'statusBar') continue;
-      if (!title && !props.frame.layout.statusBarVisible) continue;
+      if (
+        title
+          ? !props.frame.shell.headerVisible.value
+          : !props.frame.layout.statusBarVisible
+      )
+        continue;
       const node: LayoutNode = {
         id: 'attached:' + key(attachment.surface),
         kind: 'surface',
@@ -709,12 +714,13 @@ const attachmentTargets = computed(() => {
     }
   }
   const strip = Math.min(24, height.value / 2);
-  targets.push({
-    id: 'title-anchor',
-    label: 'Title bar',
-    target: {kind: 'titleBar'},
-    rect: {x: 0, y: 0, width: width.value, height: strip},
-  });
+  if (props.frame.shell.headerVisible.value)
+    targets.push({
+      id: 'title-anchor',
+      label: 'Title bar',
+      target: {kind: 'titleBar'},
+      rect: {x: 0, y: 0, width: width.value, height: strip},
+    });
   if (props.frame.layout.statusBarVisible)
     targets.push({
       id: 'status-anchor',

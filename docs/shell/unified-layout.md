@@ -111,11 +111,11 @@ Visibility belongs to the registered controller. Hide or close a presentation to
 
 ## Header and footer boundaries
 
-The title bar, content layout and status bar are sibling shell elements. The title bar stays at the top and the status bar stays at the bottom. Neither accepts a surface beside it, above the title bar or below the status bar.
+The header, middle row and footer are sibling shell elements. The middle row contains the body and any protected side navigation. The title bar stays at the top and the status bar stays at the bottom. Neither accepts a surface beside it, above the title bar or below the status bar.
 
-Docks, panels and menus can reserve a full-width lane below the title bar or above the status bar. These lanes live inside the content layout and span its full width, including the space above or below side panels. Attaching to the workspace uses the workspace's own, potentially narrower rectangle.
+Docks, panels and menus can reserve a full-width lane below the title bar or above the status bar. These lanes live inside the body and span its full width, including the space above or below content panels. Protected shell navigation remains outside that body and cannot be flanked by a lane. Attaching to the workspace uses the workspace's own, potentially narrower rectangle.
 
-Use an attached placement with `target: {kind: 'titleBar'}, edge: 'bottom', placement: 'outside'` or `target: {kind: 'statusBar'}, edge: 'top', placement: 'outside'`. Other edges and inside/overlay modes are rejected for these two anchors by API operations, previews and snapshot restore. Boundary lanes retain their surface identity, visibility and availability. Hiding the status bar suppresses its lanes until it is shown again. Maximizing a panel temporarily uses the content area while retaining the saved lane placements.
+Use an attached placement with `target: {kind: 'titleBar'}, edge: 'bottom', placement: 'outside'` or `target: {kind: 'statusBar'}, edge: 'top', placement: 'outside'`. Other edges and inside/overlay modes are rejected for these two anchors by API operations, previews and snapshot restore. Boundary lanes retain their surface identity, visibility and availability. Hiding a header or footer suppresses its lanes until it is shown again. Maximizing a panel temporarily uses the content area while retaining the saved lane placements.
 
 `Below title bar` and `Above status bar` appear directly in surface movement menus and Customize Layout. Drag a surface to the top or bottom strip inside the content layout to use the same placements. Multiple lanes stack inward by placement order. Docks and menus use their measured content height; panels start with a 240px lane. Lane geometry is clamped to the available content height.
 

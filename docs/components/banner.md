@@ -61,16 +61,19 @@ No declared entries.
 
 #### Slots
 
-| Name                     | Parameters                                                     | Return type  | Description                                                     |
-| ------------------------ | -------------------------------------------------------------- | ------------ | --------------------------------------------------------------- |
-| `default`                | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for the initial workspace pane.                   |
-| `workspace-pane`         | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for additional workspace panes.                   |
-| `workspace-tab`          | `{ tab: WorkspaceTab; active: boolean; }`                      | `VNodeChild` | Retained content for a document tab.                            |
-| `workspace-tab-empty`    | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Empty state for a tabbed pane without documents.                |
-| `workspace-tab-actions`  | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Extra actions beside a pane's document tab strip.               |
-| `status-leading-actions` | `None`                                                         | `VNodeChild` | Host controls preceding built-in status content.                |
-| `status-actions`         | `None`                                                         | `VNodeChild` | Host controls following built-in status content.                |
-| `overlays`               | `{ bounds: OverlayBounds; target: HTMLElement \| undefined; }` | `VNodeChild` | Host overlays rendered in the shell's retained portal boundary. |
+| Name                     | Parameters                                                     | Return type  | Description                                                                  |
+| ------------------------ | -------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `header-leading`         | `None`                                                         | `VNodeChild` | Host header content alongside branding or navigation.                        |
+| `header-center`          | `None`                                                         | `VNodeChild` | Host center content; replaces the desktop title/command-center presentation. |
+| `header-trailing`        | `None`                                                         | `VNodeChild` | Host account controls/actions, before desktop window controls.               |
+| `default`                | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for the initial workspace pane.                                |
+| `workspace-pane`         | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Plain content for additional workspace panes.                                |
+| `workspace-tab`          | `{ tab: WorkspaceTab; active: boolean; }`                      | `VNodeChild` | Retained content for a document tab.                                         |
+| `workspace-tab-empty`    | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Empty state for a tabbed pane without documents.                             |
+| `workspace-tab-actions`  | `{ pane: WorkspacePane; }`                                     | `VNodeChild` | Extra actions beside a pane's document tab strip.                            |
+| `status-leading-actions` | `None`                                                         | `VNodeChild` | Host controls preceding built-in status content.                             |
+| `status-actions`         | `None`                                                         | `VNodeChild` | Host controls following built-in status content.                             |
+| `overlays`               | `{ bounds: OverlayBounds; target: HTMLElement \| undefined; }` | `VNodeChild` | Host overlays rendered in the shell's retained portal boundary.              |
 
 #### Exposed API
 

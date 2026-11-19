@@ -44,3 +44,20 @@ routed.shell.navigation.setItemActive('reports', true);
 routed.shell.navigation.setItemAvailable('reports', false);
 routed.shell.navigation.update('reports', {label: 'Analytics'});
 routed.dispose();
+
+const placed = createFrame({
+  shell: {
+    mode: 'web',
+    header: false,
+    footer: true,
+    navigation: {placement: 'left', collapsed: true, items: []},
+  },
+});
+placed.shell.setNavigationPlacement('right');
+placed.shell.setHeaderVisible(true);
+placed.shell.setNavigationCollapsed(false);
+placed.shell.toggleNavigationCollapsed();
+placed.status.setBarVisible(false);
+// @ts-expect-error protected navigation cannot be placed at the footer.
+placed.shell.setNavigationPlacement('bottom');
+placed.dispose();

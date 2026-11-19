@@ -33,6 +33,8 @@ const props = defineProps<{
   badge?: (id: string) => string | number | undefined;
   /** Effective host-projected active state when the owner supports explicit updates. */
   activeState?: (id: string) => boolean;
+  /** Optional shell-level collision region for protected navigation. */
+  boundary?: HTMLElement;
 }>();
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
@@ -41,8 +43,10 @@ defineEmits<{
   itemKey: [id: string, event: KeyboardEvent];
 }>();
 const {target, layoutBounds} = useOverlayBoundary();
-const collisionBoundary = computed(() =>
-  typeof target.value === 'string' ? undefined : target.value
+const collisionBoundary = computed(
+  () =>
+    props.boundary ??
+    (typeof target.value === 'string' ? undefined : target.value)
 );
 /** Navigation activity remains host state; menu actions never become panel items. */
 function active(item: MenuItem): boolean {
@@ -155,6 +159,7 @@ function followLink(
               :display="display"
               :badge="badge"
               :active-state="activeState"
+              :boundary="boundary"
               menu
             />
           </DropdownMenuContent>

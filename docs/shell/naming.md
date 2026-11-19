@@ -34,11 +34,11 @@ Panels, menus and docks are the movable layout component types. A bar names an a
 
 Transient notification toasts are Core feedback presentations. Optional notification history retains past entries and has its own panel/indicator presentation. Neither is a new layout kind or automatically installed history feature. Modal, quick-menu and quick-panel overlays are temporary shell presentations, distinct from registered movable layouts. The existing `frame.navigation` service is Back/Forward history, not a menu registration or shell navigation region.
 
-## Future shell navigation
+## Shell navigation
 
-DEV-256 owns the web-shell implementation. Its design direction is a shell-owned navigation region containing a menu, configured by the developer in the header, on the left, or on the right. Side navigation belongs outside the body in the HTML; movable layouts cannot occupy its outward edge. Header navigation coexists with other header content. Footer navigation is outside the current direction.
+The web shell owns a navigation region containing a menu, configured by the developer in the header, on the left, or on the right. Side navigation belongs outside the body in the HTML, alongside it in the middle row between the full-width header and footer; movable layouts cannot occupy its outward edge. Header navigation coexists with other header content. Footer navigation is outside the current direction.
 
-Navigation placement and header zones/space handling are not implemented by this naming migration. Leading, center and trailing zones remain proposals. No new shell option, automatic relocation or content-hiding policy is implied here.
+The middle row (`.frame-middle`) is a structural shell helper, not a movable layout. Header content uses the typed `header-leading`, `header-center` and `header-trailing` slots. Placement, optional regions and collapse are owned by `frame.shell`; they do not add content-layout leaves or automatic relocation/content-hiding policies.
 
 ## Naming migration
 

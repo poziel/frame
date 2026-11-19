@@ -51,7 +51,7 @@ async function verify(page) {
   );
   check(
     (await page
-      .locator('.frame-root > .frame-body.frame-layout-area')
+      .locator('.frame-root > .frame-middle > .frame-body.frame-layout-area')
       .count()) === 1,
     'Missing body/layout area'
   );

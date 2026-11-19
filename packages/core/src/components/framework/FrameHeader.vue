@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, onBeforeUnmount, useId, nextTick} from 'vue';
+import {onMounted, onBeforeUnmount, useId, nextTick, onUpdated} from 'vue';
 import {ContextMenuCommands} from '../../framework/commands/contextMenuCommands';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import ManageButton from './ManageButton.vue';
@@ -19,6 +19,14 @@ import FrameButton from '../actions/FrameButton.vue';
 import FrameTooltip from '../overlays/FrameTooltip.vue';
 import FrameMenubar from '../navigation/FrameMenubar.vue';
 
+const slots = defineSlots<{
+  /** Additional leading application content after the desktop menu/history. */
+  leading?(): unknown;
+  /** Replaces the default title/command-center content. */
+  center?(): unknown;
+  /** Application actions before native window controls. */
+  trailing?(): unknown;
+}>();
 const props = defineProps<{
   appIcon?: Component;
   appName?: string;
@@ -50,6 +58,8 @@ function measureTitlebar() {
     (el.querySelector<HTMLElement>('.window-controls')?.getBoundingClientRect()
       .width ?? 0) +
     (el.querySelector<HTMLElement>('.header-layout')?.getBoundingClientRect()
+      .width ?? 0) +
+    (el.querySelector<HTMLElement>('.header-trailing')?.getBoundingClientRect()
       .width ?? 0);
   const mark = el.querySelector<HTMLElement>('.app-mark');
   const leftInset = mark
@@ -68,18 +78,37 @@ function measureTitlebar() {
         )
   );
 }
+const observedRegions = new Set<Element>();
+/** Keeps observers aligned with optional and teleported header contributions. */
+function synchronizeHeaderMeasurements(): void {
+  if (!titlebarObserver || !titlebar.value) return;
+  const current = new Set(
+    titlebar.value.querySelectorAll(
+      '.window-controls,.header-layout,.header-leading,.header-trailing'
+    )
+  );
+  for (const element of observedRegions)
+    if (!current.has(element)) {
+      titlebarObserver.unobserve(element);
+      observedRegions.delete(element);
+    }
+  for (const element of current)
+    if (!observedRegions.has(element)) {
+      titlebarObserver.observe(element);
+      observedRegions.add(element);
+    }
+  measureTitlebar();
+}
 onMounted(() => {
   titlebarObserver = new ResizeObserver(measureTitlebar);
-  if (titlebar.value) {
-    titlebarObserver.observe(titlebar.value);
-    for (const el of titlebar.value.querySelectorAll(
-      '.window-controls,.header-layout,.header-leading'
-    ))
-      titlebarObserver.observe(el);
-  }
-  measureTitlebar();
+  if (titlebar.value) titlebarObserver.observe(titlebar.value);
+  synchronizeHeaderMeasurements();
 });
-onBeforeUnmount(() => titlebarObserver?.disconnect());
+onUpdated(synchronizeHeaderMeasurements);
+onBeforeUnmount(() => {
+  titlebarObserver?.disconnect();
+  observedRegions.clear();
+});
 function startDragging(event: MouseEvent) {
   if (event.button !== 0 || event.detail > 1) return;
   void frame.host.window
@@ -329,6 +358,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           @click="frame.commands.execute('frame.navigation.forward')"
         />
       </nav>
+      <slot name="leading" />
     </div>
     <div
       class="header-drag"
@@ -345,60 +375,62 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         width: 'min(var(--frame-palette-width, 600px), ' + centerWidth + 'px)',
       }"
     >
-      <nav
-        v-if="
-          commandCenterVisible &&
-          frame.features.navigation &&
-          frame.layout.navigationVisible
-        "
-        class="header-navigation"
-        aria-label="Navigation history"
-      >
-        <FrameIconButton
-          class="header-button"
-          label="Back"
-          icon="arrow-left"
-          :icon-size="16"
-          :disabled="!frame.navigation.canGoBack"
-          @click="frame.commands.execute('frame.navigation.back')"
-        />
-        <FrameIconButton
-          class="header-button"
-          label="Forward"
-          icon="arrow-right"
-          :icon-size="16"
-          :disabled="!frame.navigation.canGoForward"
-          @click="frame.commands.execute('frame.navigation.forward')"
-        />
-      </nav>
-      <FrameTooltip
-        v-if="commandCenterVisible"
-        text="Quick actions"
-        shortcut="Ctrl+P"
-        class="command-tooltip"
-        v-slot="{describedby}"
-      >
-        <FrameButton
-          class="workspace-command"
-          aria-label="Open quick actions"
-          :aria-describedby="describedby"
-          @click="emit('commands')"
+      <slot name="center">
+        <nav
+          v-if="
+            commandCenterVisible &&
+            frame.features.navigation &&
+            frame.layout.navigationVisible
+          "
+          class="header-navigation"
+          aria-label="Navigation history"
         >
-          <span>{{ titleText }}</span
-          ><FrameIcon name="chevron-down" :size="12" />
-        </FrameButton>
-      </FrameTooltip>
-      <div
-        v-if="!commandCenterVisible"
-        class="header-text"
-        :style="
-          frame.host.window.dragRegion === 'css'
-            ? 'app-region: drag; -webkit-app-region: drag'
-            : undefined
-        "
-        @mousedown.left="startDragging"
-        >{{ titleText }}</div
-      >
+          <FrameIconButton
+            class="header-button"
+            label="Back"
+            icon="arrow-left"
+            :icon-size="16"
+            :disabled="!frame.navigation.canGoBack"
+            @click="frame.commands.execute('frame.navigation.back')"
+          />
+          <FrameIconButton
+            class="header-button"
+            label="Forward"
+            icon="arrow-right"
+            :icon-size="16"
+            :disabled="!frame.navigation.canGoForward"
+            @click="frame.commands.execute('frame.navigation.forward')"
+          />
+        </nav>
+        <FrameTooltip
+          v-if="commandCenterVisible"
+          text="Quick actions"
+          shortcut="Ctrl+P"
+          class="command-tooltip"
+          v-slot="{describedby}"
+        >
+          <FrameButton
+            class="workspace-command"
+            aria-label="Open quick actions"
+            :aria-describedby="describedby"
+            @click="emit('commands')"
+          >
+            <span>{{ titleText }}</span
+            ><FrameIcon name="chevron-down" :size="12" />
+          </FrameButton>
+        </FrameTooltip>
+        <div
+          v-if="!commandCenterVisible"
+          class="header-text"
+          :style="
+            frame.host.window.dragRegion === 'css'
+              ? 'app-region: drag; -webkit-app-region: drag'
+              : undefined
+          "
+          @mousedown.left="startDragging"
+          >{{ titleText }}</div
+        >
+      </slot>
     </div>
     <div
       class="header-drag"
@@ -455,6 +487,9 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         />
       </template>
     </div>
+    <div v-if="slots.trailing" class="header-trailing"
+      ><slot name="trailing"
+    /></div>
     <div
       v-if="hasWindowControls"
       class="window-controls"
@@ -647,6 +682,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
 
 .header-center > * {
   pointer-events: auto;
+}
+.header-trailing {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 40%;
+  flex: 0 1 auto;
+  overflow: auto;
 }
 </style>
 
