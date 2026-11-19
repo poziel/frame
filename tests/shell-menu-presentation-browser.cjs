@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     await movable.waitFor();
     const appearance = (element) => {
       const style = getComputedStyle(element);
-      const icon = element.querySelector('.unified-item-icon');
+      const icon = element.querySelector('.bar-icon-slot');
       const rect = element.getBoundingClientRect();
       return {
         display: style.display,
@@ -57,6 +57,28 @@ const assert = require('node:assert/strict');
         .evaluate(appearance)
     );
     assert.equal(await home.locator('svg').count(), 1);
+    const geometry = await home.evaluate(appearance);
+    assert.equal(geometry.iconWidth, 28);
+    assert.equal(geometry.fontSize, '14px');
+    const selection = (element) => {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = 'var(--frame-accent)';
+      swatch.style.color = 'var(--frame-accent-foreground)';
+      element.append(swatch);
+      const expected = getComputedStyle(swatch);
+      const actual = getComputedStyle(element);
+      const result = {
+        actual: [actual.backgroundColor, actual.color],
+        expected: [expected.backgroundColor, expected.color],
+      };
+      swatch.remove();
+      return result;
+    };
+    let selected = await home.evaluate(selection);
+    assert.deepEqual(selected.actual, selected.expected);
+    await home.hover();
+    selected = await home.evaluate(selection);
+    assert.deepEqual(selected.actual, selected.expected);
     const items = nav.locator('.frame-shell-navigation-items');
     const first = await home.boundingBox();
     const list = await items.boundingBox();

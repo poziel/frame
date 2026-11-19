@@ -17,9 +17,9 @@
   background: var(--frame-surface);
 }
 
-.menu button,
+.menu button:not(.frame-bar-item),
 .unified-section-toggle,
-.menu a,
+.menu a:not(.frame-bar-item),
 .menu-dropdown :is(button, a),
 .menu summary {
   display: inline-flex;
@@ -35,15 +35,15 @@
   text-decoration: none;
 }
 
-.menu button:hover,
-.menu a:hover,
+.menu button:not(.frame-bar-item):hover,
+.menu a:not(.frame-bar-item):hover,
 .menu-dropdown :is(button, a):hover,
 .menu summary:hover {
   background: var(--frame-menu-hover);
 }
 
-.menu button:focus-visible,
-.menu a:focus-visible,
+.menu button:not(.frame-bar-item):focus-visible,
+.menu a:not(.frame-bar-item):focus-visible,
 .menu-dropdown :is(button, a):focus-visible,
 .menu summary:focus-visible {
   outline: 2px solid var(--frame-accent);
@@ -96,6 +96,81 @@
   align-items: center;
   padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
+  /* Default menu glyphs share panel selector sizing. @token --frame-activity-icon-size */
+  --_frame-default-menu-icon-size: var(--frame-activity-icon-size, 28px);
+  /* Panel and menu icon dimension. @token --frame-view-icon-size */
+  --bar-icon-size: var(
+    --frame-view-icon-size,
+    var(--_frame-default-menu-icon-size)
+  );
+  /* Shared panel/menu target padding. @token --frame-view-item-padding */
+  --_menu-item-padding: var(
+    --frame-view-item-padding,
+    var(--frame-activity-item-padding, var(--frame-spacing-small))
+  );
+}
+.menu[data-display='both'] {
+  /* Shared labeled panel/menu glyph size. @token --frame-view-labeled-icon-size */
+  --bar-icon-size: var(
+    --frame-view-labeled-icon-size,
+    var(
+      --frame-activity-labeled-icon-size,
+      var(--frame-view-icon-size, var(--_frame-default-menu-icon-size))
+    )
+  );
+}
+.menu[data-size='compact'] {
+  /* Compact panel/menu glyph size. @token --frame-view-compact-icon-size */
+  --bar-icon-size: var(
+    --frame-view-compact-icon-size,
+    var(--frame-activity-compact-icon-size, 18px)
+  );
+  /* Compact panel/menu target padding. @token --frame-view-compact-item-padding */
+  --_menu-item-padding: var(
+    --frame-view-compact-item-padding,
+    var(--frame-activity-compact-item-padding, 2px)
+  );
+}
+.menu[data-size='compact'][data-display='both'] {
+  /* Compact labeled panel/menu glyph size. @token --frame-view-compact-labeled-icon-size */
+  --bar-icon-size: var(
+    --frame-view-compact-labeled-icon-size,
+    var(
+      --frame-activity-compact-labeled-icon-size,
+      var(
+        --frame-view-compact-icon-size,
+        var(--frame-activity-compact-icon-size, 18px)
+      )
+    )
+  );
+}
+.menu .frame-bar-item {
+  min-block-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  padding: var(--_menu-item-padding);
+}
+.menu[data-size='compact'] .frame-bar-item {
+  /* Compact panel/menu label size. @token --frame-view-compact-font-size */
+  font-size: var(
+    --frame-view-compact-font-size,
+    var(--frame-activity-compact-font-size, 11px)
+  );
+}
+.menu[data-display='icons'] > [data-menu-item] {
+  inline-size: auto;
+}
+.menu-vertical[data-display='icons'] {
+  align-items: center;
+}
+.menu[data-display='icons'] .frame-bar-item {
+  inline-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  block-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  aspect-ratio: 1;
+  justify-content: center;
+}
+.menu[data-display='icons'] .bar-item-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
 }
 .menu > [data-menu-item] {
   flex: none;

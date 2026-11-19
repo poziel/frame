@@ -13,6 +13,9 @@ import {
   DropdownMenuItem,
 } from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
+import type {BarDisplay} from '../../framework/layout/barTypes';
+import BarItemContent from './BarItemContent.vue';
+import './styles/bar-items.scss';
 
 const props = defineProps<{
   /** Registered action tree. */
@@ -24,7 +27,7 @@ const props = defineProps<{
   /** Shared activation path for links and actions. */
   activate: (id: string) => unknown;
   /** Label display preference. */
-  display: string;
+  display: BarDisplay;
   /** Recursive dropdown children use the menu's keyboard focus primitive. */
   menu?: boolean;
   /** Enables direct dragging of root navigation items. */
@@ -107,7 +110,8 @@ function followLink(
       />
       <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
         <DropdownMenuTrigger
-          :class="{'menu-item-active': active(item)}"
+          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          :title="!menu && display === 'icons' ? item.label : undefined"
           :aria-description="
             active(item) ? 'Contains current destination' : undefined
           "
@@ -126,17 +130,25 @@ function followLink(
             $event.altKey &&
             $emit('itemKey', item.id, $event)
           "
-          ><component
-            :is="item.icon"
-            v-if="item.icon && display !== 'text'"
-            class="unified-item-icon"
-          /><span v-if="display !== 'icons' || !item.icon">{{
-            item.label
-          }}</span
-          ><span
-            v-if="badge?.(item.id) !== undefined"
-            class="unified-item-badge"
-            >{{ badge?.(item.id) }}</span
+          ><BarItemContent
+            v-if="!menu"
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge?.(item.id)"
+            :display="display"
+          /><template v-else
+            ><component
+              :is="item.icon"
+              v-if="item.icon && display !== 'text'"
+              class="unified-item-icon"
+            /><span v-if="display !== 'icons' || !item.icon">{{
+              item.label
+            }}</span
+            ><span
+              v-if="badge?.(item.id) !== undefined"
+              class="unified-item-badge"
+              >{{ badge?.(item.id) }}</span
+            ></template
           ></DropdownMenuTrigger
         >
         <DropdownMenuPortal :to="target">
@@ -185,7 +197,8 @@ function followLink(
         "
       >
         <a
-          :class="{'menu-item-active': active(item)}"
+          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          :title="!menu && display === 'icons' ? item.label : undefined"
           v-if="item.type === 'link' || item.type === 'destination'"
           :href="enabled(item.id) ? item.href : undefined"
           :target="item.target"
@@ -195,20 +208,31 @@ function followLink(
           :aria-current="active(item) ? 'page' : undefined"
           @click="followLink($event, item)"
         >
-          <component
-            :is="item.icon"
-            v-if="item.icon && display !== 'text'"
-            class="unified-item-icon"
-          />
-          <span v-if="display !== 'icons' || !item.icon">{{ item.label }}</span>
-          <span
-            v-if="badge?.(item.id) !== undefined"
-            class="unified-item-badge"
-            >{{ badge?.(item.id) }}</span
+          <BarItemContent
+            v-if="!menu"
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge?.(item.id)"
+            :display="display"
+          /><template v-else
+            ><component
+              :is="item.icon"
+              v-if="item.icon && display !== 'text'"
+              class="unified-item-icon"
+            />
+            <span v-if="display !== 'icons' || !item.icon">{{
+              item.label
+            }}</span>
+            <span
+              v-if="badge?.(item.id) !== undefined"
+              class="unified-item-badge"
+              >{{ badge?.(item.id) }}</span
+            ></template
           >
         </a>
         <button
-          :class="{'menu-item-active': active(item)}"
+          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          :title="!menu && display === 'icons' ? item.label : undefined"
           v-else
           type="button"
           :disabled="!enabled(item.id)"
@@ -216,16 +240,26 @@ function followLink(
           :aria-pressed="active(item)"
           @click="activate(item.id)"
         >
-          <component
-            :is="item.icon"
-            v-if="item.icon && display !== 'text'"
-            class="unified-item-icon"
-          />
-          <span v-if="display !== 'icons' || !item.icon">{{ item.label }}</span>
-          <span
-            v-if="badge?.(item.id) !== undefined"
-            class="unified-item-badge"
-            >{{ badge?.(item.id) }}</span
+          <BarItemContent
+            v-if="!menu"
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge?.(item.id)"
+            :display="display"
+          /><template v-else
+            ><component
+              :is="item.icon"
+              v-if="item.icon && display !== 'text'"
+              class="unified-item-icon"
+            />
+            <span v-if="display !== 'icons' || !item.icon">{{
+              item.label
+            }}</span>
+            <span
+              v-if="badge?.(item.id) !== undefined"
+              class="unified-item-badge"
+              >{{ badge?.(item.id) }}</span
+            ></template
           >
         </button>
       </component>
@@ -234,10 +268,11 @@ function followLink(
 </template>
 
 <style scoped lang="scss">
-.menu-item-active {
-  /* Current destination and ancestor-group foreground. @token --frame-accent @context */
-  color: var(--frame-accent);
-  /* Selected navigation surface, also used by menu focus treatments. @token --frame-menu-hover @context */
-  background: var(--frame-menu-hover);
+.menu .menu-item-active,
+.menu-dropdown .menu-item-active {
+  /* Readable current destination foreground on the accent fill. @token --frame-accent-foreground @context */
+  color: var(--frame-accent-foreground);
+  /* Current destination and ancestor-group selection fill. @token --frame-accent @context */
+  background: var(--frame-accent);
 }
 </style>

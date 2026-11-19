@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import type {Frame, ShellMode, ShellNavigationPlacement} from '@frame/core';
+import type {
+  Frame,
+  ShellMode,
+  ShellNavigationPlacement,
+  BarDisplay,
+} from '@frame/core';
 
 const props = defineProps<{frame: Frame}>();
 const shell = props.frame.shell;
@@ -17,6 +22,13 @@ function changePlacement(event: Event) {
   if (input.value === 'header') shell.setHeaderVisible(true);
   shell.setNavigationPlacement(input.value as ShellNavigationPlacement);
   input.value = shell.navigationPlacement.value;
+}
+
+/** Reflects the host-owned header preference through the same public setter. */
+function changeDisplay(event: Event) {
+  const input = event.target as HTMLSelectElement;
+  shell.setNavigationDisplay(input.value as BarDisplay);
+  input.value = shell.navigationDisplay.value;
 }
 </script>
 
@@ -49,6 +61,22 @@ function changePlacement(event: Event) {
             <option value="header">Header</option
             ><option value="left">Left</option
             ><option value="right">Right</option>
+          </select>
+        </label>
+        <label
+          v-if="
+            shell.mode.value === 'web' &&
+            shell.navigationPlacement.value === 'header'
+          "
+          >Display
+          <select
+            aria-label="Navigation display"
+            :value="shell.navigationDisplay.value"
+            @change="changeDisplay"
+          >
+            <option value="icons">Icons only</option
+            ><option value="text">Text only</option
+            ><option value="both">Icons and text</option>
           </select>
         </label>
         <label

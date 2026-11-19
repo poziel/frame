@@ -2044,6 +2044,7 @@ watch(
         class="menu"
         :class="`menu-${bar.orientation.value}`"
         :data-size="bar.size.value"
+        :data-display="bar.effectiveDisplay.value"
         :aria-label="bar.label"
         :data-menu="bar.id"
         :data-justification="bar.justification.value"

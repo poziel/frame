@@ -5,6 +5,7 @@ const shell: FrameShellOptions = {
   mode: 'web',
   navigation: {
     items: [{id: 'help', type: 'link', label: 'Help', href: '/help'}],
+    display: 'icons',
   },
 };
 const frame = createFrame({shell});
@@ -15,6 +16,15 @@ frame.shell.navigation.register({
   run() {},
 });
 const mode: 'desktop' | 'web' = frame.shell.mode.value;
+const display: 'icons' | 'text' | 'both' = frame.shell.navigationDisplay.value;
+const accepted: boolean = frame.shell.setNavigationDisplay('text');
+const effectiveDisplay: 'icons' | 'text' | 'both' =
+  frame.shell.effectiveNavigationDisplay.value;
+// @ts-expect-error navigation display only accepts the shared display modes.
+frame.shell.setNavigationDisplay('invalid');
+// @ts-expect-error the host preference is read-only outside its guarded setter.
+frame.shell.navigationDisplay.value = 'both';
+void [display, accepted, effectiveDisplay];
 // @ts-expect-error web shells require explicit navigation configuration.
 const invalid: FrameShellOptions = {mode: 'web'};
 void [mode, invalid];

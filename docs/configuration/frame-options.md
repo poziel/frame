@@ -136,6 +136,18 @@ Choose `header` (the default), `left` or `right`. Side navigation is a sibling o
 
 `navigationPlacement`, `headerVisible`, `navigationCollapsed` and `effectiveNavigationCollapsed` are read-only computed values on `frame.shell`. Requested collapse is retained when navigation moves into the header, where it is not applied. Side navigation has an accessible collapse/expand button and scrollable items, including labels without icons. Header items scroll when needed; Frame does not automatically change placement or remove destinations. These preferences and host availability are independent of content-layout snapshots.
 
+### Navigation display
+
+Set `shell.navigation.display` to `'icons'`, `'text'` or `'both'` (the default) for header navigation. Change it through `frame.shell.setNavigationDisplay(display)`; invalid values or calls after disposal return `false`. `navigationDisplay.value` retains the header preference, while `effectiveNavigationDisplay.value` reports the current rendering. Expanded side navigation always shows icons and labels; collapsing it shows square icon-only targets. Moving back into the header restores its chosen display, including after mode switches. Resetting the web shell restores its configured initial display; content-layout snapshots do not contain this preference.
+
+Menu root items share panel selector icon slots, typography and target padding. Current destinations and their ancestor groups use the theme's accent background and accent foreground. Side navigation keeps its collapse button at the bottom right when expanded and bottom center when collapsed. Dropdown contents keep readable labels regardless of icon-only root display.
+
+```ts
+frame.shell.setNavigationDisplay('icons');
+frame.shell.setNavigationDisplay('text');
+frame.shell.setNavigationDisplay('both');
+```
+
 ### Application header content
 
 `FrameRoot` accepts `header-leading`, `header-center` and `header-trailing` slots. They share the web header with navigation or remain available while navigation is on a side. On desktop, leading content follows branding/menu/history, center content replaces the default title/Command Center, and trailing controls precede native window controls. Empty slots preserve the existing desktop arrangement. Header components retain local state when the header is hidden or navigation is relocated.

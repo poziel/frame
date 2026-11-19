@@ -1,4 +1,5 @@
 import type {MenuItem, MenuDestinationItem} from '../views/menuItems';
+import type {BarDisplay} from '../layout/barTypes';
 
 /** Application presentation chosen by the host, independent of native hosting. */
 export type ShellMode = 'desktop' | 'web';
@@ -32,6 +33,9 @@ export interface ShellNavigationOptions {
 
   /** Requested side collapse preference; header presentation always stays expanded. */
   collapsed?: boolean;
+
+  /** Header item presentation; defaults to both. Side presentation follows collapse. */
+  display?: BarDisplay;
 }
 
 /** Menu/footer preferences bridged through the existing common layout owner. */

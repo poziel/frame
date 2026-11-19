@@ -1,5 +1,6 @@
 import {computed, shallowRef, type ComputedRef} from 'vue';
 import {MenuItems, type MenuServices} from '../views/menuItems';
+import type {BarDisplay} from '../layout/barTypes';
 import type {
   FrameShellOptions,
   ShellMode,
@@ -47,6 +48,13 @@ export function validateShellOptions(options?: FrameShellOptions): void {
     )
       throw new TypeError('shell.navigation.adapter requires navigate');
     const placement = options.navigation.placement ?? 'header';
+    if (
+      options.navigation.display !== undefined &&
+      !['icons', 'text', 'both'].includes(options.navigation.display)
+    )
+      throw new TypeError(
+        'shell.navigation.display must be icons, text or both'
+      );
     if (!['header', 'left', 'right'].includes(placement))
       throw new TypeError(
         'shell.navigation.placement must be header, left or right'
@@ -112,6 +120,9 @@ export class FrameShell {
   /** Retained side presentation preference, including when header navigation is active. */
   private readonly sideCollapsed;
 
+  /** Requested header display, retained while side navigation follows collapse. */
+  private readonly headerDisplay;
+
   /** Prevents mutations after the owning Frame releases its shell. */
   private readonly disposed = shallowRef(false);
 
@@ -136,6 +147,9 @@ export class FrameShell {
   /** Initial collapse preference restored by an explicit reset. */
   private readonly initialCollapsed: boolean;
 
+  /** Configured header presentation restored by reset. */
+  private readonly initialDisplay: BarDisplay;
+
   /** Focused common-layout bridge; no parallel content geometry or route store. */
   private readonly services: FrameShellServices;
 
@@ -156,6 +170,12 @@ export class FrameShell {
 
   /** Collapse applies only to active web side navigation. */
   readonly effectiveNavigationCollapsed: ComputedRef<boolean>;
+
+  /** Host-requested header icon/text presentation. */
+  readonly navigationDisplay: ComputedRef<BarDisplay>;
+
+  /** Header preference or the side's expanded/collapsed presentation. */
+  readonly effectiveNavigationDisplay: ComputedRef<BarDisplay>;
 
   /** Read-only host-selected presentation for this Frame. */
   readonly mode: ComputedRef<ShellMode>;
@@ -179,6 +199,7 @@ export class FrameShell {
     this.initialHeader = options?.header ?? true;
     this.initialPlacement = options?.navigation?.placement ?? 'header';
     this.initialCollapsed = options?.navigation?.collapsed ?? false;
+    this.initialDisplay = options?.navigation?.display ?? 'both';
     this.switchingAllowed = computed(
       () => this.switchingOptIn && !this.disposed.value
     );
@@ -192,6 +213,15 @@ export class FrameShell {
       options?.navigation?.placement ?? 'header'
     );
     this.sideCollapsed = shallowRef(options?.navigation?.collapsed ?? false);
+    this.headerDisplay = shallowRef<BarDisplay>(this.initialDisplay);
+    this.navigationDisplay = computed(() => this.headerDisplay.value);
+    this.effectiveNavigationDisplay = computed(() =>
+      this.placement.value === 'header'
+        ? this.headerDisplay.value
+        : this.effectiveNavigationCollapsed.value
+          ? 'icons'
+          : 'both'
+    );
     this.headerVisible = computed(() => this.headerRequested.value);
     this.navigationPlacement = computed(() => this.placement.value);
     this.navigationCollapsed = computed(() => this.sideCollapsed.value);
@@ -204,6 +234,7 @@ export class FrameShell {
     this.setHeaderVisible = this.setHeaderVisible.bind(this);
     this.setNavigationPlacement = this.setNavigationPlacement.bind(this);
     this.setNavigationCollapsed = this.setNavigationCollapsed.bind(this);
+    this.setNavigationDisplay = this.setNavigationDisplay.bind(this);
     this.toggleNavigationCollapsed = this.toggleNavigationCollapsed.bind(this);
     this.navigationLabel =
       options?.navigation?.label ?? 'Application navigation';
@@ -269,6 +300,7 @@ export class FrameShell {
         if (initial.header) this.headerRequested.value = true;
         this.placement.value = this.initialPlacement;
         this.sideCollapsed.value = this.initialCollapsed;
+        this.headerDisplay.value = this.initialDisplay;
       }
       this.headerRequested.value = initial.header;
       this.services.applyChrome?.(initial.chrome);
@@ -323,6 +355,18 @@ export class FrameShell {
   /** Uses the same guarded collapse path as host calls. */
   toggleNavigationCollapsed(): boolean {
     return this.setNavigationCollapsed(!this.sideCollapsed.value);
+  }
+
+  /** Updates the retained header preference without overriding side collapse behavior. */
+  setNavigationDisplay(display: BarDisplay): boolean {
+    if (
+      this.disposed.value ||
+      this.transitioning ||
+      !['icons', 'text', 'both'].includes(display)
+    )
+      return false;
+    this.headerDisplay.value = display;
+    return true;
   }
 
   /** Releases registrations; retained controller references cannot reactivate them. */

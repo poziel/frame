@@ -44,6 +44,7 @@ frame.shell.setNavigationPlacement('right');
 frame.shell.setHeaderVisible(false);
 frame.shell.setNavigationCollapsed(true);
 frame.status.setBarVisible(true);
+frame.shell.setNavigationDisplay('icons'); // Header preference: icons, text or both.
 ```
 
 Header placement requires a visible header. Invalid changes return `false` without changing presentation. Side navigation can be collapsed using its own accessible control. Header navigation scrolls when space is limited. Placement never moves navigation into the body or exposes it to layout dragging, panel maximization or content-layout restoration.

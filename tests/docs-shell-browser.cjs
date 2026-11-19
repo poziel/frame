@@ -68,7 +68,7 @@ const assert = require('node:assert/strict');
     );
     assert.equal(await rootItems.count(), 5);
     for (const item of await rootItems.all()) {
-      assert.equal(await item.locator('.unified-item-icon svg').count(), 1);
+      assert.equal(await item.locator('.bar-icon-slot svg').count(), 1);
       assert((await item.innerText()).trim().length > 0);
     }
     await guides.focus();
@@ -106,6 +106,26 @@ const assert = require('node:assert/strict');
     });
     for (const edge of ['left', 'right']) {
       await placement.selectOption(edge);
+      const expandedToggle = await nav
+        .getByRole('button', {name: 'Collapse navigation', exact: true})
+        .boundingBox();
+      const expandedNavigation = await nav.boundingBox();
+      assert(
+        Math.abs(
+          expandedNavigation.x +
+            expandedNavigation.width -
+            expandedToggle.x -
+            expandedToggle.width
+        ) <= 8
+      );
+      assert(
+        Math.abs(
+          expandedNavigation.y +
+            expandedNavigation.height -
+            expandedToggle.y -
+            expandedToggle.height
+        ) <= 8
+      );
       await controls
         .getByRole('checkbox', {name: 'Header', exact: true})
         .uncheck();
@@ -116,10 +136,33 @@ const assert = require('node:assert/strict');
         .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
         .check();
       for (const item of await rootItems.all()) {
-        assert.equal(await item.locator('.unified-item-icon svg').count(), 1);
+        assert.equal(await item.locator('.bar-icon-slot svg').count(), 1);
+        const itemBox = await item.boundingBox();
+        assert(Math.abs(itemBox.width - itemBox.height) < 1);
         assert.equal((await item.innerText()).trim(), '');
         assert((await item.getAttribute('aria-label')).length > 0);
       }
+      const collapsedToggle = await nav
+        .getByRole('button', {name: 'Expand navigation', exact: true})
+        .boundingBox();
+      const collapsedNavigation = await nav.boundingBox();
+      assert(Math.abs(collapsedToggle.width - collapsedToggle.height) < 1);
+      assert(
+        Math.abs(
+          collapsedNavigation.x +
+            collapsedNavigation.width / 2 -
+            collapsedToggle.x -
+            collapsedToggle.width / 2
+        ) < 1
+      );
+      assert(
+        Math.abs(
+          collapsedNavigation.y +
+            collapsedNavigation.height -
+            collapsedToggle.y -
+            collapsedToggle.height
+        ) <= 8
+      );
       await page.setViewportSize({width: 390, height: 844});
       await guides.click();
       await page
@@ -147,6 +190,23 @@ const assert = require('node:assert/strict');
         .uncheck();
     }
     await placement.selectOption('header');
+    const display = page.getByRole('combobox', {
+      name: 'Navigation display',
+      exact: true,
+    });
+    for (const value of ['icons', 'text', 'both']) {
+      await display.selectOption(value);
+      for (const item of await rootItems.all()) {
+        assert.equal(
+          await item.locator('.bar-icon-slot svg').count(),
+          value === 'text' ? 0 : 1
+        );
+        assert.equal(
+          (await item.innerText()).trim().length > 0,
+          value !== 'icons'
+        );
+      }
+    }
     assert.equal(await page.locator('header.frame-header').isVisible(), true);
     assert.equal(
       await page

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, toRef, useId} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
-import FrameIconButton from '../actions/FrameIconButton.vue';
+import FrameIcon from '../data-display/FrameIcon.vue';
 import {useFrame} from '../../framework/useFrame';
 import MenuItemsContent from './MenuItemsContent.vue';
 
@@ -35,22 +35,11 @@ const navigation = frame.shell.navigation;
     :data-placement="frame.shell.navigationPlacement.value"
     :aria-label="frame.shell.navigationLabel"
   >
-    <FrameIconButton
-      v-if="side"
-      :label="
-        frame.shell.effectiveNavigationCollapsed.value
-          ? 'Expand navigation'
-          : 'Collapse navigation'
-      "
-      :icon="collapseIcon"
-      :aria-expanded="!frame.shell.effectiveNavigationCollapsed.value"
-      :aria-controls="itemsId"
-      @click="frame.shell.toggleNavigationCollapsed()"
-    />
     <div
       :id="itemsId"
       class="frame-shell-navigation-items menu"
       :class="side ? 'menu-vertical' : 'menu-horizontal'"
+      :data-display="frame.shell.effectiveNavigationDisplay.value"
       :data-justification="
         frame.shell.effectiveNavigationCollapsed.value ? 'center' : 'left'
       "
@@ -72,10 +61,32 @@ const navigation = frame.shell.navigation;
               : undefined
         "
         :boundary="boundary"
-        :display="
-          frame.shell.effectiveNavigationCollapsed.value ? 'icons' : 'both'
-        "
+        :display="frame.shell.effectiveNavigationDisplay.value"
       />
+    </div>
+    <div
+      v-if="side"
+      class="frame-shell-navigation-controls menu menu-horizontal"
+      data-display="icons"
+    >
+      <button
+        type="button"
+        class="frame-bar-item"
+        :aria-label="
+          frame.shell.effectiveNavigationCollapsed.value
+            ? 'Expand navigation'
+            : 'Collapse navigation'
+        "
+        :title="
+          frame.shell.effectiveNavigationCollapsed.value
+            ? 'Expand navigation'
+            : 'Collapse navigation'
+        "
+        :aria-expanded="!frame.shell.effectiveNavigationCollapsed.value"
+        :aria-controls="itemsId"
+        @click="frame.shell.toggleNavigationCollapsed()"
+        ><span class="bar-icon-slot"><FrameIcon :name="collapseIcon" /></span
+      ></button>
     </div>
   </nav>
 </template>
@@ -109,6 +120,13 @@ const navigation = frame.shell.navigation;
     --frame-shell-navigation-width,
     var(--_frame-default-shell-navigation-width)
   );
+}
+.frame-shell-navigation-controls {
+  flex: none;
+  align-self: flex-end;
+}
+.frame-shell-navigation-collapsed .frame-shell-navigation-controls {
+  align-self: center;
 }
 .frame-shell-navigation-collapsed {
   /* Compact side strip; the item list remains scrollable and accessible. @token --frame-shell-navigation-collapsed-width */
