@@ -2,6 +2,8 @@
 
 The documentation website uses one Frame instance for both presentations. Use **Shell** in the lower-right corner to choose Desktop or Web, then open **Shell options** to try header, left or right navigation, an optional header and footer, and collapsed side navigation. The controls remain available when both regions are hidden. Switching preserves the current documentation page, playground values, workspace panes and registered contributions.
 
+In Web mode, the documentation navigation replaces the Docs catalog panel and its selector bar. Returning to Desktop restores that panel's previous selection, visibility and filter state. This is a Docs host policy; Core web shells can still contain panels.
+
 Desktop is the default. A web shell adds a protected navigation menu outside the movable body layout. Side navigation sits between the full-width header and footer, beside the body. Header navigation shares its row with application content. Panels, docks and movable menus remain inside the body; the workspace holds application views.
 
 ## Initialize a shell

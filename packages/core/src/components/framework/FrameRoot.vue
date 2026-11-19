@@ -365,6 +365,7 @@ onBeforeUnmount(() => {
           frame.shell.navigationPlacement.value !== 'header'
         "
         :data-edge="frame.shell.navigationPlacement.value"
+        :data-density="frame.layout.density"
       />
       <FrameBody :frame="frame" @boundary-host="overlayBoundary = $event">
         <template #workspace>
@@ -551,12 +552,27 @@ onBeforeUnmount(() => {
 }
 .frame-side-navigation {
   flex: 0 0 auto;
+  box-sizing: border-box;
   min-width: 0;
   min-height: 0;
   max-width: 40%;
+  /* Match the body edge inset on the outside of protected side navigation. @token --frame-workbench-body-gap */
+  --_frame-default-navigation-body-gap: var(--frame-spacing-small, 4px);
+  /* Shared spacing fallback for the body inset. @token --frame-spacing-small @context */
+  --_frame-navigation-edge-gap: calc(
+    var(--frame-workbench-body-gap, var(--_frame-default-navigation-body-gap)) *
+      var(--_frame-density-factor, 1)
+  );
+}
+.frame-side-navigation[data-edge='left'] {
+  padding-left: var(--_frame-navigation-edge-gap);
 }
 .frame-side-navigation[data-edge='right'] {
   order: 1;
+  padding-right: var(--_frame-navigation-edge-gap);
+}
+.frame-side-navigation[data-density='compact'] {
+  padding-inline: 0;
 }
 .frame-header-content-host {
   display: contents;

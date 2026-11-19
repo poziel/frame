@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
-import {h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
+import {h, markRaw, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
 import ShellControls from './shell/ShellControls.vue';
 import DocsCommandCenter from './shell/DocsCommandCenter.vue';
@@ -373,6 +373,22 @@ frame.manageMenuItems.value = [
   },
 ];
 navigationPanel.open(guidesViewId);
+let desktopNavigationPresentation = navigationPanel.presentationState();
+cleanups.push(
+  watch(
+    frame.shell.mode,
+    (mode) => {
+      if (mode === 'web') {
+        desktopNavigationPresentation = navigationPanel.presentationState();
+        navigationPanel.disable();
+      } else {
+        navigationPanel.enable();
+        navigationPanel.restorePresentation(desktopNavigationPresentation);
+      }
+    },
+    {flush: 'sync'}
+  )
+);
 
 const navigationNode = frame.placement.nodeFor({
   kind: 'panel',

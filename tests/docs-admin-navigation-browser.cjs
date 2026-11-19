@@ -27,6 +27,32 @@ const assert = require('node:assert/strict');
       name: 'Open example user menu',
       exact: true,
     });
+    assert.equal(await command.locator('kbd').count(), 0);
+    assert.equal(await command.locator('svg').count(), 2);
+    const commandStyle = () =>
+      command.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          background: style.backgroundColor,
+          border: style.borderColor,
+          radius: parseFloat(style.borderRadius),
+          color: style.color,
+          icons: Array.from(
+            element.querySelectorAll('svg'),
+            (icon) => getComputedStyle(icon).color
+          ),
+        };
+      });
+    const beforeHover = await commandStyle();
+    assert(beforeHover.radius >= 6, 'Command Center retains rounded corners');
+    assert(beforeHover.icons.every((color) => color === beforeHover.color));
+    await command.hover();
+    await page
+      .getByRole('tooltip', {name: 'Command Center Ctrl+P', exact: true})
+      .waitFor();
+    const afterHover = await commandStyle();
+    assert.equal(afterHover.background, beforeHover.background);
+    assert.notEqual(afterHover.border, beforeHover.border);
     await command.click();
     await page.locator('.palette-backdrop').waitFor();
     await page.keyboard.press('Escape');
@@ -63,6 +89,26 @@ const assert = require('node:assert/strict');
         for (const compact of [false, true]) {
           await collapsed.setChecked(compact);
           const navBox = await nav.boundingBox();
+          const rowBox = await nav
+            .getByRole('button', {name: 'Guides', exact: true})
+            .boundingBox();
+          const workspaceBox = await page
+            .locator('.frame-body .unified-workspace')
+            .first()
+            .boundingBox();
+          const rootBox = await page.locator('.frame-root').boundingBox();
+          const outerInset =
+            edge === 'left'
+              ? rowBox.x - rootBox.x
+              : rootBox.x + rootBox.width - rowBox.x - rowBox.width;
+          const innerInset =
+            edge === 'left'
+              ? workspaceBox.x - rowBox.x - rowBox.width
+              : rowBox.x - workspaceBox.x - workspaceBox.width;
+          assert(
+            Math.abs(outerInset - innerInset) < 1,
+            'Visible navigation gutters are balanced against the workspace'
+          );
           if (compact) {
             const ink = await nav
               .getByRole('button', {name: 'Expand navigation', exact: true})
@@ -100,6 +146,24 @@ const assert = require('node:assert/strict');
             .click();
           const popup = page.locator('.menu-dropdown:visible');
           await popup.waitFor();
+          await popup
+            .getByRole('menuitem', {name: 'Accordion', exact: true})
+            .hover();
+          assert.equal(
+            await page
+              .locator('.frame-shell-navigation [data-menu-item="components"]')
+              .evaluate((element) => getComputedStyle(element).backgroundColor),
+            await page
+              .locator('.frame-shell-navigation')
+              .evaluate((element) => {
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--frame-menu-hover)';
+                element.append(probe);
+                const color = getComputedStyle(probe).backgroundColor;
+                probe.remove();
+                return color;
+              })
+          );
           const box = await popup.boundingBox();
           assert.equal(
             await popup.getAttribute('data-side'),

@@ -45,10 +45,18 @@ const assert = require('node:assert/strict');
     for (let round = 0; round < 3; round++) {
       await mode.selectOption('web');
       await nav.waitFor();
+      assert.equal(await filter.isVisible(), false);
+      assert.equal(
+        await page
+          .locator('[data-frame-panel-id="docs.navigation"]:visible')
+          .count(),
+        0
+      );
       await mode.selectOption('desktop');
       await page.waitForFunction(
         () => document.querySelector('.frame-root')?.dataset.shell === 'desktop'
       );
+      assert.equal(await filter.isVisible(), true);
     }
     assert.equal(await filter.inputValue(), 'Frame');
     assert.equal(

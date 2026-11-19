@@ -124,6 +124,13 @@ const collapseIconStyle = computed(() => ({
   min-height: 0;
   overflow: auto;
 }
+.frame-shell-navigation-items
+  :deep(.frame-bar-item[data-state='open']:not(.menu-item-active)) {
+  /* Keep the parent highlighted while its submenu owns the pointer. @token --frame-menu-hover @context */
+  background: var(--frame-menu-hover);
+  /* Match the ordinary hover foreground. @token --frame-text @context */
+  color: var(--frame-text);
+}
 .frame-shell-navigation-side {
   flex-direction: column;
   align-items: stretch;
