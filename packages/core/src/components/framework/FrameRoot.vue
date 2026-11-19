@@ -149,6 +149,28 @@ const {bounds, style: overlayStyle} = provideOverlayBoundary(
   overlayHost
 );
 const {quickInput, quickInputItems} = frame;
+const commandCenterX = ref<number>();
+let commandCenterObserver: ResizeObserver | undefined;
+/** Root command discovery follows the header center rather than a narrowed body. */
+function measureCommandCenter(): void {
+  const rect = root.value?.getBoundingClientRect();
+  commandCenterX.value = rect ? rect.left + rect.width / 2 : undefined;
+}
+watch([root, () => quickInput.value?.id], measureCommandCenter, {
+  flush: 'post',
+});
+onMounted(() => {
+  commandCenterObserver = new ResizeObserver(measureCommandCenter);
+  if (root.value) commandCenterObserver.observe(root.value);
+  window.addEventListener('resize', measureCommandCenter);
+  window.addEventListener('scroll', measureCommandCenter, true);
+  measureCommandCenter();
+});
+onBeforeUnmount(() => {
+  commandCenterObserver?.disconnect();
+  window.removeEventListener('resize', measureCommandCenter);
+  window.removeEventListener('scroll', measureCommandCenter, true);
+});
 const menuItems = computed(() =>
   frame.resolveMenuItems(
     props.menuItems ?? [
@@ -312,7 +334,12 @@ onBeforeUnmount(() => {
         ><div ref="trailingHost" class="frame-header-content-host"
       /></template>
     </FrameHeader>
-    <FrameWebHeader v-else v-show="frame.shell.headerVisible.value">
+    <FrameWebHeader
+      v-else
+      v-show="frame.shell.headerVisible.value"
+      :app-icon="appIcon"
+      :app-name="appName"
+    >
       <template #navigation
         ><div
           ref="headerNavigationHost"
@@ -461,6 +488,7 @@ onBeforeUnmount(() => {
       :title="quickInput.title"
       :placeholder="quickInput.placeholder"
       :position="frame.layout.quickInputPosition"
+      :horizontal-center="commandCenterX"
       @state="quickInput.onStateChange?.($event)"
       @mode="frame.setQuickInputMode"
       @close="frame.closeQuickInput()"

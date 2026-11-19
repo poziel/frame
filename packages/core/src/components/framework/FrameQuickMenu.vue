@@ -29,6 +29,8 @@ const props = withDefaults(
     placeholder?: string;
     /** Preferred quick-input placement at the top or center of the owning shell. */
     position?: 'top' | 'center';
+    /** Preferred viewport CSS-pixel center, clamped within the owning overlay bounds. */
+    horizontalCenter?: number;
     /** Quick-pick mode used to select the command operator and category behavior. */
     mode?: 'application' | 'frame' | 'pick';
     /** Explicit active command-prefix category, overriding the mode-derived operator. */
@@ -228,6 +230,7 @@ defineSlots<{
     :inline="inline"
     :title="location.title"
     :position="position"
+    :horizontal-center="horizontalCenter"
     :panel="searchable === false"
     @close="emit('close')"
   >

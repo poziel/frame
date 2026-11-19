@@ -152,6 +152,10 @@ frame.shell.setNavigationDisplay('both');
 
 ### Application header content
 
+The web header shows `FrameRoot`'s `appIcon` and `appName` branding before its leading content for every navigation placement; the default icon is Frame's logo. Its default minimum height is 56px, with consistent horizontal gutters. `--frame-titlebar-height` still overrides the row height. Hiding the optional header also hides its branding and host controls.
+
+Root Command Center popups prefer the header's horizontal center instead of the body's center, so side navigation does not offset them. They remain constrained to the body overlay boundary and clamp inward when a narrow layout cannot fit that center. Other quick panels keep their own boundary-centered presentation.
+
 `FrameRoot` accepts `header-leading`, `header-center` and `header-trailing` slots. They share the web header with navigation or remain available while navigation is on a side. On desktop, leading content follows branding/menu/history, center content replaces the default title/Command Center, and trailing controls precede native window controls. Empty slots preserve the existing desktop arrangement. Header components retain local state when the header is hidden or navigation is relocated.
 
 ```vue

@@ -452,7 +452,9 @@ onBeforeUnmount(() => {
 <template>
   <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
     <template #header-center><DocsCommandCenter :frame="frame" /></template>
-    <template #header-trailing><DocsUserMenu :frame="frame" /></template>
+    <template #header-trailing
+      ><DocsUserMenu v-if="frame.shell.mode.value === 'web'" :frame="frame"
+    /></template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
       <ShellControls :frame="frame" />

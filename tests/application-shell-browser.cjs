@@ -22,6 +22,11 @@ const assert = require('node:assert/strict');
       name: 'Application navigation',
       exact: true,
     });
+    const brand = web
+      .locator('header.frame-header')
+      .getByRole('img', {name: 'Fixture app', exact: true});
+    await brand.waitFor();
+    assert.equal(await brand.locator('[data-fixture-app-icon]').count(), 1);
     await nav.getByRole('button', {name: 'Run', exact: true}).click();
     assert.equal(await web.locator('output').textContent(), '1');
     const badge = nav

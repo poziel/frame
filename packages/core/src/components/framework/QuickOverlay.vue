@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import {computed, inject, onBeforeUnmount, ref} from 'vue';
+import {computed, inject, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {DialogRoot, DialogContent, DialogTitle, VisuallyHidden} from 'reka-ui';
 import {frameKey} from '../../framework/useFrame';
-import {overlayLayerStyle, useOverlayBoundary} from '../overlays/overlays';
+import {
+  fitOverlay,
+  overlayLayerStyle,
+  useOverlayBoundary,
+} from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 
 defineOptions({inheritAttrs: false});
@@ -12,6 +16,8 @@ const props = defineProps<{
   panel?: boolean;
   scroll?: boolean;
   inline?: boolean;
+  /** Preferred viewport CSS-pixel center; unavailable space keeps the surface inside its boundary. */
+  horizontalCenter?: number;
 }>();
 const emit = defineEmits<{close: []}>();
 const frame = inject(frameKey, undefined);
@@ -22,10 +28,51 @@ const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
 );
 const layerStyle = computed(() => overlayLayerStyle(getBounds()));
+const surfaceWidth = ref(0);
+let surfaceObserver: ResizeObserver | undefined;
+/** Measures physical width so alignment stays correct through zoom and theme changes. */
+function measureSurface(): void {
+  surfaceWidth.value = surface.value?.getBoundingClientRect().width ?? 0;
+}
+watch(
+  surface,
+  (element) => {
+    surfaceObserver?.disconnect();
+    if (element) surfaceObserver?.observe(element);
+    measureSurface();
+  },
+  {flush: 'post'}
+);
+onMounted(() => {
+  surfaceObserver = new ResizeObserver(measureSurface);
+  if (surface.value) surfaceObserver.observe(surface.value);
+  measureSurface();
+});
+const horizontalOffset = computed(() => {
+  const center = props.horizontalCenter;
+  if (center === undefined || !Number.isFinite(center) || !surfaceWidth.value)
+    return undefined;
+  const bounds = getBounds();
+  const aligned = fitOverlay(
+    {
+      left: center - surfaceWidth.value / 2,
+      top: bounds.top,
+      width: surfaceWidth.value,
+      height: 0,
+    },
+    bounds,
+    8
+  );
+  const defaultLeft = bounds.left + (bounds.width - surfaceWidth.value) / 2;
+  return `${(aligned.left - defaultLeft) / scale.value}px`;
+});
 const surfaceStyle = computed(() => ({
   maxHeight: `${Math.max(0, Math.min(420, (getBounds().height - 12) / scale.value))}px`,
   maxWidth: `${Math.max(0, (getBounds().width - 16) / scale.value)}px`,
   minHeight: '0',
+  position:
+    horizontalOffset.value === undefined ? undefined : ('relative' as const),
+  left: horizontalOffset.value,
 }));
 const previousFocus =
   typeof document === 'undefined'
@@ -35,6 +82,7 @@ function focusInitial(event: Event) {
   event.preventDefault();
   surface.value =
     event.target instanceof HTMLElement ? event.target : undefined;
+  measureSurface();
   const first =
     surface.value?.querySelector<HTMLElement>(
       '[data-quick-autofocus], [autofocus]'
@@ -51,6 +99,7 @@ function escape(event: KeyboardEvent) {
   emit('close');
 }
 onBeforeUnmount(() => {
+  surfaceObserver?.disconnect();
   if (!props.inline && previousFocus?.isConnected) previousFocus.focus();
 });
 </script>

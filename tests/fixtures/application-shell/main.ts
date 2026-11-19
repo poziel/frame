@@ -128,6 +128,9 @@ createApp({
             FrameRoot,
             {
               frame: web,
+              appName: 'Fixture app',
+              appIcon: () =>
+                h(FrameIcon, {name: 'beaker', 'data-fixture-app-icon': 'true'}),
               menuItems: [{id: 'desktop-only', label: 'Desktop only'}],
             },
             {

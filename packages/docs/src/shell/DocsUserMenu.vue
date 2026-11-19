@@ -45,7 +45,7 @@ function select(item: FrameGeneralMenuItem): void {
   place-items: center;
   flex: none;
   padding: 0;
-  margin: 2px 8px;
+  margin: 2px 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
