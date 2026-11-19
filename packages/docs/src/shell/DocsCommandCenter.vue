@@ -66,7 +66,7 @@ defineProps<{frame: Frame}>();
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.docs-command-chevron {
+.docs-command-center :deep(.docs-command-chevron) {
   margin-left: auto;
   flex: none;
 }

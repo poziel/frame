@@ -29,6 +29,21 @@ const assert = require('node:assert/strict');
     });
     assert.equal(await command.locator('kbd').count(), 0);
     assert.equal(await command.locator('svg').count(), 2);
+    const chevronInset = await command.evaluate((element) => {
+      const chevron = element
+        .querySelector('.docs-command-chevron')
+        .getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        actual: element.getBoundingClientRect().right - chevron.right,
+        expected:
+          parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth),
+      };
+    });
+    assert(
+      Math.abs(chevronInset.actual - chevronInset.expected) < 1,
+      'Chevron stays at the trailing edge'
+    );
     const commandStyle = () =>
       command.evaluate((element) => {
         const style = getComputedStyle(element);
