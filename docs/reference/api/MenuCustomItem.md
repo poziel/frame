@@ -7,4 +7,25 @@ Import this contract from `@frame/core`; see [menus](../../shell/navigation-bar.
 ## Reference
 
 <!-- frame:generated type="MenuCustomItem" -->
+
+```ts
+export interface MenuCustomItem extends Omit<NamedMenuItem, 'icon' | 'badge'> {
+
+  /** Selects custom content without action or navigation semantics. */
+  type: 'custom';
+
+  /** Vue component owning its template, behavior and styles. */
+  component: Component;
+
+  /** Host-owned component inputs; keep durable popup state here. */
+  props?: Record<string, unknown>;
+}
+```
+
+| Name        | Type                      | Description                                                    |
+| ----------- | ------------------------- | -------------------------------------------------------------- |
+| `type`      | `'custom'`                | Selects custom content without action or navigation semantics. |
+| `component` | `Component`               | Vue component owning its template, behavior and styles.        |
+| `props`     | `Record<string, unknown>` | Host-owned component inputs; keep durable popup state here.    |
+
 <!-- /frame:generated -->

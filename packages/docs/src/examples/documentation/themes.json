@@ -6785,6 +6785,10 @@
       {
         "name": ".frame-header-navigation-host",
         "description": ""
+      },
+      {
+        "name": ".frame-header-menu-host",
+        "description": ""
       }
     ],
     "tokens": [

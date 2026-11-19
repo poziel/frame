@@ -1242,6 +1242,8 @@ export const componentTokenNames = [
   "--frame-viewer-blur",
   "--frame-viewer-z-index",
   "--frame-visibility-indicator-opacity",
+  "--frame-web-header-brand-size",
+  "--frame-web-header-padding-inline",
   "--frame-where-workbench-background",
   "--frame-where-workbench-background-2",
   "--frame-where-workbench-border",

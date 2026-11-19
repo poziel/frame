@@ -151,10 +151,51 @@
     ],
     "package": "@frame/core"
   },
+  "MenuTitleItem": {
+    "description": "Noninteractive heading within a menu or nested category.",
+    "usage": "Import MenuTitleItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface MenuTitleItem extends MenuItemBase {\n\n  /** Selects a heading rather than an activatable command. */\n  type: 'title';\n\n  /** Visible heading text. */\n  label: string;\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'title'",
+        "description": "Selects a heading rather than an activatable command."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "Visible heading text."
+      }
+    ],
+    "package": "@frame/core"
+  },
+  "MenuCustomItem": {
+    "description": "Application-owned Vue content presented within a menu.",
+    "usage": "Import MenuCustomItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface MenuCustomItem extends Omit<NamedMenuItem, 'icon' | 'badge'> {\n\n  /** Selects custom content without action or navigation semantics. */\n  type: 'custom';\n\n  /** Vue component owning its template, behavior and styles. */\n  component: Component;\n\n  /** Host-owned component inputs; keep durable popup state here. */\n  props?: Record<string, unknown>;\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'custom'",
+        "description": "Selects custom content without action or navigation semantics."
+      },
+      {
+        "name": "component",
+        "type": "Component",
+        "description": "Vue component owning its template, behavior and styles."
+      },
+      {
+        "name": "props",
+        "type": "Record<string, unknown>",
+        "description": "Host-owned component inputs; keep durable popup state here."
+      }
+    ],
+    "package": "@frame/core"
+  },
   "MenuItem": {
     "description": "",
     "usage": "Import MenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem;",
+    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem\n  | MenuTitleItem\n  | MenuCustomItem;",
     "properties": [],
     "package": "@frame/core"
   },
@@ -192,6 +233,24 @@
         "name": "badge",
         "type": "ItemBadge | undefined",
         "description": "Effective badge override or registered value."
+      }
+    ],
+    "package": "@frame/core"
+  },
+  "ShellHeaderMenusOptions": {
+    "description": "Initial contributions for the two protected web header menu regions.",
+    "usage": "Import ShellHeaderMenusOptions from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface ShellHeaderMenusOptions {\n\n  /** Actions shown with side navigation; retained while header navigation is active. */\n  leading?: readonly MenuItem[];\n\n  /** Actions and custom controls shown at the trailing edge in all web placements. */\n  trailing?: readonly MenuItem[];\n}",
+    "properties": [
+      {
+        "name": "leading",
+        "type": "readonly MenuItem[]",
+        "description": "Actions shown with side navigation; retained while header navigation is active."
+      },
+      {
+        "name": "trailing",
+        "type": "readonly MenuItem[]",
+        "description": "Actions and custom controls shown at the trailing edge in all web placements."
       }
     ],
     "package": "@frame/core"

@@ -1019,6 +1019,27 @@
       }
     ]
   },
+  "MenuCustomItem": {
+    "description": "An application-owned Vue component inside a shared menu. Supply its behavior, template and styles through `component`, with host-owned data in `props`. Custom content does not activate as a command or destination. Root content retains its instance when hidden; nested custom content follows its dropdown's mount lifetime.",
+    "code": "export interface MenuCustomItem extends Omit<NamedMenuItem, 'icon' | 'badge'> {\n\n  /** Selects custom content without action or navigation semantics. */\n  type: 'custom';\n\n  /** Vue component owning its template, behavior and styles. */\n  component: Component;\n\n  /** Host-owned component inputs; keep durable popup state here. */\n  props?: Record<string, unknown>;\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'custom'",
+        "description": "Selects custom content without action or navigation semantics."
+      },
+      {
+        "name": "component",
+        "type": "Component",
+        "description": "Vue component owning its template, behavior and styles."
+      },
+      {
+        "name": "props",
+        "type": "Record<string, unknown>",
+        "description": "Host-owned component inputs; keep durable popup state here."
+      }
+    ]
+  },
   "MenuDestinationItem": {
     "description": "A real link representing an application page, delegated to the shell navigation adapter on ordinary activation. The host supplies its href and active state; Frame does not create routes or workspace tabs.",
     "code": "export interface MenuDestinationItem extends Omit<MenuLinkItem, 'type'> {\n\n  /** Identifies host-routed page navigation while retaining a real href. */\n  type: 'destination';\n}",
@@ -1047,8 +1068,8 @@
     ]
   },
   "MenuItem": {
-    "description": "A movable menu contribution. Menu items are independent of panel content and shell navigation placement.",
-    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem;",
+    "description": "A shared menu contribution used by movable menus, protected navigation and web header menus. Actions and links invoke work; titles and custom components provide menu content independently of panel selection.",
+    "code": "export type MenuItem =\n  | MenuActionItem\n  | MenuLinkItem\n  | MenuDestinationItem\n  | MenuDropdownItem\n  | MenuSeparatorItem\n  | MenuTitleItem\n  | MenuCustomItem;",
     "properties": []
   },
   "MenuItemState": {
@@ -1141,6 +1162,22 @@
         "name": "allowRemove",
         "type": "boolean",
         "description": "Whether user-facing removal of this separator is permitted."
+      }
+    ]
+  },
+  "MenuTitleItem": {
+    "description": "A noninteractive heading inside a menu or dropdown category. Import this contract from `@frame/core`; see [menus](../../shell/navigation-bar.md) for the shared item model.",
+    "code": "export interface MenuTitleItem extends MenuItemBase {\n\n  /** Selects a heading rather than an activatable command. */\n  type: 'title';\n\n  /** Visible heading text. */\n  label: string;\n}",
+    "properties": [
+      {
+        "name": "type",
+        "type": "'title'",
+        "description": "Selects a heading rather than an activatable command."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "Visible heading text."
       }
     ]
   },
@@ -1559,6 +1596,22 @@
         "name": "value",
         "type": "string | number | boolean",
         "description": "Supported literal values for this contract."
+      }
+    ]
+  },
+  "ShellHeaderMenusOptions": {
+    "description": "Initial shared-menu contributions for the leading and trailing regions of a web header. Supply this through `shell.headerMenus` when creating Frame, or register later through `frame.shell.headerMenus.leading` and `.trailing`.",
+    "code": "export interface ShellHeaderMenusOptions {\n\n  /** Actions shown with side navigation; retained while header navigation is active. */\n  leading?: readonly MenuItem[];\n\n  /** Actions and custom controls shown at the trailing edge in all web placements. */\n  trailing?: readonly MenuItem[];\n}",
+    "properties": [
+      {
+        "name": "leading",
+        "type": "readonly MenuItem[]",
+        "description": "Actions shown with side navigation; retained while header navigation is active."
+      },
+      {
+        "name": "trailing",
+        "type": "readonly MenuItem[]",
+        "description": "Actions and custom controls shown at the trailing edge in all web placements."
       }
     ]
   },

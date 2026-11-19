@@ -757,13 +757,15 @@
         "default": {
           "kind": "required"
         },
-        "description": "Discriminant selecting the supported item behavior.\nIdentifies host-routed page navigation while retaining a real href.",
+        "description": "Discriminant selecting the supported item behavior.\nIdentifies host-routed page navigation while retaining a real href.\nSelects a heading rather than an activatable command.\nSelects custom content without action or navigation semantics.",
         "options": [
           "action",
           "link",
           "destination",
           "dropdown",
-          "separator"
+          "separator",
+          "title",
+          "custom"
         ],
         "control": "text",
         "references": []
@@ -774,7 +776,7 @@
         "default": {
           "kind": "omitted"
         },
-        "description": "Human-readable and accessible name for this contribution.",
+        "description": "Human-readable and accessible name for this contribution.\nVisible heading text.",
         "control": "text",
         "references": []
       },

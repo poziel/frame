@@ -7,4 +7,21 @@ Header navigation replaces the configured leading menu while its items remain re
 ## Reference
 
 <!-- frame:generated type="ShellHeaderMenusOptions" -->
+
+```ts
+export interface ShellHeaderMenusOptions {
+
+  /** Actions shown with side navigation; retained while header navigation is active. */
+  leading?: readonly MenuItem[];
+
+  /** Actions and custom controls shown at the trailing edge in all web placements. */
+  trailing?: readonly MenuItem[];
+}
+```
+
+| Name       | Type                  | Description                                                                     |
+| ---------- | --------------------- | ------------------------------------------------------------------------------- |
+| `leading`  | `readonly MenuItem[]` | Actions shown with side navigation; retained while header navigation is active. |
+| `trailing` | `readonly MenuItem[]` | Actions and custom controls shown at the trailing edge in all web placements.   |
+
 <!-- /frame:generated -->
