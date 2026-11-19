@@ -3462,6 +3462,13 @@
         "source": "packages/core/src/components/actions/FrameIconButton.vue"
       },
       {
+        "name": "--frame-titlebar-button-width",
+        "value": "28px",
+        "description": "Branding glyph dimensions share header control sizing.",
+        "selector": ".frame-web-app-mark :deep(svg),\n.frame-web-app-mark :deep(.frame-icon)",
+        "source": "packages/core/src/components/framework/FrameWebHeader.vue"
+      },
+      {
         "name": "--frame-settings-category-frame-icon-width",
         "value": "16px",
         "description": "Width for .settings-category > .frame-icon, .settings-category > .settings-disclosure-spacer.",

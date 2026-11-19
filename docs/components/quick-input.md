@@ -151,6 +151,7 @@ Source: `packages/core/src/components/framework/FrameQuickMenu.vue`
 | `inline`            | `boolean \| undefined`                            | false             | Renders in normal content flow without a dialog, portal, or automatic focus.            |
 | `placeholder`       | `string \| undefined`                             | "Type to search…" | Prompt shown when the input is empty.                                                   |
 | `position`          | `"top" \| "center" \| undefined`                  | Omitted           | Preferred quick-input placement at the top or center of the owning shell.               |
+| `horizontalCenter`  | `number \| undefined`                             | Omitted           | Preferred viewport CSS-pixel center, clamped within the owning overlay bounds.          |
 | `mode`              | `"frame" \| "application" \| "pick" \| undefined` | Omitted           | Quick-pick mode used to select the command operator and category behavior.              |
 | `category`          | `string \| undefined`                             | Omitted           | Explicit active command-prefix category, overriding the mode-derived operator.          |
 | `searchable`        | `boolean \| undefined`                            | false             | Enables filtering by the typed query unless explicitly false.                           |
