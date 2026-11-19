@@ -110,6 +110,8 @@
   );
 }
 .menu[data-display='both'] {
+  /* Local fallback keeps labeled sizing documented in its selector context. @token --frame-activity-icon-size */
+  --_frame-default-menu-icon-size: var(--frame-activity-icon-size, 28px);
   /* Shared labeled panel/menu glyph size. @token --frame-view-labeled-icon-size */
   --bar-icon-size: var(
     --frame-view-labeled-icon-size,
