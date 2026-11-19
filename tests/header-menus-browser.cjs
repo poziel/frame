@@ -60,6 +60,19 @@ const assert = require('node:assert/strict');
     await page.keyboard.press('Enter');
     assert.equal(await nested.inputValue(), 'typing remains in custom input');
     assert.equal(await page.locator('.menu-dropdown:visible').count(), 1);
+    await page.keyboard.press('Tab');
+    assert.equal(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute('aria-label')
+      ),
+      'Nested draft control'
+    );
+    await page.keyboard.press('Space');
+    assert.equal(
+      await page.evaluate(() => window.headerMenusFixture.calls.value),
+      2
+    );
+    assert.equal(await page.locator('.menu-dropdown:visible').count(), 1);
     await page.keyboard.press('Escape');
     await page.locator('.menu-dropdown:visible').waitFor({state: 'hidden'});
     for (const placement of ['header', 'right', 'left']) {
@@ -159,6 +172,15 @@ const assert = require('node:assert/strict');
       }),
       ['20px', '20px']
     );
+    await page.setViewportSize({width: 360, height: 900});
+    const trailingDraft = page.getByRole('textbox', {
+      name: 'Trailing draft',
+      exact: true,
+    });
+    await trailingDraft.focus();
+    await trailingDraft.click();
+    await trailingDraft.fill('narrow custom input');
+    assert.equal(await trailingDraft.inputValue(), 'narrow custom input');
     assert.deepEqual(errors, []);
     console.log(
       'PASS shared header menus, custom keyboard content, retained root state, no-center expansion and symmetric branding alignment'

@@ -27,7 +27,13 @@ const custom = defineComponent({
         }),
         h(
           'button',
-          {class: 'custom-control', 'aria-label': `${props.label} control`},
+          {
+            class: 'custom-control',
+            'aria-label': `${props.label} control`,
+            onClick: () => {
+              calls.value++;
+            },
+          },
           'C'
         ),
       ]);
