@@ -61,13 +61,15 @@ defineSlots<{
 }
 .frame-web-header-centered {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(
+  grid-template-columns:
+    minmax(0, 1fr) minmax(
       0,
       min(
         40%,
         var(--frame-palette-width, var(--_frame-default-web-command-width))
       )
-    ) minmax(0, 1fr);
+    )
+    minmax(0, 1fr);
   /* Preferred Command Center width, shared with desktop presentation. @token --frame-palette-width */
   --_frame-default-web-command-width: 600px;
 }
