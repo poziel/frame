@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
 import {h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
-import {createFrame, FrameRoot} from '@frame/core';
+import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
+import ShellControls from './shell/ShellControls.vue';
+import {documentationNavigation} from './shell/navigation';
 import {
   frameMonokaiDark,
   frameMonokaiLight,
@@ -22,7 +24,6 @@ import ComponentCatalog from './examples/ComponentCatalog.vue';
 import {createChatPlayground} from './examples/chatPlayground';
 import {openChatPlayground} from './examples/chatPlaygroundNavigation';
 import {openFeaturePage} from './examples/featureNavigation';
-import FrameIcon from '../../core/src/components/data-display/FrameIcon.vue';
 import GuideCatalog from './guides/GuideCatalog.vue';
 import {openGuide, guidesViewId} from './guides/navigation';
 import {isGuidePageId} from './guides/pages';
@@ -36,6 +37,20 @@ import {openDocumentation} from './markdown/navigation';
 
 // The host application owns its contributions; Frame only renders and routes them.
 const frame = createFrame({
+  shell: {
+    mode: 'desktop',
+    allowRuntimeSwitching: true,
+    navigation: {
+      label: 'Documentation navigation',
+      items: [],
+      adapter: {
+        navigate: ({href}) => {
+          if (location.hash !== href) history.pushState(null, '', href);
+          loadTypeReference();
+        },
+      },
+    },
+  },
   navigation: true,
   layout: {
     user: {
@@ -73,6 +88,8 @@ const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
 
 const cleanups: (() => void)[] = [];
+for (const item of documentationNavigation(frame))
+  cleanups.push(frame.shell.navigation.register(item));
 const showDocks = () => openLayout(frame, 'docks');
 cleanups.push(
   frame.registerCommand({
@@ -428,10 +445,16 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch"
-    ><template #overlays
-      ><NotificationPanel
-        :frame="frame"
-        :history="notificationHistory" /></template
-  ></FrameRoot>
+  <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
+    <template #header-leading><strong>Frame Docs</strong></template>
+    <template #header-trailing>
+      <button type="button" @click="notificationHistory.toggle"
+        >Notifications</button
+      >
+    </template>
+    <template #overlays>
+      <NotificationPanel :frame="frame" :history="notificationHistory" />
+      <ShellControls :frame="frame" />
+    </template>
+  </FrameRoot>
 </template>

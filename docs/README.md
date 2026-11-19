@@ -34,6 +34,8 @@ For independent sortable rows, see [reorder lists](shell/reorder-list.md).
 
 ## Configuration, styling, and packages
 
+- [Desktop and web shells](guides/application-shells.md): try the Docs selector and configure navigation, regions and runtime switching.
+
 - [Migrate to named panels](guides/panel-migration.md): replace the removed fixed sidebar and panel APIs.
 
 - [Documentation hosting](guides/documentation-pages.md): GitHub Pages deployment and the `frame.poziel.dev` custom domain.

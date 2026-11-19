@@ -1,0 +1,163 @@
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({channel: 'chrome', headless: true});
+  try {
+    const page = await browser.newPage({viewport: {width: 1440, height: 950}});
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
+    const mode = page.getByRole('combobox', {
+      name: 'Application shell',
+      exact: true,
+    });
+    const nav = page.getByRole('navigation', {
+      name: 'Documentation navigation',
+      exact: true,
+    });
+    await mode.waitFor({timeout: 60000});
+    const filter = page.getByRole('textbox', {
+      name: 'Filter guides',
+      exact: true,
+    });
+    await filter.fill('Frame');
+    await page.evaluate(() => {
+      window.docsRetainedFilter = document.querySelector(
+        'input[aria-label="Filter guides"]'
+      );
+      window.docsRetainedArticle = document.querySelector('.frame-guide-page');
+    });
+    for (let round = 0; round < 3; round++) {
+      await mode.selectOption('web');
+      await nav.waitFor();
+      await mode.selectOption('desktop');
+      await page.waitForFunction(
+        () => document.querySelector('.frame-root')?.dataset.shell === 'desktop'
+      );
+    }
+    assert.equal(await filter.inputValue(), 'Frame');
+    assert.equal(
+      await page.evaluate(
+        () =>
+          window.docsRetainedFilter ===
+            document.querySelector('input[aria-label="Filter guides"]') &&
+          window.docsRetainedArticle ===
+            document.querySelector('.frame-guide-page')
+      ),
+      true
+    );
+    await mode.selectOption('web');
+    const guides = nav.getByRole('button', {name: 'Guides', exact: true});
+    await guides.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menu').waitFor();
+    const gettingStarted = page.getByRole('menuitem', {
+      name: 'Getting Started',
+      exact: true,
+    });
+    await gettingStarted.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/#/guide/getting-started');
+    await guides.click();
+    assert.equal(
+      await page
+        .getByRole('menuitem', {name: 'Getting Started', exact: true})
+        .getAttribute('aria-current'),
+      'page'
+    );
+    await page.keyboard.press('Escape');
+    await page.getByText('Shell options', {exact: true}).click();
+    const placement = page.getByRole('combobox', {
+      name: 'Navigation placement',
+      exact: true,
+    });
+    const controls = page.getByRole('region', {
+      name: 'Shell demonstration',
+      exact: true,
+    });
+    for (const edge of ['left', 'right']) {
+      await placement.selectOption(edge);
+      await controls
+        .getByRole('checkbox', {name: 'Header', exact: true})
+        .uncheck();
+      await controls
+        .getByRole('checkbox', {name: 'Footer', exact: true})
+        .check();
+      await controls
+        .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
+        .check();
+      await page.setViewportSize({width: 390, height: 844});
+      await guides.click();
+      await page
+        .getByRole('menuitem', {name: 'Application shells', exact: true})
+        .click();
+      await page
+        .getByRole('heading', {
+          name: 'Desktop and web application shells',
+          exact: true,
+        })
+        .waitFor();
+      assert.equal(
+        await nav.evaluate(
+          (element) => element.closest('.frame-body') === null
+        ),
+        true
+      );
+      await controls
+        .getByRole('checkbox', {name: 'Footer', exact: true})
+        .uncheck();
+      assert.equal(await mode.isVisible(), true);
+      await page.setViewportSize({width: 1440, height: 950});
+      await controls
+        .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
+        .uncheck();
+    }
+    await placement.selectOption('header');
+    assert.equal(await page.locator('header.frame-header').isVisible(), true);
+    assert.equal(
+      await page
+        .locator('header.frame-header')
+        .getByText('Frame Docs', {exact: true})
+        .isVisible(),
+      true
+    );
+    assert.equal(
+      await page
+        .locator('header.frame-header')
+        .getByRole('button', {name: 'Notifications', exact: true})
+        .isVisible(),
+      true
+    );
+    assert.equal(
+      await controls
+        .getByRole('checkbox', {name: 'Header', exact: true})
+        .isDisabled(),
+      true
+    );
+    await guides.click();
+    await page
+      .getByRole('menuitem', {name: 'What Is Frame?', exact: true})
+      .click();
+    await page.waitForURL('**/#/guide/overview');
+    await page.goBack();
+    await page
+      .getByRole('heading', {
+        name: 'Desktop and web application shells',
+        exact: true,
+      })
+      .waitFor();
+    await mode.selectOption('desktop');
+    assert.equal(await filter.inputValue(), 'Frame');
+    assert.equal(await nav.count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(
+      'PASS Docs shell selector, retained page/catalog state, keyboard destinations, active route, side/header regions, narrow collapse, history and desktop'
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

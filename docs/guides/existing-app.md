@@ -4,6 +4,8 @@ Keep your application in its own repository and consume Frame's public packages.
 
 ## Keep a stable shell
 
+Choose a desktop or web presentation through [application shell configuration](application-shells.md). The documentation website demonstrates optional runtime switching while retaining the same Frame instance and current page.
+
 Mount one `FrameRoot` at the application layout level. Place your screen components or router view inside its workspace content. Navigation should not recreate the Frame instance. Stores, authentication, backend calls, and business rules remain application-owned.
 
 Register supporting content as [views](../shell/panels.md). Use the [menu](../shell/navigation-bar.md) to invoke your router or commands. Frame does not automatically map routes to workspace tabs.
