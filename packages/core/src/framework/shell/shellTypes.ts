@@ -34,8 +34,21 @@ export interface ShellNavigationOptions {
   collapsed?: boolean;
 }
 
+/** Menu/footer preferences bridged through the existing common layout owner. */
+export interface ShellChromeState {
+
+  /** Requested desktop menu visibility, excluding temporary Zen suppression. */
+  readonly menuBarVisible: boolean;
+
+  /** Requested footer presentation, subject to feature availability. */
+  readonly statusBarVisible: boolean;
+}
+
 /** Shared initial shell preferences, separate from content placement snapshots. */
 interface ShellPresentationOptions {
+
+  /** Explicit host authorization for runtime desktop/web switching; defaults false. */
+  allowRuntimeSwitching?: boolean;
 
   /** Initial header visibility; required while navigation is in the header. */
   header?: boolean;

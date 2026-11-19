@@ -713,6 +713,10 @@ export class Frame {
         )
     )!;
     this.shell = new FrameShell(options.shell, {
+      captureChrome: () => this.shellLayout.captureChrome(),
+      applyChrome: (chrome) => this.shellLayout.applyChrome(chrome),
+      defaultChrome: (mode) => this.shellLayout.defaultChrome(mode),
+      available: () => this.features.isAvailable('shell'),
       navigate: navigateBrowserLink,
       reportError: (label, error) => {
         this.status.show(`Could not run ${label}`, {severity: 'error'});
@@ -871,7 +875,8 @@ export class Frame {
   resetLayout() {
     if (this.defaultUnifiedLayout)
       this.restoreLayout(this.defaultUnifiedLayout);
-    return this.shellLayout.resetLayout();
+    this.shell.resetPresentation();
+    return this.shellLayout.resetLayout(this.shell.mode.value);
   }
 
   /** Validates user visibility/closing policy immediately before presentation changes. */

@@ -12,6 +12,7 @@ window.addEventListener('popstate', syncRoute);
 const web = createFrame({
   shell: {
     mode: 'web',
+    allowRuntimeSwitching: true,
     navigation: {
       adapter: {
         navigate(destination) {

@@ -4007,7 +4007,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "fe584a68b17b77efa11c239705d6cb4a14ea4e13fed50d3a0f5206a623e3dcd8",
+      "sourceHash": "bc24a77760d05fc1800fb336b70aec3da8fc91ab4a3d3f79ecb846fa4401a0a8",
       "props": [
         {
           "name": "frame",

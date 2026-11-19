@@ -150,3 +150,22 @@ Choose `header` (the default), `left` or `right`. Side navigation is a sibling o
 ```
 
 The host chooses which controls fit its application. Web header regions and navigation remain scrollable instead of silently hiding controls. Side width uses `--frame-shell-navigation-width` (220px default), bounded to 40% of the middle row, and `--frame-shell-navigation-collapsed-width` (48px default). Navigation dropdowns use the shell collision region while keeping the same instance-owned themed portal host; body overlays retain their existing boundary.
+
+## Opt-in runtime shell switching
+
+```ts
+const frame = createFrame({shell: {
+  mode: 'desktop',
+  allowRuntimeSwitching: true,
+  navigation: {items: [{id: 'home', type: 'destination', label: 'Home', href: '/'}]},
+}});
+if (frame.shell.canSetMode('web')) frame.shell.setMode('web');
+```
+
+Switching is disabled unless the host opts in at construction. `switchingAllowed.value` exposes that authorization; there is no method or snapshot field that grants it later. `setMode` returns false without mutation for a disabled policy, unknown mode, missing explicit web navigation configuration, unavailable shell, invalid target header policy, disposal or reentrant request. An explicitly configured empty navigation array remains valid for lazy contributions. Same-mode requests are harmless when switching is authorized.
+
+The `frame.shell.desktop` and `frame.shell.web` commands use that same behavior and are available only with opt-in. Core does not install an end-user selector; the application chooses whether and where to present one.
+
+The Frame, workspace, panel/dock/menu registrations, navigation collection, host current destination and application/header component instances are retained. Each shell remembers header, desktop-menu and footer preferences; web placement and collapse also remain retained. First visits use the usual desktop/web defaults, while explicit header/footer configuration initializes the selected starting mode. Density, zoom, body geometry and application data stay shared. Switching closes transient shell menus and cancels active layout drags without disposing their contributions.
+
+Zen Mode captures underlying preferences rather than its temporary hidden state. Switching in Zen keeps chrome hidden until Zen exits, then restores the target shell's preferences. `resetLayout()` resets only the current shell's presentation to its defaults and does not change mode, enable switching or reset another shell's remembered preferences. Feature restrictions remain authoritative when preferences are restored. Content-layout snapshots do not select a shell or grant switching authority; application persistence remains host-owned.

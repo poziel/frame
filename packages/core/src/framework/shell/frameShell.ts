@@ -4,6 +4,7 @@ import type {
   FrameShellOptions,
   ShellMode,
   ShellNavigationPlacement,
+  ShellChromeState,
 } from './shellTypes';
 
 /** Validates required shell configuration before Frame allocates other services. */
@@ -16,6 +17,11 @@ export function validateShellOptions(options?: FrameShellOptions): void {
   ) {
     throw new TypeError('shell.mode must be desktop or web');
   }
+  if (
+    options.allowRuntimeSwitching !== undefined &&
+    typeof options.allowRuntimeSwitching !== 'boolean'
+  )
+    throw new TypeError('shell.allowRuntimeSwitching must be boolean');
   if (options.header !== undefined && typeof options.header !== 'boolean')
     throw new TypeError('shell.header must be boolean');
   if (options.footer !== undefined && typeof options.footer !== 'boolean')
@@ -65,10 +71,36 @@ export function validateShellOptions(options?: FrameShellOptions): void {
   }
 }
 
+/** Frame-owned chrome bridge; routing and menu callbacks retain their existing owner. */
+export interface FrameShellServices extends MenuServices {
+
+  /** Reads underlying menu/footer preferences from the common layout controller. */
+  captureChrome?: () => ShellChromeState;
+
+  /** Applies preferences through the common controller's current feature policy. */
+  applyChrome?: (chrome: ShellChromeState) => void;
+
+  /** Produces first-visit/reset defaults for a requested mode. */
+  defaultChrome?: (mode: ShellMode) => ShellChromeState;
+
+  /** Shell availability shared with command execution. */
+  available?: () => boolean;
+}
+
+/** A mode's own header and chrome preferences; never serialized into content layouts. */
+interface ShellProfile {
+
+  /** Requested header visibility in this presentation. */
+  header: boolean;
+
+  /** Underlying common preferences, excluding temporary Zen suppression. */
+  chrome: ShellChromeState;
+}
+
 /** Owns the shell identity and protected navigation outside content geometry. */
 export class FrameShell {
 
-  /** Immutable construction choice; runtime switching is not implicitly enabled. */
+  /** Current identity, published only through the guarded transition path. */
   private readonly currentMode;
 
   /** Requested header visibility; changes never remove active header navigation. */
@@ -81,7 +113,37 @@ export class FrameShell {
   private readonly sideCollapsed;
 
   /** Prevents mutations after the owning Frame releases its shell. */
-  private disposed = false;
+  private readonly disposed = shallowRef(false);
+
+  /** Immutable host authorization; snapshots and commands cannot grant it. */
+  private readonly switchingOptIn: boolean;
+
+  /** Prevents synchronous observers from reentering a transition. */
+  private transitioning = false;
+
+  /** True only when the host supplied navigation configuration explicitly. */
+  private readonly webConfigured: boolean;
+
+  /** Initial shell identity used to resolve first-visit defaults. */
+  private readonly initialMode: ShellMode;
+
+  /** Initial header preference belongs to the initial presentation. */
+  private readonly initialHeader: boolean;
+
+  /** Initial web navigation location restored by an explicit reset. */
+  private readonly initialPlacement: ShellNavigationPlacement;
+
+  /** Initial collapse preference restored by an explicit reset. */
+  private readonly initialCollapsed: boolean;
+
+  /** Focused common-layout bridge; no parallel content geometry or route store. */
+  private readonly services: FrameShellServices;
+
+  /** Mode-specific presentation memory owned by this one Frame. */
+  private readonly profiles = new Map<ShellMode, ShellProfile>();
+
+  /** Read-only authorization; no UI selector is installed automatically. */
+  readonly switchingAllowed: ComputedRef<boolean>;
 
   /** Effective header presentation for the current shell. */
   readonly headerVisible: ComputedRef<boolean>;
@@ -105,8 +167,24 @@ export class FrameShell {
   readonly navigationLabel: string;
 
   /** Constructs navigation without executing application actions or links. */
-  constructor(options: FrameShellOptions | undefined, services: MenuServices) {
+  constructor(
+    options: FrameShellOptions | undefined,
+    services: FrameShellServices
+  ) {
     validateShellOptions(options);
+    this.services = services;
+    this.switchingOptIn = options?.allowRuntimeSwitching === true;
+    this.webConfigured = options?.navigation !== undefined;
+    this.initialMode = options?.mode ?? 'desktop';
+    this.initialHeader = options?.header ?? true;
+    this.initialPlacement = options?.navigation?.placement ?? 'header';
+    this.initialCollapsed = options?.navigation?.collapsed ?? false;
+    this.switchingAllowed = computed(
+      () => this.switchingOptIn && !this.disposed.value
+    );
+    this.canSetMode = this.canSetMode.bind(this);
+    this.setMode = this.setMode.bind(this);
+    this.resetPresentation = this.resetPresentation.bind(this);
     this.currentMode = shallowRef<ShellMode>(options?.mode ?? 'desktop');
     this.mode = computed(() => this.currentMode.value);
     this.headerRequested = shallowRef(options?.header ?? true);
@@ -140,10 +218,71 @@ export class FrameShell {
       this.navigation.register(item);
   }
 
+  /** Checks immutable host policy and the complete destination profile without mutation. */
+  canSetMode(mode: ShellMode): boolean {
+    if (
+      !this.switchingAllowed.value ||
+      this.transitioning ||
+      this.services.available?.() === false ||
+      !['desktop', 'web'].includes(mode) ||
+      (mode === 'web' && !this.webConfigured)
+    )
+      return false;
+    const target =
+      mode === this.mode.value
+        ? {header: this.headerRequested.value}
+        : (this.profiles.get(mode) ?? this.initialProfile(mode));
+    return mode !== 'web' || this.placement.value !== 'header' || target.header;
+  }
+
+  /** Switches through one guarded path; publishes identity only after its chrome is coherent. */
+  setMode(mode: ShellMode): boolean {
+    if (!this.canSetMode(mode)) return false;
+    if (mode === this.mode.value) return true;
+    const current = this.mode.value;
+    const target = this.profiles.get(mode) ?? this.initialProfile(mode);
+    const source = {
+      header: this.headerRequested.value,
+      chrome:
+        this.services.captureChrome?.() ?? this.initialProfile(current).chrome,
+    };
+    this.transitioning = true;
+    try {
+      this.profiles.set(current, source);
+      this.services.applyChrome?.(target.chrome);
+      this.headerRequested.value = target.header;
+      this.currentMode.value = mode;
+      return true;
+    } finally {
+      this.transitioning = false;
+    }
+  }
+
+  /** Resets only the active shell presentation; inactive profiles and host policy survive. */
+  resetPresentation(): void {
+    if (this.disposed.value || this.transitioning) return;
+    const mode = this.mode.value;
+    const initial = this.initialProfile(mode);
+    this.transitioning = true;
+    try {
+      if (mode === 'web') {
+        if (initial.header) this.headerRequested.value = true;
+        this.placement.value = this.initialPlacement;
+        this.sideCollapsed.value = this.initialCollapsed;
+      }
+      this.headerRequested.value = initial.header;
+      this.services.applyChrome?.(initial.chrome);
+      this.profiles.set(mode, initial);
+    } finally {
+      this.transitioning = false;
+    }
+  }
+
   /** Changes header presentation without stranding required header navigation. */
   setHeaderVisible(visible: boolean): boolean {
     if (
-      this.disposed ||
+      this.disposed.value ||
+      this.transitioning ||
       typeof visible !== 'boolean' ||
       (!visible &&
         this.mode.value === 'web' &&
@@ -157,7 +296,8 @@ export class FrameShell {
   /** Changes the shell-owned location; invalid combinations leave preferences intact. */
   setNavigationPlacement(placement: ShellNavigationPlacement): boolean {
     if (
-      this.disposed ||
+      this.disposed.value ||
+      this.transitioning ||
       !['header', 'left', 'right'].includes(placement) ||
       (placement === 'header' &&
         this.mode.value === 'web' &&
@@ -170,7 +310,12 @@ export class FrameShell {
 
   /** Retains side collapse while leaving header navigation expanded and reachable. */
   setNavigationCollapsed(collapsed: boolean): boolean {
-    if (this.disposed || typeof collapsed !== 'boolean') return false;
+    if (
+      this.disposed.value ||
+      this.transitioning ||
+      typeof collapsed !== 'boolean'
+    )
+      return false;
     this.sideCollapsed.value = collapsed;
     return true;
   }
@@ -182,7 +327,19 @@ export class FrameShell {
 
   /** Releases registrations; retained controller references cannot reactivate them. */
   dispose(): void {
-    this.disposed = true;
+    this.disposed.value = true;
+    this.profiles.clear();
     this.navigation.dispose();
+  }
+
+  /** Resolves deterministic first-visit defaults without changing live services. */
+  private initialProfile(mode: ShellMode): ShellProfile {
+    return {
+      header: mode === this.initialMode ? this.initialHeader : true,
+      chrome: this.services.defaultChrome?.(mode) ?? {
+        menuBarVisible: mode === 'desktop',
+        statusBarVisible: mode === 'desktop',
+      },
+    };
   }
 }

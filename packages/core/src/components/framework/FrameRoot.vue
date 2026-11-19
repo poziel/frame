@@ -133,6 +133,16 @@ watch(
   },
   {flush: 'sync'}
 );
+watch(
+  () => frame.shell.mode.value,
+  () => {
+    if (root.value) PointerDrag.cancelFor(root.value);
+    if (overlayHost.value) PointerDrag.cancelFor(overlayHost.value);
+    frame.closeQuickInput();
+    frame.closeLayoutCustomizer();
+  },
+  {flush: 'sync'}
+);
 const windowControls = useWindowControls(frame);
 const {bounds, style: overlayStyle} = provideOverlayBoundary(
   overlayBoundary,

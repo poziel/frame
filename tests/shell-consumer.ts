@@ -61,3 +61,14 @@ placed.status.setBarVisible(false);
 // @ts-expect-error protected navigation cannot be placed at the footer.
 placed.shell.setNavigationPlacement('bottom');
 placed.dispose();
+
+const switchable = createFrame({
+  shell: {allowRuntimeSwitching: true, navigation: {items: []}},
+});
+const allowed: boolean = switchable.shell.switchingAllowed.value;
+const canSwitch: boolean = switchable.shell.canSetMode('web');
+switchable.shell.setMode('web');
+// @ts-expect-error shell identity stays read-only outside the guarded API.
+switchable.shell.mode.value = 'desktop';
+void [allowed, canSwitch];
+switchable.dispose();
