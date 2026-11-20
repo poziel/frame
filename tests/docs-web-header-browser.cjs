@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -107,12 +108,14 @@ const assert = require('node:assert/strict');
       0
     );
     await mode.selectOption('web');
-    assert.equal(
-      await header
-        .getByRole('button', {name: 'Open example user menu', exact: true})
-        .isVisible(),
-      true
-    );
+    const trailing = page.getByRole('group', {
+      name: 'Trailing header menu',
+      exact: true,
+    });
+    await (
+      await revealHeaderControl(page, trailing, 'Open example user menu')
+    ).waitFor();
+    await page.keyboard.press('Escape');
     await page.setViewportSize({width: 1440, height: 950});
     const centerToggle = page.getByRole('checkbox', {
       name: 'Command Center',

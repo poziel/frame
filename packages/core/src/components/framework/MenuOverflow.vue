@@ -11,6 +11,7 @@ import {
   useId,
   useSlots,
   watchEffect,
+  watch,
 } from 'vue';
 import {
   DropdownMenuRoot,
@@ -62,11 +63,7 @@ const legacy: MenuCustomItem = {
   label: 'Additional header content',
   component: markRaw(defineComponent({setup: () => () => slots.default?.()})),
 };
-const allItems = computed(() => {
-  // Slot shape changes with shell placement; use its explicit presentation gate.
-  props.legacyVisible;
-  return slots.default ? [...props.items, legacy] : props.items;
-});
+const allItems = computed(() => [...props.items, legacy]);
 const root = ref<HTMLElement>();
 const measurement = ref<HTMLElement>();
 const parking = ref<HTMLElement>();
@@ -101,12 +98,35 @@ function customRef(id: string): (element: unknown) => void {
 }
 /** Reuses the owner's visibility for descendants and the compatibility slot. */
 function visible(id: string): boolean {
-  return id === legacyId ? props.legacyVisible !== false : props.visible(id);
+  return id === legacyId
+    ? props.legacyVisible !== false && !!slots.default
+    : props.visible(id);
+}
+/** Compatibility slots are host content rather than controller registrations. */
+function enabled(id: string): boolean {
+  return id === legacyId ? props.legacyVisible !== false : props.enabled(id);
 }
 const customItems = computed(() =>
   allItems.value.filter(
     (item): item is MenuCustomItem => item.type === 'custom'
   )
+);
+watch(
+  customItems,
+  (items) => {
+    const ids = new Set(items.map((item) => item.id));
+    for (const id of pool.initialized)
+      if (!ids.has(id)) {
+        pool.initialized.delete(id);
+        pool.targets.delete(id);
+        widths.delete(id);
+        customRefs.delete(id);
+        const node = customNodes.get(id);
+        if (node) observer?.unobserve(node);
+        customNodes.delete(id);
+      }
+  },
+  {flush: 'sync'}
 );
 const overflowItems = computed(() => {
   const items = allItems.value.filter(
@@ -148,7 +168,7 @@ function measure(): void {
     const sizes = entries.map(
       (item) =>
         nodes
-          .find((node) => node.dataset.menuItem === item.id)
+          .find((node) => node.dataset.menuMeasure === item.id)
           ?.getBoundingClientRect().width ?? 0
     );
     const scale =
@@ -281,7 +301,7 @@ onBeforeUnmount(() => {
     <div class="frame-menu-measurement-clip"
       ><div
         ref="measurement"
-        class="frame-menu-measurement menu menu-horizontal"
+        class="frame-menu-measurement menu"
         :data-display="display"
         aria-hidden="true"
         inert
@@ -310,7 +330,10 @@ onBeforeUnmount(() => {
         :to="pool.targets.get(item.id) ?? parking"
       >
         <div :ref="customRef(item.id)" class="frame-menu-custom-instance"
-          ><component :is="item.component" v-bind="item.props"
+          ><slot v-if="item.id === legacyId" /><component
+            v-else
+            :is="item.component"
+            v-bind="item.props"
         /></div>
       </Teleport>
     </template>
@@ -331,6 +354,10 @@ onBeforeUnmount(() => {
   max-width: none;
   visibility: hidden;
   pointer-events: none;
+  justify-content: flex-start;
+}
+.frame-menu-measurement :deep(> hr) {
+  width: 1px;
 }
 .frame-menu-measurement-clip {
   position: absolute;

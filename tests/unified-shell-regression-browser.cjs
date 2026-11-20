@@ -232,7 +232,7 @@ async function verify(page) {
     'Disabled navigation was enabled'
   );
   await navigation.getByRole('button', {name: 'Options', exact: true}).click();
-  await page.getByRole('button', {name: 'Nested', exact: true}).click();
+  await page.getByRole('menuitem', {name: 'Nested', exact: true}).click();
   await page.getByRole('menuitem', {name: 'Run nested', exact: true}).click();
   check(
     (await page.locator('output').textContent()) === 'Calls 2',

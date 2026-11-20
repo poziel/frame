@@ -132,6 +132,8 @@ watch(
 );
 const headerParking = ref<HTMLElement>();
 const leadingHost = ref<HTMLElement>();
+const webLeadingContentHost = ref<HTMLElement>();
+const navigationContentHost = ref<HTMLElement>();
 const centerHost = ref<HTMLElement>();
 const trailingHost = ref<HTMLElement>();
 const headerNavigationHost = ref<HTMLElement>();
@@ -439,7 +441,13 @@ onBeforeUnmount(() => {
     <div ref="headerParking" hidden class="frame-header-parking" />
     <Teleport
       v-if="headerParking && $slots['header-leading']"
-      :to="leadingHost ?? headerParking"
+      :to="
+        (frame.shell.mode.value === 'web'
+          ? frame.shell.navigationPlacement.value === 'header'
+            ? navigationContentHost
+            : webLeadingContentHost
+          : leadingHost) ?? headerParking
+      "
       ><slot name="header-leading"
     /></Teleport>
     <Teleport
@@ -470,7 +478,7 @@ onBeforeUnmount(() => {
             $slots['header-leading']
           "
           #headerContent
-          ><div ref="leadingHost" class="frame-header-content-host"
+          ><div ref="navigationContentHost" class="frame-header-content-host"
         /></template>
       </FrameShellNavigation>
     </Teleport>
@@ -492,7 +500,7 @@ onBeforeUnmount(() => {
             frame.shell.navigationPlacement.value !== 'header' &&
             $slots['header-leading']
           "
-          ><div ref="leadingHost" class="frame-header-content-host"
+          ><div ref="webLeadingContentHost" class="frame-header-content-host"
         /></template>
       </FrameShellMenu>
     </Teleport>

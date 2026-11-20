@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -81,7 +82,7 @@ const assert = require('node:assert/strict');
       requests
     );
 
-    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
+    await (await revealHeaderControl(page, nav, 'Tools')).click();
     const nested = page.getByRole('menuitem', {
       name: 'Settings page',
       exact: true,
@@ -90,13 +91,12 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(
       () => window.shellsFixture.route.value === 'settings'
     );
+    const tools = await revealHeaderControl(page, nav, 'Tools');
     assert.equal(
-      await nav
-        .getByRole('button', {name: 'Tools', exact: true})
-        .getAttribute('aria-description'),
+      await tools.getAttribute('aria-description'),
       'Contains current destination'
     );
-    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
+    await tools.click();
     const nestedPopup = context.waitForEvent('page');
     await page
       .getByRole('menuitem', {name: 'Settings page', exact: true})
@@ -106,6 +106,7 @@ const assert = require('node:assert/strict');
       await page.evaluate(() => window.shellsFixture.routes.length),
       requests + 1
     );
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await page.evaluate(() =>
       window.shellsFixture.web.shell.navigation.setItemDisabled('reports', true)

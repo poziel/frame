@@ -81,7 +81,23 @@ const assert = require('node:assert/strict');
     const rootItems = nav.locator(
       '.frame-shell-navigation-items > [data-menu-item]'
     );
-    assert.equal(await rootItems.count(), 5);
+    const inlineCount = await rootItems.count();
+    assert(inlineCount > 0 && inlineCount <= 5);
+    if (inlineCount < 5) {
+      const more = nav.getByRole('button', {
+        name: 'More documentation navigation',
+        exact: true,
+      });
+      await more.click();
+      assert.equal(
+        inlineCount +
+          (await page
+            .locator('.menu-dropdown:visible > [data-menu-item]')
+            .count()),
+        5
+      );
+      await page.keyboard.press('Escape');
+    }
     for (const item of await rootItems.all()) {
       assert.equal(await item.locator('.bar-icon-slot svg').count(), 1);
       assert((await item.innerText()).trim().length > 0);

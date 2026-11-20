@@ -141,7 +141,8 @@ function followLink(
   <template v-for="item in items" :key="item.id">
     <div
       v-if="item.type === 'custom' && measureWidths && visible(item.id)"
-      :data-menu-item="item.id"
+      :data-menu-item="measureWidths ? undefined : item.id"
+      :data-menu-measure="measureWidths ? item.id : undefined"
       :style="{width: `${measureWidths.get(item.id) ?? 0}px`}"
     />
     <MenuCustomContent
@@ -156,12 +157,14 @@ function followLink(
       <span
         v-if="item.type === 'title'"
         class="frame-menu-title"
-        :data-menu-item="item.id"
+        :data-menu-item="measureWidths ? undefined : item.id"
+        :data-menu-measure="measureWidths ? item.id : undefined"
         >{{ item.label }}</span
       >
       <hr
         v-else-if="item.type === 'separator'"
-        :data-menu-item="item.id"
+        :data-menu-item="measureWidths ? undefined : item.id"
+        :data-menu-measure="measureWidths ? item.id : undefined"
         aria-label="Separator"
         :tabindex="!menu && canReorder ? 0 : undefined"
         @pointerdown="
@@ -190,7 +193,8 @@ function followLink(
             active(item) ? 'Contains current destination' : undefined
           "
           :disabled="!enabled(item.id)"
-          :data-menu-item="item.id"
+          :data-menu-item="measureWidths ? undefined : item.id"
+          :data-menu-measure="measureWidths ? item.id : undefined"
           :aria-label="item.label"
           @pointerdown="
             !menu &&
@@ -252,7 +256,8 @@ function followLink(
         v-else
         :as-child="menu ? true : undefined"
         :disabled="menu ? !enabled(item.id) : undefined"
-        :data-menu-item="item.id"
+        :data-menu-item="measureWidths ? undefined : item.id"
+        :data-menu-measure="measureWidths ? item.id : undefined"
         @pointerdown="
           !menu &&
           canReorder &&

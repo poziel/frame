@@ -86,6 +86,14 @@ const assert = require('node:assert/strict');
       await page
         .getByRole('button', {name: 'Legacy leading', exact: true})
         .waitFor();
+      const legacy = page.getByRole('button', {
+        name: 'Legacy leading',
+        exact: true,
+      });
+      await legacy.focus();
+      assert(
+        await legacy.evaluate((element) => element === document.activeElement)
+      );
     }
     assert.equal(await draft.inputValue(), 'retain custom state');
     await page.evaluate(() =>

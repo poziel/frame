@@ -68,6 +68,59 @@ const assert = require('node:assert/strict');
       ),
       0
     );
+    await page.setViewportSize({width: 2560, height: 900});
+    await page.evaluate(() => {
+      const fixture = window.headerMenusFixture;
+      window.removeReusedCustom =
+        fixture.frame.shell.headerMenus.leading.register({
+          id: 'reuse-custom',
+          type: 'custom',
+          label: 'Reused custom',
+          component: fixture.custom,
+          props: {label: 'Reused custom'},
+        });
+    });
+    await page
+      .getByRole('textbox', {name: 'Reused custom', exact: true})
+      .waitFor();
+    await page.evaluate(() => window.removeReusedCustom());
+    await page.waitForTimeout(50);
+    await page.evaluate(() => {
+      const fixture = window.headerMenusFixture;
+      window.removeReusedCustom =
+        fixture.frame.shell.headerMenus.leading.register({
+          id: 'reuse-custom',
+          type: 'custom',
+          label: 'Reused custom',
+          component: fixture.custom,
+          props: {label: 'Reused custom'},
+          visible: false,
+        });
+    });
+    await page.waitForTimeout(50);
+    assert.equal(
+      await page.evaluate(
+        () => window.headerMenusFixture.mounts['Reused custom']
+      ),
+      1,
+      'Hidden replacement must not mount'
+    );
+    await page.evaluate(() =>
+      window.headerMenusFixture.frame.shell.headerMenus.leading.update(
+        'reuse-custom',
+        {visible: true}
+      )
+    );
+    await page
+      .getByRole('textbox', {name: 'Reused custom', exact: true})
+      .waitFor();
+    assert.equal(
+      await page.evaluate(
+        () => window.headerMenusFixture.mounts['Reused custom']
+      ),
+      2
+    );
+    await page.evaluate(() => window.removeReusedCustom());
     await page.evaluate(() => {
       const frame = window.headerMenusFixture.frame;
       for (let i = 0; i < 20; i++)

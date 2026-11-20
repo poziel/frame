@@ -1,10 +1,11 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
-    const page = await browser.newPage({viewport: {width: 1200, height: 850}});
+    const page = await browser.newPage({viewport: {width: 2400, height: 850}});
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(
@@ -94,12 +95,18 @@ const assert = require('node:assert/strict');
       'keep workspace'
     );
     await page.setViewportSize({width: 360, height: 720});
-    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
+    await page.waitForTimeout(100);
+    await (await revealHeaderControl(page, nav, 'Tools')).click();
     await page.keyboard.press('Escape');
-    const breadcrumb = web.getByRole('button', {
+    await page.keyboard.press('Escape');
+    const breadcrumb = page.getByRole('button', {
       name: 'Header breadcrumb',
       exact: true,
     });
+    if (!(await breadcrumb.isVisible()))
+      await web
+        .getByRole('button', {name: 'More application navigation', exact: true})
+        .click();
     await breadcrumb.focus();
     await breadcrumb.click();
     assert(
@@ -113,7 +120,9 @@ const assert = require('node:assert/strict');
         );
       })
     );
-    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
+    await page.keyboard.press('Escape');
+    await (await revealHeaderControl(page, nav, 'Tools')).click();
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log(

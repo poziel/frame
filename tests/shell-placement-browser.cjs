@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -149,13 +150,17 @@ const assert = require('node:assert/strict');
         frame.shell.setNavigationPlacement(placement);
       }, placement);
       await settle();
-      await nav.getByRole('button', {name: 'Tools', exact: true}).click();
-      const menu = page.getByRole('menu');
+      await (await revealHeaderControl(page, nav, 'Tools')).click();
+      const menu = page.getByRole('menu').last();
       await menu.waitFor();
       const box = await menu.boundingBox();
       assert(box.x >= -1 && box.x + box.width <= 361);
       await page.keyboard.press('Escape');
-      await web.getByRole('button', {name: 'Account', exact: true}).click();
+      await page.keyboard.press('Escape');
+      await (
+        await revealHeaderControl(page, web.locator('.frame-header'), 'Account')
+      ).click();
+      await page.keyboard.press('Escape');
     }
     await page.evaluate(() => {
       const frame = window.shellsFixture.web;

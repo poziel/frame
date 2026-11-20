@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -43,8 +44,8 @@ const assert = require('node:assert/strict');
         '[aria-label="Web application"] input[aria-label="Header draft"]'
       );
     });
-    await nav.getByRole('button', {name: 'Tools', exact: true}).click();
-    await page.getByRole('menu').waitFor();
+    await (await revealHeaderControl(page, nav, 'Tools')).click();
+    await page.getByRole('menu').last().waitFor();
     for (let round = 0; round < 5; round++) {
       await page.evaluate((round) => {
         const {web} = window.shellsFixture;
