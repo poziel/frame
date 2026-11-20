@@ -13,6 +13,12 @@ frame.shell.headerMenus.trailing.register({
 
 The component owns its template, script and styles; Frame does not evaluate HTML, CSS or script strings. Custom content is not an action or destination, so `activate` returns `false`. Visibility, availability and ancestor disabling still apply. Root custom components mount on their first presentation and retain their identity when hidden. Updating props preserves the component; replacing its component definition intentionally remounts it. Removing the registration or disposing its owner unmounts it.
 
+Web header menus and header navigation keep complete root items visible and move
+the remaining items into a **More** dropdown as space runs out. The header does
+not scroll horizontally. A root custom item retains the same component instance
+when it moves into or out of More. Left and right navigation retain their own
+vertical scrolling when their items exceed the available height.
+
 Inside a dropdown, custom content mounts with the popup and unmounts when the popup closes. Keep durable data in host-owned reactive state supplied through `props`. A custom item provides a keyboard entry into its controls; typing, arrows, Enter and Tab stay with those controls, while Escape dismisses the dropdown. Clicking custom controls does not select a menu command or automatically close the popup.
 
 Menus take their thickness from the rendered icons, labels, separators, and
