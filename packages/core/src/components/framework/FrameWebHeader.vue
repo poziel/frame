@@ -140,17 +140,34 @@ defineSlots<{
 }
 .frame-web-header-centered {
   display: grid;
+  /* Reserve a square overflow target beside branding before shrinking the center. @token --frame-view-icon-size @context */
+  --_frame-default-web-menu-icon: 28px;
+  --_frame-web-header-zone-min: calc(
+    var(--_frame-web-brand-size) + var(--frame-spacing-small) * 2 +
+      var(
+        --frame-view-icon-size,
+        var(--frame-activity-icon-size, var(--_frame-default-web-menu-icon))
+      ) +
+      var(--frame-spacing-small) * 4 * var(--_frame-density-factor, 1)
+  );
   /* Separate leading navigation from the centered command control. @token --frame-spacing-small @context */
   column-gap: calc(var(--frame-spacing-small) * 2);
   grid-template-columns:
-    minmax(0, 1fr) minmax(
+    minmax(var(--_frame-web-header-zone-min), 1fr) minmax(
       0,
       min(
         40%,
+        max(
+          0px,
+          calc(
+            100% - var(--_frame-web-header-zone-min) *
+              2 - var(--frame-spacing-small) * 4
+          )
+        ),
         var(--frame-palette-width, var(--_frame-default-web-command-width))
       )
     )
-    minmax(0, 1fr);
+    minmax(var(--_frame-web-header-zone-min), 1fr);
   /* Preferred Command Center width, shared with desktop presentation. @token --frame-palette-width */
   --_frame-default-web-command-width: 600px;
 }

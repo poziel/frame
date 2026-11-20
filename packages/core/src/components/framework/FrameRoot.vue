@@ -136,6 +136,7 @@ const webLeadingContentHost = ref<HTMLElement>();
 const navigationContentHost = ref<HTMLElement>();
 const centerHost = ref<HTMLElement>();
 const trailingHost = ref<HTMLElement>();
+const webTrailingContentHost = ref<HTMLElement>();
 const headerNavigationHost = ref<HTMLElement>();
 const sideNavigationHost = ref<HTMLElement>();
 const leadingMenuHost = ref<HTMLElement>();
@@ -457,7 +458,11 @@ onBeforeUnmount(() => {
     /></Teleport>
     <Teleport
       v-if="headerParking && $slots['header-trailing']"
-      :to="trailingHost ?? headerParking"
+      :to="
+        (frame.shell.mode.value === 'web'
+          ? webTrailingContentHost
+          : trailingHost) ?? headerParking
+      "
       ><slot name="header-trailing"
     /></Teleport>
     <Teleport
@@ -517,7 +522,7 @@ onBeforeUnmount(() => {
       >
         <template
           v-if="frame.shell.mode.value === 'web' && $slots['header-trailing']"
-          ><div ref="trailingHost" class="frame-header-content-host"
+          ><div ref="webTrailingContentHost" class="frame-header-content-host"
         /></template>
       </FrameShellMenu>
     </Teleport>

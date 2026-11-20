@@ -24,6 +24,14 @@ const assert = require('node:assert/strict');
       exact: true,
     });
     await draft.fill('retain custom state');
+    const legacyTrailing = page.getByRole('textbox', {
+      name: 'Legacy trailing',
+      exact: true,
+    });
+    await legacyTrailing.fill('retained legacy trailing');
+    await legacyTrailing.evaluate(
+      (element) => (window.legacyTrailingNode = element)
+    );
     assert.deepEqual(
       await page
         .getByRole('button', {name: 'Leading draft control', exact: true})
@@ -190,6 +198,13 @@ const assert = require('node:assert/strict');
     await trailingDraft.click();
     await trailingDraft.fill('narrow custom input');
     assert.equal(await trailingDraft.inputValue(), 'narrow custom input');
+    await legacyTrailing.waitFor();
+    assert.equal(await legacyTrailing.inputValue(), 'retained legacy trailing');
+    assert(
+      await legacyTrailing.evaluate(
+        (element) => element === window.legacyTrailingNode
+      )
+    );
     assert.deepEqual(errors, []);
     console.log(
       'PASS shared header menus, custom keyboard content, retained root state, no-center expansion and symmetric branding alignment'

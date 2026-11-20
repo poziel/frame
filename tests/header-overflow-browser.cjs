@@ -191,6 +191,49 @@ const assert = require('node:assert/strict');
           getComputedStyle(element).overflowY === 'auto'
       )
     );
+    await page.evaluate(() =>
+      window.headerMenusFixture.frame.shell.setNavigationPlacement('header')
+    );
+    await page.setViewportSize({width: 360, height: 900});
+    for (const density of ['default', 'compact', 'comfortable']) {
+      await page.evaluate((density) => {
+        const frame = window.headerMenusFixture.frame;
+        frame.layout.density = density;
+        frame.layout.zoom = 1.5;
+      }, density);
+      await page.waitForTimeout(100);
+      const geometry = await page
+        .locator('.frame-web-header')
+        .evaluate((header) => {
+          const box = header.getBoundingClientRect();
+          return [
+            ...header.querySelectorAll(
+              '.frame-menu-overflow > .frame-menu-more'
+            ),
+          ]
+            .filter((button) => button.getClientRects().length)
+            .map((button) => {
+              const rect = button.getBoundingClientRect();
+              const parent = button.parentElement.getBoundingClientRect();
+              return {
+                left: rect.left,
+                right: rect.right,
+                parentLeft: parent.left,
+                parentRight: parent.right,
+                headerLeft: box.left,
+                headerRight: box.right,
+              };
+            });
+        });
+      for (const box of geometry)
+        assert(
+          box.left >= box.parentLeft - 1 &&
+            box.right <= box.parentRight + 1 &&
+            box.left >= box.headerLeft - 1 &&
+            box.right <= box.headerRight + 1,
+          JSON.stringify({density, box})
+        );
+    }
     await page.screenshot({path: '.ai-workspace/header-overflow-side.png'});
     assert.deepEqual(errors, []);
     console.log(

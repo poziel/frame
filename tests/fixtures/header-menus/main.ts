@@ -132,6 +132,8 @@ createApp({
         default: () => h('p', 'Workspace'),
         'header-leading': () =>
           h('button', {'aria-label': 'Legacy leading'}, 'Legacy'),
+        'header-trailing': () =>
+          h('input', {'aria-label': 'Legacy trailing', style: 'width:100px'}),
         'header-center': () =>
           centerVisible.value
             ? h('input', {
