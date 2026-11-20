@@ -140,14 +140,16 @@ defineSlots<{
 }
 .frame-web-header-centered {
   display: grid;
-  /* Reserve a square overflow target beside branding before shrinking the center. @token --frame-view-icon-size @context */
+  /* Default activity glyph size reserved for header overflow. @token --frame-activity-icon-size @context */
   --_frame-default-web-menu-icon: 28px;
+  /* Match the panel/menu glyph override before shrinking the center. @token --frame-view-icon-size @context */
+  --_frame-default-web-view-icon: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-web-menu-icon)
+  );
   --_frame-web-header-zone-min: calc(
     var(--_frame-web-brand-size) + var(--frame-spacing-small) * 2 +
-      var(
-        --frame-view-icon-size,
-        var(--frame-activity-icon-size, var(--_frame-default-web-menu-icon))
-      ) +
+      var(--frame-view-icon-size, var(--_frame-default-web-view-icon)) +
       var(--frame-spacing-small) * 4 * var(--_frame-density-factor, 1)
   );
   /* Separate leading navigation from the centered command control. @token --frame-spacing-small @context */
