@@ -40,6 +40,9 @@ void [display, accepted, effectiveDisplay];
 // @ts-expect-error web shells require explicit navigation configuration.
 const invalid: FrameShellOptions = {mode: 'web'};
 void [mode, invalid];
+// @ts-expect-error desktop headers are required, including the default shell.
+const hiddenDesktop: FrameShellOptions = {header: false};
+void hiddenDesktop;
 frame.dispose();
 
 const routed = createFrame({

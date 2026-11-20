@@ -929,6 +929,27 @@
         "source": "packages/core/src/components/framework/styles/panel-bars.scss"
       },
       {
+        "name": "--frame-view-label-gap",
+        "value": "8px",
+        "description": "Space between a vertical selector icon and its label.",
+        "selector": ".panel-bar:not(.panel-bar-horizontal):is(.panel-bar-display-both,\n.panel-bar-display-text) button.frame-button.rail-button",
+        "source": "packages/core/src/components/framework/styles/panel-bars.scss"
+      },
+      {
+        "name": "--frame-view-compact-label-gap",
+        "value": "var(--frame-spacing-small)",
+        "description": "Compact icon-label spacing follows compact selector density.",
+        "selector": ".panel-bar:not(.panel-bar-horizontal):is(.panel-bar-display-both,\n.panel-bar-display-text).panel-bar-compact button.frame-button.rail-button",
+        "source": "packages/core/src/components/framework/styles/panel-bars.scss"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Compact spacing uses the shared small spacing.",
+        "selector": ".panel-bar:not(.panel-bar-horizontal):is(.panel-bar-display-both,\n.panel-bar-display-text).panel-bar-compact button.frame-button.rail-button",
+        "source": "packages/core/src/components/framework/styles/panel-bars.scss"
+      },
+      {
         "name": "--frame-menu-hover",
         "value": "",
         "description": "Neutral hover and highlight fill for ordinary menu rows.",

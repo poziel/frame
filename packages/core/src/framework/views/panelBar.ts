@@ -119,6 +119,7 @@ export class PanelBar {
   /** Creates presentation state without creating content or a new selection. */
   constructor(definition: PanelBarDefinition, source: PanelBarSource) {
     this.select = this.select.bind(this);
+    this.activate = this.activate.bind(this);
     this.requestSize = this.requestSize.bind(this);
     this.requestDisplay = this.requestDisplay.bind(this);
     this.setDisplay = this.setDisplay.bind(this);
@@ -172,6 +173,14 @@ export class PanelBar {
   /** Opens content through the owning panel. */
   select(id: string): boolean {
     return this.available.value && this.source.open(id);
+  }
+
+  /** Toggles current content or opens another item; directional selection stays idempotent. */
+  activate(id: string): boolean {
+    return (
+      this.available.value &&
+      (this.source.activate ? this.source.activate(id) : this.source.open(id))
+    );
   }
 
   /** Changes density only when current host authority permits the user action. */

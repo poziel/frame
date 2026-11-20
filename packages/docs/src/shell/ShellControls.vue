@@ -90,7 +90,7 @@ function changeDisplay(event: Event) {
             type="checkbox"
             :checked="shell.headerVisible.value"
             :disabled="
-              shell.mode.value === 'web' &&
+              shell.mode.value === 'desktop' ||
               shell.navigationPlacement.value === 'header'
             "
             @change="

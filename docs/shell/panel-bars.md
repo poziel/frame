@@ -24,4 +24,8 @@ Use `setAvailable`, `setVisible`, `setEdge` and `setItemVisible` for presentatio
 
 Closing content keeps visible bars available to reopen it. Explicit bar visibility remains independent. An edge is local to the panel frame; a panel move gathers independently reserved bars back into the frame. Selection and contributed content survive relocation.
 
+Clicking a selected selector, pressing Enter/Space on it, or calling `bar.activate(id)` toggles its panel content. Activating another eligible item selects and opens it. Closing retains the selected item and component state. `bar.select(id)` remains an idempotent select/open operation, including directional keyboard navigation. `panel.toggle(id)` provides the same item-aware toggle through the owning panel.
+
+Vertical icon-and-text and text-only selectors fill the bar's width and align toward the bar's physical outer edge: left bars use start alignment and right bars use end alignment. Both modes share typography and item padding; icon-and-text adds a label gap. Icon-only selectors keep square targets, and horizontal bars keep their existing layout.
+
 Use a [dock](docks.md) for arbitrary shell content or a [menu](navigation-bar.md) for application actions.

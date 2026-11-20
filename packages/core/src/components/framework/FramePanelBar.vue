@@ -47,6 +47,9 @@ const shownIds = ref<string[]>([]);
 const horizontal = computed(() =>
   ['top', 'bottom'].includes(props.bar.edge.value)
 );
+const contentVisible = computed(
+  () => props.frame.panels.get(props.panelId)?.visible.value ?? false
+);
 const shown = computed(() =>
   props.bar.items.value.filter((item) => shownIds.value.includes(item.id))
 );
@@ -422,19 +425,26 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
         >
           <FrameIconButton
             class="rail-button"
-            :class="{selected: bar.selectedItemId.value === item.id}"
+            :class="{
+              selected: contentVisible && bar.selectedItemId.value === item.id,
+            }"
             :label="item.label"
             :style="{
               color: item.titleColor,
               '--unified-item-icon-color': item.iconColor,
             }"
-            :aria-pressed="bar.selectedItemId.value === item.id"
+            :aria-pressed="
+              contentVisible && bar.selectedItemId.value === item.id
+            "
+            :aria-expanded="
+              contentVisible && bar.selectedItemId.value === item.id
+            "
             :tabindex="bar.selectedItemId.value === item.id ? 0 : -1"
             :draggable="false"
             @pointerdown="emit('itemDrag', item.id, $event)"
             @contextmenu="openContext($event, item.id)"
             @keydown="contextKey($event, item.id)"
-            @click="bar.select(item.id)"
+            @click="bar.activate(item.id)"
           >
             <BarItemContent
               :label="item.label"
@@ -505,7 +515,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
       label="More panel items"
       @close="overflowAnchor = undefined"
       @select="
-        bar.select($event.id);
+        bar.activate($event.id);
         nextTick(focusSelected);
       "
     />

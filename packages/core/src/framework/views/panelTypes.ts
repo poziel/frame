@@ -225,6 +225,9 @@ export interface PanelBarSource {
 
   /** Activates through the owning content controller. */
   open(id?: string): boolean;
+
+  /** Optional interaction path for toggling a selected item's content. */
+  activate?(id: string): boolean;
 }
 
 /** Validates host-supplied registration identities. */

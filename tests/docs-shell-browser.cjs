@@ -17,6 +17,13 @@ const assert = require('node:assert/strict');
       exact: true,
     });
     await mode.waitFor({timeout: 60000});
+    await page.getByText('Shell options', {exact: true}).click();
+    assert(
+      await page
+        .getByRole('checkbox', {name: 'Header', exact: true})
+        .isDisabled()
+    );
+    await page.getByText('Shell options', {exact: true}).click();
     assert.equal(
       await page
         .locator('header.frame-header')

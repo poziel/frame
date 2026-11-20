@@ -116,6 +116,17 @@ const assert = require('node:assert/strict');
         );
         await settle();
         assert.equal(await header.isVisible(), false);
+        if (placement === 'left') {
+          const brand = nav.getByRole('img', {
+            name: 'Fixture app',
+            exact: true,
+          });
+          assert(await brand.isVisible());
+          assert.equal(
+            await brand.locator('[data-fixture-app-icon]').count(),
+            1
+          );
+        }
         const top = await web.locator('.frame-middle').boundingBox();
         assert(Math.abs(top.y - rootBox.y) < 1);
         await page.evaluate(() =>

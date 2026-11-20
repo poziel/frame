@@ -103,6 +103,7 @@ export class PanelContainer {
       items: this.items,
       selectedItemId: this.selectedItemId,
       open: (id) => this.open(id),
+      activate: (id) => this.toggle(id),
     });
     for (const bar of definition.bars ?? [{id: 'main'}])
       this.bars.register(bar);
@@ -185,9 +186,18 @@ export class PanelContainer {
     return true;
   }
 
-  /** Toggles presentation through the same open/close operations. */
-  toggle(): boolean {
-    return this.shown.value ? this.close() : this.open();
+  /** Toggles the current item, or selects/opens a different eligible item without disposing content. */
+  toggle(id?: string): boolean {
+    if (
+      this.disposed ||
+      !this.available.value ||
+      (id !== undefined && !this.services.selectable(this.id, id))
+    )
+      return false;
+    const selected =
+      id === undefined ||
+      this.selected.value === (this.services.rootItem(this.id, id) ?? id);
+    return this.shown.value && selected ? this.close() : this.open(id);
   }
 
   /** Changes item visibility independently from selector item preferences. */

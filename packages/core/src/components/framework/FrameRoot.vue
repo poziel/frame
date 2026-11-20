@@ -457,6 +457,8 @@ onBeforeUnmount(() => {
       :to="frame.shell.mode.value === 'web' ? navigationTarget : headerParking"
     >
       <FrameShellNavigation
+        :app-icon="appIcon"
+        :app-name="appName"
         :boundary="root"
         :overlay-host="overlayHost"
         @icon-center="updateNavigationIconCenter"

@@ -2,10 +2,17 @@
 import {computed, ref, toRef, useId, watch, onBeforeUnmount} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameIcon from '../data-display/FrameIcon.vue';
+import FrameLogo from './FrameLogo.vue';
+import BarItemContent from './BarItemContent.vue';
+import type {Component} from 'vue';
 import {useFrame} from '../../framework/useFrame';
 import MenuItemsContent from './MenuItemsContent.vue';
 
 const props = defineProps<{
+  /** Shared application brand used when a left navigation replaces the header. */
+  appIcon?: Component;
+  /** Accessible application name, with Frame as the default. */
+  appName?: string;
   /** Shell-level collision bounds for protected navigation dropdowns only. */
   boundary?: HTMLElement;
   /** The same owning themed portal host used by the rest of this Frame. */
@@ -87,6 +94,25 @@ const collapseIconStyle = computed(() => ({
     :data-placement="frame.shell.navigationPlacement.value"
     :aria-label="frame.shell.navigationLabel"
   >
+    <div
+      v-if="
+        frame.shell.mode.value === 'web' &&
+        frame.shell.navigationPlacement.value === 'left' &&
+        !frame.shell.headerVisible.value
+      "
+      class="frame-navigation-brand menu menu-vertical"
+      :data-display="frame.shell.effectiveNavigationDisplay.value"
+    >
+      <div
+        class="frame-bar-item frame-navigation-brand-item"
+        role="img"
+        :aria-label="appName ?? 'Frame'"
+        ><BarItemContent
+          :label="appName ?? 'Frame'"
+          :icon="appIcon ?? FrameLogo"
+          :display="frame.shell.effectiveNavigationDisplay.value"
+      /></div>
+    </div>
     <div
       :id="itemsId"
       class="frame-shell-navigation-items menu"
@@ -174,6 +200,23 @@ const collapseIconStyle = computed(() => ({
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+.frame-navigation-brand {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+}
+.frame-navigation-brand .frame-navigation-brand-item {
+  width: 100%;
+  justify-content: flex-start;
+  cursor: default;
+  background: transparent;
+  /* Application branding shares the shell's foreground. @token --frame-text @context */
+  color: var(--frame-text);
+}
+.frame-shell-navigation-collapsed .frame-navigation-brand-item {
+  width: auto;
+  justify-content: center;
 }
 .frame-shell-navigation-items
   :deep(.frame-bar-item[data-state='open']:not(.menu-item-active)) {

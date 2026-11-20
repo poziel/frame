@@ -119,6 +119,10 @@ Use `setItemAvailable`, `setItemDisabled` and `update(id, patch)` to change curr
 
 ## Navigation placement and optional regions
 
+Desktop headers are required. `shell.header: false` is rejected for the desktop/default shell, and `setHeaderVisible(false)` returns `false` while in desktop mode. Use a web shell with side navigation when a headerless application is intended. A web header that hosts navigation also remains required; left and right web navigation can still use an optional header.
+
+When a web header is hidden with navigation on the left, Frame presents the application logo first inside navigation. Expanded navigation includes the application name; collapsed navigation keeps the icon. It uses the same `FrameRoot` branding props and defaults as the header, without adding a synthetic destination to the application's menu registrations.
+
 Web headers contain two protected menus. Configure `shell.headerMenus.leading` and `shell.headerMenus.trailing` with arrays of shared `MenuItem` definitions, or register later through `frame.shell.headerMenus.leading.register(item)` and `.trailing.register(item)`. The returned disposer removes only that registration. These menus have their own item identities and disposal lifetime per Frame instance; they are not movable surfaces. Header destinations use the same optional navigation adapter as protected navigation.
 
 With side navigation, both header menus are available. With header navigation, the navigation menu takes the leading menu's place; the configured leading contributions remain registered and return when side navigation is selected. The trailing menu remains available in every web placement. Without `header-center` content, the menus share the available header width. With center content, their regions leave space for that content. Desktop menus keep their existing presentation.

@@ -25,6 +25,8 @@ export function validateShellOptions(options?: FrameShellOptions): void {
     throw new TypeError('shell.allowRuntimeSwitching must be boolean');
   if (options.header !== undefined && typeof options.header !== 'boolean')
     throw new TypeError('shell.header must be boolean');
+  if ((options.mode ?? 'desktop') === 'desktop' && options.header === false)
+    throw new TypeError('Desktop shells require a visible header');
   if (options.footer !== undefined && typeof options.footer !== 'boolean')
     throw new TypeError('shell.footer must be boolean');
   if (options.mode === 'web' && !options.navigation)
@@ -250,7 +252,9 @@ export class FrameShell {
           ? 'icons'
           : 'both'
     );
-    this.headerVisible = computed(() => this.headerRequested.value);
+    this.headerVisible = computed(
+      () => this.mode.value === 'desktop' || this.headerRequested.value
+    );
     this.navigationPlacement = computed(() => this.placement.value);
     this.navigationCollapsed = computed(() => this.sideCollapsed.value);
     this.effectiveNavigationCollapsed = computed(
@@ -346,15 +350,14 @@ export class FrameShell {
     }
   }
 
-  /** Changes header presentation without stranding required header navigation. */
+  /** Rejects hiding a desktop header or a web header that hosts navigation. */
   setHeaderVisible(visible: boolean): boolean {
     if (
       this.disposed.value ||
       this.transitioning ||
       typeof visible !== 'boolean' ||
       (!visible &&
-        this.mode.value === 'web' &&
-        this.placement.value === 'header')
+        (this.mode.value === 'desktop' || this.placement.value === 'header'))
     )
       return false;
     this.headerRequested.value = visible;

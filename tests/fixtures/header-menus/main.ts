@@ -121,7 +121,7 @@ const frame = createFrame({
   },
 });
 Object.assign(window, {
-  headerMenusFixture: {frame, centerVisible, calls, mounts, unmounts},
+  headerMenusFixture: {frame, centerVisible, calls, mounts, unmounts, custom},
 });
 createApp({
   setup: () => () =>

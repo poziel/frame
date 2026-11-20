@@ -54,9 +54,6 @@ interface ShellPresentationOptions {
   /** Explicit host authorization for runtime desktop/web switching; defaults false. */
   allowRuntimeSwitching?: boolean;
 
-  /** Initial header visibility; required while navigation is in the header. */
-  header?: boolean;
-
   /** Initial footer visibility; desktop defaults true and web defaults false. */
   footer?: boolean;
 
@@ -77,6 +74,6 @@ export interface ShellHeaderMenusOptions {
 /** Desktop compatibility default or an explicitly configured web shell. */
 export type FrameShellOptions = ShellPresentationOptions &
   (
-    | {mode?: 'desktop'; navigation?: ShellNavigationOptions}
-    | {mode: 'web'; navigation: ShellNavigationOptions}
+    | {mode?: 'desktop'; header?: true; navigation?: ShellNavigationOptions}
+    | {mode: 'web'; header?: boolean; navigation: ShellNavigationOptions}
   );
