@@ -70,6 +70,15 @@ export interface AgentConfigurationProvider {
 
   /** Native permission modes the host can request at session creation. */
   permissions: readonly ChatPermissionMode[];
+
+  /** Whether a different permission policy requires another native session. */
+  permissionChange?: 'idle' | 'newSession';
+
+  /** Effective backend default after applying the host's allowlist. */
+  defaultPermission?: string;
+
+  /** Policy explanation when the backend offers no selector. */
+  permissionDescription?: string;
 }
 
 /** Configuration associated with a new chat or an existing conversation. */

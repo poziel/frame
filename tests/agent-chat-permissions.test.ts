@@ -99,3 +99,17 @@ test('an unconfirmed mode blocks later turns and legacy sessions omit the select
   expect(legacy.chat.permissions).toBeUndefined();
   await legacy.dispose();
 });
+
+test('starting policies report the active mode without installing a live selector', async () => {
+  const agent = await setup(
+    {...session, permissions: {...session.permissions!, change: 'newSession'}},
+    async () => {
+      throw new Error(
+        'starting policies must not use the idle update endpoint'
+      );
+    }
+  );
+  expect(agent.session.permissions?.activeMode).toBe('ask');
+  expect(agent.chat.permissions).toBeUndefined();
+  await agent.dispose();
+});

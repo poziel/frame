@@ -238,7 +238,10 @@ export class AgentConfiguration {
     if (!next || next[field] === entry.selection[field]) return;
     this.state.error = '';
     this.state.proposal = undefined;
-    if (field === 'permission') {
+    if (
+      field === 'permission' &&
+      this.provider(next.provider).permissionChange !== 'newSession'
+    ) {
       const permissions = entry.session.chat.permissions;
       if (!permissions || !(await permissions.select(value))) {
         this.state.error =
@@ -285,6 +288,8 @@ export class AgentConfiguration {
     const provider = this.provider(next.provider);
     const requiresSession =
       next.provider !== entry.selection.provider ||
+      (next.permission !== entry.selection.permission &&
+        provider.permissionChange === 'newSession') ||
       (next.model !== entry.selection.model &&
         (!next.model || provider.modelChange === 'newSession')) ||
       (next.effort !== entry.selection.effort &&
@@ -424,7 +429,7 @@ export class AgentConfiguration {
         session: markRaw(session),
         selection: {
           ...initial,
-          permission: session.chat.permissions?.state.activeMode,
+          permission: session.session.permissions?.activeMode,
         },
       });
       const conversations = this.state.conversations;
@@ -529,7 +534,7 @@ export class AgentConfiguration {
         provider.modelChange === 'nextTurn'
           ? model?.speeds?.find(({id}) => id === selection.speed)?.id
           : undefined,
-      permission: permission?.id,
+      permission: permission?.id ?? provider.defaultPermission ?? undefined,
     };
   }
 

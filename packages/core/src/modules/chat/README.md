@@ -145,6 +145,12 @@ on the next turn, the conversation continues in the same session. Permission
 changes are confirmed by the backend before appearing as active. Call
 `await configuration.dispose()` when the host ends this feature.
 
+The permission picker uses the backend's approved choices. For starting
+policies, changing the selection replaces an empty native session or asks to
+start a new chat when the current conversation already has messages. The
+AI settings page applies its default to future chats. Providers can describe
+their fixed policy when they offer no starting choices.
+
 ## Contracts and snapshots
 
 `types/chatTypes.ts` describes conversation data, ordered response parts,

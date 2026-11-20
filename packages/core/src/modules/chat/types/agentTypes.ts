@@ -38,6 +38,9 @@ export interface AgentPermissionModes {
 
   /** Modes authorized for this session by the backend. */
   readonly modes: readonly import('./chatPermissions').ChatPermissionMode[];
+
+  /** Starting policies cannot be updated on the current native session. */
+  readonly change?: 'newSession';
 }
 
 /** Host session identity, provider identity, and negotiated capabilities. */

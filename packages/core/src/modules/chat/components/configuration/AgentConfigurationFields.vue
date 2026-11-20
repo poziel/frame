@@ -96,7 +96,16 @@ const modes = computed(() => {
       : provider.value.permissions;
   return available
     .filter(({id}) => provider.value.permissions.some((mode) => mode.id === id))
-    .map(({id, label, description}) => ({value: id, label, description}));
+    .map(({id, label, description}) => ({
+      value: id,
+      label,
+      description:
+        provider.value.permissionChange === 'newSession'
+          ? [description, 'Applied when a chat starts.']
+              .filter(Boolean)
+              .join(' ')
+          : description,
+    }));
 });
 const providers = computed(() =>
   props.configuration.providers.map(({id}) => ({
@@ -189,10 +198,14 @@ const providers = computed(() =>
         :popup-side="surface === 'chat' ? 'right' : undefined"
         :model-value="modes.length ? (selection.permission ?? '') : ''"
         :options="modes.length ? modes : unavailable"
+        :tooltip="modes.length ? undefined : provider.permissionDescription"
         :disabled="disabled || !modes.length"
         @update:model-value="emit('select', 'permission', $event)"
       />
-      <p v-else>Permission selection is unavailable for this provider.</p>
+      <p v-else>{{
+        provider.permissionDescription ??
+        'Permission selection is unavailable for this provider.'
+      }}</p>
     </div>
   </div>
 </template>

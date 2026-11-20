@@ -35,6 +35,14 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 const active = computed(() => state.value.active);
 const permissions = computed(() => active.value?.session.chat.permissions);
+const proposedPermission = computed(() => {
+  const proposal = state.value.proposal;
+  if (!proposal || proposal.permission === active.value?.selection.permission)
+    return;
+  return props.configuration
+    .provider(proposal.provider)
+    .permissions.find(({id}) => id === proposal.permission)?.label;
+});
 const disabled = computed(
   () =>
     state.value.pending ||
@@ -86,9 +94,9 @@ async function confirmProviderChange() {
     </div>
     <div v-if="state.proposal" role="status">
       <p
-        >Start a new chat with
-        {{ agentProviderLabels[state.proposal.provider] }}? This conversation
-        will stay available.</p
+        >Start a new chat with {{ agentProviderLabels[state.proposal.provider]
+        }}{{ proposedPermission ? ' using ' + proposedPermission : '' }}? This
+        conversation will stay available.</p
       >
       <FrameButton :disabled="state.pending" @click="confirmProviderChange()"
         >Start new chat</FrameButton
@@ -122,7 +130,7 @@ async function confirmProviderChange() {
           :compact="compact"
           :configuration="configuration"
           :selection="active.selection"
-          :confirmed-permissions="permissions?.modes"
+          :confirmed-permissions="active.session.session.permissions?.modes"
           :disabled="disabled"
         />
         <span v-if="permissions?.state.pending" role="status"

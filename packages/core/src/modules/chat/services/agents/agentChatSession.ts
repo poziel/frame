@@ -47,16 +47,18 @@ export class AgentChatSession {
     this.chat = new AgentChatController(
       {
         respond: (request, writer) => this.respond(request, writer),
-        permissions: session.permissions?.modes.some(
-          (mode) => mode.id === session.permissions?.activeMode
-        )
-          ? new AgentChatPermissions(
-              connection,
-              session,
-              () => !this.disposed && !this.chat.state.busy,
-              () => this.pendingSend
-            )
-          : undefined,
+        permissions:
+          session.permissions?.change !== 'newSession' &&
+          session.permissions?.modes.some(
+            (mode) => mode.id === session.permissions?.activeMode
+          )
+            ? new AgentChatPermissions(
+                connection,
+                session,
+                () => !this.disposed && !this.chat.state.busy,
+                () => this.pendingSend
+              )
+            : undefined,
       },
       () => this.disposed || options.canSend?.() === false
     );
