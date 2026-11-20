@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -79,7 +80,7 @@ const assert = require('node:assert/strict');
     await mode.selectOption('web');
     const guides = nav.getByRole('button', {name: 'Guides', exact: true});
     const rootItems = nav.locator(
-      '.frame-shell-navigation-items > [data-menu-item]'
+      '.frame-shell-navigation-items > [data-menu-item]:not([data-menu-item^="frame-menu-slot-"])'
     );
     const inlineCount = await rootItems.count();
     assert(inlineCount > 0 && inlineCount <= 5);
@@ -92,7 +93,9 @@ const assert = require('node:assert/strict');
       assert.equal(
         inlineCount +
           (await page
-            .locator('.menu-dropdown:visible > [data-menu-item]')
+            .locator(
+              '.menu-dropdown:visible > [data-menu-item]:not([data-menu-item^="frame-menu-slot-"])'
+            )
             .count()),
         5
       );
@@ -278,7 +281,7 @@ const assert = require('node:assert/strict');
       await page.evaluate((path) => {
         location.hash = `#/docs/${encodeURIComponent(path)}`;
       }, path);
-      const trigger = nav.getByRole('button', {name: group, exact: true});
+      const trigger = await revealHeaderControl(page, nav, group);
       await trigger.click();
       await page.waitForFunction(
         (label) =>

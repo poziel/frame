@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
@@ -249,11 +250,31 @@ const assert = require('node:assert/strict');
                 headerBox.width / 2
             ) < 1
           );
-          assert.equal(await user.isVisible(), true);
+          const trailing = page.getByRole('group', {
+            name: 'Trailing header menu',
+            exact: true,
+          });
+          assert.equal(
+            await (
+              await revealHeaderControl(
+                page,
+                trailing,
+                'Open example user menu'
+              )
+            ).isVisible(),
+            true
+          );
+          await page.keyboard.press('Escape');
         }
       }
       await placement.selectOption('header');
-      const trigger = nav.getByRole('button', {name: 'Guides', exact: true});
+      const guides = nav.getByRole('button', {name: 'Guides', exact: true});
+      const trigger = (await guides.isVisible())
+        ? guides
+        : nav.getByRole('button', {
+            name: 'More documentation navigation',
+            exact: true,
+          });
       const triggerBox = await trigger.boundingBox();
       await trigger.click();
       const popup = page.locator('.menu-dropdown:visible');
