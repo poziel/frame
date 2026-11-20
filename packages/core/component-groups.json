@@ -84,11 +84,10 @@
       "AnchoredMenu",
       "MenuList",
       "MenuItemContent",
+      "MenuPopupItemContent",
       "MenubarEntry"
     ],
-    "helpers": [
-      "generalMenu.ts"
-    ]
+    "helpers": ["generalMenu.ts"]
   },
   "layout": {
     "title": "Layout",
