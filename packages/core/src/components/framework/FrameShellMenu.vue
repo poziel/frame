@@ -2,7 +2,7 @@
 import {toRef} from 'vue';
 import type {MenuItems} from '../../framework/views/menuItems';
 import {provideOverlayBoundary} from '../overlays/overlays';
-import MenuItemsContent from './MenuItemsContent.vue';
+import MenuOverflow from './MenuOverflow.vue';
 
 const props = defineProps<{
   /** Existing per-Frame menu registration owner. */
@@ -26,36 +26,36 @@ defineSlots<{
 </script>
 
 <template>
-  <div
+  <MenuOverflow
+    :items="controller.items.value"
+    :visible="
+      (id) =>
+        shown &&
+        !!controller.getItemState(id)?.visible &&
+        !!controller.getItemState(id)?.available
+    "
+    :enabled="controller.enabled"
+    :activate="controller.activate"
+    :active-state="(id) => controller.getItemState(id)?.active ?? false"
+    :badge="
+      (id) =>
+        controller.getItemState(id)?.badgeVisible
+          ? controller.getItemState(id)?.badge
+          : undefined
+    "
+    display="both"
+    :label="'More ' + label.toLowerCase()"
+    :boundary="boundary"
+    overflow-enabled
+    :legacy-visible="shown"
     class="frame-shell-menu menu menu-horizontal"
     role="group"
     :aria-label="label"
     data-display="both"
     :data-justification="trailing ? 'right' : 'left'"
   >
-    <MenuItemsContent
-      :items="controller.items.value"
-      :visible="
-        (id) =>
-          shown &&
-          !!controller.getItemState(id)?.visible &&
-          !!controller.getItemState(id)?.available
-      "
-      :enabled="controller.enabled"
-      :activate="controller.activate"
-      :active-state="(id) => controller.getItemState(id)?.active ?? false"
-      :badge="
-        (id) =>
-          controller.getItemState(id)?.badgeVisible
-            ? controller.getItemState(id)?.badge
-            : undefined
-      "
-      display="both"
-      :boundary="boundary"
-      dropdown-side="bottom"
-    />
-    <div v-if="$slots.default" class="frame-menu-custom"><slot /></div>
-  </div>
+    <template v-if="$slots.default" #default><slot /></template>
+  </MenuOverflow>
 </template>
 
 <style scoped lang="scss">
@@ -63,7 +63,7 @@ defineSlots<{
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 .frame-shell-menu[data-justification='right'] {
   justify-content: safe flex-end;

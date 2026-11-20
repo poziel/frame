@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, ref, type VNode} from 'vue';
-import {DropdownMenuContent} from 'reka-ui';
+import {DropdownMenuContent, DropdownMenuSubContent} from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 
@@ -13,6 +13,8 @@ const props = defineProps<{
   rail?: HTMLElement;
   /** Trigger row supplies vertical alignment and scroll-parent observation. */
   trigger?: HTMLElement;
+  /** Nested groups participate in the parent menu's keyboard focus model. */
+  sub?: boolean;
 }>();
 defineSlots<{
   /** Shared menu entries with existing keyboard semantics. */ default?(): unknown;
@@ -50,11 +52,12 @@ function unmountSurface(node: VNode): void {
 </script>
 
 <template>
-  <DropdownMenuContent
+  <component
+    :is="sub ? DropdownMenuSubContent : DropdownMenuContent"
     as-child
     class="menu-dropdown frame-overlay-surface frame-box-scope frame-scroll-scope frame-scrollbar-host"
-    :side="side ?? 'bottom'"
-    align="start"
+    :side="sub ? undefined : (side ?? 'bottom')"
+    :align="sub ? undefined : 'start'"
     :side-flip="!sideNavigation"
     :reference="reference"
     :side-offset="4"
@@ -69,7 +72,7 @@ function unmountSurface(node: VNode): void {
     }"
     ><div @vue:mounted="mountSurface" @vue:unmounted="unmountSurface"
       ><slot /></div
-  ></DropdownMenuContent>
+  ></component>
   <OverlayScrollbars v-if="surface" :root="surface" />
 </template>
 

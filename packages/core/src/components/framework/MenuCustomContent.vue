@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {nextTick, ref, watch, onBeforeUnmount} from 'vue';
+import type {MenuCustomPool} from './menuCustomPool';
 import {DropdownMenuItem, Primitive} from 'reka-ui';
 import type {MenuCustomItem} from '../../framework/views/menuItems';
 
@@ -12,7 +13,23 @@ const props = defineProps<{
   enabled: boolean;
   /** Popup focus entry without selecting or closing the custom content. */
   menu?: boolean;
+  /** Stable root content owner shared by inline and overflow outlets. */
+  pool?: MenuCustomPool;
 }>();
+const outlet = ref<HTMLElement>();
+let release: (() => void) | undefined;
+watch(
+  () => [outlet.value, props.visible, props.pool, props.item.id],
+  () => {
+    release?.();
+    release =
+      props.pool && props.visible && outlet.value
+        ? props.pool.attach(props.item.id, outlet.value)
+        : undefined;
+  },
+  {flush: 'post'}
+);
+onBeforeUnmount(() => release?.());
 const initialized = ref(false);
 watch(
   () => props.visible,
@@ -26,9 +43,11 @@ function customKey(event: KeyboardEvent): void {
   if (event.key !== 'Escape') event.stopPropagation();
 }
 /** Forward a popup's keyboard entry into its first application control. */
-function enterCustom(event: FocusEvent): void {
+async function enterCustom(event: FocusEvent): Promise<void> {
   if (!props.menu || !(event.currentTarget instanceof HTMLElement)) return;
-  event.currentTarget
+  const element = event.currentTarget;
+  await nextTick();
+  element
     .querySelector<HTMLElement>(
       'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"], [contenteditable="true"]'
     )
@@ -52,9 +71,9 @@ function enterCustom(event: FocusEvent): void {
       :aria-label="item.label"
       :inert="!enabled || undefined"
       @focus="enterCustom"
-      ><div class="frame-menu-custom-content" @keydown="customKey"
+      ><div ref="outlet" class="frame-menu-custom-content" @keydown="customKey"
         ><component
-          v-if="initialized"
+          v-if="initialized && !pool"
           :is="item.component"
           v-bind="item.props" /></div></div
   ></component>

@@ -116,7 +116,7 @@ defineSlots<{
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
   /* Shared horizontal header zone spacing. @token --frame-spacing-small @context */
   gap: calc(var(--frame-spacing-small) * 2);
 }
@@ -128,7 +128,7 @@ defineSlots<{
   align-items: center;
   flex: 1;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
   /* Keep secondary content from consuming the navigation target. @token --frame-spacing-small @context */
   gap: var(--frame-spacing-small);
 }

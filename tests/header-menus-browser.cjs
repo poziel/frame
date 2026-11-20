@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
-    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const page = await browser.newPage({viewport: {width: 1920, height: 900}});
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(
@@ -83,11 +83,9 @@ const assert = require('node:assert/strict');
       );
       assert.equal(await leading.isVisible(), placement !== 'header');
       assert(await trailing.isVisible());
-      assert(
-        await page
-          .getByRole('button', {name: 'Legacy leading', exact: true})
-          .isVisible()
-      );
+      await page
+        .getByRole('button', {name: 'Legacy leading', exact: true})
+        .waitFor();
     }
     assert.equal(await draft.inputValue(), 'retain custom state');
     await page.evaluate(() =>
@@ -173,6 +171,9 @@ const assert = require('node:assert/strict');
       ['20px', '20px']
     );
     await page.setViewportSize({width: 360, height: 900});
+    await trailing
+      .getByRole('button', {name: 'More trailing header menu', exact: true})
+      .click();
     const trailingDraft = page.getByRole('textbox', {
       name: 'Trailing draft',
       exact: true,

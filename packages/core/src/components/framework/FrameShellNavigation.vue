@@ -6,7 +6,7 @@ import FrameLogo from './FrameLogo.vue';
 import BarItemContent from './BarItemContent.vue';
 import type {Component} from 'vue';
 import {useFrame} from '../../framework/useFrame';
-import MenuItemsContent from './MenuItemsContent.vue';
+import MenuOverflow from './MenuOverflow.vue';
 
 const props = defineProps<{
   /** Shared application brand used when a left navigation replaces the header. */
@@ -113,7 +113,7 @@ const collapseIconStyle = computed(() => ({
           :display="frame.shell.effectiveNavigationDisplay.value"
       /></div>
     </div>
-    <div
+    <MenuOverflow
       :id="itemsId"
       class="frame-shell-navigation-items menu"
       :class="side ? 'menu-vertical' : 'menu-horizontal'"
@@ -121,40 +121,45 @@ const collapseIconStyle = computed(() => ({
       :data-justification="
         frame.shell.effectiveNavigationCollapsed.value ? 'center' : 'left'
       "
+      :items="navigation.items.value"
+      :visible="
+        (id) =>
+          !!navigation.getItemState(id)?.visible &&
+          !!navigation.getItemState(id)?.available &&
+          frame.shell.mode.value === 'web' &&
+          (side || frame.shell.headerVisible.value)
+      "
+      :enabled="navigation.enabled"
+      :activate="navigation.activate"
+      :active-state="(id) => navigation.getItemState(id)?.active ?? false"
+      :badge="
+        (id) =>
+          navigation.getItemState(id)?.badgeVisible
+            ? navigation.getItemState(id)?.badge
+            : undefined
+      "
+      :boundary="boundary"
+      :dropdown-side="
+        side
+          ? frame.shell.navigationPlacement.value === 'left'
+            ? 'right'
+            : 'left'
+          : 'bottom'
+      "
+      :dropdown-rail="side ? root : undefined"
+      :display="frame.shell.effectiveNavigationDisplay.value"
+      :label="'More ' + frame.shell.navigationLabel.toLowerCase()"
+      :overflow-enabled="!side"
+      :legacy-visible="
+        !side &&
+        frame.shell.mode.value === 'web' &&
+        frame.shell.headerVisible.value
+      "
     >
-      <MenuItemsContent
-        :items="navigation.items.value"
-        :visible="
-          (id) =>
-            !!navigation.getItemState(id)?.visible &&
-            !!navigation.getItemState(id)?.available &&
-            frame.shell.mode.value === 'web' &&
-            (side || frame.shell.headerVisible.value)
-        "
-        :enabled="navigation.enabled"
-        :activate="navigation.activate"
-        :active-state="(id) => navigation.getItemState(id)?.active ?? false"
-        :badge="
-          (id) =>
-            navigation.getItemState(id)?.badgeVisible
-              ? navigation.getItemState(id)?.badge
-              : undefined
-        "
-        :boundary="boundary"
-        :dropdown-side="
-          side
-            ? frame.shell.navigationPlacement.value === 'left'
-              ? 'right'
-              : 'left'
-            : 'bottom'
-        "
-        :dropdown-rail="side ? root : undefined"
-        :display="frame.shell.effectiveNavigationDisplay.value"
-      />
-      <div v-if="!side && $slots.headerContent" class="frame-menu-custom"
+      <template v-if="$slots.headerContent" #default
         ><slot name="headerContent"
-      /></div>
-    </div>
+      /></template>
+    </MenuOverflow>
     <div
       v-if="side"
       class="frame-shell-navigation-controls menu menu-horizontal"
@@ -199,6 +204,9 @@ const collapseIconStyle = computed(() => ({
   width: 100%;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
+}
+.frame-shell-navigation-side .frame-shell-navigation-items {
   overflow: auto;
 }
 .frame-navigation-brand {

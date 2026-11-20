@@ -10,12 +10,15 @@ import {
   DropdownMenuTrigger,
   DropdownMenuPortal,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
 } from 'reka-ui';
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
 import MenuCustomContent from './MenuCustomContent.vue';
+import type {MenuCustomPool} from './menuCustomPool';
 import './styles/bar-items.scss';
 
 const props = defineProps<{
@@ -43,6 +46,10 @@ const props = defineProps<{
   dropdownSide?: 'left' | 'right' | 'bottom';
   /** Protected side rail used as the root popup's horizontal anchor. */
   dropdownRail?: HTMLElement;
+  /** Root custom content persists across inline/overflow presentation. */
+  customPool?: MenuCustomPool;
+  /** Internal geometry pass; never creates application custom content. */
+  measureWidths?: ReadonlyMap<string, number>;
 }>();
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
@@ -132,14 +139,20 @@ function followLink(
 
 <template>
   <template v-for="item in items" :key="item.id">
+    <div
+      v-if="item.type === 'custom' && measureWidths && visible(item.id)"
+      :data-menu-item="item.id"
+      :style="{width: `${measureWidths.get(item.id) ?? 0}px`}"
+    />
     <MenuCustomContent
-      v-if="item.type === 'custom'"
+      v-else-if="item.type === 'custom' && !measureWidths"
       :item="item"
       :visible="visible(item.id)"
       :enabled="enabled(item.id)"
       :menu="menu"
+      :pool="customPool"
     />
-    <template v-else-if="visible(item.id)">
+    <template v-else-if="item.type !== 'custom' && visible(item.id)">
       <span
         v-if="item.type === 'title'"
         class="frame-menu-title"
@@ -164,8 +177,12 @@ function followLink(
           $emit('itemKey', item.id, $event)
         "
       />
-      <DropdownMenuRoot v-else-if="item.type === 'dropdown'">
-        <DropdownMenuTrigger
+      <component
+        :is="menu ? DropdownMenuSub : DropdownMenuRoot"
+        v-else-if="item.type === 'dropdown'"
+      >
+        <component
+          :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
           :ref="triggerRef(item.id)"
           :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
           :title="!menu && display === 'icons' ? item.label : undefined"
@@ -206,10 +223,11 @@ function followLink(
               class="unified-item-badge"
               >{{ badge?.(item.id) }}</span
             ></template
-          ></DropdownMenuTrigger
+          ></component
         >
         <DropdownMenuPortal :to="target">
           <MenuDropdownContent
+            :sub="menu"
             :boundary="boundary"
             :side="dropdownSide"
             :rail="dropdownRail"
@@ -228,7 +246,7 @@ function followLink(
             />
           </MenuDropdownContent>
         </DropdownMenuPortal>
-      </DropdownMenuRoot>
+      </component>
       <component
         :is="menu ? DropdownMenuItem : 'span'"
         v-else
