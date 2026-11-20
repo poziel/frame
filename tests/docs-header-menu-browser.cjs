@@ -1,0 +1,109 @@
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
+
+(async () => {
+  const browser = await chromium.launch({channel: 'chrome', headless: true});
+  try {
+    const page = await browser.newPage({viewport: {width: 1440, height: 950}});
+    const errors = [];
+    let portraitRequests = 0;
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route('https://i.pravatar.cc/**', (route) => {
+      portraitRequests++;
+      return route.abort();
+    });
+    await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
+    const mode = page.getByRole('combobox', {
+      name: 'Application shell',
+      exact: true,
+    });
+    await mode.waitFor({timeout: 60000});
+    assert.equal(
+      await page
+        .getByRole('button', {name: 'Open example user menu', exact: true})
+        .count(),
+      0
+    );
+    await mode.selectOption('web');
+    await page.getByText('Shell options', {exact: true}).click();
+    const trailing = page.getByRole('group', {
+      name: 'Trailing header menu',
+      exact: true,
+    });
+    const portrait = page.getByRole('img', {
+      name: 'Demo account portrait',
+      exact: true,
+    });
+    await portrait.waitFor();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('img[alt="Demo account portrait"]')
+          ?.naturalWidth > 0
+    );
+    assert(
+      (await portrait.getAttribute('src')).endsWith('/demo/profile-avatar.jpg')
+    );
+    await trailing.getByRole('button', {name: 'Create', exact: true}).click();
+    await trailing
+      .getByRole('button', {name: 'Workspace', exact: true})
+      .click();
+    await page.getByRole('menuitem', {name: 'Team', exact: true}).focus();
+    await page.keyboard.press('ArrowRight');
+    await page
+      .getByRole('menuitem', {name: 'Invite member (demo)', exact: true})
+      .click();
+    await trailing
+      .getByRole('button', {name: 'Open example user menu', exact: true})
+      .click();
+    await page.getByRole('menuitem', {name: 'Profile', exact: true}).waitFor();
+    await page.keyboard.press('Escape');
+    await page.screenshot({
+      path: '.ai-workspace/docs-header-examples-wide.png',
+    });
+    for (const placement of ['header', 'left', 'right']) {
+      await page
+        .getByRole('combobox', {name: 'Navigation placement', exact: true})
+        .selectOption(placement);
+      await page.setViewportSize({width: 390, height: 850});
+      await page.waitForTimeout(150);
+      await (
+        await revealHeaderControl(page, trailing, 'Open example user menu')
+      ).click();
+      await page
+        .getByRole('menuitem', {name: 'Settings', exact: true})
+        .waitFor();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      const geometry = await page
+        .locator('.frame-web-header')
+        .evaluate((element) => [element.clientWidth, element.scrollWidth]);
+      assert(geometry[1] <= geometry[0] + 1);
+    }
+    await page.screenshot({
+      path: '.ai-workspace/docs-header-examples-narrow.png',
+    });
+    await mode.selectOption('desktop');
+    assert.equal(await portrait.isVisible(), false);
+    await mode.selectOption('web');
+    await page.waitForTimeout(150);
+    await (
+      await revealHeaderControl(page, trailing, 'Open example user menu')
+    ).click();
+    await portrait.waitFor();
+    assert.equal(
+      portraitRequests,
+      1,
+      'Root custom component is retained through overflow, placement and shell changes'
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      'PASS Docs header action/link/group/custom examples, portrait fallback and retained account instance'
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

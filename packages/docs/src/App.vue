@@ -114,6 +114,65 @@ cleanups.push(
     ],
   }),
   frame.shell.headerMenus.trailing.register({
+    id: 'docs.workspace',
+    type: 'dropdown',
+    label: 'Workspace',
+    icon: () => h(FrameIcon, {name: 'layout'}),
+    items: [
+      {id: 'docs.workspace.title', type: 'title', label: 'Example workspace'},
+      {
+        id: 'docs.workspace.project',
+        type: 'action',
+        label: 'New project (demo)',
+        run: () => frame.record('Demo: New project'),
+      },
+      {
+        id: 'docs.workspace.team',
+        type: 'dropdown',
+        label: 'Team',
+        items: [
+          {
+            id: 'docs.workspace.invite',
+            type: 'action',
+            label: 'Invite member (demo)',
+            run: () => frame.record('Demo: Invite member'),
+          },
+          {
+            id: 'docs.workspace.members',
+            type: 'action',
+            label: 'Manage members (demo)',
+            run: () => frame.record('Demo: Manage members'),
+          },
+        ],
+      },
+      {id: 'docs.workspace.separator', type: 'separator'},
+      {
+        id: 'docs.workspace.guide',
+        type: 'link',
+        label: 'Getting Started',
+        href: '#/guide/getting-started',
+      },
+    ],
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.create',
+    type: 'action',
+    label: 'Create',
+    icon: () => h(FrameIcon, {name: 'add'}),
+    run: () => frame.record('Demo: Create item'),
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.guide',
+    type: 'link',
+    label: 'Guide',
+    href: '#/guide/overview',
+    icon: () => h(FrameIcon, {name: 'book'}),
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.account.separator',
+    type: 'separator',
+  }),
+  frame.shell.headerMenus.trailing.register({
     id: 'docs.account',
     type: 'custom',
     label: 'Account menu',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ref} from 'vue';
 import {
   FrameAvatar,
   FrameDropdownMenu,
@@ -7,6 +8,13 @@ import {
 } from '@frame/core';
 
 const props = defineProps<{frame: Frame}>();
+// Pravatar provides CC0 placeholder portraits. Keep an offline copy for the demo.
+const portrait = ref('https://i.pravatar.cc/96?img=12');
+/** A failed remote request falls back to the bundled example portrait. */
+function portraitStatus(status: string): void {
+  if (status === 'error')
+    portrait.value = `${import.meta.env.BASE_URL}demo/profile-avatar.jpg`;
+}
 const items: FrameGeneralMenuItem[] = [
   {id: 'profile', label: 'Profile'},
   {id: 'settings', label: 'Settings'},
@@ -32,7 +40,12 @@ function select(item: FrameGeneralMenuItem): void {
         type="button"
         class="docs-user-trigger"
         aria-label="Open example user menu"
-        ><FrameAvatar fallback="DU" /></button
+        ><FrameAvatar
+          :src="portrait"
+          alt="Demo account portrait"
+          fallback="DU"
+          referrer-policy="no-referrer"
+          @loading-status-change="portraitStatus" /></button
     ></template>
     <template #before><p class="docs-user-caption">Demo account</p></template>
   </FrameDropdownMenu>
