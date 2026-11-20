@@ -16,6 +16,7 @@ import {
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
+import FrameIcon from '../data-display/FrameIcon.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
 import MenuCustomContent from './MenuCustomContent.vue';
 import type {MenuCustomPool} from './menuCustomPool';
@@ -103,9 +104,15 @@ function captureTrigger(
 }
 /** Navigation activity remains host state; menu actions never become panel items. */
 function active(item: MenuItem): boolean {
-  if (props.activeState) return props.activeState(item.id);
   if (item.type === 'dropdown')
     return item.items.some((child) => props.visible(child.id) && active(child));
+  if (
+    item.type === 'title' ||
+    item.type === 'separator' ||
+    item.type === 'custom'
+  )
+    return false;
+  if (props.activeState) return props.activeState(item.id);
   return (
     (item.type === 'action' ||
       item.type === 'link' ||
@@ -187,7 +194,8 @@ function followLink(
         <component
           :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
           :ref="triggerRef(item.id)"
-          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          class="frame-bar-item frame-menu-category"
+          :class="{'menu-item-active': active(item)}"
           :title="!menu && display === 'icons' ? item.label : undefined"
           :aria-description="
             active(item) ? 'Contains current destination' : undefined
@@ -209,26 +217,17 @@ function followLink(
             $emit('itemKey', item.id, $event)
           "
           ><BarItemContent
-            v-if="!menu"
             :label="item.label"
             :icon="item.icon"
             :badge="badge?.(item.id)"
-            :display="display"
-          /><template v-else
-            ><component
-              :is="item.icon"
-              v-if="item.icon && display !== 'text'"
-              class="unified-item-icon"
-            /><span v-if="display !== 'icons' || !item.icon">{{
-              item.label
-            }}</span
-            ><span
-              v-if="badge?.(item.id) !== undefined"
-              class="unified-item-badge"
-              >{{ badge?.(item.id) }}</span
-            ></template
-          ></component
-        >
+            :display="
+              menu ? (item.icon ? 'both' : 'text') : display
+            " /><FrameIcon
+            v-if="menu"
+            name="chevron-right"
+            :size="14"
+            class="frame-menu-category-chevron"
+        /></component>
         <DropdownMenuPortal :to="target">
           <MenuDropdownContent
             :sub="menu"

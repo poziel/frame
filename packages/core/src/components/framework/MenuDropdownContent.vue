@@ -76,7 +76,7 @@ function unmountSurface(node: VNode): void {
 </template>
 
 <style scoped lang="scss">
-.menu-dropdown :deep(:is(button, a)) {
+.menu-dropdown :deep(:is(button, a, .frame-menu-category)) {
   max-inline-size: 100%;
   white-space: normal;
   overflow-wrap: anywhere;

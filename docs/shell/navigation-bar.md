@@ -13,6 +13,11 @@ frame.shell.headerMenus.trailing.register({
 
 The component owns its template, script and styles; Frame does not evaluate HTML, CSS or script strings. Custom content is not an action or destination, so `activate` returns `false`. Visibility, availability and ancestor disabling still apply. Root custom components mount on their first presentation and retain their identity when hidden. Updating props preserves the component; replacing its component definition intentionally remounts it. Removing the registration or disposing its owner unmounts it.
 
+Actions, links and application destinations accept a boolean or callback `active`
+value. A category derives its activity recursively from visible, available active
+descendants; it does not own a separate active flag. Titles, separators and custom
+content remain inactive. Read the effective result through `getItemState(id).active`.
+
 Web header menus and header navigation keep complete root items visible and move
 the remaining items into a **More** dropdown as space runs out. The header does
 not scroll horizontally. A root custom item retains the same component instance

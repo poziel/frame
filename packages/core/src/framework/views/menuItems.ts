@@ -442,7 +442,9 @@ export class MenuItems {
               const state = this.getItemState(child.id);
               return state?.visible && state.available && state.active;
             })
-          : 'active' in item &&
+          : (item.type === 'action' ||
+              item.type === 'link' ||
+              item.type === 'destination') &&
             (typeof item.active === 'function' ? item.active() : !!item.active),
       badgeVisible:
         item.type !== 'separator' &&

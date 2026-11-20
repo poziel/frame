@@ -130,6 +130,7 @@ cleanups.push(
         id: 'docs.workspace.team',
         type: 'dropdown',
         label: 'Team',
+        icon: () => h(FrameIcon, {name: 'organization'}),
         items: [
           {
             id: 'docs.workspace.invite',

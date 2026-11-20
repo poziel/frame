@@ -48,8 +48,30 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await trailing
       .getByRole('button', {name: 'Workspace', exact: true})
       .click();
-    await page.getByRole('menuitem', {name: 'Team', exact: true}).focus();
+    const team = page.getByRole('menuitem', {name: 'Team', exact: true});
+    await team.waitFor();
+    assert.equal(await team.locator('.bar-icon-slot').count(), 1);
+    assert.equal(await team.locator('.frame-menu-category-chevron').count(), 1);
+    assert.equal(
+      await team.evaluate((element) => getComputedStyle(element).gap),
+      '8px'
+    );
+    const workspaceSeparator = page.locator(
+      '[data-menu-item="docs.workspace.separator"]'
+    );
+    assert.deepEqual(
+      await workspaceSeparator.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.marginLeft, style.marginRight];
+      }),
+      ['4px', '4px']
+    );
+    await team.focus();
     await page.keyboard.press('ArrowRight');
+    await page
+      .getByRole('menuitem', {name: 'Invite member (demo)', exact: true})
+      .waitFor();
+    await page.screenshot({path: '.ai-workspace/docs-workspace-category.png'});
     await page
       .getByRole('menuitem', {name: 'Invite member (demo)', exact: true})
       .click();
