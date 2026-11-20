@@ -19,6 +19,22 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       exact: true,
     });
     await mode.waitFor({timeout: 60000});
+    const desktopMenus = page.getByRole('menubar', {
+      name: 'Application menus',
+      exact: true,
+    });
+    await desktopMenus
+      .getByRole('menuitem', {name: 'View', exact: true})
+      .click();
+    const desktopCategory = page.getByRole('menuitem', {
+      name: 'Examples',
+      exact: true,
+    });
+    await desktopCategory.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('menu', {name: 'Examples', exact: true}).waitFor();
+    await page.screenshot({path: '.ai-workspace/docs-desktop-menu-popup.png'});
+    await page.keyboard.press('Escape');
     assert.equal(
       await page
         .getByRole('button', {name: 'Open example user menu', exact: true})
@@ -44,17 +60,57 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     assert(
       (await portrait.getAttribute('src')).endsWith('/demo/profile-avatar.jpg')
     );
+    const rowMetrics = (element) => {
+      const style = getComputedStyle(element),
+        label = element.querySelector('.menu-label'),
+        column = element.querySelector('.menu-check');
+      return {
+        height: style.minHeight,
+        font: style.fontSize,
+        gap: style.gap,
+        padding: style.padding,
+        column: getComputedStyle(column).width,
+        labelOffset: Math.round(
+          label.getBoundingClientRect().x - element.getBoundingClientRect().x
+        ),
+      };
+    };
+    await trailing
+      .getByRole('button', {name: 'Open example user menu', exact: true})
+      .click();
+    const profile = page.getByRole('menuitem', {name: 'Profile', exact: true});
+    const popupBaseline = await profile.evaluate(rowMetrics);
+    const surfaceMetrics = (element) => {
+      const style = getComputedStyle(element.closest('.frame-menu-popup'));
+      return [
+        style.backgroundColor,
+        style.borderColor,
+        style.borderRadius,
+        style.padding,
+        style.boxShadow,
+      ];
+    };
+    const surfaceBaseline = await profile.evaluate(surfaceMetrics);
+    await page.keyboard.press('Escape');
     await trailing.getByRole('button', {name: 'Create', exact: true}).click();
     await trailing
       .getByRole('button', {name: 'Workspace', exact: true})
       .click();
     const team = page.getByRole('menuitem', {name: 'Team', exact: true});
     await team.waitFor();
-    assert.equal(await team.locator('.bar-icon-slot').count(), 1);
-    assert.equal(await team.locator('.frame-menu-category-chevron').count(), 1);
+    for (const item of [
+      team,
+      page.getByRole('menuitem', {name: 'New project (demo)', exact: true}),
+      page.getByRole('menuitem', {name: 'Getting Started', exact: true}),
+    ]) {
+      assert.deepEqual(await item.evaluate(rowMetrics), popupBaseline);
+      assert.deepEqual(await item.evaluate(surfaceMetrics), surfaceBaseline);
+    }
+    assert.equal(await team.locator('.menu-check .menu-popup-icon').count(), 1);
+    assert.equal(await team.locator('.menu-chevron').count(), 1);
     assert.equal(
       await team.evaluate((element) => getComputedStyle(element).gap),
-      '8px'
+      '6px'
     );
     const workspaceSeparator = page.locator(
       '[data-menu-item="docs.workspace.separator"]'

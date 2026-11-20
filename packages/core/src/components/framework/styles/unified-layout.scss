@@ -21,7 +21,6 @@
 .menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
 .unified-section-toggle,
 .menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
-.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)),
 .menu summary:not(:where(.frame-menu-custom *)) {
   display: inline-flex;
   align-items: center;
@@ -38,7 +37,6 @@
 
 .menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
 .menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
-.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)):hover,
 .menu summary:not(:where(.frame-menu-custom *)):hover {
   background: var(--frame-menu-hover);
 }
@@ -46,7 +44,6 @@
 .menu
   button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
 .menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
-.menu-dropdown :is(button, a):not(:where(.frame-menu-custom *)):focus-visible,
 .menu summary:not(:where(.frame-menu-custom *)):focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;
@@ -99,8 +96,7 @@
   padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
 }
-.menu,
-.menu-dropdown {
+.menu {
   /* Activity glyph baseline for menu roots. @token --frame-activity-icon-size */
   --_frame-default-menu-activity-icon: 28px;
   /* Panel and menu icon dimension. @token --frame-view-icon-size */
@@ -129,8 +125,7 @@
     var(--_frame-default-menu-view-padding)
   );
 }
-.menu[data-display='both'],
-.menu-dropdown .frame-menu-category[data-display='both'] {
+.menu[data-display='both'] {
   /* Activity glyph baseline for labeled menu roots. @token --frame-activity-icon-size */
   --_frame-default-menu-activity-icon: 28px;
   /* Panel glyph fallback for labeled menu roots. @token --frame-view-icon-size */
@@ -200,8 +195,7 @@
     var(--_frame-default-menu-view-compact-labeled-icon)
   );
 }
-.menu .frame-bar-item,
-.menu-dropdown .frame-menu-category {
+.menu .frame-bar-item {
   /* Space between a menu root icon and its label. @token --frame-button-frame-button-gap */
   --_frame-default-menu-item-gap: 8px;
   gap: var(
@@ -253,51 +247,9 @@
 
 .menu-dropdown {
   position: relative;
-}
-
-.menu-dropdown {
-  // Reka measures its wrapper; keep content in flow for collision detection.
-  position: relative;
   z-index: 6;
   display: flex;
   flex-direction: column;
-  min-width: max-content;
-  padding: var(--frame-spacing-small);
-  /* Surface behind floating shell navigation and drag feedback. @token --frame-menu-background */
-  --_frame-default-menu-background-unified: var(--frame-canvas);
-  background: var(
-    --frame-menu-background,
-    var(--_frame-default-menu-background-unified)
-  );
-  border: 1px solid var(--frame-line);
-  box-shadow: var(--frame-overlay-shadow);
-}
-
-.menu-dropdown .frame-menu-category {
-  display: flex;
-  inline-size: 100%;
-  justify-content: flex-start;
-  text-align: start;
-}
-.menu-dropdown .frame-menu-category .bar-item-label {
-  flex: 1;
-  white-space: normal;
-  line-height: 1.3;
-}
-.menu-dropdown .frame-menu-category-chevron {
-  flex: none;
-  margin-inline-start: auto;
-}
-.menu-dropdown
-  .frame-menu-category:is([data-highlighted], [data-state='open']):not(
-    .menu-item-active
-  ) {
-  background: var(--frame-menu-hover);
-  color: var(--frame-text);
-}
-.menu-dropdown .frame-menu-category[data-disabled] {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .panel-bar-item {
@@ -364,7 +316,7 @@
 }
 
 .menu > hr,
-.menu-dropdown > hr {
+.menu-dropdown > hr:not(.menu-separator) {
   flex: none;
   align-self: stretch;
   margin: 0;
@@ -377,9 +329,6 @@
 }
 
 .menu-vertical > hr,
-.menu-dropdown > hr {
+.menu-dropdown > hr:not(.menu-separator) {
   height: 1px;
-}
-.menu-dropdown > hr {
-  margin: var(--frame-spacing-small);
 }

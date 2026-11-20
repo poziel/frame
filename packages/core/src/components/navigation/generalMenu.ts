@@ -1,3 +1,5 @@
+import type {Component} from 'vue';
+
 /** A shell menu action or structural separator, with optional nested command entries. */
 export type FrameMenuItem =
   | {
@@ -14,6 +16,8 @@ export type FrameMenuItem =
       type?: 'item';
       /** Human-readable name displayed by the owning surface. */
       label: string;
+      /** Optional icon in the popup's reserved leading column. */
+      icon?: Component;
       /** Registered command whose state and execution are shared with this row. */
       command?: string;
       /** Shortcut text displayed with this menu action. */
@@ -33,6 +37,9 @@ export interface FrameGeneralMenuItem {
   id: string;
 
   label: string;
+
+  /** Optional icon in the popup's reserved leading column. */
+  icon?: Component;
 
   disabled?: boolean;
 

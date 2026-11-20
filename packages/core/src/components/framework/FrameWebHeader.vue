@@ -75,9 +75,21 @@ defineSlots<{
     --frame-web-header-brand-size,
     var(--_frame-default-web-brand-size)
   );
-  /* Roomier web header; explicit shell row-height overrides remain authoritative. @token --frame-titlebar-height */
+  /* Compact web header; explicit shell row-height overrides remain authoritative. @token --frame-titlebar-height */
   --_frame-default-web-header-height: calc(
-    56px + (var(--_frame-density-factor, 1) - 1) * 16px
+    44px + (var(--_frame-density-factor, 1) - 1) * 16px
+  );
+  /* Root menu glyphs are smaller in the header than on a side rail. @token --frame-web-header-icon-size */
+  --_frame-default-web-header-icon-size: 20px;
+  --_frame-web-header-icon: var(
+    --frame-web-header-icon-size,
+    var(--_frame-default-web-header-icon-size)
+  );
+  /* Header item typography, independent of popup and side menu rows. @token --frame-web-header-font-size */
+  --_frame-default-web-header-font-size: 13px;
+  --_frame-web-header-font: var(
+    --frame-web-header-font-size,
+    var(--_frame-default-web-header-font-size)
   );
   min-height: var(
     --frame-titlebar-height,
@@ -100,7 +112,7 @@ defineSlots<{
   max-inline-size: 100%;
   max-block-size: 100%;
   /* Branding glyph dimensions share header control sizing. @token --frame-titlebar-button-width */
-  --_frame-default-web-brand-icon-size: 28px;
+  --_frame-default-web-brand-icon-size: 20px;
   inline-size: var(
     --frame-titlebar-button-width,
     var(--_frame-default-web-brand-icon-size)
@@ -140,17 +152,10 @@ defineSlots<{
 }
 .frame-web-header-centered {
   display: grid;
-  /* Default activity glyph size reserved for header overflow. @token --frame-activity-icon-size @context */
-  --_frame-default-web-menu-icon: 28px;
-  /* Match the panel/menu glyph override before shrinking the center. @token --frame-view-icon-size @context */
-  --_frame-default-web-view-icon: var(
-    --frame-activity-icon-size,
-    var(--_frame-default-web-menu-icon)
-  );
   --_frame-web-header-zone-min: calc(
     var(--_frame-web-brand-size) + var(--frame-spacing-small) * 2 +
-      var(--frame-view-icon-size, var(--_frame-default-web-view-icon)) +
-      var(--frame-spacing-small) * 4 * var(--_frame-density-factor, 1)
+      var(--_frame-web-header-icon) + var(--frame-spacing-small) * 4 *
+      var(--_frame-density-factor, 1)
   );
   /* Separate leading navigation from the centered command control. @token --frame-spacing-small @context */
   column-gap: calc(var(--frame-spacing-small) * 2);
@@ -172,6 +177,12 @@ defineSlots<{
     minmax(var(--_frame-web-header-zone-min), 1fr);
   /* Preferred Command Center width, shared with desktop presentation. @token --frame-palette-width */
   --_frame-default-web-command-width: 600px;
+}
+.frame-web-header :deep(.menu) {
+  --bar-icon-size: var(--_frame-web-header-icon);
+}
+.frame-web-header :deep(.menu .frame-bar-item) {
+  font-size: var(--_frame-web-header-font);
 }
 .frame-web-header-centered .frame-web-header-center {
   justify-content: center;

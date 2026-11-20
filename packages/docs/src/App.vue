@@ -1,7 +1,20 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
-import {h, markRaw, onBeforeUnmount, onMounted, ref, watch} from 'vue';
-import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
+import {
+  computed,
+  h,
+  markRaw,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
+import {
+  createFrame,
+  FrameRoot,
+  FrameIcon,
+  type FrameMenuItem,
+} from '@frame/core';
 import ShellControls from './shell/ShellControls.vue';
 import DocsCommandCenter from './shell/DocsCommandCenter.vue';
 import DocsUserMenu from './shell/DocsUserMenu.vue';
@@ -89,6 +102,51 @@ const removeStatusVersion = frame.status.register({
 const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
 const webCommandCenterVisible = ref(true);
+const desktopMenuItems = computed<FrameMenuItem[]>(() => [
+  {
+    id: 'view',
+    label: 'View',
+    children: [
+      {id: 'commands', label: 'Commands…', command: 'frame.commands'},
+      ...frame.panels.allItems.value.map((item) => ({
+        id: item.id,
+        label: item.label,
+        command: frame.panels.getItemCommand(item.id),
+      })),
+      {id: 'docs.examples.separator', type: 'separator'},
+      {
+        id: 'docs.examples',
+        label: 'Examples',
+        icon: () => h(FrameIcon, {name: 'layout'}),
+        children: [
+          {
+            id: 'docs.examples.docks',
+            label: 'Docks playground',
+            command: 'demo.docks',
+          },
+          {
+            id: 'docs.examples.chat',
+            label: 'AI chat playground',
+            command: 'demo.chat.playground',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'layout',
+    label: 'Layout',
+    children: [
+      {
+        id: 'customize',
+        label: 'Customize layout…',
+        command: 'frame.layout.customize',
+      },
+      {id: 'reset', label: 'Reset layout', command: 'frame.layout.reset'},
+      {id: 'fullscreen', label: 'Full screen', command: 'frame.fullscreen'},
+    ],
+  },
+]);
 
 const cleanups: (() => void)[] = [];
 cleanups.push(
@@ -557,7 +615,12 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch">
+  <FrameRoot
+    :frame="frame"
+    :title-text="titleText"
+    :show-search="showSearch"
+    :menu-items="desktopMenuItems"
+  >
     <template #header-center
       ><DocsCommandCenter
         v-if="frame.shell.mode.value === 'desktop' || webCommandCenterVisible"

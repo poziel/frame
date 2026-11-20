@@ -41,7 +41,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             .setChecked(collapsed);
         const box = await header.boundingBox();
         heights.push(box.height);
-        assert.equal(box.height, 56);
+        assert.equal(box.height, 44);
         const brand = header.getByRole('img', {name: 'Frame', exact: true});
         const brandBox = await brand.boundingBox();
         assert(brandBox.x >= box.x && brandBox.x + brandBox.width < box.x + 56);
@@ -138,7 +138,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await command.waitFor();
     assert.deepEqual(errors, []);
     console.log(
-      'PASS web-only user menu, shared branding, consistent 56px header, equal gutters and Command Center alignment with narrow boundary clamping'
+      'PASS web-only user menu, shared branding, consistent 44px header, equal gutters and Command Center alignment with narrow boundary clamping'
     );
   } finally {
     await browser.close();

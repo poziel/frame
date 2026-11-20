@@ -55,7 +55,7 @@ function unmountSurface(node: VNode): void {
   <component
     :is="sub ? DropdownMenuSubContent : DropdownMenuContent"
     as-child
-    class="menu-dropdown frame-overlay-surface frame-box-scope frame-scroll-scope frame-scrollbar-host"
+    class="menu-dropdown frame-menu-popup frame-overlay-surface frame-box-scope frame-scroll-scope frame-scrollbar-host"
     v-bind="sub ? {} : {side: side ?? 'bottom', align: 'start'}"
     :side-flip="!sideNavigation"
     :reference="reference"
@@ -63,7 +63,7 @@ function unmountSurface(node: VNode): void {
     :collision-boundary="collisionBoundary"
     :collision-padding="8"
     :style="{
-      minWidth: '0',
+      minWidth: `${Math.max(0, Math.min(240, layoutBounds.width - 16))}px`,
       width: 'max-content',
       maxWidth: `min(${Math.max(0, layoutBounds.width - 16)}px, calc(var(--reka-dropdown-menu-content-available-width) / var(--_frame-ui-zoom, 1)))`,
       maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,

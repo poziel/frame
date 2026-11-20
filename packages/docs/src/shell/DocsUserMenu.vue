@@ -53,7 +53,7 @@ function select(item: FrameGeneralMenuItem): void {
 
 <style scoped>
 .docs-user-trigger {
-  --frame-avatar-size: 28px;
+  --frame-avatar-size: 24px;
   display: grid;
   place-items: center;
   flex: none;

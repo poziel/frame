@@ -2,6 +2,12 @@
 
 Menus contain actions, links, application destinations, dropdown categories, titles, separators and custom Vue content. The same item contract serves movable menu surfaces, protected navigation and web header menus. Items invoke work or present content; panel bars select panel items.
 
+A **menu popup** is the overlay containing a list of menu items. Navigation
+dropdowns, More, desktop menus, context menus and user menus share its compact
+row and surface presentation. Rows reserve an icon column even without an icon;
+nested categories use the same row size and add a trailing submenu arrow.
+Root header and side-navigation items keep their own context-specific sizing.
+
 Use `type: 'dropdown'` for a nested category. Its `items` can contain the same item types recursively. A `type: 'title'` item displays a noninteractive heading. A `type: 'custom'` item provides a labeled wrapper around an application-owned Vue component:
 
 ```ts

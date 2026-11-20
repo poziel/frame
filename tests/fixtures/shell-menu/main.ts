@@ -8,6 +8,7 @@ import {
   FrameDropdownMenu,
   FrameContextMenu,
   FrameMenubar,
+  FrameIcon,
   type FrameMenuItem,
 } from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
@@ -19,7 +20,12 @@ const alignment = ref<'left' | 'center' | 'right'>('left');
 (globalThis as typeof globalThis & {__menuAlignment: unknown}).__menuAlignment =
   alignment;
 const items: FrameMenuItem[] = [
-  {id: 'alpha', label: 'Alpha', shortcut: 'Ctrl+A'},
+  {
+    id: 'alpha',
+    label: 'Alpha',
+    shortcut: 'Ctrl+A',
+    icon: () => h(FrameIcon, {name: 'add'}),
+  },
   {id: 'disabled', label: 'Blocked', disabled: true},
   {id: 'sep', type: 'separator'},
   {id: 'checked', label: 'Show badge', checked: true, visibility: true},

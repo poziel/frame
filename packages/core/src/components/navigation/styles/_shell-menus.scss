@@ -57,6 +57,9 @@
     var(--_frame-default-menu-max-height)
   );
   overflow: auto;
+}
+.frame-menu-popup {
+  pointer-events: auto;
   /* Inset around dropdown menu rows. @token --frame-menu-padding */
   --_frame-default-menu-padding: var(--frame-spacing-small);
   /* Compact shared spacing step used by menu insets, view rails, and dense content groups. @token --frame-spacing-small @context */
@@ -81,7 +84,11 @@
     var(--_frame-default-menu-box-shadow-9bbfe7b8d5)
   );
 }
-.frame-menu .menu-row > button.frame-button {
+.frame-menu-popup .frame-menu-popup-row {
+  box-sizing: border-box;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) auto 13px;
   align-items: center;
@@ -152,8 +159,39 @@
   );
 }
 .menu-label {
+  grid-column: 2;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.menu-popup-icon {
+  /* Glyph size within a menu popup's reserved icon column. @token --frame-menu-icon-size */
+  --_frame-default-menu-icon-size: 16px;
+  width: var(
+    --frame-menu-icon-size,
+    var(--_frame-default-menu-icon-size)
+  ) !important;
+  height: var(
+    --frame-menu-icon-size,
+    var(--_frame-default-menu-icon-size)
+  ) !important;
+}
+.menu-popup-metadata {
+  grid-column: 3;
+}
+.frame-menu-popup
+  .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state='open']):not(
+    :disabled
+  ):not([data-disabled]):not([aria-disabled='true']):not(.menu-item-active) {
+  background: var(--frame-menu-hover);
+}
+.frame-menu-popup .frame-menu-popup-row:focus-visible {
+  outline: 1px solid var(--frame-accent);
+  outline-offset: -1px;
+}
+.frame-menu-popup
+  .frame-menu-popup-row:is(:disabled, [data-disabled], [aria-disabled='true']) {
+  opacity: 0.5;
+  cursor: default;
 }
 .menu-chevron {
   grid-column: 4;
@@ -228,6 +266,10 @@
   );
 }
 .menu-separator {
+  flex: none;
+  align-self: stretch;
+  height: 0;
+  border: 0;
   /* Border color around floating menus, independently overridable from control borders. @token --frame-menu-border @context */
   border-top: 1px solid var(--frame-menu-border);
   /* Outer spacing for .menu-separator. @token --frame-menu-separator-margin */

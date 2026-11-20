@@ -41,6 +41,7 @@ defineProps<{frame: Frame}>();
   min-width: 0;
 }
 .docs-command-center :deep(.docs-command-button) {
+  min-height: 28px;
   width: 100%;
   min-width: 0;
   justify-content: flex-start;

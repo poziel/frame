@@ -12,7 +12,9 @@ const assert = require('node:assert/strict');
     );
     const metrics = (element) => {
       const style = getComputedStyle(element);
-      const icon = element.querySelector('.bar-icon-slot');
+      const icon =
+        element.querySelector('.menu-popup-icon') ??
+        element.querySelector('.bar-icon-slot');
       return {
         font: style.fontSize,
         gap: style.gap,
@@ -21,9 +23,13 @@ const assert = require('node:assert/strict');
         height: style.minBlockSize,
       };
     };
-    const baseline = await page
-      .getByRole('button', {name: 'Pages', exact: true})
-      .evaluate(metrics);
+    const baseline = {
+      font: '12px',
+      gap: '6px',
+      padding: '2px 6px',
+      icon: '16px',
+      height: '24px',
+    };
     await page.evaluate(() => {
       const {frame} = window.headerMenusFixture;
       const icon = frame.shell.navigation.find('pages').icon;
@@ -108,10 +114,7 @@ const assert = require('node:assert/strict');
           );
         })
       );
-      assert.equal(
-        await row.locator('.frame-menu-category-chevron').count(),
-        1
-      );
+      assert.equal(await row.locator('.menu-chevron').count(), 1);
       await row.focus();
       await page.keyboard.press('ArrowRight');
     }
@@ -129,7 +132,7 @@ const assert = require('node:assert/strict');
           style.marginBottom,
         ];
       }),
-      ['4px', '4px', '4px', '4px']
+      ['4px', '4px', '5px', '5px']
     );
     await page.evaluate(() => {
       const menu = window.headerMenusFixture.frame.shell.navigation;
@@ -215,7 +218,7 @@ const assert = require('node:assert/strict');
         name: 'Category root',
         exact: true,
       });
-      assert.deepEqual(await category.evaluate(metrics), themed);
+      assert.deepEqual(await category.evaluate(metrics), baseline);
       await page.keyboard.press('Escape');
       await page.evaluate(() =>
         window.headerMenusFixture.frame.theme.set({

@@ -16,7 +16,7 @@ import {
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import MenuPopupItemContent from '../navigation/MenuPopupItemContent.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
 import MenuCustomContent from './MenuCustomContent.vue';
 import type {MenuCustomPool} from './menuCustomPool';
@@ -169,6 +169,7 @@ function followLink(
         >{{ item.label }}</span
       >
       <hr
+        :class="{'menu-separator': menu}"
         v-else-if="item.type === 'separator'"
         :data-menu-item="measureWidths ? undefined : item.id"
         :data-menu-measure="measureWidths ? item.id : undefined"
@@ -194,8 +195,12 @@ function followLink(
         <component
           :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
           :ref="triggerRef(item.id)"
-          class="frame-bar-item frame-menu-category"
-          :class="{'menu-item-active': active(item)}"
+          class="frame-menu-category"
+          :class="{
+            'menu-item-active': active(item),
+            'frame-bar-item': !menu,
+            'frame-menu-popup-row': menu,
+          }"
           :data-display="menu ? (item.icon ? display : 'text') : undefined"
           :title="!menu && display === 'icons' ? item.label : undefined"
           :aria-description="
@@ -218,14 +223,17 @@ function followLink(
             $emit('itemKey', item.id, $event)
           "
           ><BarItemContent
+            v-if="!menu"
             :label="item.label"
             :icon="item.icon"
             :badge="badge?.(item.id)"
-            :display="menu && !item.icon ? 'text' : display" /><FrameIcon
-            v-if="menu"
-            name="chevron-right"
-            :size="14"
-            class="frame-menu-category-chevron"
+            :display="display" />
+          <MenuPopupItemContent
+            v-else
+            :label="item.label"
+            :icon="display === 'text' ? undefined : item.icon"
+            :badge="badge?.(item.id)"
+            submenu
         /></component>
         <DropdownMenuPortal :to="target">
           <MenuDropdownContent
@@ -270,7 +278,11 @@ function followLink(
         "
       >
         <a
-          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          :class="{
+            'menu-item-active': active(item),
+            'frame-bar-item': !menu,
+            'frame-menu-popup-row': menu,
+          }"
           :title="!menu && display === 'icons' ? item.label : undefined"
           v-if="item.type === 'link' || item.type === 'destination'"
           :href="enabled(item.id) ? item.href : undefined"
@@ -287,24 +299,19 @@ function followLink(
             :icon="item.icon"
             :badge="badge?.(item.id)"
             :display="display"
-          /><template v-else
-            ><component
-              :is="item.icon"
-              v-if="item.icon && display !== 'text'"
-              class="unified-item-icon"
-            />
-            <span v-if="display !== 'icons' || !item.icon">{{
-              item.label
-            }}</span>
-            <span
-              v-if="badge?.(item.id) !== undefined"
-              class="unified-item-badge"
-              >{{ badge?.(item.id) }}</span
-            ></template
-          >
+          /><MenuPopupItemContent
+            v-else
+            :label="item.label"
+            :icon="display === 'text' ? undefined : item.icon"
+            :badge="badge?.(item.id)"
+          />
         </a>
         <button
-          :class="{'menu-item-active': active(item), 'frame-bar-item': !menu}"
+          :class="{
+            'menu-item-active': active(item),
+            'frame-bar-item': !menu,
+            'frame-menu-popup-row': menu,
+          }"
           :title="!menu && display === 'icons' ? item.label : undefined"
           v-else
           type="button"
@@ -319,21 +326,12 @@ function followLink(
             :icon="item.icon"
             :badge="badge?.(item.id)"
             :display="display"
-          /><template v-else
-            ><component
-              :is="item.icon"
-              v-if="item.icon && display !== 'text'"
-              class="unified-item-icon"
-            />
-            <span v-if="display !== 'icons' || !item.icon">{{
-              item.label
-            }}</span>
-            <span
-              v-if="badge?.(item.id) !== undefined"
-              class="unified-item-badge"
-              >{{ badge?.(item.id) }}</span
-            ></template
-          >
+          /><MenuPopupItemContent
+            v-else
+            :label="item.label"
+            :icon="display === 'text' ? undefined : item.icon"
+            :badge="badge?.(item.id)"
+          />
         </button>
       </component>
     </template>
