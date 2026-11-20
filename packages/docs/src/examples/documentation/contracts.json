@@ -2527,7 +2527,7 @@
       "name": "FrameDropdownMenu",
       "source": "packages/core/src/components/navigation/FrameDropdownMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "129676821503188825706f23852ff5c7b6b935c7abb9500513c7200dd0d9a56d",
+      "sourceHash": "9f456c67b1870f093504e4583fa94c2169851bc1ee5c64aca391568e34ddbf39",
       "props": [
         {
           "name": "defaultOpen",
@@ -2830,7 +2830,7 @@
         "      slot",
         "        button.frame-general-button",
         "  DropdownMenuPortal",
-        "    DropdownMenuContent.frame-menu.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "    DropdownMenuContent.frame-menu.frame-menu-popup.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "      slot",
         "      MenuList",
         "        template",
@@ -19698,7 +19698,7 @@
       "name": "FrameContextMenu",
       "source": "packages/core/src/components/navigation/FrameContextMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "d7c11b2651a3e1167f2ad6efa836cb15747b9c95ba04d0694e3a9422ade8bcb1",
+      "sourceHash": "695a642b4959d9a6f4de6b682cc18d5018d536adff47ba43f1979f36c11f0c49",
       "props": [
         {
           "name": "pressOpenDelay",
@@ -19985,7 +19985,7 @@
         "      slot",
         "        button.frame-general-button",
         "  ContextMenuPortal",
-        "    ContextMenuContent.frame-menu.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "    ContextMenuContent.frame-menu.frame-menu-popup.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "      slot",
         "      MenuList",
         "        template",
