@@ -129,7 +129,8 @@
     var(--_frame-default-menu-view-padding)
   );
 }
-.menu[data-display='both'] {
+.menu[data-display='both'],
+.menu-dropdown .frame-menu-category[data-display='both'] {
   /* Activity glyph baseline for labeled menu roots. @token --frame-activity-icon-size */
   --_frame-default-menu-activity-icon: 28px;
   /* Panel glyph fallback for labeled menu roots. @token --frame-view-icon-size */

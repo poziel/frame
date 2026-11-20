@@ -185,6 +185,66 @@ const assert = require('node:assert/strict');
     );
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
+    for (const token of [
+      '--frame-view-labeled-icon-size',
+      '--frame-activity-labeled-icon-size',
+    ]) {
+      await page.setViewportSize({width: 1440, height: 950});
+      await page.evaluate((token) => {
+        const frame = window.headerMenusFixture.frame;
+        frame.layout.zoom = 1.25;
+        frame.shell.setNavigationPlacement('left');
+        frame.theme.set({
+          version: 1,
+          id: 'category-sizing',
+          name: 'Category sizing',
+          appearance: 'dark',
+          tokens: {[token]: '40px'},
+        });
+      }, token);
+      const themed = await page
+        .getByRole('button', {name: 'Category root', exact: true})
+        .evaluate(metrics);
+      assert.equal(themed.icon, '40px');
+      await page.evaluate(() =>
+        window.headerMenusFixture.frame.shell.setNavigationPlacement('header')
+      );
+      await page.setViewportSize({width: 390, height: 950});
+      await more.click();
+      const category = page.getByRole('menuitem', {
+        name: 'Category root',
+        exact: true,
+      });
+      assert.deepEqual(await category.evaluate(metrics), themed);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() =>
+        window.headerMenusFixture.frame.theme.set({
+          version: 1,
+          id: 'category-default',
+          name: 'Category default',
+          appearance: 'dark',
+          tokens: {},
+        })
+      );
+    }
+    await page.setViewportSize({width: 1440, height: 950});
+    await page.evaluate(() => {
+      const frame = window.headerMenusFixture.frame;
+      frame.layout.zoom = 1;
+      frame.shell.setNavigationPlacement('header');
+      frame.shell.setNavigationDisplay('text');
+    });
+    await page
+      .getByRole('button', {name: 'Category root', exact: true})
+      .click();
+    const textCategory = page.getByRole('menuitem', {
+      name: 'Nested category',
+      exact: true,
+    });
+    assert.equal(await textCategory.locator('.bar-icon-slot').count(), 0);
+    assert.equal(await textCategory.innerText(), 'Nested category');
+    await page.keyboard.press('Escape');
+    assert.deepEqual(errors, []);
     console.log(
       'PASS recursive category geometry, full-row styling, active descendants, separators and pointer/keyboard traversal'
     );

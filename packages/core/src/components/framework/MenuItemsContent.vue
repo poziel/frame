@@ -196,6 +196,7 @@ function followLink(
           :ref="triggerRef(item.id)"
           class="frame-bar-item frame-menu-category"
           :class="{'menu-item-active': active(item)}"
+          :data-display="menu ? (item.icon ? display : 'text') : undefined"
           :title="!menu && display === 'icons' ? item.label : undefined"
           :aria-description="
             active(item) ? 'Contains current destination' : undefined
@@ -220,9 +221,7 @@ function followLink(
             :label="item.label"
             :icon="item.icon"
             :badge="badge?.(item.id)"
-            :display="
-              menu ? (item.icon ? 'both' : 'text') : display
-            " /><FrameIcon
+            :display="menu && !item.icon ? 'text' : display" /><FrameIcon
             v-if="menu"
             name="chevron-right"
             :size="14"
