@@ -56,8 +56,7 @@ function unmountSurface(node: VNode): void {
     :is="sub ? DropdownMenuSubContent : DropdownMenuContent"
     as-child
     class="menu-dropdown frame-overlay-surface frame-box-scope frame-scroll-scope frame-scrollbar-host"
-    :side="sub ? undefined : (side ?? 'bottom')"
-    :align="sub ? undefined : 'start'"
+    v-bind="sub ? {} : {side: side ?? 'bottom', align: 'start'}"
     :side-flip="!sideNavigation"
     :reference="reference"
     :side-offset="4"

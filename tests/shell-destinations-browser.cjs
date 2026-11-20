@@ -87,6 +87,14 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       name: 'Settings page',
       exact: true,
     });
+    await nested.waitFor();
+    assert(
+      ['left', 'right'].includes(
+        await nested
+          .locator('xpath=ancestor::*[@role="menu"][1]')
+          .getAttribute('data-side')
+      )
+    );
     await nested.click();
     await page.waitForFunction(
       () => window.shellsFixture.route.value === 'settings'
@@ -111,7 +119,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await page.evaluate(() =>
       window.shellsFixture.web.shell.navigation.setItemDisabled('reports', true)
     );
-    const disabled = nav.locator('a[aria-label="Reports"]');
+    const disabled = nav.locator('a[aria-label="Reports"]:visible');
     assert.equal(await disabled.getAttribute('href'), null);
     await disabled.dispatchEvent('click');
     assert.equal(
