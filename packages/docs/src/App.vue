@@ -15,7 +15,6 @@ import {
   FrameIcon,
   type FrameMenuItem,
 } from '@frame/core';
-import ShellControls from './shell/ShellControls.vue';
 import DocsCommandCenter from './shell/DocsCommandCenter.vue';
 import DocsUserMenu from './shell/DocsUserMenu.vue';
 import {documentationNavigation} from './shell/navigation';
@@ -101,7 +100,6 @@ const removeStatusVersion = frame.status.register({
 });
 const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
-const webCommandCenterVisible = ref(true);
 const desktopMenuItems = computed<FrameMenuItem[]>(() => [
   {
     id: 'view',
@@ -177,6 +175,13 @@ cleanups.push(
     label: 'Workspace',
     icon: () => h(FrameIcon, {name: 'layout'}),
     items: [
+      {
+        id: 'docs.workspace.layout',
+        type: 'action',
+        label: 'Customize Layout',
+        icon: () => h(FrameIcon, {name: 'layout'}),
+        run: frame.openLayoutCustomizer,
+      },
       {id: 'docs.workspace.title', type: 'title', label: 'Example workspace'},
       {
         id: 'docs.workspace.project',
@@ -623,15 +628,11 @@ onBeforeUnmount(() => {
   >
     <template #header-center
       ><DocsCommandCenter
-        v-if="frame.shell.mode.value === 'desktop' || webCommandCenterVisible"
+        v-if="showSearch && frame.toolbar.isVisible('commandCenter')"
         :frame="frame"
     /></template>
     <template #overlays>
       <NotificationPanel :frame="frame" :history="notificationHistory" />
-      <ShellControls
-        :frame="frame"
-        v-model:command-center="webCommandCenterVisible"
-      />
     </template>
   </FrameRoot>
 </template>

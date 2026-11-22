@@ -77,14 +77,16 @@ defineSlots<{
   );
   /* Compact web header; explicit shell row-height overrides remain authoritative. @token --frame-titlebar-height */
   --_frame-default-web-header-height: calc(
-    44px + (var(--_frame-density-factor, 1) - 1) * 16px
+    44px + (var(--_frame-web-density-factor, 1) - 1) * 16px
   );
   --_frame-web-header-item-height: calc(
     var(--frame-titlebar-height, var(--_frame-default-web-header-height)) - 2 *
       var(--frame-spacing-small)
   );
   /* Root menu glyphs are smaller in the header than on a side rail. @token --frame-web-header-icon-size */
-  --_frame-default-web-header-icon-size: 20px;
+  --_frame-default-web-header-icon-size: calc(
+    20px * var(--_frame-web-density-factor, 1)
+  );
   --_frame-web-header-icon: var(
     --frame-web-header-icon-size,
     var(--_frame-default-web-header-icon-size)
@@ -195,6 +197,20 @@ defineSlots<{
     calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding)),
     var(--_frame-web-header-item-height)
   );
+}
+.frame-web-header :deep(.menu[data-display='icons']) {
+  --bar-icon-size: min(
+    calc(var(--_frame-web-header-icon) + 2px),
+    var(--_frame-web-header-item-height)
+  );
+}
+.frame-web-header :deep(.menu[data-display='icons'] .frame-bar-item) {
+  --_frame-header-icon-target: max(
+    var(--_frame-web-header-item-height),
+    calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding))
+  );
+  inline-size: var(--_frame-header-icon-target);
+  block-size: var(--_frame-header-icon-target);
 }
 .frame-web-header-centered .frame-web-header-center {
   justify-content: center;

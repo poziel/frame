@@ -47,8 +47,25 @@ export function layoutMenuPresentation(
     );
   }
   const find = (id: string) => source.find((item) => item.id === id);
+  group(
+    'Shell',
+    [
+      'shell-mode',
+      'shellHeaderVisible',
+      'shell-placement',
+      'shell-display',
+      'shellCollapsed',
+    ].flatMap((id) => {
+      const item = find(id);
+      if (!item) return [];
+      return [
+        {...item, detail: item.items?.find((choice) => choice.selected)?.label},
+      ];
+    })
+  );
   const visibility = [
     'menuBarVisible',
+    'commandCenterVisible',
     'bannerVisible',
     'statusBarVisible',
     'navigationVisible',

@@ -14,7 +14,7 @@ import {
 } from './layoutMoveMenu';
 
 /** Builds live, searchable-independent choices using the shell's own actions. */
-export function layoutChoices(frame: Frame): QuickMenuItem[] {
+export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] {
   const rows: QuickMenuItem[] = [];
   const action = (
     id: string,
@@ -60,9 +60,84 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
   const heading = (label: string) =>
     rows.push({id: `heading:${label}`, label, type: 'heading'});
   heading('Application');
+  const shell = frame.shell;
+  const web = shell.mode.value === 'web';
+  if (shell.switchingAllowed.value) {
+    const mode = choices(
+      'shell-mode',
+      'Shell type',
+      [
+        ['desktop', 'Desktop'],
+        ['web', 'Web'],
+      ],
+      shell.mode.value,
+      shell.setMode
+    );
+    for (const item of mode.items ?? []) {
+      item.disabled = !shell.canSetMode(
+        item.id === 'shell-mode:web' ? 'web' : 'desktop'
+      );
+    }
+    rows.push(mode);
+  }
+  if (showSearch) {
+    rows.push(
+      action(
+        'commandCenterVisible',
+        'Command Center',
+        () => frame.toolbar.toggle('commandCenter'),
+        frame.toolbar.isVisible('commandCenter')
+      )
+    );
+  }
+  if (web) {
+    const inHeader = shell.navigationPlacement.value === 'header';
+    rows.push(
+      action(
+        'shellHeaderVisible',
+        'Header',
+        () => shell.setHeaderVisible(!shell.headerVisible.value),
+        shell.headerVisible.value,
+        inHeader
+      ),
+      choices(
+        'shell-placement',
+        'Navigation placement',
+        [
+          ['header', 'Header'],
+          ['left', 'Left'],
+          ['right', 'Right'],
+        ],
+        shell.navigationPlacement.value,
+        (placement) => {
+          if (placement === 'header') shell.setHeaderVisible(true);
+          shell.setNavigationPlacement(placement);
+        }
+      ),
+      inHeader
+        ? choices(
+            'shell-display',
+            'Navigation display',
+            [
+              ['icons', 'Icons only'],
+              ['text', 'Text only'],
+              ['both', 'Icons and text'],
+            ],
+            shell.navigationDisplay.value,
+            (display) => shell.setNavigationDisplay(display)
+          )
+        : action(
+            'shellCollapsed',
+            'Collapse navigation to icons',
+            () =>
+              shell.setNavigationCollapsed(!shell.navigationCollapsed.value),
+            shell.navigationCollapsed.value
+          )
+    );
+  }
   for (const [key, feature, label] of [
     ['menuBarVisible', 'menuBar', 'Menu bar'],
-    ['statusBarVisible', 'statusBar', 'Status bar'],
+    ['statusBarVisible', 'statusBar', web ? 'Footer' : 'Status bar'],
     ['navigationVisible', 'navigation', 'Navigation history'],
     ['bannerVisible', 'banner', 'Workspace banner'],
   ] as const) {

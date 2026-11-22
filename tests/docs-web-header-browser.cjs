@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {chooseLayout} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -9,11 +10,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
-    const mode = page.getByRole('combobox', {
-      name: 'Application shell',
-      exact: true,
-    });
-    await mode.waitFor({timeout: 60000});
+    await page.locator('header.frame-header').waitFor({timeout: 60000});
     const header = page.locator('header.frame-header');
     assert.equal(
       await header
@@ -21,24 +18,17 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count(),
       0
     );
-    await mode.selectOption('web');
-    await page.getByText('Shell options', {exact: true}).click();
-    const placement = page.getByRole('combobox', {
-      name: 'Navigation placement',
-      exact: true,
-    });
+    await chooseLayout(page, 'shell-mode', 'web');
     const command = header.getByRole('button', {
       name: 'Open command center',
       exact: true,
     });
     const heights = [];
     for (const edge of ['header', 'left', 'right']) {
-      await placement.selectOption(edge);
+      await chooseLayout(page, 'shell-placement', edge);
       for (const collapsed of edge === 'header' ? [false] : [false, true]) {
         if (edge !== 'header')
-          await page
-            .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
-            .setChecked(collapsed);
+          await chooseLayout(page, 'shellCollapsed', collapsed);
         const box = await header.boundingBox();
         heights.push(box.height);
         assert.equal(box.height, 44);
@@ -84,10 +74,8 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     }
     assert.equal(new Set(heights).size, 1);
     await page.setViewportSize({width: 390, height: 844});
-    await placement.selectOption('left');
-    await page
-      .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
-      .uncheck();
+    await chooseLayout(page, 'shell-placement', 'left');
+    await chooseLayout(page, 'shellCollapsed', false);
     await command.click();
     const popup = page.locator('.palette-backdrop .palette');
     await popup.waitFor();
@@ -100,14 +88,14 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         popupBox.x + popupBox.width <= bodyBox.x + bodyBox.width + 1
     );
     await page.keyboard.press('Escape');
-    await mode.selectOption('desktop');
+    await chooseLayout(page, 'shell-mode', 'desktop');
     assert.equal(
       await header
         .getByRole('button', {name: 'Open example user menu', exact: true})
         .count(),
       0
     );
-    await mode.selectOption('web');
+    await chooseLayout(page, 'shell-mode', 'web');
     const trailing = page.getByRole('group', {
       name: 'Trailing header menu',
       exact: true,
@@ -117,11 +105,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     ).waitFor();
     await page.keyboard.press('Escape');
     await page.setViewportSize({width: 1440, height: 950});
-    const centerToggle = page.getByRole('checkbox', {
-      name: 'Command Center',
-      exact: true,
-    });
-    await centerToggle.setChecked(false);
+    await chooseLayout(page, 'commandCenterVisible', false);
     await command.waitFor({state: 'hidden'});
     await page.waitForFunction(
       () =>
@@ -134,8 +118,43 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .getByRole('group', {name: 'Trailing header menu', exact: true})
         .isVisible()
     );
-    await centerToggle.setChecked(true);
+    await chooseLayout(page, 'commandCenterVisible', true);
     await command.waitFor();
+    for (const edge of ['header', 'left', 'right']) {
+      await chooseLayout(page, 'shell-placement', edge);
+      if (edge === 'header') await chooseLayout(page, 'shell-display', 'icons');
+      else await chooseLayout(page, 'shellCollapsed', true);
+      const guides = page
+        .getByRole('navigation', {name: 'Documentation navigation'})
+        .getByRole('button', {name: 'Guides', exact: true});
+      const sizes = [];
+      for (const density of ['compact', 'default', 'comfortable']) {
+        await chooseLayout(page, `density:${density}`);
+        const target = await guides.boundingBox();
+        assert(
+          Math.abs(target.width - target.height) < 1,
+          `${edge} icons should be square`
+        );
+        sizes.push(target.width);
+      }
+      assert(
+        sizes[0] < sizes[1] && sizes[1] < sizes[2],
+        `${edge} density should resize icons`
+      );
+    }
+    await chooseLayout(page, 'density:default');
+    await page.keyboard.press('Control+Shift+P');
+    await page.locator('.palette-input input').fill('change theme');
+    const label = page.getByText('Change theme…', {exact: true});
+    await label.waitFor();
+    assert(
+      await label.evaluate(
+        (element) =>
+          element.closest('.command-label').clientHeight >
+          parseFloat(getComputedStyle(element).fontSize)
+      )
+    );
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log(
       'PASS web-only user menu, shared branding, consistent 44px header, equal gutters and Command Center alignment with narrow boundary clamping'

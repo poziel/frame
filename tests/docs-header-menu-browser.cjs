@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {chooseLayout} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -14,11 +15,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       return route.abort();
     });
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
-    const mode = page.getByRole('combobox', {
-      name: 'Application shell',
-      exact: true,
-    });
-    await mode.waitFor({timeout: 60000});
+    await page.locator('header.frame-header').waitFor({timeout: 60000});
     const desktopMenus = page.getByRole('menubar', {
       name: 'Application menus',
       exact: true,
@@ -41,8 +38,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count(),
       0
     );
-    await mode.selectOption('web');
-    await page.getByText('Shell options', {exact: true}).click();
+    await chooseLayout(page, 'shell-mode', 'web');
     const trailing = page.getByRole('group', {
       name: 'Trailing header menu',
       exact: true,
@@ -93,9 +89,22 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     const surfaceBaseline = await profile.evaluate(surfaceMetrics);
     await page.keyboard.press('Escape');
     await trailing.getByRole('button', {name: 'Create', exact: true}).click();
-    await trailing
-      .getByRole('button', {name: 'Workspace', exact: true})
+    const workspace = trailing.getByRole('button', {
+      name: 'Workspace',
+      exact: true,
+    });
+    await workspace.click();
+    await page
+      .getByRole('menuitem', {name: 'Customize Layout', exact: true})
       .click();
+    const settings = page.getByRole('dialog', {
+      name: 'Customize Layout',
+      exact: true,
+    });
+    await settings.waitFor();
+    await page.keyboard.press('Escape');
+    await settings.waitFor({state: 'hidden'});
+    await workspace.click();
     const team = page.getByRole('menuitem', {name: 'Team', exact: true});
     await team.waitFor();
     for (const item of [
@@ -140,9 +149,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       path: '.ai-workspace/docs-header-examples-wide.png',
     });
     for (const placement of ['header', 'left', 'right']) {
-      await page
-        .getByRole('combobox', {name: 'Navigation placement', exact: true})
-        .selectOption(placement);
+      await chooseLayout(page, 'shell-placement', placement);
       await page.setViewportSize({width: 390, height: 850});
       await page.waitForTimeout(150);
       await (
@@ -161,9 +168,9 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await page.screenshot({
       path: '.ai-workspace/docs-header-examples-narrow.png',
     });
-    await mode.selectOption('desktop');
+    await chooseLayout(page, 'shell-mode', 'desktop');
     assert.equal(await portrait.isVisible(), false);
-    await mode.selectOption('web');
+    await chooseLayout(page, 'shell-mode', 'web');
     await page.waitForTimeout(150);
     await (
       await revealHeaderControl(page, trailing, 'Open example user menu')

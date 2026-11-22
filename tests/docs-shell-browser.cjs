@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {openLayout, chooseLayout} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -9,22 +10,23 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
-    const mode = page.getByRole('combobox', {
-      name: 'Application shell',
-      exact: true,
-    });
     const nav = page.getByRole('navigation', {
       name: 'Documentation navigation',
       exact: true,
     });
-    await mode.waitFor({timeout: 60000});
-    await page.getByText('Shell options', {exact: true}).click();
-    assert(
-      await page
-        .getByRole('checkbox', {name: 'Header', exact: true})
-        .isDisabled()
+    await page.locator('header.frame-header').waitFor({timeout: 60000});
+    const layout = await openLayout(page);
+    assert.equal(
+      await page.getByRole('region', {name: 'Shell demonstration'}).count(),
+      0
     );
-    await page.getByText('Shell options', {exact: true}).click();
+    assert.equal(
+      await layout
+        .locator('[data-quick-menu-item="shellHeaderVisible"]')
+        .count(),
+      0
+    );
+    await page.keyboard.press('Escape');
     assert.equal(
       await page
         .locator('header.frame-header')
@@ -51,7 +53,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       window.docsRetainedArticle = document.querySelector('.frame-guide-page');
     });
     for (let round = 0; round < 3; round++) {
-      await mode.selectOption('web');
+      await chooseLayout(page, 'shell-mode', 'web');
       await nav.waitFor();
       assert.equal(await filter.isVisible(), false);
       assert.equal(
@@ -60,7 +62,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
           .count(),
         0
       );
-      await mode.selectOption('desktop');
+      await chooseLayout(page, 'shell-mode', 'desktop');
       await page.waitForFunction(
         () => document.querySelector('.frame-root')?.dataset.shell === 'desktop'
       );
@@ -77,7 +79,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       ),
       true
     );
-    await mode.selectOption('web');
+    await chooseLayout(page, 'shell-mode', 'web');
     const guides = nav.getByRole('button', {name: 'Guides', exact: true});
     const rootItems = nav.locator(
       '.frame-shell-navigation-items > [data-menu-item]:not([data-menu-item^="frame-menu-slot-"])'
@@ -129,17 +131,8 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       'page'
     );
     await page.keyboard.press('Escape');
-    await page.getByText('Shell options', {exact: true}).click();
-    const placement = page.getByRole('combobox', {
-      name: 'Navigation placement',
-      exact: true,
-    });
-    const controls = page.getByRole('region', {
-      name: 'Shell demonstration',
-      exact: true,
-    });
     for (const edge of ['left', 'right']) {
-      await placement.selectOption(edge);
+      await chooseLayout(page, 'shell-placement', edge);
       const expandedToggle = await nav
         .getByRole('button', {name: 'Collapse navigation', exact: true})
         .boundingBox();
@@ -160,15 +153,9 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             expandedToggle.height
         ) <= 8
       );
-      await controls
-        .getByRole('checkbox', {name: 'Header', exact: true})
-        .uncheck();
-      await controls
-        .getByRole('checkbox', {name: 'Footer', exact: true})
-        .check();
-      await controls
-        .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
-        .check();
+      await chooseLayout(page, 'shellHeaderVisible', false);
+      await chooseLayout(page, 'statusBarVisible', true);
+      await chooseLayout(page, 'shellCollapsed', true);
       for (const item of await rootItems.all()) {
         assert.equal(await item.locator('.bar-icon-slot svg').count(), 1);
         const itemBox = await item.boundingBox();
@@ -214,22 +201,13 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         ),
         true
       );
-      await controls
-        .getByRole('checkbox', {name: 'Footer', exact: true})
-        .uncheck();
-      assert.equal(await mode.isVisible(), true);
+      await chooseLayout(page, 'statusBarVisible', false);
       await page.setViewportSize({width: 1440, height: 950});
-      await controls
-        .getByRole('checkbox', {name: 'Collapsed navigation', exact: true})
-        .uncheck();
+      await chooseLayout(page, 'shellCollapsed', false);
     }
-    await placement.selectOption('header');
-    const display = page.getByRole('combobox', {
-      name: 'Navigation display',
-      exact: true,
-    });
+    await chooseLayout(page, 'shell-placement', 'header');
     for (const value of ['icons', 'text', 'both']) {
-      await display.selectOption(value);
+      await chooseLayout(page, 'shell-display', value);
       for (const item of await rootItems.all()) {
         assert.equal(
           await item.locator('.bar-icon-slot svg').count(),
@@ -256,12 +234,14 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count(),
       0
     );
+    await openLayout(page);
     assert.equal(
-      await controls
-        .getByRole('checkbox', {name: 'Header', exact: true})
-        .isDisabled(),
-      true
+      await page
+        .locator('[data-quick-menu-item="shellHeaderVisible"]')
+        .getAttribute('aria-disabled'),
+      'true'
     );
+    await page.keyboard.press('Escape');
     await guides.click();
     await page
       .getByRole('menuitem', {name: 'What Is Frame?', exact: true})
@@ -292,7 +272,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       );
       await page.keyboard.press('Escape');
     }
-    await mode.selectOption('desktop');
+    await chooseLayout(page, 'shell-mode', 'desktop');
     assert.equal(await filter.inputValue(), 'Frame');
     assert.equal(await nav.count(), 0);
     assert.deepEqual(errors, []);

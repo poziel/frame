@@ -104,7 +104,8 @@
     --frame-activity-icon-size,
     var(--_frame-default-menu-activity-icon)
   );
-  --bar-icon-size: var(
+  --bar-icon-size: calc(var(--_menu-icon-size) * var(--_frame-menu-density, 1));
+  --_menu-icon-size: var(
     --frame-view-icon-size,
     var(--_frame-default-menu-view-icon)
   );
@@ -120,7 +121,10 @@
     --frame-activity-item-padding,
     var(--_frame-default-menu-activity-padding)
   );
-  --_menu-item-padding: var(
+  --_menu-item-padding: calc(
+    var(--_menu-padding) * var(--_frame-menu-density, 1)
+  );
+  --_menu-padding: var(
     --frame-view-item-padding,
     var(--_frame-default-menu-view-padding)
   );
@@ -143,7 +147,7 @@
     --frame-activity-labeled-icon-size,
     var(--_frame-default-menu-activity-labeled-icon)
   );
-  --bar-icon-size: var(
+  --_menu-icon-size: var(
     --frame-view-labeled-icon-size,
     var(--_frame-default-menu-view-labeled-icon)
   );
@@ -156,7 +160,7 @@
     --frame-activity-compact-icon-size,
     var(--_frame-default-menu-activity-compact-icon)
   );
-  --bar-icon-size: var(
+  --_menu-icon-size: var(
     --frame-view-compact-icon-size,
     var(--_frame-default-menu-view-compact-icon)
   );
@@ -167,7 +171,7 @@
     --frame-activity-compact-item-padding,
     var(--_frame-default-menu-activity-compact-padding)
   );
-  --_menu-item-padding: var(
+  --_menu-padding: var(
     --frame-view-compact-item-padding,
     var(--_frame-default-menu-view-compact-padding)
   );
@@ -190,7 +194,7 @@
     --frame-activity-compact-labeled-icon-size,
     var(--_frame-default-menu-activity-compact-labeled-icon)
   );
-  --bar-icon-size: var(
+  --_menu-icon-size: var(
     --frame-view-compact-labeled-icon-size,
     var(--_frame-default-menu-view-compact-labeled-icon)
   );

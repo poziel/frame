@@ -600,12 +600,24 @@ onBeforeUnmount(() => {
     <LayoutSettings
       v-if="frame.layoutCustomizerOpen.value"
       :frame="frame"
+      :show-search="
+        showSearch &&
+        (frame.shell.mode.value === 'desktop' || !!$slots['header-center'])
+      "
       @close="frame.layoutCustomizerOpen.value = false"
     />
   </div>
 </template>
 
 <style scoped lang="scss">
+.frame-root[data-shell='web'] {
+  --_frame-web-density-factor: calc(
+    1 + (var(--_frame-density-factor, 1) - 1) / 2
+  );
+}
+.frame-root[data-shell='web'][data-frame-density='compact'] {
+  --_frame-web-density-factor: 0.85;
+}
 .frame-root {
   display: grid;
   position: relative;

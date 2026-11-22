@@ -241,6 +241,7 @@ const collapseIconStyle = computed(() => ({
   color: var(--frame-text);
 }
 .frame-shell-navigation-side {
+  --_frame-menu-density: var(--_frame-web-density-factor, 1);
   flex-direction: column;
   align-items: stretch;
   height: 100%;
@@ -264,14 +265,16 @@ const collapseIconStyle = computed(() => ({
 .frame-shell-navigation-side :deep(.frame-shell-navigation-items) {
   /* The shell already supplies an outer inset. @token --frame-spacing-small @context */
   padding-inline: calc(var(--frame-spacing-small) / 2);
-  gap: var(--frame-spacing-small);
+  gap: calc(var(--frame-spacing-small) * var(--_frame-menu-density));
 }
 .frame-shell-navigation-collapsed :deep(.menu) {
   padding-inline: 0;
 }
 .frame-shell-navigation-collapsed {
   /* Compact side strip; the item list remains scrollable and accessible. @token --frame-shell-navigation-collapsed-width */
-  --_frame-default-shell-navigation-collapsed-width: 40px;
+  --_frame-default-shell-navigation-collapsed-width: calc(
+    40px * var(--_frame-menu-density)
+  );
   width: var(
     --frame-shell-navigation-collapsed-width,
     var(--_frame-default-shell-navigation-collapsed-width)

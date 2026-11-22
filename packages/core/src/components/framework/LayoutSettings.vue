@@ -5,9 +5,9 @@ import type {QuickMenuItem} from './quickPick';
 import FrameQuickMenu from './FrameQuickMenu.vue';
 import {layoutChoices} from './layoutChoices';
 
-const props = defineProps<{frame: Frame}>();
+const props = defineProps<{frame: Frame; showSearch: boolean}>();
 defineEmits<{close: []}>();
-const items = computed(() => layoutChoices(props.frame));
+const items = computed(() => layoutChoices(props.frame, props.showSearch));
 /** Executes the current live leaf, keeping the current choice page open. */
 function accept(id: string): void {
   const find = (rows: readonly QuickMenuItem[]): QuickMenuItem | undefined => {

@@ -1,5 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
+const {chooseLayout} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -9,12 +10,8 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
-    const mode = page.getByRole('combobox', {
-      name: 'Application shell',
-      exact: true,
-    });
-    await mode.waitFor({timeout: 60000});
-    await mode.selectOption('web');
+    await page.locator('header.frame-header').waitFor({timeout: 60000});
+    await chooseLayout(page, 'shell-mode', 'web');
     const nav = page.getByRole('navigation', {
       name: 'Documentation navigation',
       exact: true,
@@ -89,17 +86,8 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       .getByRole('menuitem', {name: 'Profile', exact: true})
       .click();
     await userMenu.waitFor({state: 'hidden'});
-    await page.getByText('Shell options', {exact: true}).click();
-    const placement = page.getByRole('combobox', {
-      name: 'Navigation placement',
-      exact: true,
-    });
-    const collapsed = page.getByRole('checkbox', {
-      name: 'Collapsed navigation',
-      exact: true,
-    });
-    await placement.selectOption('left');
-    await collapsed.check();
+    await chooseLayout(page, 'shell-placement', 'left');
+    await chooseLayout(page, 'shellCollapsed', true);
     for (const name of ['Modules', 'Expand navigation']) {
       const control = nav.getByRole('button', {name, exact: true});
       assert.equal(await control.getAttribute('title'), null);
@@ -110,9 +98,9 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     for (const width of [1440, 390]) {
       await page.setViewportSize({width, height: 950});
       for (const edge of ['left', 'right']) {
-        await placement.selectOption(edge);
+        await chooseLayout(page, 'shell-placement', edge);
         for (const compact of [false, true]) {
-          await collapsed.setChecked(compact);
+          await chooseLayout(page, 'shellCollapsed', compact);
           await page.waitForFunction((edge) => {
             const row = document
               .querySelector(
@@ -276,7 +264,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
           await page.keyboard.press('Escape');
         }
       }
-      await placement.selectOption('header');
+      await chooseLayout(page, 'shell-placement', 'header');
       await page.evaluate(
         () =>
           new Promise((resolve) =>
