@@ -20,6 +20,10 @@ defineSlots<{
   /** Shared menu entries with existing keyboard semantics. */ default?(): unknown;
 }>();
 const {target, layoutBounds} = useOverlayBoundary();
+const maxWidth = computed(
+  () =>
+    `min(${Math.max(0, layoutBounds.value.width - 16)}px, calc(var(--reka-dropdown-menu-content-available-width) / var(--_frame-ui-zoom, 1)))`
+);
 const collisionBoundary = computed(
   () =>
     props.boundary ??
@@ -63,9 +67,9 @@ function unmountSurface(node: VNode): void {
     :collision-boundary="collisionBoundary"
     :collision-padding="8"
     :style="{
-      minWidth: `${Math.max(0, Math.min(240, layoutBounds.width - 16))}px`,
+      minWidth: `min(240px, ${maxWidth})`,
       width: 'max-content',
-      maxWidth: `min(${Math.max(0, layoutBounds.width - 16)}px, calc(var(--reka-dropdown-menu-content-available-width) / var(--_frame-ui-zoom, 1)))`,
+      maxWidth,
       maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
       overflow: 'auto',
     }"
