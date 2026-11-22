@@ -164,7 +164,7 @@ frame.shell.setNavigationDisplay('both');
 
 ### Application header content
 
-The web header shows `FrameRoot`'s `appIcon` and `appName` branding before its leading content for every navigation placement; the default icon is Frame's logo. Its default minimum height is 56px, with consistent horizontal gutters. `--frame-titlebar-height` still overrides the row height. Hiding the optional header also hides its branding and host controls.
+The web header shows `FrameRoot`'s `appIcon` and `appName` branding before its leading content for every navigation placement. The default icon is Frame's logo. Its default minimum height is 44px, and `--frame-titlebar-height` overrides the row height. When the header is hidden, its host controls are hidden. Left navigation displays the application branding above its items in that configuration.
 
 Root Command Center popups prefer the header's horizontal center instead of the body's center, so side navigation does not offset them. They remain constrained to the body overlay boundary and clamp inward when a narrow layout cannot fit that center. Other quick panels keep their own boundary-centered presentation.
 
