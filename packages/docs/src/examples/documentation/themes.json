@@ -3877,139 +3877,6 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
-        "name": "--frame-menu-padding",
-        "value": "var(--frame-spacing-small)",
-        "description": "Inset around dropdown menu rows.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "Fallback for: Corner radius of the select popup.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-box-shadow",
-        "value": "0 6px 22px #0005",
-        "description": "Fallback for: Elevation shadow of the select popup.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-spacing-small",
-        "value": "",
-        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-border",
-        "value": "",
-        "description": "Border color around floating menus, independently overridable from control borders.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-radius-large",
-        "value": "",
-        "description": "Large shared corner radius used by panel and menu containers.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-background",
-        "value": "",
-        "description": "Surface behind floating menu containers, following the shared overlay background.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-gap",
-        "value": "6px",
-        "description": "Space between children for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-width",
-        "value": "100%",
-        "description": "Width for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-min-height",
-        "value": "24px",
-        "description": "Minimum height for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-padding",
-        "value": "2px 6px",
-        "description": "Internal spacing for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-border",
-        "value": "1px solid transparent",
-        "description": "Border for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-border-radius",
-        "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Fallback for: Corner radius of a select option row.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-font-size",
-        "value": "12px",
-        "description": "Fallback for: Text size in a select option row.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-line-height",
-        "value": "18px",
-        "description": "Text line height for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-radius-medium",
-        "value": "",
-        "description": "Medium shared corner radius used by ordinary controls.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-hover",
-        "value": "#303336",
-        "description": "Neutral hover and highlight fill for ordinary menu rows.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-accent",
-        "value": "#0078d4",
-        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row:focus-visible",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
         "name": "--frame-menu-hover",
         "value": "",
         "description": "Neutral hover and highlight fill for ordinary menu rows.",
@@ -4057,6 +3924,139 @@
         "description": "Background for .frame-menu.",
         "selector": "@supports not (backdrop-filter: blur(1px)) { .frame-menu }",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-menu-padding",
+        "value": "var(--frame-spacing-small)",
+        "description": "Inset around dropdown menu rows.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-border-radius",
+        "value": "var(--frame-radius-large)",
+        "description": "Fallback for: Corner radius of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-box-shadow",
+        "value": "0 6px 22px #0005",
+        "description": "Fallback for: Elevation shadow of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-border",
+        "value": "",
+        "description": "Border color around floating menus, independently overridable from control borders.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-background",
+        "value": "",
+        "description": "Surface behind floating menu containers, following the shared overlay background.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-gap",
+        "value": "6px",
+        "description": "Space between children for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-width",
+        "value": "100%",
+        "description": "Width for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-min-height",
+        "value": "24px",
+        "description": "Minimum height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-padding",
+        "value": "2px 6px",
+        "description": "Internal spacing for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border",
+        "value": "1px solid transparent",
+        "description": "Border for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border-radius",
+        "value": "var(\n    --frame-radius-medium\n  )",
+        "description": "Fallback for: Corner radius of a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-font-size",
+        "value": "12px",
+        "description": "Fallback for: Text size in a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-line-height",
+        "value": "18px",
+        "description": "Text line height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-radius-medium",
+        "value": "",
+        "description": "Medium shared corner radius used by ordinary controls.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-hover",
+        "value": "#303336",
+        "description": "Neutral hover and highlight fill for ordinary menu rows.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "#0078d4",
+        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:focus-visible",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-control-text",
@@ -18294,7 +18294,11 @@
   "packages/core/src/components/navigation/FrameNavigationMenu.vue": {
     "classes": [
       {
-        "name": ".frame-navigation-surface",
+        "name": ".frame-menu-popup",
+        "description": ""
+      },
+      {
+        "name": ".frame-menu-popup-row",
         "description": ""
       },
       {
@@ -18334,66 +18338,147 @@
         "description": ""
       },
       {
+        "name": ".frame-navigation-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-navigation-list",
         "description": ""
       }
     ],
     "tokens": [
       {
-        "name": "--frame-control-border",
-        "value": "#555",
-        "description": "Background for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "name": "--frame-menu-padding",
+        "value": "var(--frame-spacing-small)",
+        "description": "Inset around dropdown menu rows.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
-        "name": "--frame-control-radius",
-        "value": "var(--frame-radius-medium)",
-        "description": "Corner radius for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "name": "--frame-menu-border-radius",
+        "value": "var(--frame-radius-large)",
+        "description": "Fallback for: Corner radius of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
-        "name": "--frame-control-background",
-        "value": "#252526",
-        "description": "Background for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "name": "--frame-menu-box-shadow",
+        "value": "0 6px 22px #0005",
+        "description": "Fallback for: Elevation shadow of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-border",
+        "value": "",
+        "description": "Border color around floating menus, independently overridable from control borders.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-menu-background",
-        "value": "var(\n    --frame-control-background,\n    #252526\n  )",
-        "description": "Background for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "value": "",
+        "description": "Surface behind floating menu containers, following the shared overlay background.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
-        "name": "--frame-control-text",
-        "value": "var(--frame-text)",
-        "description": "Foreground for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "name": "--frame-menu-row-button-gap",
+        "value": "6px",
+        "description": "Space between children for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
-        "name": "--frame-overlay-shadow",
-        "value": "0 6px 18px rgba(0, 0, 0, 0.2)",
-        "description": "Elevation shadow for .frame-navigation-surface.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "name": "--frame-menu-row-button-width",
+        "value": "100%",
+        "description": "Width for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-min-height",
+        "value": "24px",
+        "description": "Minimum height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-padding",
+        "value": "2px 6px",
+        "description": "Internal spacing for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border",
+        "value": "1px solid transparent",
+        "description": "Border for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border-radius",
+        "value": "var(\n    --frame-radius-medium\n  )",
+        "description": "Fallback for: Corner radius of a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-font-size",
+        "value": "12px",
+        "description": "Fallback for: Text size in a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-line-height",
+        "value": "18px",
+        "description": "Text line height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-radius-medium",
         "value": "",
         "description": "Medium shared corner radius used by ordinary controls.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-text",
         "value": "",
         "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-navigation-surface",
-        "source": "packages/core/src/components/navigation/styles/navigation.scss"
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-hover",
+        "value": "#303336",
+        "description": "Neutral hover and highlight fill for ordinary menu rows.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "#0078d4",
+        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:focus-visible",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-control-radius",
@@ -20137,139 +20222,6 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
-        "name": "--frame-menu-padding",
-        "value": "var(--frame-spacing-small)",
-        "description": "Inset around dropdown menu rows.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-border-radius",
-        "value": "var(--frame-radius-large)",
-        "description": "Fallback for: Corner radius of the select popup.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-box-shadow",
-        "value": "0 6px 22px #0005",
-        "description": "Fallback for: Elevation shadow of the select popup.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-spacing-small",
-        "value": "",
-        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-border",
-        "value": "",
-        "description": "Border color around floating menus, independently overridable from control borders.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-radius-large",
-        "value": "",
-        "description": "Large shared corner radius used by panel and menu containers.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-background",
-        "value": "",
-        "description": "Surface behind floating menu containers, following the shared overlay background.",
-        "selector": ".frame-menu-popup",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-gap",
-        "value": "6px",
-        "description": "Space between children for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-width",
-        "value": "100%",
-        "description": "Width for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-min-height",
-        "value": "24px",
-        "description": "Minimum height for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-padding",
-        "value": "2px 6px",
-        "description": "Internal spacing for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-border",
-        "value": "1px solid transparent",
-        "description": "Border for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-border-radius",
-        "value": "var(\n    --frame-radius-medium\n  )",
-        "description": "Fallback for: Corner radius of a select option row.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-font-size",
-        "value": "12px",
-        "description": "Fallback for: Text size in a select option row.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-row-button-line-height",
-        "value": "18px",
-        "description": "Text line height for .frame-menu .menu-row > button.frame-button.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-radius-medium",
-        "value": "",
-        "description": "Medium shared corner radius used by ordinary controls.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-menu-hover",
-        "value": "#303336",
-        "description": "Neutral hover and highlight fill for ordinary menu rows.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
-        "name": "--frame-accent",
-        "value": "#0078d4",
-        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
-        "selector": ".frame-menu-popup .frame-menu-popup-row:focus-visible",
-        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
-      },
-      {
         "name": "--frame-menu-hover",
         "value": "",
         "description": "Neutral hover and highlight fill for ordinary menu rows.",
@@ -20317,6 +20269,139 @@
         "description": "Background for .frame-menu.",
         "selector": "@supports not (backdrop-filter: blur(1px)) { .frame-menu }",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-menu-padding",
+        "value": "var(--frame-spacing-small)",
+        "description": "Inset around dropdown menu rows.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-border-radius",
+        "value": "var(--frame-radius-large)",
+        "description": "Fallback for: Corner radius of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-box-shadow",
+        "value": "0 6px 22px #0005",
+        "description": "Fallback for: Elevation shadow of the select popup.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-border",
+        "value": "",
+        "description": "Border color around floating menus, independently overridable from control borders.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-background",
+        "value": "",
+        "description": "Surface behind floating menu containers, following the shared overlay background.",
+        "selector": ".frame-menu-popup",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-gap",
+        "value": "6px",
+        "description": "Space between children for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-width",
+        "value": "100%",
+        "description": "Width for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-min-height",
+        "value": "24px",
+        "description": "Minimum height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-padding",
+        "value": "2px 6px",
+        "description": "Internal spacing for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border",
+        "value": "1px solid transparent",
+        "description": "Border for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-border-radius",
+        "value": "var(\n    --frame-radius-medium\n  )",
+        "description": "Fallback for: Corner radius of a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-font-size",
+        "value": "12px",
+        "description": "Fallback for: Text size in a select option row.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-row-button-line-height",
+        "value": "18px",
+        "description": "Text line height for .frame-menu .menu-row > button.frame-button.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-radius-medium",
+        "value": "",
+        "description": "Medium shared corner radius used by ordinary controls.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-menu-hover",
+        "value": "#303336",
+        "description": "Neutral hover and highlight fill for ordinary menu rows.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "#0078d4",
+        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
+        "selector": ".frame-menu-popup .frame-menu-popup-row:focus-visible",
+        "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
       },
       {
         "name": "--frame-control-text",

@@ -2,6 +2,7 @@
 import type {Component} from 'vue';
 import FrameIcon from '../data-display/FrameIcon.vue';
 import VisibilityIndicator from '../framework/VisibilityIndicator.vue';
+import './styles/menu-popup.scss';
 
 defineProps<{
   /** Visible row label shared by every menu popup family. */

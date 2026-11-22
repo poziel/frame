@@ -18122,7 +18122,7 @@
     "packages/core/src/components/navigation/FrameNavigationMenu.vue": {
       "name": "FrameNavigationMenu",
       "source": "packages/core/src/components/navigation/FrameNavigationMenu.vue",
-      "sourceHash": "280ee82ae7f1cee51a818e3c9bc6cf21e55323db74d595cf8f0f904fde82f352",
+      "sourceHash": "0de1b35e884abc4bc626b75e965ac99f62a212f99cad3ea676e0557641f2aa5c",
       "props": [
         {
           "name": "modelValue",
@@ -18405,9 +18405,10 @@
         "        template",
         "          NavigationMenuTrigger.frame-navigation-trigger.frame-navigation-control.frame-navigation-focus",
         "            FrameIcon",
-        "          NavigationMenuContent.frame-navigation-content.frame-navigation-surface.frame-overlay-surface",
+        "          NavigationMenuContent.frame-navigation-content.frame-navigation-surface.frame-menu-popup.frame-overlay-surface",
         "            slot",
-        "              NavigationMenuLink.frame-navigation-link.frame-navigation-control.frame-navigation-focus",
+        "              NavigationMenuLink.frame-menu-popup-row",
+        "                MenuPopupItemContent",
         "        NavigationMenuLink.frame-navigation-link.frame-navigation-control.frame-navigation-focus"
       ],
       "forwardsAttrs": true,

@@ -12,6 +12,7 @@ import {
 import type {NavigationMenuRootProps, NavigationMenuRootEmits} from 'reka-ui';
 import type {FrameNavigationItem} from './navigationMenuTypes';
 import FrameIcon from '../data-display/FrameIcon.vue';
+import MenuPopupItemContent from './MenuPopupItemContent.vue';
 import './styles/navigation.scss';
 
 const props = defineProps<
@@ -57,7 +58,7 @@ defineSlots<{
               >{{ item.label
               }}<FrameIcon name="chevron-down" /></NavigationMenuTrigger
             ><NavigationMenuContent
-              class="frame-navigation-content frame-navigation-surface frame-overlay-surface"
+              class="frame-navigation-content frame-navigation-surface frame-menu-popup frame-overlay-surface"
               ><slot name="content" :item="item"
                 ><NavigationMenuLink
                   v-for="child in item.children"
@@ -65,12 +66,12 @@ defineSlots<{
                   :href="child.disabled ? undefined : child.href"
                   :aria-disabled="child.disabled || undefined"
                   :tabindex="child.disabled ? -1 : undefined"
-                  class="frame-navigation-link frame-navigation-control frame-navigation-focus"
+                  class="frame-menu-popup-row"
                   @click="child.disabled && $event.preventDefault()"
-                  >{{ child.label }}</NavigationMenuLink
-                ></slot
-              ></NavigationMenuContent
-            ></template
+                  ><MenuPopupItemContent
+                    :label="
+                      child.label
+                    " /></NavigationMenuLink></slot></NavigationMenuContent></template
           ><NavigationMenuLink
             v-else
             :href="item.disabled ? undefined : item.href"
@@ -97,9 +98,9 @@ defineSlots<{
   left: 0;
 }
 
-.frame-navigation-content > .frame-navigation-link {
-  display: flex;
-  justify-content: flex-start;
+.frame-navigation-surface {
+  z-index: 50;
+  min-width: 180px;
 }
 
 .frame-navigation-list[data-orientation='vertical'] {
