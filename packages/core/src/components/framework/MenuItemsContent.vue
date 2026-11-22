@@ -6,6 +6,7 @@ import type {
   MenuDestinationItem,
 } from '../../framework/views/menuItems';
 import {
+  Primitive,
   DropdownMenuRoot,
   DropdownMenuTrigger,
   DropdownMenuPortal,
@@ -13,6 +14,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
 } from 'reka-ui';
+import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
@@ -192,49 +194,56 @@ function followLink(
         :is="menu ? DropdownMenuSub : DropdownMenuRoot"
         v-else-if="item.type === 'dropdown'"
       >
-        <component
-          :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
-          :ref="triggerRef(item.id)"
-          class="frame-menu-category"
-          :class="{
-            'menu-item-active': active(item),
-            'frame-bar-item': !menu,
-            'frame-menu-popup-row': menu,
-          }"
-          :data-display="menu ? (item.icon ? display : 'text') : undefined"
-          :title="!menu && display === 'icons' ? item.label : undefined"
-          :aria-description="
-            active(item) ? 'Contains current destination' : undefined
+        <FrameControlTooltip
+          :tooltip="
+            !menu && !measureWidths && display === 'icons' ? item.label : false
           "
-          :disabled="!enabled(item.id)"
-          :data-menu-item="measureWidths ? undefined : item.id"
-          :data-menu-measure="measureWidths ? item.id : undefined"
-          :aria-label="item.label"
-          @pointerdown="
-            !menu &&
-            canReorder &&
-            item.draggable !== false &&
-            $emit('itemDrag', item.id, $event)
-          "
-          @keydown="
-            !menu &&
-            canReorder &&
-            $event.altKey &&
-            $emit('itemKey', item.id, $event)
-          "
-          ><BarItemContent
-            v-if="!menu"
-            :label="item.label"
-            :icon="item.icon"
-            :badge="badge?.(item.id)"
-            :display="display" />
-          <MenuPopupItemContent
-            v-else
-            :label="item.label"
-            :icon="display === 'text' ? undefined : item.icon"
-            :badge="badge?.(item.id)"
-            submenu
-        /></component>
+          v-slot="{describedby}"
+        >
+          <component
+            :aria-describedby="describedby"
+            :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
+            :ref="triggerRef(item.id)"
+            class="frame-menu-category"
+            :class="{
+              'menu-item-active': active(item),
+              'frame-bar-item': !menu,
+              'frame-menu-popup-row': menu,
+            }"
+            :data-display="menu ? (item.icon ? display : 'text') : undefined"
+            :aria-description="
+              active(item) ? 'Contains current destination' : undefined
+            "
+            :disabled="!enabled(item.id)"
+            :data-menu-item="measureWidths ? undefined : item.id"
+            :data-menu-measure="measureWidths ? item.id : undefined"
+            :aria-label="item.label"
+            @pointerdown="
+              !menu &&
+              canReorder &&
+              item.draggable !== false &&
+              $emit('itemDrag', item.id, $event)
+            "
+            @keydown="
+              !menu &&
+              canReorder &&
+              $event.altKey &&
+              $emit('itemKey', item.id, $event)
+            "
+            ><BarItemContent
+              v-if="!menu"
+              :label="item.label"
+              :icon="item.icon"
+              :badge="badge?.(item.id)"
+              :display="display" />
+            <MenuPopupItemContent
+              v-else
+              :label="item.label"
+              :icon="display === 'text' ? undefined : item.icon"
+              :badge="badge?.(item.id)"
+              submenu
+          /></component>
+        </FrameControlTooltip>
         <DropdownMenuPortal :to="target">
           <MenuDropdownContent
             :sub="menu"
@@ -258,81 +267,118 @@ function followLink(
         </DropdownMenuPortal>
       </component>
       <component
-        :is="menu ? DropdownMenuItem : 'span'"
+        :is="menu ? Primitive : 'span'"
         v-else
         :as-child="menu ? true : undefined"
-        :disabled="menu ? !enabled(item.id) : undefined"
-        :data-menu-item="measureWidths ? undefined : item.id"
-        :data-menu-measure="measureWidths ? item.id : undefined"
-        @pointerdown="
-          !menu &&
-          canReorder &&
-          item.draggable !== false &&
-          $emit('itemDrag', item.id, $event)
-        "
-        @keydown="
-          !menu &&
-          canReorder &&
-          $event.altKey &&
-          $emit('itemKey', item.id, $event)
+        v-bind="
+          menu
+            ? {}
+            : measureWidths
+              ? {'data-menu-measure': item.id}
+              : {'data-menu-item': item.id}
         "
       >
-        <a
-          :class="{
-            'menu-item-active': active(item),
-            'frame-bar-item': !menu,
-            'frame-menu-popup-row': menu,
-          }"
-          :title="!menu && display === 'icons' ? item.label : undefined"
-          v-if="item.type === 'link' || item.type === 'destination'"
-          :href="enabled(item.id) ? item.href : undefined"
-          :target="item.target"
-          :rel="item.rel"
-          :aria-label="item.label"
-          :aria-disabled="!enabled(item.id)"
-          :aria-current="active(item) ? 'page' : undefined"
-          @click="followLink($event, item)"
+        <component
+          :is="menu ? DropdownMenuItem : FrameControlTooltip"
+          v-bind="
+            menu
+              ? {
+                  asChild: true,
+                  disabled: !enabled(item.id),
+                  'data-menu-item': item.id,
+                }
+              : {
+                  tooltip:
+                    !measureWidths && display === 'icons' ? item.label : false,
+                }
+          "
+          v-slot="scope"
         >
-          <BarItemContent
-            v-if="!menu"
-            :label="item.label"
-            :icon="item.icon"
-            :badge="badge?.(item.id)"
-            :display="display"
-          /><MenuPopupItemContent
+          <a
+            @pointerdown="
+              !menu &&
+              canReorder &&
+              item.draggable !== false &&
+              $emit('itemDrag', item.id, $event)
+            "
+            @keydown="
+              !menu &&
+              canReorder &&
+              $event.altKey &&
+              $emit('itemKey', item.id, $event)
+            "
+            :aria-describedby="
+              scope && 'describedby' in scope ? scope.describedby : undefined
+            "
+            :class="{
+              'menu-item-active': active(item),
+              'frame-bar-item': !menu,
+              'frame-menu-popup-row': menu,
+            }"
+            v-if="item.type === 'link' || item.type === 'destination'"
+            :href="enabled(item.id) ? item.href : undefined"
+            :target="item.target"
+            :rel="item.rel"
+            :aria-label="item.label"
+            :aria-disabled="!enabled(item.id)"
+            :aria-current="active(item) ? 'page' : undefined"
+            @click="followLink($event, item)"
+          >
+            <BarItemContent
+              v-if="!menu"
+              :label="item.label"
+              :icon="item.icon"
+              :badge="badge?.(item.id)"
+              :display="display"
+            /><MenuPopupItemContent
+              v-else
+              :label="item.label"
+              :icon="display === 'text' ? undefined : item.icon"
+              :badge="badge?.(item.id)"
+            />
+          </a>
+          <button
+            @pointerdown="
+              !menu &&
+              canReorder &&
+              item.draggable !== false &&
+              $emit('itemDrag', item.id, $event)
+            "
+            @keydown="
+              !menu &&
+              canReorder &&
+              $event.altKey &&
+              $emit('itemKey', item.id, $event)
+            "
+            :aria-describedby="
+              scope && 'describedby' in scope ? scope.describedby : undefined
+            "
+            :class="{
+              'menu-item-active': active(item),
+              'frame-bar-item': !menu,
+              'frame-menu-popup-row': menu,
+            }"
             v-else
-            :label="item.label"
-            :icon="display === 'text' ? undefined : item.icon"
-            :badge="badge?.(item.id)"
-          />
-        </a>
-        <button
-          :class="{
-            'menu-item-active': active(item),
-            'frame-bar-item': !menu,
-            'frame-menu-popup-row': menu,
-          }"
-          :title="!menu && display === 'icons' ? item.label : undefined"
-          v-else
-          type="button"
-          :disabled="!enabled(item.id)"
-          :aria-label="item.label"
-          :aria-pressed="active(item)"
-          @click="activate(item.id)"
-        >
-          <BarItemContent
-            v-if="!menu"
-            :label="item.label"
-            :icon="item.icon"
-            :badge="badge?.(item.id)"
-            :display="display"
-          /><MenuPopupItemContent
-            v-else
-            :label="item.label"
-            :icon="display === 'text' ? undefined : item.icon"
-            :badge="badge?.(item.id)"
-          />
-        </button>
+            type="button"
+            :disabled="!enabled(item.id)"
+            :aria-label="item.label"
+            :aria-pressed="active(item)"
+            @click="activate(item.id)"
+          >
+            <BarItemContent
+              v-if="!menu"
+              :label="item.label"
+              :icon="item.icon"
+              :badge="badge?.(item.id)"
+              :display="display"
+            /><MenuPopupItemContent
+              v-else
+              :label="item.label"
+              :icon="display === 'text' ? undefined : item.icon"
+              :badge="badge?.(item.id)"
+            />
+          </button>
+        </component>
       </component>
     </template>
   </template>

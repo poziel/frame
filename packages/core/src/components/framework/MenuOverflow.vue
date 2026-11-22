@@ -25,6 +25,7 @@ import {MenuCustomPool} from './menuCustomPool';
 import MenuItemsContent from './MenuItemsContent.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
 import FrameIcon from '../data-display/FrameIcon.vue';
+import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
 
 const props = defineProps<{
   /** Original controller tree; overflow never changes registration ownership. */
@@ -264,26 +265,31 @@ onBeforeUnmount(() => {
       :custom-pool="pool"
     />
     <DropdownMenuRoot v-model:open="open">
-      <DropdownMenuTrigger as-child
-        ><button
-          v-show="overflowItems.length"
-          ref="moreTarget"
-          type="button"
-          class="frame-bar-item frame-menu-more"
-          :aria-label="label"
-          :title="label"
-          :class="{
-            'menu-item-active': overflowItems.some((item) =>
-              activeState?.(item.id)
-            ),
-          }"
-        >
-          <span class="bar-icon-slot"
-            ><FrameIcon name="ellipsis"
-          /></span> </button
-      ></DropdownMenuTrigger>
+      <FrameControlTooltip
+        :tooltip="overflowItems.length ? label : false"
+        v-slot="{describedby}"
+      >
+        <DropdownMenuTrigger as-child
+          ><button
+            v-show="overflowItems.length"
+            ref="moreTarget"
+            type="button"
+            class="frame-bar-item frame-menu-more"
+            :aria-label="label"
+            :aria-describedby="describedby"
+            :class="{
+              'menu-item-active': overflowItems.some((item) =>
+                activeState?.(item.id)
+              ),
+            }"
+          >
+            <span class="bar-icon-slot"
+              ><FrameIcon name="ellipsis"
+            /></span> </button
+        ></DropdownMenuTrigger>
+      </FrameControlTooltip>
       <DropdownMenuPortal :to="target"
-        ><MenuDropdownContent :boundary="boundary">
+        ><MenuDropdownContent :boundary="boundary" :trigger="moreTarget">
           <MenuItemsContent
             :items="overflowItems"
             :visible="visible"

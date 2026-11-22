@@ -98,6 +98,15 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       name: 'Collapsed navigation',
       exact: true,
     });
+    await placement.selectOption('left');
+    await collapsed.check();
+    for (const name of ['Modules', 'Expand navigation']) {
+      const control = nav.getByRole('button', {name, exact: true});
+      assert.equal(await control.getAttribute('title'), null);
+      await control.hover();
+      await page.getByRole('tooltip', {name, exact: true}).waitFor();
+    }
+    await page.mouse.move(500, 200);
     for (const width of [1440, 390]) {
       await page.setViewportSize({width, height: 950});
       for (const edge of ['left', 'right']) {
@@ -268,6 +277,12 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         }
       }
       await placement.selectOption('header');
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve))
+          )
+      );
       const guides = nav.getByRole('button', {name: 'Guides', exact: true});
       const trigger = (await guides.isVisible())
         ? guides
@@ -275,12 +290,24 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             name: 'More documentation navigation',
             exact: true,
           });
-      const triggerBox = await trigger.boundingBox();
       await trigger.click();
       const popup = page.locator('.menu-dropdown:visible');
       await popup.waitFor();
       assert.equal(await popup.getAttribute('data-side'), 'bottom');
-      assert((await popup.boundingBox()).y >= triggerBox.y + triggerBox.height);
+      await page.waitForFunction(() => {
+        const popup = document.querySelector(
+          '.menu-dropdown[data-state="open"]'
+        );
+        const trigger = document.getElementById(
+          popup?.getAttribute('aria-labelledby') ?? ''
+        );
+        return (
+          !!trigger &&
+          !!popup &&
+          popup.getBoundingClientRect().top >=
+            trigger.getBoundingClientRect().bottom - 0.5
+        );
+      });
       await page.keyboard.press('Escape');
     }
     assert.deepEqual(errors, []);

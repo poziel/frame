@@ -34,7 +34,8 @@ const sideNavigation = computed(
 );
 const reference = computed(() => {
   const {rail, trigger} = props;
-  if (!sideNavigation.value || !rail || !trigger) return undefined;
+  if (props.sub || !trigger) return undefined;
+  if (!sideNavigation.value || !rail) return trigger;
   return {
     contextElement: trigger,
     getBoundingClientRect() {

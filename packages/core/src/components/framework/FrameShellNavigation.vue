@@ -2,6 +2,7 @@
 import {computed, ref, toRef, useId, watch, onBeforeUnmount} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
 import FrameIcon from '../data-display/FrameIcon.vue';
+import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
 import FrameLogo from './FrameLogo.vue';
 import BarItemContent from './BarItemContent.vue';
 import type {Component} from 'vue';
@@ -165,25 +166,31 @@ const collapseIconStyle = computed(() => ({
       class="frame-shell-navigation-controls menu menu-horizontal"
       data-display="icons"
     >
-      <button
-        type="button"
-        class="frame-bar-item"
-        :aria-label="
+      <FrameControlTooltip
+        :tooltip="
           frame.shell.effectiveNavigationCollapsed.value
             ? 'Expand navigation'
             : 'Collapse navigation'
         "
-        :title="
-          frame.shell.effectiveNavigationCollapsed.value
-            ? 'Expand navigation'
-            : 'Collapse navigation'
-        "
-        :aria-expanded="!frame.shell.effectiveNavigationCollapsed.value"
-        :aria-controls="itemsId"
-        @click="frame.shell.toggleNavigationCollapsed()"
-        ><span class="bar-icon-slot"
-          ><FrameIcon :name="collapseIcon" :style="collapseIconStyle" /></span
-      ></button>
+        tooltip-placement="top"
+        v-slot="{describedby}"
+      >
+        <button
+          :aria-describedby="describedby"
+          type="button"
+          class="frame-bar-item"
+          :aria-label="
+            frame.shell.effectiveNavigationCollapsed.value
+              ? 'Expand navigation'
+              : 'Collapse navigation'
+          "
+          :aria-expanded="!frame.shell.effectiveNavigationCollapsed.value"
+          :aria-controls="itemsId"
+          @click="frame.shell.toggleNavigationCollapsed()"
+          ><span class="bar-icon-slot"
+            ><FrameIcon :name="collapseIcon" :style="collapseIconStyle" /></span
+        ></button>
+      </FrameControlTooltip>
     </div>
   </nav>
 </template>
@@ -227,7 +234,7 @@ const collapseIconStyle = computed(() => ({
   justify-content: center;
 }
 .frame-shell-navigation-items
-  :deep(.frame-bar-item[data-state='open']:not(.menu-item-active)) {
+  :deep(.frame-menu-category[aria-expanded='true']:not(.menu-item-active)) {
   /* Keep the parent highlighted while its submenu owns the pointer. @token --frame-menu-hover @context */
   background: var(--frame-menu-hover);
   /* Match the ordinary hover foreground. @token --frame-text @context */
@@ -254,9 +261,17 @@ const collapseIconStyle = computed(() => ({
 .frame-shell-navigation-collapsed .frame-shell-navigation-controls {
   justify-content: center;
 }
+.frame-shell-navigation-side :deep(.frame-shell-navigation-items) {
+  /* The shell already supplies an outer inset. @token --frame-spacing-small @context */
+  padding-inline: calc(var(--frame-spacing-small) / 2);
+  gap: var(--frame-spacing-small);
+}
+.frame-shell-navigation-collapsed :deep(.menu) {
+  padding-inline: 0;
+}
 .frame-shell-navigation-collapsed {
   /* Compact side strip; the item list remains scrollable and accessible. @token --frame-shell-navigation-collapsed-width */
-  --_frame-default-shell-navigation-collapsed-width: 48px;
+  --_frame-default-shell-navigation-collapsed-width: 40px;
   width: var(
     --frame-shell-navigation-collapsed-width,
     var(--_frame-default-shell-navigation-collapsed-width)

@@ -79,6 +79,10 @@ defineSlots<{
   --_frame-default-web-header-height: calc(
     44px + (var(--_frame-density-factor, 1) - 1) * 16px
   );
+  --_frame-web-header-item-height: calc(
+    var(--frame-titlebar-height, var(--_frame-default-web-header-height)) - 2 *
+      var(--frame-spacing-small)
+  );
   /* Root menu glyphs are smaller in the header than on a side rail. @token --frame-web-header-icon-size */
   --_frame-default-web-header-icon-size: 20px;
   --_frame-web-header-icon: var(
@@ -112,7 +116,7 @@ defineSlots<{
   max-inline-size: 100%;
   max-block-size: 100%;
   /* Branding glyph dimensions share header control sizing. @token --frame-titlebar-button-width */
-  --_frame-default-web-brand-icon-size: 20px;
+  --_frame-default-web-brand-icon-size: 26px;
   inline-size: var(
     --frame-titlebar-button-width,
     var(--_frame-default-web-brand-icon-size)
@@ -154,8 +158,11 @@ defineSlots<{
   display: grid;
   --_frame-web-header-zone-min: calc(
     var(--_frame-web-brand-size) + var(--frame-spacing-small) * 2 +
-      var(--_frame-web-header-icon) + var(--frame-spacing-small) * 4 *
-      var(--_frame-density-factor, 1)
+      max(
+        var(--_frame-web-header-item-height) + 2 * var(--frame-spacing-small),
+        var(--_frame-web-header-icon) + var(--frame-spacing-small) * 4 *
+          var(--_frame-density-factor, 1)
+      )
   );
   /* Separate leading navigation from the centered command control. @token --frame-spacing-small @context */
   column-gap: calc(var(--frame-spacing-small) * 2);
@@ -180,9 +187,14 @@ defineSlots<{
 }
 .frame-web-header :deep(.menu) {
   --bar-icon-size: var(--_frame-web-header-icon);
+  padding-block: var(--frame-spacing-small);
 }
 .frame-web-header :deep(.menu .frame-bar-item) {
   font-size: var(--_frame-web-header-font);
+  min-block-size: max(
+    calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding)),
+    var(--_frame-web-header-item-height)
+  );
 }
 .frame-web-header-centered .frame-web-header-center {
   justify-content: center;

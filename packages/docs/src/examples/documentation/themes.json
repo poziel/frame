@@ -3414,7 +3414,7 @@
       },
       {
         "name": "--frame-titlebar-button-width",
-        "value": "20px",
+        "value": "26px",
         "description": "Branding glyph dimensions share header control sizing.",
         "selector": ".frame-web-app-mark :deep(svg),\n.frame-web-app-mark :deep(.frame-icon)",
         "source": "packages/core/src/components/framework/FrameWebHeader.vue"
