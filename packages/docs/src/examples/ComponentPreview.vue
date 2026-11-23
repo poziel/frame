@@ -207,7 +207,7 @@ function openViews() {
 function addAction() {
   if (!actionAdded) {
     disposers.push(
-      frame.surfaces.navigationBars.register({
+      frame.surfaces.menus.register({
         id: `showcase-actions-${instance}`,
         label: 'Example actions',
         placement: {edge: 'top'},

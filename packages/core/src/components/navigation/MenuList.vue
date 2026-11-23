@@ -117,7 +117,7 @@ function surfaceRef(id: string, element: unknown) {
           as-child
           :disabled="item.disabled"
           :text-value="item.label"
-          ><FrameButton :disabled="item.disabled"
+          ><FrameButton class="frame-menu-popup-row" :disabled="item.disabled"
             ><slot name="item" :item="item"
               ><MenuItemContent :item="item" /></slot></FrameButton></component
       ></div>
@@ -126,7 +126,7 @@ function surfaceRef(id: string, element: unknown) {
           :is="parts.SubContent"
           @escape-key-down="emit('dismiss')"
           :ref="(element: unknown) => surfaceRef(item.id, element)"
-          class="frame-menu frame-overlay-surface frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
+          class="frame-menu frame-menu-popup frame-overlay-surface frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
           @pointermove="
             ($event.currentTarget as HTMLElement).dataset.menuInput = 'pointer'
           "
@@ -176,7 +176,7 @@ function surfaceRef(id: string, element: unknown) {
         :text-value="item.label"
         :model-value="item.checked"
         @select="(event: Event) => emit('select', item, event)"
-        ><FrameButton :disabled="item.disabled"
+        ><FrameButton class="frame-menu-popup-row" :disabled="item.disabled"
           ><slot name="item" :item="item"
             ><MenuItemContent :item="item" /></slot></FrameButton></component
       ><slot name="item-actions" :item="item"

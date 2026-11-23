@@ -107,12 +107,14 @@ export {default as FrameCheckbox} from './components/forms/FrameCheckbox.vue';
 export {default as FrameSelect} from './components/forms/FrameSelect.vue';
 export {default as ComponentShowcase} from './components/framework/ComponentShowcase.vue';
 export type {
-  NavigationItem,
-  NavigationActionItem,
-  NavigationLinkItem,
-  NavigationDropdownItem,
-  NavigationSeparatorItem,
-} from './framework/views/navigationItems';
+  MenuItem,
+  MenuActionItem,
+  MenuLinkItem,
+  MenuDropdownItem,
+  MenuSeparatorItem,
+  MenuTitleItem,
+  MenuCustomItem,
+} from './framework/views/menuItems';
 
 export {default as FrameSlider} from './components/forms/FrameSlider.vue';
 export {default as FrameColorPicker} from './components/forms/colors/FrameColorPicker.vue';
@@ -410,11 +412,52 @@ export type {
 } from './framework/views/panelTypes';
 export {ShellSurfaces} from './framework/views/shellSurfaces';
 export {DockSurface} from './framework/views/surfaceDock';
-export {NavigationBarSurface} from './framework/views/navigationBarsSurface';
+export {MenuSurface} from './framework/views/menuSurface';
 export type {
   DockSurfaceDefinition,
-  NavigationBarSurfaceDefinition,
+  MenuSurfaceDefinition,
 } from './framework/views/shellSurfaces';
 
 export type {PanelAction} from './framework/views/panelAction';
-export type {ViewBadge} from './framework/layout/barTypes';
+export type {ItemBadge} from './framework/layout/barTypes';
+
+// Compatibility aliases retain consumer contracts; new examples use menu names.
+/** @deprecated Use MenuSurface instead. */
+export {MenuSurface as NavigationBarSurface} from './framework/views/menuSurface';
+/** @deprecated Use MenuSurfaceDefinition instead. */
+export type {MenuSurfaceDefinition as NavigationBarSurfaceDefinition} from './framework/views/menuSurface';
+export type {
+  NavigationItem,
+  NavigationActionItem,
+  NavigationLinkItem,
+  NavigationDropdownItem,
+  NavigationSeparatorItem,
+} from './framework/views/navigationItems';
+export type {
+  PanelBarDisplay,
+  PanelBarSize,
+  ViewBarDisplay,
+  ViewBarSize,
+  ViewBadge,
+} from './framework/layout/barTypes';
+
+export {FrameShell} from './framework/shell/frameShell';
+export type {
+  FrameShellOptions,
+  ShellMode,
+  ShellNavigationOptions,
+  ShellHeaderMenusOptions,
+} from './framework/shell/shellTypes';
+
+export type {
+  MenuDestinationItem,
+  MenuItemUpdate,
+  MenuItemState,
+} from './framework/views/menuItems';
+export type {ShellNavigationAdapter} from './framework/shell/shellTypes';
+
+export type {
+  ShellNavigationPlacement,
+  ShellNavigationSubmenu,
+  ShellNavigationTrigger,
+} from './framework/shell/shellTypes';

@@ -14,7 +14,7 @@ test('navigation actions are isolated and do not select a view', async () => {
     component: {render: () => null},
   });
   panel.open('view');
-  const navigation = first.surfaces.navigationBars.register({
+  const navigation = first.surfaces.menus.register({
     id: 'navigation',
     label: 'Navigation',
   }).controller;
@@ -26,7 +26,7 @@ test('navigation actions are isolated and do not select a view', async () => {
       calls++;
     },
   });
-  expect(second.surfaces.navigationBars.items.value).toEqual([]);
+  expect(second.surfaces.menus.items.value).toEqual([]);
   await navigation.activate('home');
   expect(calls).toBe(1);
   expect(panel.selectedItemId.value).toBe('view');

@@ -6,10 +6,10 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1500,'height':1000})
  page.goto(os.environ.get('FRAME_DOCS_URL','http://localhost:1448'))
  region=page.locator('.primary-region').first
- buttons=region.locator('.rail-button[data-view-id]')
+ buttons=region.locator('.rail-button[data-panel-item-id]')
  buttons.first.wait_for()
  def geometry():
-  return buttons.evaluate_all("els=>els.map(e=>({button:e.getBoundingClientRect().x-e.closest('.view-bar').getBoundingClientRect().x,icon:e.firstElementChild.getBoundingClientRect().x-e.closest('.view-bar').getBoundingClientRect().x}))")
+  return buttons.evaluate_all("els=>els.map(e=>({button:e.getBoundingClientRect().x-e.closest('.panel-bar').getBoundingClientRect().x,icon:e.firstElementChild.getBoundingClientRect().x-e.closest('.panel-bar').getBoundingClientRect().x}))")
  def toggle(button):
   # Keep a stable locator after aria-pressed changes during the click.
   button=region.get_by_role("button",name=button.get_attribute("aria-label"),exact=True)
@@ -22,7 +22,7 @@ with sync_playwright() as p:
   region.evaluate('(e,side)=>e.dataset.sidebarSide=side',side)
   for compact in [False,True]:
    page.locator('.frame-root').evaluate('(e,on)=>e.classList.toggle("compact",on)',compact)
-   if region.locator('.rail-button[data-view-id][aria-pressed=true]').count():toggle(region.locator('.rail-button[data-view-id][aria-pressed=true]').first)
+   if region.locator('.rail-button[data-panel-item-id][aria-pressed=true]').count():toggle(region.locator('.rail-button[data-panel-item-id][aria-pressed=true]').first)
    closed=geometry()
    for button in buttons.all():
     toggle(button)

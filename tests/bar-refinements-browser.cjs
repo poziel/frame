@@ -118,15 +118,15 @@ const path = require('node:path');
     ]) {
       const list = page
         .locator('.bar-drop-list')
-        .filter({has: page.locator(`[data-view-id="${first}"]`)});
+        .filter({has: page.locator(`[data-panel-item-id="${first}"]`)});
       const firstBox = await list
-          .locator(`[data-view-id="${first}"]`)
+          .locator(`[data-panel-item-id="${first}"]`)
           .boundingBox(),
         secondBox = await list
-          .locator(`[data-view-id="${first}2"]`)
+          .locator(`[data-panel-item-id="${first}2"]`)
           .boundingBox(),
         thirdBox = await list
-          .locator(`[data-view-id="${first}3"]`)
+          .locator(`[data-panel-item-id="${first}3"]`)
           .boundingBox();
       await page.mouse.move(thirdBox.x + 5, thirdBox.y + 5);
       await page.mouse.down();
@@ -186,11 +186,11 @@ const path = require('node:path');
       [
         'menu',
         'navigation-bar',
-        'primary-view-bar',
+        'primary-panel-bar',
         'primary',
-        'secondary-view-bar',
+        'secondary-panel-bar',
         'secondary',
-        'panel-view-bar',
+        'panel-panel-bar',
         'panel',
         'banner',
         'status',

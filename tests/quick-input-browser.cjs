@@ -5,6 +5,7 @@ const path = require('node:path');
   const browser = await chromium.launch({channel: 'chrome'});
   try {
     const page = await browser.newPage({viewport: {width: 1280, height: 900}});
+    page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', (e) => {
       errors.push(String(e));
@@ -62,13 +63,50 @@ const path = require('node:path');
     await page.locator('.quick-input-operator').waitFor();
     assert.equal(await input().inputValue(), '');
     await input().fill('Change theme');
+    await page.keyboard.press('ArrowRight');
+    await page.getByText('Frame default', {exact: true}).waitFor();
+    await page
+      .getByRole('dialog', {name: 'Change theme…', exact: true})
+      .locator('header')
+      .click({position: {x: 100, y: 10}});
+    await page.keyboard.press('ArrowDown');
+    assert.equal(
+      await page
+        .locator('.command-result.active')
+        .getAttribute('data-quick-menu-item'),
+      'frame.theme.select.fixture-light'
+    );
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await input().inputValue(), 'Change theme');
+    await page.keyboard.press('ArrowRight');
+    await page.getByText('Frame default', {exact: true}).waitFor();
+    await page.keyboard.press('Backspace');
+    assert.equal(await input().inputValue(), 'Change theme');
     await page.keyboard.press('Enter');
-    await input().waitFor();
-    await input().fill('theme: fixture');
+    await input().fill('fixture');
     await page.keyboard.press('Enter');
     await page.waitForFunction(
       () => fixture.first.theme.current.value?.id === 'fixture-light'
     );
+    await page
+      .locator('[data-quick-menu-item="frame.theme.select.fixture-light"]')
+      .getByLabel('Selected', {exact: true})
+      .waitFor();
+    await input().fill('');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(
+      await page
+        .locator('.command-result.active')
+        .getAttribute('data-quick-menu-item'),
+      'frame.theme.select.fixture-light'
+    );
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => fixture.first.theme.current.value === null
+    );
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Control+p');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
@@ -78,6 +116,7 @@ const path = require('node:path');
     await page.waitForFunction(
       () => fixture.calls.value === 'first:preferences'
     );
+    await page.keyboard.press('Escape');
     await page.evaluate(() => {
       fixture.first.workspace.configure({
         tabs: {allowCreate: true, lastTab: 'allow-empty'},
@@ -101,7 +140,7 @@ const path = require('node:path');
     await input().waitFor();
     await input().fill('> ');
     assert.equal(await page.locator('.quick-input-operator').count(), 0);
-    await page.keyboard.press('Control+Alt+l');
+    await page.keyboard.press('Enter');
     await page.waitForFunction(() => fixture.picked === 'choose');
     await page.evaluate(() => (fixture.showSecond.value = true));
     await page.getByLabel('second content', {exact: true}).click();
@@ -113,7 +152,7 @@ const path = require('node:path');
     await page
       .locator('.frame-root')
       .nth(1)
-      .locator('.frame-statusbar')
+      .locator('.frame-footer')
       .click({position: {x: 300, y: 10}});
     await page.keyboard.press('Control+Shift+y');
     await page.waitForFunction(
@@ -129,8 +168,8 @@ const path = require('node:path');
     const options = page.getByRole('option');
     assert.equal(await options.count(), 2);
     assert.deepEqual(await options.allTextContents(), [
-      'View: Outline (Primary sidebar)',
-      'View: Outline (Secondary sidebar)',
+      'View: Outline (Primary / nested-outline)',
+      'View: Outline (Secondary / secondary-outline)',
     ]);
     assert.equal(
       await options.nth(0).locator('[data-fixture-icon=nested]').count(),
@@ -141,11 +180,14 @@ const path = require('node:path');
       1
     );
     const style = (option) =>
-      option.locator('strong').evaluate((el) => ({
-        color: getComputedStyle(el).color,
-        weight: getComputedStyle(el).fontWeight,
-        parent: getComputedStyle(el.parentElement).color,
-      }));
+      option
+        .locator('.command-label strong')
+        .first()
+        .evaluate((el) => ({
+          color: getComputedStyle(el).color,
+          weight: getComputedStyle(el).fontWeight,
+          parent: getComputedStyle(el.parentElement).color,
+        }));
     const active = await style(options.nth(0));
     assert.equal(active.color, active.parent);
     assert.equal(active.weight, '700');
@@ -157,13 +199,19 @@ const path = require('node:path');
     assert.equal(hovered.color, hovered.parent);
     await page.keyboard.press('Enter');
     await page.waitForFunction(
-      () => fixture.first.state.activeSecondaryTab === 'secondary-outline'
+      () =>
+        fixture.first.panels.get('secondary')?.selectedItemId.value ===
+        'secondary-outline'
     );
     await page.keyboard.press('Control+Shift+p');
     await input().fill('OUTLINE');
     await page.keyboard.press('ArrowDown');
     assert.equal(
-      await options.nth(0).locator('strong').textContent(),
+      await options
+        .nth(0)
+        .locator('.command-label strong')
+        .first()
+        .textContent(),
       'Outline'
     );
     await page.keyboard.press('Escape');

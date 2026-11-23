@@ -71,7 +71,7 @@ export class PanelBars {
     return this.entries.get(id);
   }
 
-  /** Forgets selector overrides for a removed/transferred view registration. */
+  /** Forgets selector overrides for a removed/transferred item registration. */
   forget(id: string): void {
     this.entries.forEach((bar) => bar.forget(id));
   }

@@ -56,3 +56,30 @@ container.bars.get('main')!.requestDisplay('icons');
 // @ts-expect-error Unified panels deliberately have no old registration alias.
 container.registerView(item);
 unified.dispose();
+
+// Canonical and deprecated names remain assignable at the built package boundary.
+const menus = unified.surfaces.menus;
+const legacyMenus: typeof menus = unified.surfaces.navigationBars;
+const menuItem: import('@frame/core').MenuItem = {
+  id: 'help',
+  type: 'link',
+  label: 'Help',
+  href: '/help',
+};
+const legacyMenuItem: import('@frame/core').NavigationItem = menuItem;
+const menuDefinition: import('@frame/core').MenuSurfaceDefinition = {
+  id: 'tools',
+  label: 'Tools',
+  items: [legacyMenuItem],
+};
+const legacyMenuDefinition: import('@frame/core').NavigationBarSurfaceDefinition =
+  menuDefinition;
+const menuController: import('@frame/core').MenuSurface =
+  menus.register(legacyMenuDefinition).controller;
+const legacyMenuController: import('@frame/core').NavigationBarSurface =
+  menuController;
+const itemBadge: import('@frame/core').ItemBadge = '1';
+const legacyBadge: import('@frame/core').ViewBadge = itemBadge;
+const panelDisplay: import('@frame/core').PanelBarDisplay = 'both';
+const panelSize: import('@frame/core').PanelBarSize = 'compact';
+void [legacyMenus, legacyMenuController, legacyBadge, panelDisplay, panelSize];

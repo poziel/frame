@@ -3,7 +3,7 @@ import {createFrame} from '../packages/core/src/framework/frame';
 
 test('navigation collapse is independent of display and only affects vertical icon and text bars', () => {
   const frame = createFrame();
-  const bar = frame.surfaces.navigationBars.register({
+  const bar = frame.surfaces.menus.register({
     id: 'nav',
     label: 'Navigation',
     display: 'both',
@@ -48,7 +48,7 @@ test('panel separator additions require opt-in while explicit navigation separat
   remove();
   remove();
   expect(editable.separators.value).toHaveLength(0);
-  const nav = frame.surfaces.navigationBars.register({
+  const nav = frame.surfaces.menus.register({
     id: 'nav',
     label: 'Navigation',
   }).controller;

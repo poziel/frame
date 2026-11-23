@@ -17,7 +17,7 @@ with sync_playwright() as p:
      button=bar.get_by_role('button',name=region+' view 1',exact=True)
      expect(button).to_have_class(__import__('re').compile(r'frame-icon-button'))
      expect(bar).to_have_css('padding','4px')
-     expect(bar.locator('.view-bar-items')).to_have_css('gap','4px')
+     expect(bar.locator('.panel-bar-items')).to_have_css('gap','4px')
      expect(button).to_have_css('padding','3px' if size=='compact' else '4px')
      if display!='text':
       dimension=18 if size=='compact' else 22 if position!='default' and display=='both' else 28
@@ -28,7 +28,7 @@ with sync_playwright() as p:
        rect=button.bounding_box();assert abs(rect['width']-rect['height'])<0.5,(position,size,region,rect)
       else:
        expect(button).to_have_css('gap','4px')
-       label=button.locator('.view-bar-label');expect(button).to_have_css('font-size','11px' if size=='compact' else '14px')
+       label=button.locator('.panel-bar-label');expect(button).to_have_css('font-size','11px' if size=='compact' else '14px')
        a=slot.bounding_box();c=label.bounding_box();assert abs(a['y']+a['height']/2-c['y']-c['height']/2)<1,(a,c)
  b.close()
 print('PASS: both view bars, all positions/displays, repeated normal/compact transitions, SVG sizes, padding and alignment.')

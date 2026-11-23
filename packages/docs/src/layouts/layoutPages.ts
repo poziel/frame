@@ -3,11 +3,11 @@ export const layoutPages = [
     id: 'unified-layout',
     title: 'Unified Layout',
     description:
-      'Arrange independent panels, tools and navigation in one split tree. Toggle customization and round-trip snapshots.',
+      'Arrange independent panels, docks and menus in one split tree. Toggle customization and round-trip snapshots.',
   },
   {
     id: 'navigation-bar',
-    title: 'Navigation Bar',
+    title: 'Menu',
     description:
       'Register actions, links, dropdowns, and separators. Try docking and activating items.',
   },
@@ -15,13 +15,13 @@ export const layoutPages = [
     id: 'primary-sidebar',
     title: 'Left Panel',
     description:
-      'Register views in a named left panel and configure its local selectors.',
+      'Register items in a named left panel and configure its local selectors.',
   },
   {
     id: 'secondary-sidebar',
     title: 'Right Panel',
     description:
-      'Register contextual views in a named right panel and configure its local selectors.',
+      'Register contextual items in a named right panel and configure its local selectors.',
   },
   {
     id: 'panel',

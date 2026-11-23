@@ -1,0 +1,585 @@
+/* Both sidebars use the same selector bar; geometry is owned by FrameRoot. */
+.panel-bar {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel-bar-items {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  align-items: center;
+  align-self: stretch;
+  /* Space between children for .panel-bar-items. @token --frame-activity-rail-gap */
+  --_frame-default-activity-rail-gap-504cdeac3d: 4px;
+  /* Space between children for .panel-bar-items. @token --frame-view-rail-gap */
+  --_frame-default-view-rail-gap-656b7199ba: var(
+    --frame-activity-rail-gap,
+    var(--_frame-default-activity-rail-gap-504cdeac3d)
+  );
+  gap: var(
+    --frame-view-rail-gap,
+    var(--_frame-default-view-rail-gap-656b7199ba)
+  );
+}
+.panel-bar button.frame-button.rail-button {
+  flex: 0 0 auto;
+  position: relative;
+}
+.panel-bar-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  /* Space between children for .panel-bar-measure. @token --frame-activity-rail-gap */
+  --_frame-default-activity-rail-gap-504cdeac3d: 4px;
+  /* Space between children for .panel-bar-measure. @token --frame-view-rail-gap */
+  --_frame-default-view-rail-gap-656b7199ba: var(
+    --frame-activity-rail-gap,
+    var(--_frame-default-activity-rail-gap-504cdeac3d)
+  );
+  gap: var(
+    --frame-view-rail-gap,
+    var(--_frame-default-view-rail-gap-656b7199ba)
+  );
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+}
+.panel-bar.panel-bar-horizontal {
+  width: 100%;
+  min-width: 0;
+  flex-direction: row;
+  overflow: hidden;
+}
+.panel-bar.panel-bar-horizontal .panel-bar-items {
+  flex-direction: row;
+  align-items: center;
+  /* Space between children for .panel-bar.panel-bar-horizontal .panel-bar-items. @token --frame-activity-rail-gap */
+  --_frame-default-activity-rail-gap-504cdeac3d: 4px;
+  /* Space between children for .panel-bar.panel-bar-horizontal .panel-bar-items. @token --frame-view-rail-gap */
+  --_frame-default-view-rail-gap-656b7199ba: var(
+    --frame-activity-rail-gap,
+    var(--_frame-default-activity-rail-gap-504cdeac3d)
+  );
+  gap: var(
+    --frame-view-rail-gap,
+    var(--_frame-default-view-rail-gap-656b7199ba)
+  );
+  overflow: hidden;
+}
+.panel-bar.panel-bar-horizontal button.frame-button.rail-button {
+  width: auto;
+  min-width: 38px;
+  height: 38px;
+  padding-inline: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.panel-bar.panel-bar-horizontal.panel-bar-display-icons
+  button.frame-button.rail-button {
+  width: 38px;
+}
+.panel-bar.panel-bar-horizontal.panel-bar-compact
+  button.frame-button.rail-button {
+  min-width: 30px;
+  height: 30px;
+  padding-inline: 6px;
+}
+.panel-bar.panel-bar-horizontal.panel-bar-compact.panel-bar-display-icons
+  button.frame-button.rail-button {
+  width: 30px;
+}
+.panel-bar.panel-bar-horizontal .bar-item-label {
+  display: inline;
+}
+.panel-bar.panel-bar-horizontal .bar-item-badge {
+  position: static;
+  min-width: 12px;
+  margin-inline-start: 2px;
+}
+.panel-bar.panel-bar-horizontal.panel-bar-display-icons .bar-item-badge {
+  position: absolute;
+  margin: 0;
+}
+.panel-bar.panel-bar-horizontal .panel-bar-measure {
+  flex-direction: row;
+}
+.secondary-panel-bar {
+  /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
+  border-inline-start: 1px solid var(--frame-line);
+}
+.secondary-panel-bar.panel-bar-horizontal {
+  border-inline-start: 0;
+}
+.panel-bar-horizontal .panel-bar-overflow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-inline-start: auto;
+  /* Value of padding-inline-start for .panel-bar-horizontal .panel-bar-overflow. @token --frame-activity-overflow-padding */
+  --_frame-default-activity-overflow-padding-691fcd4908: 8px;
+  /* Value of padding-inline-start for .panel-bar-horizontal .panel-bar-overflow. @token --frame-view-overflow-padding */
+  --_frame-default-view-overflow-padding-8be4aea05b: var(
+    --frame-activity-overflow-padding,
+    var(--_frame-default-activity-overflow-padding-691fcd4908)
+  );
+  padding-inline-start: var(
+    --frame-view-overflow-padding,
+    var(--_frame-default-view-overflow-padding-8be4aea05b)
+  );
+}
+
+/* Content determines targets; padding supplies the shared breathing room. */
+.panel-bar button.frame-button.rail-button,
+.panel-bar.panel-bar-horizontal button.frame-button.rail-button,
+.panel-bar.panel-bar-compact button.frame-button.rail-button,
+.panel-bar.panel-bar-horizontal.panel-bar-compact
+  button.frame-button.rail-button {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  /* Space between children for .panel-bar button.frame-button.rail-button, .panel-bar.panel-bar-horizontal button.frame-button.rail-button, .panel-bar.panel-bar-compact button.frame-button.rail-button, .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Internal spacing for .panel-bar button.frame-button.rail-button, .panel-bar.panel-bar-horizontal button.frame-button.rail-button, .panel-bar.panel-bar-compact button.frame-button.rail-button, .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-item-padding */
+  --_frame-default-activity-item-padding-ca7d067a32: var(
+    --frame-spacing-small,
+    var(--_frame-default-spacing-small-3e5e0f3c4b)
+  );
+  /* Internal spacing for .panel-bar button.frame-button.rail-button, .panel-bar.panel-bar-horizontal button.frame-button.rail-button, .panel-bar.panel-bar-compact button.frame-button.rail-button, .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-view-item-padding */
+  --_frame-default-view-item-padding-cb42a729bb: var(
+    --frame-activity-item-padding,
+    var(--_frame-default-activity-item-padding-ca7d067a32)
+  );
+  padding: var(
+    --frame-view-item-padding,
+    var(--_frame-default-view-item-padding-cb42a729bb)
+  );
+}
+.panel-bar-items,
+.panel-bar-measure {
+  /* Space between children for .panel-bar-items, .panel-bar-measure. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Space between children for .panel-bar-items, .panel-bar-measure. @token --frame-activity-rail-gap */
+  --_frame-default-activity-rail-gap-a2ac3d47e4: var(
+    --frame-spacing-small,
+    var(--_frame-default-spacing-small-3e5e0f3c4b)
+  );
+  /* Space between children for .panel-bar-items, .panel-bar-measure. @token --frame-view-rail-gap */
+  --_frame-default-view-rail-gap-df48e8ce41: var(
+    --frame-activity-rail-gap,
+    var(--_frame-default-activity-rail-gap-a2ac3d47e4)
+  );
+  gap: var(
+    --frame-view-rail-gap,
+    var(--_frame-default-view-rail-gap-df48e8ce41)
+  );
+}
+
+/* Typography follows the activity density; flex aligns glyph boxes with labels. */
+.panel-bar button.frame-button.rail-button {
+  /* Text size for .panel-bar button.frame-button.rail-button. @token --frame-activity-font-size */
+  --_frame-default-activity-font-size-80710c2315: 14px;
+  /* Text size for .panel-bar button.frame-button.rail-button. @token --frame-view-font-size */
+  --_frame-default-view-font-size-c616380a25: var(
+    --frame-activity-font-size,
+    var(--_frame-default-activity-font-size-80710c2315)
+  );
+  font-size: var(
+    --frame-view-font-size,
+    var(--_frame-default-view-font-size-c616380a25)
+  );
+  line-height: 1;
+}
+.panel-bar.panel-bar-compact button.frame-button.rail-button {
+  /* Text size for .panel-bar.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-compact-font-size */
+  --_frame-default-activity-compact-font-size-ba00f1c19d: 11px;
+  /* Text size for .panel-bar.panel-bar-compact button.frame-button.rail-button. @token --frame-view-compact-font-size */
+  --_frame-default-view-compact-font-size-81c044636c: var(
+    --frame-activity-compact-font-size,
+    var(--_frame-default-activity-compact-font-size-ba00f1c19d)
+  );
+  font-size: var(
+    --frame-view-compact-font-size,
+    var(--_frame-default-view-compact-font-size-81c044636c)
+  );
+  /* Space between children for .panel-bar.panel-bar-compact button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Internal spacing for .panel-bar.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-compact-item-padding */
+  --_frame-default-activity-compact-item-padding-1533320777: calc(
+    var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b)) *
+      0.75
+  );
+  /* Internal spacing for .panel-bar.panel-bar-compact button.frame-button.rail-button. @token --frame-view-compact-item-padding */
+  --_frame-default-view-compact-item-padding-252015e4c9: var(
+    --frame-activity-compact-item-padding,
+    var(--_frame-default-activity-compact-item-padding-1533320777)
+  );
+  padding: var(
+    --frame-view-compact-item-padding,
+    var(--_frame-default-view-compact-item-padding-252015e4c9)
+  );
+}
+.panel-bar.panel-bar-horizontal button.frame-button.rail-button {
+  /* Space between children for .panel-bar.panel-bar-horizontal button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Space between children for .panel-bar.panel-bar-horizontal button.frame-button.rail-button. @token --frame-activity-label-gap */
+  --_frame-default-activity-label-gap-91ebc5913d: var(
+    --frame-spacing-small,
+    var(--_frame-default-spacing-small-3e5e0f3c4b)
+  );
+  /* Space between children for .panel-bar.panel-bar-horizontal button.frame-button.rail-button. @token --frame-view-label-gap */
+  --_frame-default-view-label-gap-24466720a8: var(
+    --frame-activity-label-gap,
+    var(--_frame-default-activity-label-gap-91ebc5913d)
+  );
+  gap: var(
+    --frame-view-label-gap,
+    var(--_frame-default-view-label-gap-24466720a8)
+  );
+}
+.panel-bar.panel-bar-horizontal.panel-bar-compact
+  button.frame-button.rail-button {
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-label-gap */
+  --_frame-default-activity-label-gap-91ebc5913d: var(
+    --frame-spacing-small,
+    var(--_frame-default-spacing-small-3e5e0f3c4b)
+  );
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-view-label-gap */
+  --_frame-default-view-label-gap-24466720a8: var(
+    --frame-activity-label-gap,
+    var(--_frame-default-activity-label-gap-91ebc5913d)
+  );
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-compact-label-gap */
+  --_frame-default-activity-compact-label-gap-9d72a80aac: var(
+    --frame-view-label-gap,
+    var(--_frame-default-view-label-gap-24466720a8)
+  );
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-view-compact-label-gap */
+  --_frame-default-view-compact-label-gap-76f7466501: var(
+    --frame-activity-compact-label-gap,
+    var(--_frame-default-activity-compact-label-gap-9d72a80aac)
+  );
+  gap: var(
+    --frame-view-compact-label-gap,
+    var(--_frame-default-view-compact-label-gap-76f7466501)
+  );
+}
+.panel-bar.panel-bar-horizontal .bar-item-label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+.panel-bar button.frame-button.rail-button > :is(svg, .frame-icon) {
+  display: block;
+  flex-shrink: 0;
+}
+
+.panel-bar {
+  /* Default used by --bar-icon-size on .navigation-bar. Used when --frame-navigation-icon-size and --frame-view-icon-size is unset. @token --frame-activity-icon-size */
+  --_frame-default-activity-icon-size-54b90823cf: 28px;
+  /* Default used by --bar-icon-size on .navigation-bar. Used when --frame-navigation-icon-size is unset. @token --frame-view-icon-size */
+  --_frame-default-view-icon-size-28c9248ee9: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-activity-icon-size-54b90823cf)
+  );
+  --view-bar-icon-dimension: var(
+    --frame-view-icon-size,
+    var(--_frame-default-view-icon-size-28c9248ee9)
+  );
+}
+.panel-bar.panel-bar-compact {
+  /* Default used by --bar-icon-size on .navigation-bar.bar-compact. Used when --frame-navigation-compact-icon-size and --frame-view-compact-icon-size is unset. @token --frame-activity-compact-icon-size */
+  --_frame-default-activity-compact-icon-size-01412c1a19: 18px;
+  /* Default used by --bar-icon-size on .navigation-bar.bar-compact. Used when --frame-navigation-compact-icon-size is unset. @token --frame-view-compact-icon-size */
+  --_frame-default-view-compact-icon-size-d32465a20d: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-activity-compact-icon-size-01412c1a19)
+  );
+  --view-bar-icon-dimension: var(
+    --frame-view-compact-icon-size,
+    var(--_frame-default-view-compact-icon-size-d32465a20d)
+  );
+}
+.panel-bar.panel-bar-display-both {
+  /* Default used by --bar-icon-size on .navigation-bar. Used when --frame-navigation-icon-size and --frame-view-icon-size is unset. @token --frame-activity-icon-size */
+  --_frame-default-activity-icon-size-54b90823cf: 28px;
+  /* Default used by --bar-icon-size on .navigation-bar. Used when --frame-navigation-icon-size is unset. @token --frame-view-icon-size */
+  --_frame-default-view-icon-size-28c9248ee9: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-activity-icon-size-54b90823cf)
+  );
+  /* Default used by --view-bar-icon-dimension on .panel-bar.panel-bar-display-both. Used when --frame-view-labeled-icon-size is unset. @token --frame-activity-labeled-icon-size */
+  --_frame-default-activity-labeled-icon-size-6bcf692d55: var(
+    --frame-view-icon-size,
+    var(--_frame-default-view-icon-size-28c9248ee9)
+  );
+  /* Default used by --view-bar-icon-dimension on .panel-bar.panel-bar-display-both. @token --frame-view-labeled-icon-size */
+  --_frame-default-view-labeled-icon-size-9a2d82370c: var(
+    --frame-activity-labeled-icon-size,
+    var(--_frame-default-activity-labeled-icon-size-6bcf692d55)
+  );
+  --view-bar-icon-dimension: var(
+    --frame-view-labeled-icon-size,
+    var(--_frame-default-view-labeled-icon-size-9a2d82370c)
+  );
+}
+.panel-bar.panel-bar-display-both.panel-bar-compact {
+  /* Default used by --bar-icon-size on .navigation-bar.bar-compact. Used when --frame-navigation-compact-icon-size and --frame-view-compact-icon-size is unset. @token --frame-activity-compact-icon-size */
+  --_frame-default-activity-compact-icon-size-01412c1a19: 18px;
+  /* Default used by --bar-icon-size on .navigation-bar.bar-compact. Used when --frame-navigation-compact-icon-size is unset. @token --frame-view-compact-icon-size */
+  --_frame-default-view-compact-icon-size-d32465a20d: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-activity-compact-icon-size-01412c1a19)
+  );
+  /* Default used by --view-bar-icon-dimension on .panel-bar.panel-bar-display-both.panel-bar-compact. Used when --frame-view-compact-labeled-icon-size is unset. @token --frame-activity-compact-labeled-icon-size */
+  --_frame-default-activity-compact-labeled-icon-size-3638edf019: var(
+    --frame-view-compact-icon-size,
+    var(--_frame-default-view-compact-icon-size-d32465a20d)
+  );
+  /* Default used by --view-bar-icon-dimension on .panel-bar.panel-bar-display-both.panel-bar-compact. @token --frame-view-compact-labeled-icon-size */
+  --_frame-default-view-compact-labeled-icon-size-3771bc10b7: var(
+    --frame-activity-compact-labeled-icon-size,
+    var(--_frame-default-activity-compact-labeled-icon-size-3638edf019)
+  );
+  --view-bar-icon-dimension: var(
+    --frame-view-compact-labeled-icon-size,
+    var(--_frame-default-view-compact-labeled-icon-size-3771bc10b7)
+  );
+}
+.panel-bar .bar-icon-slot {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--view-bar-icon-dimension);
+  block-size: var(--view-bar-icon-dimension);
+  aspect-ratio: 1;
+}
+/* Contribution components may carry inline dimensions; normalize only inside the slot. */
+.panel-bar .bar-icon-slot > :is(svg, .frame-icon) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.panel-bar.panel-bar-display-icons button.frame-button.rail-button {
+  aspect-ratio: 1;
+}
+.panel-bar.panel-bar-display-both .bar-item-label {
+  /* Value of padding-inline-end for .panel-bar.panel-bar-display-both .bar-item-label. @token --frame-icon-button-label-end-padding */
+  --_frame-default-icon-button-label-end-padding-831b2d2411: 2px;
+  /* Value of padding-inline-end for .panel-bar.panel-bar-display-both .bar-item-label. @token --frame-activity-label-end-padding */
+  --_frame-default-activity-label-end-padding-efc1ed6993: var(
+    --frame-icon-button-label-end-padding,
+    var(--_frame-default-icon-button-label-end-padding-831b2d2411)
+  );
+  /* Value of padding-inline-end for .panel-bar.panel-bar-display-both .bar-item-label. @token --frame-view-label-end-padding */
+  --_frame-default-view-label-end-padding-18a5617f49: var(
+    --frame-activity-label-end-padding,
+    var(--_frame-default-activity-label-end-padding-efc1ed6993)
+  );
+  padding-inline-end: var(
+    --frame-view-label-end-padding,
+    var(--_frame-default-view-label-end-padding-18a5617f49)
+  );
+}
+
+.panel-bar.panel-bar-horizontal.panel-bar-display-both:not(.panel-bar-compact) {
+  /* Default used by --bar-icon-size on .navigation-bar.bar-horizontal.bar-display-both:not(.bar-compact). Used when --frame-view-labeled-icon-size is unset. @token --frame-activity-labeled-icon-size */
+  --_frame-default-activity-labeled-icon-size-634b5bdd90: 22px;
+  /* Default used by --bar-icon-size on .navigation-bar.bar-horizontal.bar-display-both:not(.bar-compact). @token --frame-view-labeled-icon-size */
+  --_frame-default-view-labeled-icon-size-3e0570a078: var(
+    --frame-activity-labeled-icon-size,
+    var(--_frame-default-activity-labeled-icon-size-634b5bdd90)
+  );
+  --view-bar-icon-dimension: var(
+    --frame-view-labeled-icon-size,
+    var(--_frame-default-view-labeled-icon-size-3e0570a078)
+  );
+}
+
+/* Activity targets size to their glyph/label content while sharing FrameIconButton behavior. */
+.panel-bar button.frame-button.rail-button {
+  inline-size: auto;
+  block-size: auto;
+  aspect-ratio: auto;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Foreground for .panel-bar button.frame-button.rail-button. @token --frame-rail-button-color */
+  --_frame-default-rail-button-color-b85c0412ae: #949ea4;
+  color: var(
+    --frame-rail-button-color,
+    var(--_frame-default-rail-button-color-b85c0412ae)
+  );
+}
+.panel-bar.panel-bar-display-icons button.frame-button.rail-button {
+  aspect-ratio: 1;
+}
+.panel-bar button.frame-button.rail-button.selected {
+  /* Foreground for .panel-bar button.frame-button.rail-button.selected. @token --frame-rail-button-selected-color */
+  --_frame-default-rail-button-selected-color-ed4f66e0bc: #fff;
+  color: var(
+    --frame-rail-button-selected-color,
+    var(--_frame-default-rail-button-selected-color-ed4f66e0bc)
+  );
+  /* Background for .panel-bar button.frame-button.rail-button.selected. @token --frame-rail-button-selected-background */
+  --_frame-default-rail-button-selected-background-50c396b27a: #333;
+  background: var(
+    --frame-rail-button-selected-background,
+    var(--_frame-default-rail-button-selected-background-50c396b27a)
+  );
+}
+.panel-bar button.frame-button.rail-button.selected:not(:focus-visible) {
+  /* Outline or border color distinguishing selected list rows in contrast-sensitive themes. @token --frame-list-selection-border @context */
+  outline: 1px solid var(--frame-list-selection-border);
+  outline-offset: -1px;
+}
+.panel-bar.panel-bar-display-icons button.frame-button.rail-button {
+  /* Space between children for .panel-bar.panel-bar-display-icons button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Internal spacing for .panel-bar.panel-bar-display-icons button.frame-button.rail-button. @token --frame-activity-item-padding */
+  --_frame-default-activity-item-padding-ca7d067a32: var(
+    --frame-spacing-small,
+    var(--_frame-default-spacing-small-3e5e0f3c4b)
+  );
+  /* Internal spacing for .panel-bar.panel-bar-display-icons button.frame-button.rail-button. @token --frame-view-item-padding */
+  --_frame-default-view-item-padding-cb42a729bb: var(
+    --frame-activity-item-padding,
+    var(--_frame-default-activity-item-padding-ca7d067a32)
+  );
+  padding: var(
+    --frame-view-item-padding,
+    var(--_frame-default-view-item-padding-cb42a729bb)
+  );
+}
+.panel-bar.panel-bar-display-icons.panel-bar-compact
+  button.frame-button.rail-button {
+  /* Space between children for .panel-bar.panel-bar-display-icons.panel-bar-compact button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Internal spacing for .panel-bar.panel-bar-display-icons.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-compact-item-padding */
+  --_frame-default-activity-compact-item-padding-1533320777: calc(
+    var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b)) *
+      0.75
+  );
+  /* Internal spacing for .panel-bar.panel-bar-display-icons.panel-bar-compact button.frame-button.rail-button. @token --frame-view-compact-item-padding */
+  --_frame-default-view-compact-item-padding-252015e4c9: var(
+    --frame-activity-compact-item-padding,
+    var(--_frame-default-activity-compact-item-padding-1533320777)
+  );
+  padding: var(
+    --frame-view-compact-item-padding,
+    var(--_frame-default-view-compact-item-padding-252015e4c9)
+  );
+}
+
+.panel-bar.panel-bar-horizontal.panel-bar-compact
+  button.frame-button.rail-button {
+  /* Space between children for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-spacing-small */
+  --_frame-default-spacing-small-3e5e0f3c4b: 4px;
+  /* Internal spacing for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-activity-compact-item-padding */
+  --_frame-default-activity-compact-item-padding-1533320777: calc(
+    var(--frame-spacing-small, var(--_frame-default-spacing-small-3e5e0f3c4b)) *
+      0.75
+  );
+  /* Internal spacing for .panel-bar.panel-bar-horizontal.panel-bar-compact button.frame-button.rail-button. @token --frame-view-compact-item-padding */
+  --_frame-default-view-compact-item-padding-252015e4c9: var(
+    --frame-activity-compact-item-padding,
+    var(--_frame-default-activity-compact-item-padding-1533320777)
+  );
+  padding: var(
+    --frame-view-compact-item-padding,
+    var(--_frame-default-view-compact-item-padding-252015e4c9)
+  );
+}
+
+.panel-bar {
+  --bar-icon-size: var(--view-bar-icon-dimension);
+}
+.panel-bar:not(.panel-bar-horizontal) .bar-item-label {
+  display: inline-flex;
+}
+
+/* Labeled vertical selectors fill their track and align toward its outer edge. */
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  )
+  .panel-bar-items {
+  align-items: stretch;
+}
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  )
+  .panel-bar-item,
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  )
+  .panel-bar-item
+  > .tooltip-trigger {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+}
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  )
+  button.frame-button.rail-button {
+  width: 100%;
+  inline-size: 100%;
+  justify-content: flex-start;
+  /* Space between a vertical selector icon and its label. @token --frame-view-label-gap */
+  --_frame-default-vertical-panel-label-gap: 8px;
+  gap: var(
+    --frame-view-label-gap,
+    var(--_frame-default-vertical-panel-label-gap)
+  );
+}
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  ).unified-bar-right
+  button.frame-button.rail-button {
+  justify-content: flex-end;
+}
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  ).panel-bar-compact
+  button.frame-button.rail-button {
+  /* Compact icon-label spacing follows compact selector density. @token --frame-view-compact-label-gap */
+  --_frame-default-vertical-panel-compact-label-gap: var(--frame-spacing-small);
+  /* Compact spacing uses the shared small spacing. @token --frame-spacing-small @context */
+  gap: var(
+    --frame-view-compact-label-gap,
+    var(--_frame-default-vertical-panel-compact-label-gap)
+  );
+}
+.panel-bar:not(.panel-bar-horizontal):is(
+    .panel-bar-display-both,
+    .panel-bar-display-text
+  )
+  .bar-item-label {
+  font-size: inherit;
+  padding-inline-end: 0;
+}

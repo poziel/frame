@@ -174,7 +174,7 @@ const collisionBoundary = computed(() =>
       ><DropdownMenuContent
         v-bind="{...contentEvents, ...contentProps, ...$attrs}"
         ref="content"
-        class="frame-menu frame-overlay-surface frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
+        class="frame-menu frame-menu-popup frame-overlay-surface frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
         @pointermove="
           ($event.currentTarget as HTMLElement).dataset.menuInput = 'pointer'
         "

@@ -20,10 +20,10 @@ export class PanelContainer {
   /** Host definition retained for reactive label getters. */
   private readonly definition: PanelContainerDefinition;
 
-  /** Registry operations; no geometry or second view collection is stored here. */
+  /** Registry operations; no geometry or second item collection is stored here. */
   private readonly services: PanelContainerServices;
 
-  /** Selected view identity retained while presentation is closed. */
+  /** Selected item identity retained while presentation is closed. */
   private readonly selected = shallowRef<string | null>(null);
 
   /** Requested content visibility. */
@@ -103,6 +103,7 @@ export class PanelContainer {
       items: this.items,
       selectedItemId: this.selectedItemId,
       open: (id) => this.open(id),
+      activate: (id) => this.toggle(id),
     });
     for (const bar of definition.bars ?? [{id: 'main'}])
       this.bars.register(bar);
@@ -137,12 +138,12 @@ export class PanelContainer {
     return this.definition.permissions ?? {};
   }
 
-  /** Structural view acceptance is enforced even for trusted transfers. */
+  /** Structural item acceptance is enforced even for trusted transfers. */
   get acceptsItems(): boolean {
     return this.definition.acceptsItems !== false;
   }
 
-  /** Moves the complete panel without changing view or selector registrations. */
+  /** Moves the complete panel without changing item or selector registrations. */
   move(targetId: string, side: LayoutSplitSide): PlacementResult {
     if (this.disposed)
       return {ok: false, code: 'disposed', reason: 'Panel is disposed'};
@@ -150,12 +151,12 @@ export class PanelContainer {
   }
 
   /** Registers content; cleanup remains valid even after moving it elsewhere. */
-  registerItem(view: PanelItemDefinition): () => void {
+  registerItem(item: PanelItemDefinition): () => void {
     if (this.disposed) throw new Error('Panel is disposed');
-    return this.services.registerItem(this, view);
+    return this.services.registerItem(this, item);
   }
 
-  /** Selects without opening presentation or changing view visibility. */
+  /** Selects without opening presentation or changing item visibility. */
   select(id: string): boolean {
     if (
       this.disposed ||
@@ -167,7 +168,7 @@ export class PanelContainer {
     return true;
   }
 
-  /** Reveals/selects an eligible view and opens this panel's content. */
+  /** Reveals/selects an eligible item and opens this panel's content. */
   open(id?: string): boolean {
     if (this.disposed || !this.available.value) return false;
     if (id !== undefined) {
@@ -185,17 +186,26 @@ export class PanelContainer {
     return true;
   }
 
-  /** Toggles presentation through the same open/close operations. */
-  toggle(): boolean {
-    return this.shown.value ? this.close() : this.open();
+  /** Toggles the current item, or selects/opens a different eligible item without disposing content. */
+  toggle(id?: string): boolean {
+    if (
+      this.disposed ||
+      !this.available.value ||
+      (id !== undefined && !this.services.selectable(this.id, id))
+    )
+      return false;
+    const selected =
+      id === undefined ||
+      this.selected.value === (this.services.rootItem(this.id, id) ?? id);
+    return this.shown.value && selected ? this.close() : this.open(id);
   }
 
-  /** Changes view visibility independently from selector item preferences. */
+  /** Changes item visibility independently from selector item preferences. */
   setItemVisible(id: string, value: boolean): boolean {
     return !this.disposed && this.services.setItemVisible(this.id, id, value);
   }
 
-  /** Changes feature availability for one registered view. */
+  /** Changes feature availability for one registered item. */
   setItemAvailable(id: string, value: boolean): boolean {
     return !this.disposed && this.services.setItemAvailable(this.id, id, value);
   }
@@ -254,7 +264,7 @@ export class PanelContainer {
       ...items.slice(0, index).reverse(),
     ];
     this.selected.value =
-      candidates.find((view) => this.services.selectable(this.id, view.id))
+      candidates.find((item) => this.services.selectable(this.id, item.id))
         ?.id ?? null;
   }
 

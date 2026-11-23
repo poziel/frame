@@ -31,7 +31,7 @@ with sync_playwright() as p:
             original = panel.bounding_box()
             workspace = page.locator(".workspace-region").bounding_box()
             body = content_box(page.locator(".workbench-body"))
-            rail = page.locator(".view-bar").bounding_box()
+            rail = page.locator(".panel-bar").bounding_box()
             panel.get_by_role("button", name="Maximize panel").click()
             expect(panel.get_by_role("button", name="Restore panel")).to_have_attribute("aria-pressed", "true")
             box = panel.bounding_box()
@@ -60,7 +60,7 @@ with sync_playwright() as p:
             page.evaluate("density => { fixtureFrame.layout.density = density; fixtureFrame.layout.primaryViewBarVisible = true; fixtureFrame.layout.panelAlignment = 'justify'; }", density)
             page.wait_for_timeout(50)
             panel.get_by_role("button", name="Maximize panel").click()
-            box, rail = panel.bounding_box(), page.locator(".view-bar").bounding_box()
+            box, rail = panel.bounding_box(), page.locator(".panel-bar").bounding_box()
             assert box["x"] + box["width"] <= rail["x"] + 1  # primary is on the right
             expect(panel.get_by_role("button", name="Restore panel")).to_be_visible()
             panel.get_by_role("button", name="Restore panel").click()

@@ -162,10 +162,10 @@
 }
 
 /* Catalogs own their scrolling; view hosts must pass down a bounded flex height. */
-.side-content:has(> .view-content > .docs-catalog),
-.side-content:has(> .view-host > .view-content > .docs-catalog),
-.view-host:has(> .view-content > .docs-catalog),
-.view-content:has(> .docs-catalog) {
+.side-content:has(> .panel-item-content > .docs-catalog),
+.side-content:has(> .panel-item-host > .panel-item-content > .docs-catalog),
+.panel-item-host:has(> .panel-item-content > .docs-catalog),
+.panel-item-content:has(> .docs-catalog) {
   display: flex;
   flex-direction: column;
   flex: 1;

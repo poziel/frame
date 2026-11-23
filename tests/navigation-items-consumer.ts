@@ -1,7 +1,7 @@
-import {createFrame, type NavigationItem} from '@frame/core';
+import {createFrame, type MenuItem} from '@frame/core';
 
 const frame = createFrame();
-const bar = frame.surfaces.navigationBars.register({
+const bar = frame.surfaces.menus.register({
   id: 'actions',
   label: 'Actions',
   placement: {edge: 'left'},
@@ -15,7 +15,7 @@ const panel = frame.panels.register({
   placement: {edge: 'left'},
 }).controller;
 const selector = panel.bars.get('main')!;
-const item: NavigationItem = {
+const item: MenuItem = {
   id: 'menu',
   type: 'dropdown',
   label: 'Menu',

@@ -10,7 +10,7 @@ async function layoutMovementMenus(page) {
   assert(
     (await page
       .locator(
-        '.unified-surface-handle,.unified-panel-move,.unified-item-drag-handle,.unified-layout-chooser'
+        '.unified-surface-handle,.frame-panel-move,.unified-item-drag-handle,.unified-layout-chooser'
       )
       .count()) === 0,
     'Old movement controls are still rendered'

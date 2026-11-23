@@ -18,7 +18,7 @@ const {target, scale} = useOverlayBoundary(() => props.root);
 const scrollbarTarget = computed(
   () =>
     props.root?.closest<HTMLElement>(
-      '.frame-menu, .frame-select-popup, .frame-modal-layer, .palette-backdrop, .frame-notifications, .frame-custom-overlays'
+      '.frame-scrollbar-host, .frame-menu, .frame-select-popup, .frame-modal-layer, .palette-backdrop, .frame-notifications, .frame-custom-overlays'
     ) ?? target.value
 );
 

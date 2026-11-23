@@ -2,7 +2,7 @@ import {computed, shallowReactive, shallowRef} from 'vue';
 import type {PanelBarDefinition, PanelBarSource} from './panelTypes';
 import {BarSeparators} from '../layout/barSeparators';
 import type {BarSeparator} from '../layout/barSeparators';
-import type {ViewBadge} from '../layout/barTypes';
+import type {ItemBadge} from '../layout/barTypes';
 
 /** Serializable selector preferences contain no host availability grants. */
 export interface PanelBarState {
@@ -29,7 +29,7 @@ export interface PanelBarState {
   hiddenBadges: string[];
 
   /** Host-independent badge overrides. */
-  badges: [string, ViewBadge][];
+  badges: [string, ItemBadge][];
 
   /** Stable local separator data. */
   separators: Pick<BarSeparator, 'id' | 'before'>[];
@@ -69,7 +69,7 @@ export class PanelBar {
   private readonly hiddenBadges = shallowReactive(new Set<string>());
 
   /** Explicit badge overrides. */
-  private readonly badges = shallowReactive(new Map<string, ViewBadge>());
+  private readonly badges = shallowReactive(new Map<string, ItemBadge>());
 
   /** Reusable exact-registration separator owner. */
   private readonly separatorOwner: BarSeparators;
@@ -110,7 +110,7 @@ export class PanelBar {
   /** Visible selector definitions, retaining panel order. */
   readonly items;
 
-  /** Shared selected view identity. */
+  /** Shared selected item identity. */
   readonly selectedItemId;
 
   /** Feature availability inherited from the owning panel. */
@@ -119,6 +119,7 @@ export class PanelBar {
   /** Creates presentation state without creating content or a new selection. */
   constructor(definition: PanelBarDefinition, source: PanelBarSource) {
     this.select = this.select.bind(this);
+    this.activate = this.activate.bind(this);
     this.requestSize = this.requestSize.bind(this);
     this.requestDisplay = this.requestDisplay.bind(this);
     this.setDisplay = this.setDisplay.bind(this);
@@ -144,7 +145,7 @@ export class PanelBar {
     definition.hiddenBadges?.forEach((id) => this.hiddenBadges.add(id));
     this.separatorOwner = new BarSeparators(
       {...definition, separators: []},
-      (id) => this.source.items.value.some((view) => view.id === id)
+      (id) => this.source.items.value.some((item) => item.id === id)
     );
     for (const separator of definition.separators ?? [])
       this.registerSeparator(separator);
@@ -158,7 +159,7 @@ export class PanelBar {
       Object.freeze(
         this.active.value
           ? source.items.value.filter(
-              (view) => view.available !== false && !this.hidden.has(view.id)
+              (item) => item.available !== false && !this.hidden.has(item.id)
             )
           : []
       )
@@ -172,6 +173,14 @@ export class PanelBar {
   /** Opens content through the owning panel. */
   select(id: string): boolean {
     return this.available.value && this.source.open(id);
+  }
+
+  /** Toggles current content or opens another item; directional selection stays idempotent. */
+  activate(id: string): boolean {
+    return (
+      this.available.value &&
+      (this.source.activate ? this.source.activate(id) : this.source.open(id))
+    );
   }
 
   /** Changes density only when current host authority permits the user action. */
@@ -225,12 +234,12 @@ export class PanelBar {
 
   /** Reads independent selector and badge preferences. */
   getItemState(id: string) {
-    const view = this.source.items.value.find((view) => view.id === id);
-    return view
+    const item = this.source.items.value.find((item) => item.id === id);
+    return item
       ? {
           visible: !this.hidden.has(id),
           badgeVisible: !this.hiddenBadges.has(id),
-          badge: this.badges.has(id) ? this.badges.get(id) : view.badge,
+          badge: this.badges.has(id) ? this.badges.get(id) : item.badge,
         }
       : undefined;
   }
@@ -243,8 +252,8 @@ export class PanelBar {
     return true;
   }
 
-  /** Overrides badge content without modifying host view definitions. */
-  setBadge(id: string, value?: ViewBadge): boolean {
+  /** Overrides badge content without modifying host item definitions. */
+  setBadge(id: string, value?: ItemBadge): boolean {
     if (this.disposed || !this.getItemState(id)) return false;
     if (value === undefined) this.badges.delete(id);
     else this.badges.set(id, value);
@@ -331,11 +340,11 @@ export class PanelBar {
     }
   }
 
-  /** Sets a selector preference independently of view visibility. */
+  /** Sets a selector preference independently of item visibility. */
   setItemVisible(id: string, visible: boolean): boolean {
     if (
       this.disposed ||
-      !this.source.items.value.some((view) => view.id === id)
+      !this.source.items.value.some((item) => item.id === id)
     )
       return false;
     if (visible) this.hidden.delete(id);

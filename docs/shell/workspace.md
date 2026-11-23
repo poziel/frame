@@ -50,7 +50,7 @@ remove();
 
 ```
 
-Only one banner may be registered at once. Customize Layout and Quick actions provide visibility and alignment controls. Alignment has the same physical meaning as the bottom panel: `left` extends over the left sidebar, `right` over the right sidebar, `center` spans only the workspace, and `justify` extends over both sidebars. The view bar remains full height and is excluded from the banner. Banner and bottom-panel alignment are independent, including when the primary sidebar swaps sides. Zen temporarily hides the banner and restores its previous visibility on exit. Banner component state survives hiding and alignment changes.
+Only one banner may be registered at once. Customize Layout and Quick actions provide visibility and alignment controls. Alignment has the same physical meaning as the bottom panel: `left` extends over the left sidebar, `right` over the right sidebar, `center` spans only the workspace, and `justify` extends over both sidebars. The panel bar remains full height and is excluded from the banner. Banner and bottom-panel alignment are independent, including when the primary sidebar swaps sides. Zen temporarily hides the banner and restores its previous visibility on exit. Banner component state survives hiding and alignment changes.
 
 Examples assume the named components and host callbacks are imported or defined. See [getting started](../guides/getting-started.md) for an initial shell.
 

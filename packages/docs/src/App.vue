@@ -1,7 +1,23 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
-import {h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
-import {createFrame, FrameRoot} from '@frame/core';
+import {
+  computed,
+  h,
+  markRaw,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
+import {
+  createFrame,
+  FrameRoot,
+  FrameIcon,
+  type FrameMenuItem,
+} from '@frame/core';
+import DocsCommandCenter from './shell/DocsCommandCenter.vue';
+import DocsUserMenu from './shell/DocsUserMenu.vue';
+import {documentationNavigation} from './shell/navigation';
 import {
   frameMonokaiDark,
   frameMonokaiLight,
@@ -22,7 +38,6 @@ import ComponentCatalog from './examples/ComponentCatalog.vue';
 import {createChatPlayground} from './examples/chatPlayground';
 import {openChatPlayground} from './examples/chatPlaygroundNavigation';
 import {openFeaturePage} from './examples/featureNavigation';
-import FrameIcon from '../../core/src/components/data-display/FrameIcon.vue';
 import GuideCatalog from './guides/GuideCatalog.vue';
 import {openGuide, guidesViewId} from './guides/navigation';
 import {isGuidePageId} from './guides/pages';
@@ -36,6 +51,21 @@ import {openDocumentation} from './markdown/navigation';
 
 // The host application owns its contributions; Frame only renders and routes them.
 const frame = createFrame({
+  shell: {
+    mode: 'desktop',
+    allowRuntimeSwitching: true,
+    navigation: {
+      allowSubmenuCustomization: true,
+      label: 'Documentation navigation',
+      items: [],
+      adapter: {
+        navigate: ({href}) => {
+          if (location.hash !== href) history.pushState(null, '', href);
+          loadTypeReference();
+        },
+      },
+    },
+  },
   navigation: true,
   layout: {
     user: {
@@ -71,8 +101,152 @@ const removeStatusVersion = frame.status.register({
 });
 const titleText = ref('Frame (Workspace)');
 const showSearch = ref(true);
+const desktopMenuItems = computed<FrameMenuItem[]>(() => [
+  {
+    id: 'view',
+    label: 'View',
+    children: [
+      {id: 'commands', label: 'Commands…', command: 'frame.commands'},
+      ...frame.panels.allItems.value.map((item) => ({
+        id: item.id,
+        label: item.label,
+        command: frame.panels.getItemCommand(item.id),
+      })),
+      {id: 'docs.examples.separator', type: 'separator'},
+      {
+        id: 'docs.examples',
+        label: 'Examples',
+        icon: () => h(FrameIcon, {name: 'layout'}),
+        children: [
+          {
+            id: 'docs.examples.docks',
+            label: 'Docks playground',
+            command: 'demo.docks',
+          },
+          {
+            id: 'docs.examples.chat',
+            label: 'AI chat playground',
+            command: 'demo.chat.playground',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'layout',
+    label: 'Layout',
+    children: [
+      {
+        id: 'customize',
+        label: 'Customize layout…',
+        command: 'frame.layout.customize',
+      },
+      {id: 'reset', label: 'Reset layout', command: 'frame.layout.reset'},
+      {id: 'fullscreen', label: 'Full screen', command: 'frame.fullscreen'},
+    ],
+  },
+]);
 
 const cleanups: (() => void)[] = [];
+cleanups.push(
+  frame.shell.headerMenus.leading.register({
+    id: 'docs.help',
+    type: 'dropdown',
+    label: 'Help',
+    icon: () => h(FrameIcon, {name: 'question'}),
+    items: [
+      {id: 'docs.help.title', type: 'title', label: 'Documentation'},
+      {
+        id: 'docs.help.start',
+        type: 'link',
+        label: 'Getting Started',
+        href: '#/guide/getting-started',
+      },
+      {
+        id: 'docs.help.commands',
+        type: 'action',
+        label: 'Command Center',
+        run: () => frame.openQuickInput(),
+      },
+    ],
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.workspace',
+    type: 'dropdown',
+    label: 'Workspace',
+    icon: () => h(FrameIcon, {name: 'layout'}),
+    items: [
+      {
+        id: 'docs.workspace.layout',
+        type: 'action',
+        label: 'Customize Layout',
+        icon: () => h(FrameIcon, {name: 'layout'}),
+        run: frame.openLayoutCustomizer,
+      },
+      {id: 'docs.workspace.title', type: 'title', label: 'Example workspace'},
+      {
+        id: 'docs.workspace.project',
+        type: 'action',
+        label: 'New project (demo)',
+        run: () => frame.record('Demo: New project'),
+      },
+      {
+        id: 'docs.workspace.team',
+        type: 'dropdown',
+        label: 'Team',
+        icon: () => h(FrameIcon, {name: 'organization'}),
+        items: [
+          {
+            id: 'docs.workspace.invite',
+            type: 'action',
+            label: 'Invite member (demo)',
+            run: () => frame.record('Demo: Invite member'),
+          },
+          {
+            id: 'docs.workspace.members',
+            type: 'action',
+            label: 'Manage members (demo)',
+            run: () => frame.record('Demo: Manage members'),
+          },
+        ],
+      },
+      {id: 'docs.workspace.separator', type: 'separator'},
+      {
+        id: 'docs.workspace.guide',
+        type: 'link',
+        label: 'Getting Started',
+        href: '#/guide/getting-started',
+      },
+    ],
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.create',
+    type: 'action',
+    label: 'Create',
+    icon: () => h(FrameIcon, {name: 'add'}),
+    run: () => frame.record('Demo: Create item'),
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.guide',
+    type: 'link',
+    label: 'Guide',
+    href: '#/guide/overview',
+    icon: () => h(FrameIcon, {name: 'book'}),
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.account.separator',
+    type: 'separator',
+  }),
+  frame.shell.headerMenus.trailing.register({
+    id: 'docs.account',
+    type: 'custom',
+    label: 'Account menu',
+    component: markRaw(DocsUserMenu),
+    props: {frame},
+  })
+);
+for (const item of documentationNavigation(frame))
+  cleanups.push(frame.shell.navigation.register(item));
 const showDocks = () => openLayout(frame, 'docks');
 cleanups.push(
   frame.registerCommand({
@@ -354,6 +528,22 @@ frame.manageMenuItems.value = [
   },
 ];
 navigationPanel.open(guidesViewId);
+let desktopNavigationPresentation = navigationPanel.presentationState();
+cleanups.push(
+  watch(
+    frame.shell.mode,
+    (mode) => {
+      if (mode === 'web') {
+        desktopNavigationPresentation = navigationPanel.presentationState();
+        navigationPanel.disable();
+      } else {
+        navigationPanel.enable();
+        navigationPanel.restorePresentation(desktopNavigationPresentation);
+      }
+    },
+    {flush: 'sync'}
+  )
+);
 
 const navigationNode = frame.placement.nodeFor({
   kind: 'panel',
@@ -367,8 +557,11 @@ if (navigationNode && initialRoot.kind === 'split')
     245
   );
 frame.record('Documentation opened');
-if (!location.hash) openGuide(frame, 'overview', false);
 function loadTypeReference() {
+  if (!location.hash) {
+    openGuide(frame, 'overview', false);
+    return;
+  }
   const documentRoute = location.hash.match(/^#\/docs\/([^?]+)/);
   if (documentRoute) {
     try {
@@ -428,10 +621,19 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <FrameRoot :frame="frame" :title-text="titleText" :show-search="showSearch"
-    ><template #overlays
-      ><NotificationPanel
+  <FrameRoot
+    :frame="frame"
+    :title-text="titleText"
+    :show-search="showSearch"
+    :menu-items="desktopMenuItems"
+  >
+    <template #header-center
+      ><DocsCommandCenter
+        v-if="showSearch && frame.toolbar.isVisible('commandCenter')"
         :frame="frame"
-        :history="notificationHistory" /></template
-  ></FrameRoot>
+    /></template>
+    <template #overlays>
+      <NotificationPanel :frame="frame" :history="notificationHistory" />
+    </template>
+  </FrameRoot>
 </template>

@@ -19,7 +19,7 @@ const path = require('node:path');
           .resolve('tests/fixtures/shell-toolbar/index.html')
           .replaceAll('\\', '/')
     );
-    await page.locator('.titlebar-center').waitFor();
+    await page.locator('.header-center').waitFor();
     for (const width of [1880, 1280, 900, 700, 500]) {
       await page.setViewportSize({width, height: 760});
       for (const command of [true, false])
@@ -35,20 +35,20 @@ const path = require('node:path');
             {command, navigation}
           );
           await page.waitForTimeout(100);
-          const header = await page.locator('.frame-titlebar').boundingBox();
-          const center = await page.locator('.titlebar-center').boundingBox();
+          const header = await page.locator('.frame-header').boundingBox();
+          const center = await page.locator('.header-center').boundingBox();
           near(center.x + center.width / 2, header.x + header.width / 2);
           if (center.width > 600.5)
             throw new Error(`Center too wide: ${center.width}`);
           if (width >= 1280) near(center.width, 600);
-          const arrows = page.locator('.titlebar-navigation');
+          const arrows = page.locator('.header-navigation');
           if ((await arrows.count()) !== Number(navigation))
             throw new Error('Navigation visibility');
           if (navigation) {
             const parent = await arrows.evaluate(
               (el) => el.parentElement.className
             );
-            if (parent !== (command ? 'titlebar-center' : 'titlebar-leading'))
+            if (parent !== (command ? 'header-center' : 'header-leading'))
               throw new Error(parent);
             const nav = await arrows.boundingBox();
             if (command) {
@@ -71,7 +71,7 @@ const path = require('node:path');
               center.width
             );
           if (!command) {
-            const title = await page.locator('.titlebar-text').boundingBox();
+            const title = await page.locator('.header-text').boundingBox();
             near(title.x + title.width / 2, header.x + header.width / 2);
           }
         }
@@ -85,7 +85,7 @@ const path = require('node:path');
       );
     });
     await page.waitForTimeout(100);
-    near((await page.locator('.titlebar-center').boundingBox()).width, 480);
+    near((await page.locator('.header-center').boundingBox()).width, 480);
     await page
       .getByRole('button', {name: 'Open quick actions', exact: true})
       .click();

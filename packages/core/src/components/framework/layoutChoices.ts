@@ -14,7 +14,7 @@ import {
 } from './layoutMoveMenu';
 
 /** Builds live, searchable-independent choices using the shell's own actions. */
-export function layoutChoices(frame: Frame): QuickMenuItem[] {
+export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] {
   const rows: QuickMenuItem[] = [];
   const action = (
     id: string,
@@ -60,14 +60,116 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
   const heading = (label: string) =>
     rows.push({id: `heading:${label}`, label, type: 'heading'});
   heading('Application');
+  const shell = frame.shell;
+  const web = shell.mode.value === 'web';
+  if (shell.switchingAllowed.value) {
+    const mode = choices(
+      'shell-mode',
+      'Shell type',
+      [
+        ['desktop', 'Desktop'],
+        ['web', 'Web'],
+      ],
+      shell.mode.value,
+      shell.setMode
+    );
+    for (const item of mode.items ?? []) {
+      item.disabled = !shell.canSetMode(
+        item.id === 'shell-mode:web' ? 'web' : 'desktop'
+      );
+    }
+    rows.push(mode);
+  }
+  if (showSearch) {
+    rows.push(
+      action(
+        'commandCenterVisible',
+        'Command Center',
+        () => frame.toolbar.toggle('commandCenter'),
+        frame.toolbar.isVisible('commandCenter')
+      )
+    );
+  }
+  const placement = shell.navigationPlacement.value;
+  const inHeader = placement === 'header';
+  rows.push(
+    action(
+      'shellHeaderVisible',
+      'Header',
+      () => shell.setHeaderVisible(!shell.headerVisible.value),
+      shell.headerVisible.value,
+      !web || placement !== 'left'
+    ),
+    choices(
+      'shell-placement',
+      'Navigation placement',
+      [
+        ['header', 'Header'],
+        ['left', 'Left'],
+        ['right', 'Right'],
+      ],
+      placement,
+      (next) => {
+        if (next !== 'left') shell.setHeaderVisible(true);
+        shell.setNavigationPlacement(next);
+      },
+      !web
+    ),
+    choices(
+      'shell-display',
+      'Navigation display',
+      [
+        ['icons', 'Icons only'],
+        ['text', 'Text only'],
+        ['both', 'Icons and text'],
+      ],
+      shell.navigationDisplay.value,
+      (display) => shell.setNavigationDisplay(display),
+      !web || !inHeader
+    ),
+    action(
+      'shellCollapsed',
+      'Collapse navigation to icons',
+      () => shell.setNavigationCollapsed(!shell.navigationCollapsed.value),
+      shell.navigationCollapsed.value,
+      !web || inHeader
+    )
+  );
+  if (shell.allowSubmenuCustomization) {
+    rows.push(
+      choices(
+        'shell-submenu',
+        'Navigation submenus',
+        [
+          ['popup', 'Popup'],
+          ['inline', 'Inline'],
+        ],
+        shell.navigationSubmenu.value,
+        (value) => shell.setNavigationSubmenu(value),
+        !web || inHeader
+      ),
+      choices(
+        'shell-submenu-trigger',
+        'Open navigation popups on',
+        [
+          ['click', 'Click'],
+          ['hover', 'Hover'],
+        ],
+        shell.navigationSubmenuTrigger.value,
+        (value) => shell.setNavigationSubmenuTrigger(value),
+        !web || inHeader
+      )
+    );
+  }
   for (const [key, feature, label] of [
     ['menuBarVisible', 'menuBar', 'Menu bar'],
-    ['statusBarVisible', 'statusBar', 'Status bar'],
+    ['statusBarVisible', 'statusBar', web ? 'Footer' : 'Status bar'],
     ['navigationVisible', 'navigation', 'Navigation history'],
     ['bannerVisible', 'banner', 'Workspace banner'],
   ] as const) {
     if (
       frame.features.isAvailable(feature) &&
+      (feature !== 'menuBar' || frame.shell.mode.value === 'desktop') &&
       (feature !== 'banner' || frame.workspaceBanner.value)
     )
       rows.push(
@@ -127,7 +229,7 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
           ? frame.panels.get(surface.id)
           : surface.kind === 'dock'
             ? frame.surfaces.docks.get(surface.id)
-            : frame.surfaces.navigationBars.get(surface.id);
+            : frame.surfaces.menus.get(surface.id);
       if (controller?.available.value)
         targets.push({
           id: node.id,
@@ -291,9 +393,8 @@ export function layoutChoices(frame: Frame): QuickMenuItem[] {
       ...group(`dock:${dock.id}`, dock.label, surfaceChoices(dock.ref)),
       disabled: !dock.available.value,
     });
-  if (frame.surfaces.navigationBars.items.value.length)
-    heading('Navigation bars');
-  for (const bar of frame.surfaces.navigationBars.items.value) {
+  if (frame.surfaces.menus.items.value.length) heading('Menus');
+  for (const bar of frame.surfaces.menus.items.value) {
     const prefix = `navigation:${bar.id}`;
     rows.push({
       ...group(prefix, bar.label, [

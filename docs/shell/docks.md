@@ -1,6 +1,6 @@
 # Docks
 
-Docks hold arbitrary retained Vue content. They have stable typed references and share the same placement authority as panels and navigation bars. A dock does not create a panel, selector or view.
+Docks hold arbitrary retained Vue content. They have stable typed references and share the same placement authority as panels and menus. A dock does not create a panel, selector or view.
 
 ```ts
 import ToolPalette from './ToolPalette.vue';

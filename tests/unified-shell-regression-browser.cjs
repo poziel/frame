@@ -1,4 +1,4 @@
-const {chromium} = require('playwright');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 async function verify(page) {
   page.setDefaultTimeout(10000);
@@ -6,6 +6,20 @@ async function verify(page) {
   page.on('pageerror', (error) => errors.push(String(error)));
   const check = (condition, message) => {
     if (!condition) throw new Error(message);
+  };
+  const dragBefore = async (source, target) => {
+    const start = await source.boundingBox();
+    const end = await target.boundingBox();
+    check(start && end, 'Missing drag source or target');
+    await page.mouse.move(
+      start.x + start.width / 2,
+      start.y + start.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(end.x + end.width * 0.2, end.y + end.height / 2, {
+      steps: 12,
+    });
+    await page.mouse.up();
   };
   const url = (name) =>
     `${process.env.FRAME_TEST_URL || 'http://127.0.0.1:15903'}/tests/fixtures/${name}/`;
@@ -31,6 +45,81 @@ async function verify(page) {
     );
   }
   const toolbar = panel.getByRole('toolbar', {name: 'Panel items'});
+  check(
+    (await page.locator('.frame-root > header.frame-header').count()) === 1,
+    'Missing shell header'
+  );
+  check(
+    (await page
+      .locator('.frame-root > .frame-middle > .frame-body.frame-layout-area')
+      .count()) === 1,
+    'Missing body/layout area'
+  );
+  check(
+    (await page.locator('.frame-root > footer.frame-footer').count()) === 1,
+    'Missing shell footer'
+  );
+  await toolbar
+    .getByRole('button', {name: 'Output', exact: true})
+    .click({button: 'right'});
+  check(
+    await page
+      .getByRole('menuitem', {name: 'Move Earlier', exact: true})
+      .isEnabled(),
+    'Second item cannot move earlier'
+  );
+  check(
+    !(await page
+      .getByRole('menuitem', {name: 'Move Later', exact: true})
+      .isEnabled()),
+    'Last item can move later'
+  );
+  await page.getByRole('menuitem', {name: 'Move Earlier', exact: true}).click();
+  check(
+    (
+      await page.evaluate(() =>
+        window.shellFixture.bottom.items.value.map((item) => item.id)
+      )
+    ).join(',') === 'output,terminal',
+    'UI reorder failed'
+  );
+  await toolbar
+    .getByRole('button', {name: 'Terminal', exact: true})
+    .click({button: 'right'});
+  check(
+    await page
+      .getByRole('menuitem', {name: 'Move Earlier', exact: true})
+      .isEnabled(),
+    'Reordered second item cannot move earlier'
+  );
+  check(
+    !(await page
+      .getByRole('menuitem', {name: 'Move Later', exact: true})
+      .isEnabled()),
+    'Reordered last item can move later'
+  );
+  await page.getByRole('menuitem', {name: 'Move Earlier', exact: true}).click();
+
+  await dragBefore(
+    toolbar.getByRole('button', {name: 'Output', exact: true}),
+    toolbar.getByRole('button', {name: 'Terminal', exact: true})
+  );
+  await page.waitForFunction(
+    () =>
+      window.shellFixture.bottom.items.value
+        .map((item) => item.id)
+        .join(',') === 'output,terminal'
+  );
+  await dragBefore(
+    toolbar.getByRole('button', {name: 'Terminal', exact: true}),
+    toolbar.getByRole('button', {name: 'Output', exact: true})
+  );
+  await page.waitForFunction(
+    () =>
+      window.shellFixture.bottom.items.value
+        .map((item) => item.id)
+        .join(',') === 'terminal,output'
+  );
   await toolbar
     .getByRole('button', {name: 'Terminal', exact: true})
     .click({button: 'right'});
@@ -87,7 +176,7 @@ async function verify(page) {
         .getByRole('button', {name: 'Restore panel', exact: true})
         .waitFor();
       const box = await region.boundingBox();
-      const layout = await page.locator('.frame-content').boundingBox();
+      const layout = await page.locator('.frame-body').boundingBox();
       check(
         box.width >= original.width && box.height >= original.height,
         'Maximization shrank panel'
@@ -117,6 +206,20 @@ async function verify(page) {
     name: 'Navigation bar',
     exact: true,
   });
+  await dragBefore(
+    navigation.getByRole('button', {name: 'Beta', exact: true}),
+    navigation.getByRole('button', {name: 'Alpha', exact: true})
+  );
+  await page.waitForFunction(
+    () => window.shellFixture.navigation.items.value[0].id === 'Beta'
+  );
+  await dragBefore(
+    navigation.getByRole('button', {name: 'Alpha', exact: true}),
+    navigation.getByRole('button', {name: 'Beta', exact: true})
+  );
+  await page.waitForFunction(
+    () => window.shellFixture.navigation.items.value[0].id === 'Alpha'
+  );
   await navigation.getByRole('button', {name: 'Beta', exact: true}).click();
   check(
     (await page.locator('output').textContent()) === 'Calls 1',
@@ -129,7 +232,7 @@ async function verify(page) {
     'Disabled navigation was enabled'
   );
   await navigation.getByRole('button', {name: 'Options', exact: true}).click();
-  await page.getByRole('button', {name: 'Nested', exact: true}).click();
+  await page.getByRole('menuitem', {name: 'Nested', exact: true}).click();
   await page.getByRole('menuitem', {name: 'Run nested', exact: true}).click();
   check(
     (await page.locator('output').textContent()) === 'Calls 2',
@@ -256,7 +359,7 @@ async function verify(page) {
   await page.getByLabel('tools draft', {exact: true}).first().waitFor();
   const checkInsets = async (expected) => {
     const insets = await page
-      .locator('.frame-content')
+      .locator('.frame-body')
       .first()
       .evaluate((element) => {
         const root = element.getBoundingClientRect();
@@ -267,7 +370,7 @@ async function verify(page) {
           .filter((rect) => rect.width && rect.height);
         const status = element
           .closest('.frame-root')
-          .querySelector(':scope > .frame-statusbar')
+          .querySelector(':scope > .frame-footer')
           .getBoundingClientRect();
         return [
           Math.min(...leaves.map((rect) => rect.left)) - root.left,
@@ -289,7 +392,7 @@ async function verify(page) {
       density
     );
     await page
-      .locator('.frame-content')
+      .locator('.frame-body')
       .first()
       .screenshot({path: `.ai-workspace/browser/release-style-${density}.png`});
     await checkInsets(density === 'compact' ? 0 : 4);
@@ -298,11 +401,10 @@ async function verify(page) {
       .first()
       .evaluate((element) => ({
         header: element
-          .querySelector(':scope > .frame-titlebar')
+          .querySelector(':scope > .frame-header')
           .getBoundingClientRect().height,
-        status: element
-          .querySelector('.frame-statusbar')
-          .getBoundingClientRect().height,
+        status: element.querySelector('.frame-footer').getBoundingClientRect()
+          .height,
       }));
     check(
       Math.abs(bars.header - 34) < 0.5,
@@ -329,9 +431,9 @@ async function verify(page) {
     .first()
     .evaluate((element) => ({
       header: element
-        .querySelector(':scope > .frame-titlebar')
+        .querySelector(':scope > .frame-header')
         .getBoundingClientRect().height,
-      status: element.querySelector('.frame-statusbar').getBoundingClientRect()
+      status: element.querySelector('.frame-footer').getBoundingClientRect()
         .height,
     }));
   check(
@@ -401,7 +503,7 @@ async function verify(page) {
     const leaf = element.closest('.unified-layout-leaf');
     return {
       right: leaf.getBoundingClientRect().right,
-      shellRight: leaf.closest('.frame-content').getBoundingClientRect().right,
+      shellRight: leaf.closest('.frame-body').getBoundingClientRect().right,
       resize: leaf.querySelectorAll('.unified-floating-resize').length,
     };
   });

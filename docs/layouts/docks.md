@@ -4,7 +4,7 @@ Register retained application content as an independent shell surface.
 
 ## Features
 
-Docks share placement with panels and navigation bars. Reserved placement takes
+Docks share placement with panels and menus. Reserved placement takes
 shell space; attached placement follows a typed anchor; overlay placement stays
 inside that anchor. Hidden or unavailable anchors suppress their attachments.
 Content remains mounted across presentation changes. Removing its registration
@@ -35,7 +35,7 @@ frame.dispose();
 `frame.surfaces.docks.get(id)` resolves a controller. Its `update` method changes
 metadata and props; `show`, `hide`, `enable`, and `disable` control presentation
 and availability. Placement targets can reference a workspace, panel, panel bar,
-navigation bar, or status bar. Read [docks](../shell/docks.md) for the full contract.
+menu, or status bar. Read [docks](../shell/docks.md) for the full contract.
 
 ## Styling
 

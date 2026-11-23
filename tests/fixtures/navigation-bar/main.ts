@@ -4,7 +4,7 @@ import {FrameRoot} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
-const navigation = frame.surfaces.navigationBars.register({
+const navigation = frame.surfaces.menus.register({
   id: 'main',
   label: 'Navigation bar',
   display: 'both',

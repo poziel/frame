@@ -97,6 +97,6 @@
   "quick-panel": "components/quick-panel.md",
   "banner": "components/banner.md",
   "workspace": "components/workspace.md",
-  "views": "components/views.md",
+  "views": "components/panels.md",
   "navigation-items": "components/navigation-items.md"
 }

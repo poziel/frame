@@ -47,8 +47,14 @@ export interface QuickMenuItem {
   /** Whether this nested submenu offers text filtering. */
   searchable?: boolean;
 
+  /** Title and filter hint for this row's nested choices. */
+  submenuPresentation?: Pick<QuickPickOptions, 'title' | 'placeholder'>;
+
   /** Optional local action for non-command choices. */
   run?: () => void | Promise<void>;
+
+  /** Runs the action without dismissing the picker when false. Defaults to true. */
+  closeOnAccept?: boolean;
 
   /** Independently accessible row actions. */
   actions?: readonly QuickMenuAction[];
@@ -73,24 +79,26 @@ export interface QuickMenuItem {
 }
 ```
 
-| Name              | Type                                              | Description                                                          |
-| ----------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
-| `separatorBefore` | `boolean`                                         | Draws a separator before this row without introducing a heading row. |
-| `available`       | `() => boolean`                                   | Optional live availability for explicit command projections.         |
-| `type`            | `'item' \| 'separator' \| 'heading' \| 'submenu'` | Structural rows are not selectable.                                  |
-| `description`     | `string`                                          | Inline secondary text.                                               |
-| `sectionLabel`    | `string`                                          | Trailing category annotation.                                        |
-| `selected`        | `boolean`                                         | Marks the current choice independently of keyboard highlight.        |
-| `items`           | `readonly QuickMenuItem[]`                        | Nested choices, opened by the Command Center.                        |
-| `searchable`      | `boolean`                                         | Whether this nested submenu offers text filtering.                   |
-| `run`             | `() => void \| Promise<void>`                     | Optional local action for non-command choices.                       |
-| `actions`         | `readonly QuickMenuAction[]`                      | Independently accessible row actions.                                |
-| `id`              | `string`                                          | Stable identity used to address this contribution.                   |
-| `icon`            | `string \| Component`                             | Optional icon rendered beside the contribution.                      |
-| `label`           | `string`                                          | Human-readable name displayed by the owning surface.                 |
-| `detail`          | `string`                                          | Optional secondary text retained with this entry.                    |
-| `shortcut`        | `string`                                          | Shortcut text displayed with this choice.                            |
-| `disabled`        | `boolean`                                         | Whether user interaction with this entry is currently blocked.       |
+| Name                  | Type                                               | Description                                                                 |
+| --------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `separatorBefore`     | `boolean`                                          | Draws a separator before this row without introducing a heading row.        |
+| `available`           | `() => boolean`                                    | Optional live availability for explicit command projections.                |
+| `type`                | `'item' \| 'separator' \| 'heading' \| 'submenu'`  | Structural rows are not selectable.                                         |
+| `description`         | `string`                                           | Inline secondary text.                                                      |
+| `sectionLabel`        | `string`                                           | Trailing category annotation.                                               |
+| `selected`            | `boolean`                                          | Marks the current choice independently of keyboard highlight.               |
+| `items`               | `readonly QuickMenuItem[]`                         | Nested choices, opened by the Command Center.                               |
+| `searchable`          | `boolean`                                          | Whether this nested submenu offers text filtering.                          |
+| `submenuPresentation` | `Pick<QuickPickOptions, 'title' \| 'placeholder'>` | Title and filter hint for this row's nested choices.                        |
+| `run`                 | `() => void \| Promise<void>`                      | Optional local action for non-command choices.                              |
+| `closeOnAccept`       | `boolean`                                          | Runs the action without dismissing the picker when false. Defaults to true. |
+| `actions`             | `readonly QuickMenuAction[]`                       | Independently accessible row actions.                                       |
+| `id`                  | `string`                                           | Stable identity used to address this contribution.                          |
+| `icon`                | `string \| Component`                              | Optional icon rendered beside the contribution.                             |
+| `label`               | `string`                                           | Human-readable name displayed by the owning surface.                        |
+| `detail`              | `string`                                           | Optional secondary text retained with this entry.                           |
+| `shortcut`            | `string`                                           | Shortcut text displayed with this choice.                                   |
+| `disabled`            | `boolean`                                          | Whether user interaction with this entry is currently blocked.              |
 
 <!-- /frame:generated -->
 

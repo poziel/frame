@@ -1,6 +1,6 @@
 # Unified shell layouts
 
-`frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and navigation bars retain their identities and content independently of geometry. Render the instance with `FrameRoot`; applications do not need DOM queries or their own shell layout store.
+`frame.placement` owns one reserved split tree and the attached, floating and parked placements around it. Panels, docks and menus retain their identities and content independently of geometry. Render the instance with `FrameRoot`; applications do not need DOM queries or their own shell layout store.
 
 ## Customize layout
 
@@ -24,14 +24,14 @@ Separate Frame instances retain independent presentations.
 
 The application choices include available menu, status, navigation-history,
 and banner visibility, layout density, and workspace centering. Each registered
-panel, dock, and navigation bar has a live category. Surface movement and
+panel, dock, and menu has a live category. Surface movement and
 presentation use the same validated actions as right-click menus, including
 dock attachment behaviors. Panel-bar and navigation-bar presentation choices
 retain their host permissions and availability restrictions.
 
 Customization uses flat icon rows, with a divider before each group and its
 caption at the right of the first choice. Visibility rows have independent eye
-actions, and Reset is in the title row. Each panel, dock, and navigation bar has
+actions, and Reset is in the title row. Each panel, dock, and menu has
 one section. Panel and panel-bar visibility are adjacent direct toggles.
 Presentation options and movement destinations open child menus instead of
 adding sections.
@@ -44,7 +44,7 @@ theme side insets and gutters. Content meets the title and status bars without
 an outer top or bottom gap. Normal density uses `--frame-spacing-small` (4px by
 default) for side insets and internal gutters; `--frame-workbench-body-gap`
 overrides that spacing. Compact density removes the side insets and gutters.
-Navigation bars use their intrinsic content size and cannot be resized.
+Menus use their intrinsic content size and cannot be resized.
 Pixel track sizes are preferences rather than maximum
 sizes: when no weighted track can grow, remaining space goes to a content track
 before navigation thickness. Explicit maximum constraints remain authoritative.
@@ -56,11 +56,11 @@ Host calls can use `placement.resize(nodeId, index, pixels, pairPixels)` or a
 size, excluding the gutter. Omit it to change only one preferred track size.
 
 Panels keep the same visual presentation on every edge: an inset rounded
-container at default shell density, with the selected view's header and the
-shared view bar. The panel registration label is an accessible identity, not
+container at default shell density, with the selected item's header and the
+shared panel bar. The panel registration label is an accessible identity, not
 an additional visible title. Compact shell density removes the outer inset
-and rounding. View bars retain independent edge, icon/text, size, badge and
-separator preferences, overflow menus and context menus. Drag a view item
+and rounding. Panel bars retain independent edge, icon/text, size, badge and
+separator preferences, overflow menus and context menus. Drag a panel item
 directly to reorder or transfer it. Enable `layout.user.resize` for live,
 keyboard-accessible split resizing with the shared gutter grip; Escape cancels
 a pointer resize, and Home or double-click restores the host track default.
@@ -88,7 +88,7 @@ frame.surfaces.docks.register({
   id: 'tools', label: 'Tools', component: ToolPalette,
   placement: {edge: 'left'},
 });
-frame.surfaces.navigationBars.register({
+frame.surfaces.menus.register({
   id: 'actions', label: 'Actions', placement: {edge: 'top'},
   items: [{id: 'save', type: 'action', label: 'Save', run: saveDocument}],
 });
@@ -111,25 +111,25 @@ Visibility belongs to the registered controller. Hide or close a presentation to
 
 ## Header and footer boundaries
 
-The title bar, content layout and status bar are sibling shell elements. The title bar stays at the top and the status bar stays at the bottom. Neither accepts a surface beside it, above the title bar or below the status bar.
+The header, middle row and footer are sibling shell elements. The middle row contains the body and any protected side navigation. The title bar stays at the top and the status bar stays at the bottom. Neither accepts a surface beside it, above the title bar or below the status bar.
 
-Docks, panels and navigation bars can reserve a full-width lane below the title bar or above the status bar. These lanes live inside the content layout and span its full width, including the space above or below side panels. Attaching to the workspace uses the workspace's own, potentially narrower rectangle.
+Docks, panels and menus can reserve a full-width lane below the title bar or above the status bar. These lanes live inside the body and span its full width, including the space above or below content panels. Protected shell navigation remains outside that body and cannot be flanked by a lane. Attaching to the workspace uses the workspace's own, potentially narrower rectangle.
 
-Use an attached placement with `target: {kind: 'titleBar'}, edge: 'bottom', placement: 'outside'` or `target: {kind: 'statusBar'}, edge: 'top', placement: 'outside'`. Other edges and inside/overlay modes are rejected for these two anchors by API operations, previews and snapshot restore. Boundary lanes retain their surface identity, visibility and availability. Hiding the status bar suppresses its lanes until it is shown again. Maximizing a panel temporarily uses the content area while retaining the saved lane placements.
+Use an attached placement with `target: {kind: 'titleBar'}, edge: 'bottom', placement: 'outside'` or `target: {kind: 'statusBar'}, edge: 'top', placement: 'outside'`. Other edges and inside/overlay modes are rejected for these two anchors by API operations, previews and snapshot restore. Boundary lanes retain their surface identity, visibility and availability. Hiding a header or footer suppresses its lanes until it is shown again. Maximizing a panel temporarily uses the content area while retaining the saved lane placements.
 
-`Below title bar` and `Above status bar` appear directly in surface movement menus and Customize Layout. Drag a surface to the top or bottom strip inside the content layout to use the same placements. Multiple lanes stack inward by placement order. Docks and navigation bars use their measured content height; panels start with a 240px lane. Lane geometry is clamped to the available content height.
+`Below title bar` and `Above status bar` appear directly in surface movement menus and Customize Layout. Drag a surface to the top or bottom strip inside the content layout to use the same placements. Multiple lanes stack inward by placement order. Docks and menus use their measured content height; panels start with a 240px lane. Lane geometry is clamped to the available content height.
 
 ## Movement menus and dragging
 
-Right-click a panel, dock or navigation bar for its movement menu. The menu lists
+Right-click a panel, dock or menu for its movement menu. The menu lists
 each visible destination, followed by Left, Top, Right and Bottom. Docks have a
 further choice under each direction: Split beside a region, Attach inside
 content, Attach outside content, or Bound overlay. Unsupported destinations are
 disabled by the same placement validator used for drag previews. Docks cannot
 attach to other docks. Selector rails are additional typed attachment targets where available. The title and status bars offer the inward boundary placements described above for all three surface kinds.
 
-Drag a panel by its selected-view header, or drag a dock or navigation bar by its
-noninteractive background. View items drag directly; there are no extra movement
+Drag a panel by its selected-view header, or drag a dock or menu by its
+noninteractive background. Panel items drag directly; there are no extra movement
 icons or top-right destination chooser. A dock that is already attached keeps
 its attachment behavior during dragging; use the menu to change that behavior.
 Focus a surface and use the Context Menu key or Shift+F10 for keyboard access.
@@ -196,7 +196,7 @@ The same lifecycle covers every content-movement path:
 
 | Movement                                           | Preview                                          | Interaction isolation                                     |
 | -------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------- |
-| Panels, docks, nav bars and floating surfaces      | Label/icons through `layout.dragPreview`         | Shared pointer guard                                      |
+| Panels, docks, menus and floating surfaces         | Label/icons through `layout.dragPreview`         | Shared pointer guard                                      |
 | Panel bar and nav bar items                        | Item identity through the same callback          | Shared pointer guard                                      |
 | Workspace document tabs                            | `kind: 'workspaceTab'`, with owning `paneId`     | Shared pointer guard; existing workspace move permissions |
 | Bar separators                                     | Separator label                                  | Shared pointer guard                                      |
@@ -229,4 +229,4 @@ synchronization and credentials; Frame performs no persistence I/O.
 
 For geometry alone, use `placement.exportSnapshot()`, `restore(data)`, `setDefault(data)` and `reset()`. The versioned geometry snapshot carries `root`, `attachments`, `floating` and `parked`. Unsupported versions, invalid bounds, duplicate placements and recursive attachment targets are rejected transactionally. Unknown surface references remain dormant. If floating is unavailable, a saved floating placement returns to a valid saved destination or parks.
 
-See [panels](views.md), [panel bars](view-bars.md), [docks](docks.md) and [navigation bars](navigation-bar.md) for their registration contracts.
+See [panels](panels.md), [panel bars](panel-bars.md), [docks](docks.md) and [menus](navigation-bar.md) for their registration contracts.

@@ -1,6 +1,6 @@
 // Shared contracts across unified panel, bar, navigation, and workspace owners.
 .unified-workspace,
-.unified-panel,
+.frame-panel,
 .unified-item-host {
   width: 100%;
   height: 100%;
@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-.unified-panel,
+.frame-panel,
 .unified-workspace {
   box-sizing: border-box;
   overflow: hidden;
@@ -17,11 +17,17 @@
   background: var(--frame-surface);
 }
 
-.unified-navigation button,
+// Custom component descendants keep their application-owned control styling.
+.menu
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ),
 .unified-section-toggle,
-.unified-navigation a,
-.unified-navigation-menu :is(button, a),
-.unified-navigation summary {
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ),
+.menu summary:not(:where(.frame-menu-custom *)) {
   display: inline-flex;
   align-items: center;
   gap: var(--frame-gap);
@@ -35,23 +41,33 @@
   text-decoration: none;
 }
 
-.unified-navigation button:hover,
-.unified-navigation a:hover,
-.unified-navigation-menu :is(button, a):hover,
-.unified-navigation summary:hover {
+.menu
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):hover,
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):hover,
+.menu summary:not(:where(.frame-menu-custom *)):hover {
   background: var(--frame-menu-hover);
 }
 
-.unified-navigation button:focus-visible,
-.unified-navigation a:focus-visible,
-.unified-navigation-menu :is(button, a):focus-visible,
-.unified-navigation summary:focus-visible {
+.menu
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):focus-visible,
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):focus-visible,
+.menu summary:not(:where(.frame-menu-custom *)):focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;
 }
 
-.unified-navigation button:disabled,
-.unified-navigation [aria-disabled='true'] {
+.menu button:disabled:not(:where(.frame-menu-custom *)),
+.menu [aria-disabled='true']:not(:where(.frame-menu-custom *)) {
   opacity: 0.5;
   cursor: default;
 }
@@ -90,52 +106,180 @@
   flex: none;
 }
 
-.unified-navigation {
+.menu {
   display: flex;
   gap: var(--frame-gap);
   align-items: center;
   padding: calc(var(--frame-spacing-small) * var(--_frame-density-factor, 1));
   white-space: nowrap;
 }
-.unified-navigation > [data-unified-nav-item] {
+.menu {
+  /* Activity glyph baseline for menu roots. @token --frame-activity-icon-size */
+  --_frame-default-menu-activity-icon: 28px;
+  /* Panel and menu icon dimension. @token --frame-view-icon-size */
+  --_frame-default-menu-view-icon: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-menu-activity-icon)
+  );
+  --bar-icon-size: calc(var(--_menu-icon-size) * var(--_frame-menu-density, 1));
+  --_menu-icon-size: var(
+    --frame-view-icon-size,
+    var(--_frame-default-menu-view-icon)
+  );
+  /* Shared small spacing for selector targets. @token --frame-spacing-small */
+  --_frame-default-menu-spacing: 4px;
+  /* Activity target padding shared with panel selectors. @token --frame-activity-item-padding */
+  --_frame-default-menu-activity-padding: var(
+    --frame-spacing-small,
+    var(--_frame-default-menu-spacing)
+  );
+  /* Shared panel/menu target padding. @token --frame-view-item-padding */
+  --_frame-default-menu-view-padding: var(
+    --frame-activity-item-padding,
+    var(--_frame-default-menu-activity-padding)
+  );
+  --_menu-item-padding: calc(
+    var(--_menu-padding) * var(--_frame-menu-density, 1)
+  );
+  --_menu-padding: var(
+    --frame-view-item-padding,
+    var(--_frame-default-menu-view-padding)
+  );
+}
+.menu[data-display='both'] {
+  /* Activity glyph baseline for labeled menu roots. @token --frame-activity-icon-size */
+  --_frame-default-menu-activity-icon: 28px;
+  /* Panel glyph fallback for labeled menu roots. @token --frame-view-icon-size */
+  --_frame-default-menu-view-icon: var(
+    --frame-activity-icon-size,
+    var(--_frame-default-menu-activity-icon)
+  );
+  /* Activity glyph sizing when a label is present. @token --frame-activity-labeled-icon-size */
+  --_frame-default-menu-activity-labeled-icon: var(
+    --frame-view-icon-size,
+    var(--_frame-default-menu-view-icon)
+  );
+  /* Shared labeled panel/menu glyph size. @token --frame-view-labeled-icon-size */
+  --_frame-default-menu-view-labeled-icon: var(
+    --frame-activity-labeled-icon-size,
+    var(--_frame-default-menu-activity-labeled-icon)
+  );
+  --_menu-icon-size: var(
+    --frame-view-labeled-icon-size,
+    var(--_frame-default-menu-view-labeled-icon)
+  );
+}
+.menu[data-size='compact'] {
+  /* Compact activity glyph baseline. @token --frame-activity-compact-icon-size */
+  --_frame-default-menu-activity-compact-icon: 18px;
+  /* Compact panel/menu glyph size. @token --frame-view-compact-icon-size */
+  --_frame-default-menu-view-compact-icon: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-menu-activity-compact-icon)
+  );
+  --_menu-icon-size: var(
+    --frame-view-compact-icon-size,
+    var(--_frame-default-menu-view-compact-icon)
+  );
+  /* Compact activity target padding. @token --frame-activity-compact-item-padding */
+  --_frame-default-menu-activity-compact-padding: 2px;
+  /* Compact panel/menu target padding. @token --frame-view-compact-item-padding */
+  --_frame-default-menu-view-compact-padding: var(
+    --frame-activity-compact-item-padding,
+    var(--_frame-default-menu-activity-compact-padding)
+  );
+  --_menu-padding: var(
+    --frame-view-compact-item-padding,
+    var(--_frame-default-menu-view-compact-padding)
+  );
+}
+.menu[data-size='compact'][data-display='both'] {
+  /* Compact activity glyph baseline for labeled roots. @token --frame-activity-compact-icon-size */
+  --_frame-default-menu-activity-compact-icon: 18px;
+  /* Compact panel glyph fallback for labeled roots. @token --frame-view-compact-icon-size */
+  --_frame-default-menu-view-compact-icon: var(
+    --frame-activity-compact-icon-size,
+    var(--_frame-default-menu-activity-compact-icon)
+  );
+  /* Compact activity glyph size beside a label. @token --frame-activity-compact-labeled-icon-size */
+  --_frame-default-menu-activity-compact-labeled-icon: var(
+    --frame-view-compact-icon-size,
+    var(--_frame-default-menu-view-compact-icon)
+  );
+  /* Compact labeled panel/menu glyph size. @token --frame-view-compact-labeled-icon-size */
+  --_frame-default-menu-view-compact-labeled-icon: var(
+    --frame-activity-compact-labeled-icon-size,
+    var(--_frame-default-menu-activity-compact-labeled-icon)
+  );
+  --_menu-icon-size: var(
+    --frame-view-compact-labeled-icon-size,
+    var(--_frame-default-menu-view-compact-labeled-icon)
+  );
+}
+.menu .frame-bar-item {
+  /* Space between a menu root icon and its label. @token --frame-button-frame-button-gap */
+  --_frame-default-menu-item-gap: 8px;
+  gap: var(
+    --frame-button-frame-button-gap,
+    var(--_frame-default-menu-item-gap)
+  );
+  min-block-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  padding: var(--_menu-item-padding);
+}
+.menu[data-size='compact'] .frame-bar-item {
+  /* Activity baseline for compact menu label typography. @token --frame-activity-compact-font-size */
+  --_frame-default-menu-activity-compact-font: 11px;
+  /* Compact panel/menu label size. @token --frame-view-compact-font-size */
+  --_frame-default-menu-view-compact-font: var(
+    --frame-activity-compact-font-size,
+    var(--_frame-default-menu-activity-compact-font)
+  );
+  font-size: var(
+    --frame-view-compact-font-size,
+    var(--_frame-default-menu-view-compact-font)
+  );
+}
+.menu[data-display='icons'] > [data-menu-item] {
+  inline-size: auto;
+}
+.menu-vertical[data-display='icons'] {
+  align-items: center;
+}
+.menu[data-display='icons'] .frame-bar-item {
+  inline-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  block-size: calc(var(--bar-icon-size) + 2 * var(--_menu-item-padding));
+  aspect-ratio: 1;
+  justify-content: center;
+}
+.menu[data-display='icons'] .bar-item-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.menu > [data-menu-item] {
   flex: none;
 }
 
-.unified-navigation-vertical {
+.menu-vertical {
   flex-direction: column;
   align-items: stretch;
   width: max-content;
 }
 
-.unified-navigation-dropdown {
-  position: relative;
-}
-
-.unified-navigation-menu {
-  // Reka measures its wrapper; keep content in flow for collision detection.
+.menu-dropdown {
   position: relative;
   z-index: 6;
   display: flex;
   flex-direction: column;
-  min-width: max-content;
-  padding: var(--frame-spacing-small);
-  /* Surface behind floating shell navigation and drag feedback. @token --frame-menu-background */
-  --_frame-default-menu-background-unified: var(--frame-canvas);
-  background: var(
-    --frame-menu-background,
-    var(--_frame-default-menu-background-unified)
-  );
-  border: 1px solid var(--frame-line);
-  box-shadow: var(--frame-overlay-shadow);
 }
 
-.unified-item-item {
+.panel-bar-item {
   display: inline-flex;
   flex: none;
   align-items: center;
 }
 
-.unified-navigation[data-size='compact'] {
+.menu[data-size='compact'] {
   /* Text size for compact shell selectors. @token --frame-view-compact-font-size */
   --_frame-default-view-compact-font-size-unified: 11px;
   font-size: var(
@@ -144,7 +288,7 @@
   );
 }
 
-.unified-navigation[data-size='compact'] .unified-item-icon {
+.menu[data-size='compact'] .unified-item-icon {
   /* Size of shell navigation and panel selector icons. @token --frame-view-compact-icon-size */
   --_frame-default-view-compact-icon-size-unified: 18px;
   width: var(
@@ -159,41 +303,41 @@
   );
 }
 
-.unified-can-drag > .unified-panel .unified-item-header,
+.unified-can-drag > .frame-panel .unified-item-header,
 .unified-can-drag > .unified-dock-content,
-.unified-can-drag > .unified-navigation {
+.unified-can-drag > .menu {
   cursor: grab;
   touch-action: none;
 }
 
-.unified-navigation [data-unified-nav-item] {
+.menu [data-menu-item] {
   touch-action: none;
 }
 
 /* Horizontal bars align their item group; vertical bars align each full-width control. */
-.unified-navigation {
+.menu {
   --_unified-navigation-justification: flex-start;
 }
-.unified-navigation[data-justification='center'] {
+.menu[data-justification='center'] {
   --_unified-navigation-justification: center;
 }
-.unified-navigation[data-justification='right'] {
+.menu[data-justification='right'] {
   --_unified-navigation-justification: flex-end;
 }
-.unified-navigation-horizontal {
+.menu-horizontal {
   justify-content: var(--_unified-navigation-justification);
 }
-.unified-navigation-vertical > [data-unified-nav-item] {
+.menu-vertical > [data-menu-item] {
   width: 100%;
 }
-.unified-navigation-vertical > [data-unified-nav-item] > :is(button, a),
-.unified-navigation-vertical > button {
+.menu-vertical > [data-menu-item] > :is(button, a),
+.menu-vertical > button {
   width: 100%;
   justify-content: var(--_unified-navigation-justification);
 }
 
-.unified-navigation > hr,
-.unified-navigation-menu > hr {
+.menu > hr,
+.menu-dropdown > hr:not(.menu-separator) {
   flex: none;
   align-self: stretch;
   margin: 0;
@@ -201,11 +345,11 @@
   background: var(--frame-line);
 }
 
-.unified-navigation-horizontal > hr {
+.menu-horizontal > hr {
   width: 1px;
 }
 
-.unified-navigation-vertical > hr,
-.unified-navigation-menu > hr {
+.menu-vertical > hr,
+.menu-dropdown > hr:not(.menu-separator) {
   height: 1px;
 }

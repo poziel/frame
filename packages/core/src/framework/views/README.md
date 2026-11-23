@@ -1,10 +1,10 @@
-# Shell view controllers
+# Shell contribution controllers
 
 Frame owns registrations and coordinates their presentation; host applications
 own domain content, adapters and explicit persistence policy. Register named
 panels through `frame.panels`, then register retained component or group items
 through the returned panel controller. Register arbitrary docks and independent
-action bars through `frame.surfaces`. Every contribution delegates geometry to
+menus through `frame.surfaces`. Every contribution delegates geometry to
 `frame.placement`.
 
 | Controller                         | Responsibility                                                                     |
@@ -13,8 +13,8 @@ action bars through `frame.surfaces`. Every contribution delegates geometry to
 | `PanelContainer`                   | One named collection, shared selection, availability and content visibility        |
 | `PanelBars` / `PanelBar`           | Independent selectors sharing panel selection, badges, separators and presentation |
 | `SurfaceRegistry` / `SurfaceState` | Exact-registration ownership and availability for arbitrary surfaces               |
-| `NavigationBarSurface`             | Independent action tree, orientation, alignment, collapse, display and size        |
-| `NavigationItems`                  | Nested actions, links, ancestor gates, visibility, badges and ordering             |
+| `MenuSurface`                      | Independent action tree, orientation, alignment, collapse, display and size        |
+| `MenuItems`                        | Nested actions, links, ancestor gates, visibility, badges and ordering             |
 | `ShellNavigation` / `Navigation`   | Panel/workspace history without restoring contribution geometry                    |
 | `Status` / `StatusMenu`            | Status registrations, placement, persistent and temporary messages                 |
 | `Toolbar` / `ToolbarStatus`        | Shared customize control and registered actions in the title/status bars           |
@@ -30,7 +30,7 @@ perform host operations. User requests additionally enforce declared layout and
 per-contribution restrictions. Panel-bar display/size requests honor their
 specific editing grants.
 
-Navigation action commands are scoped by bar identity and follow shared command
+Menu action commands are scoped by menu identity and follow shared command
 execution restrictions. Effective item visibility includes command restrictions,
 while `itemPresentationState` preserves requested preferences for snapshots.
 Layout restore never grants features or user permissions.
@@ -46,5 +46,5 @@ integration transfers ownership.
 
 `Notifications.subscribe` retains its delivery and cleanup contract. Notification
 history owns its separate module resources. Pure functions such as
-`normalizeNavigationItems`, `validToolbarPlacement` and `fitViewSizes` remain in
+`normalizeMenuItems`, `validToolbarPlacement` and `fitViewSizes` remain in
 their focused implementation files rather than artificial static classes.

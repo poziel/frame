@@ -11,7 +11,7 @@ async function playgroundAppearance(page) {
   const outerHeader = await page
     .locator('.frame-root')
     .first()
-    .locator(':scope > .frame-titlebar')
+    .locator(':scope > .frame-header')
     .boundingBox();
   await page
     .getByRole('button', {name: 'Customize this example', exact: true})
@@ -23,7 +23,7 @@ async function playgroundAppearance(page) {
   await menu.locator('[data-quick-menu-item="density:comfortable"]').click();
   await menu.locator('[data-quick-menu-item="zoom:1.25"]').click();
   await page.keyboard.press('Escape');
-  const header = await demo.locator(':scope > .frame-titlebar').boundingBox();
+  const header = await demo.locator(':scope > .frame-header').boundingBox();
   check(
     Math.abs(header.height - 42 * 1.25) < 1,
     'The example did not apply Comfortable and zoom together'
@@ -31,7 +31,7 @@ async function playgroundAppearance(page) {
   const afterOuter = await page
     .locator('.frame-root')
     .first()
-    .locator(':scope > .frame-titlebar')
+    .locator(':scope > .frame-header')
     .boundingBox();
   check(
     Math.abs(outerHeader.height - afterOuter.height) < 1,
@@ -59,7 +59,7 @@ async function playgroundAppearance(page) {
     .getByRole('button', {name: '125% · Reset zoom', exact: true})
     .click();
   const resetHeader = await demo
-    .locator(':scope > .frame-titlebar')
+    .locator(':scope > .frame-header')
     .boundingBox();
   check(
     Math.abs(resetHeader.height - 42) < 1,
@@ -69,7 +69,7 @@ async function playgroundAppearance(page) {
     .getByRole('button', {name: 'Reset host defaults', exact: true})
     .click();
   const normalHeader = await demo
-    .locator(':scope > .frame-titlebar')
+    .locator(':scope > .frame-header')
     .boundingBox();
   check(
     Math.abs(normalHeader.height - 34) < 1,

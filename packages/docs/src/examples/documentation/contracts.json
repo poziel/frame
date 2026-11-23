@@ -2527,7 +2527,7 @@
       "name": "FrameDropdownMenu",
       "source": "packages/core/src/components/navigation/FrameDropdownMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "129676821503188825706f23852ff5c7b6b935c7abb9500513c7200dd0d9a56d",
+      "sourceHash": "e68f2aa1fe5ab647b1bb9ccd156a9a5a7e2a40fdfd30998f23e62c0e7010825d",
       "props": [
         {
           "name": "defaultOpen",
@@ -2830,7 +2830,7 @@
         "      slot",
         "        button.frame-general-button",
         "  DropdownMenuPortal",
-        "    DropdownMenuContent.frame-menu.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "    DropdownMenuContent.frame-menu.frame-menu-popup.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "      slot",
         "      MenuList",
         "        template",
@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "36eddc64e6e1be85db4baa81882588ec23222429f8835be9a8963391d6f99772",
+      "sourceHash": "6161717c63198ac9548c82d7e56b8bdfb4370486bd5775c5183d84eb2a02d06e",
       "props": [
         {
           "name": "items",
@@ -3725,6 +3725,18 @@
             "center"
           ],
           "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "horizontalCenter",
+          "type": "number | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred viewport CSS-pixel center, clamped within the owning overlay bounds.",
+          "control": "number",
           "references": [],
           "tags": []
         },
@@ -3839,7 +3851,7 @@
       "emits": [
         {
           "name": "accept",
-          "parameters": "id: string",
+          "parameters": "id: string, path: readonly string[]",
           "returns": "void",
           "description": "Reports acceptance of an available quick-pick entry ID.",
           "tags": []
@@ -4007,7 +4019,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "7dfbe672188d6da92568eef1c1e67e8b2b14c58c8b015ad4a98eb1c65f5ff60b",
+      "sourceHash": "ea9197b42264c4557862f7284a2ad6cc8abb2a63f278b176d4f3d6a9c67b1190",
       "props": [
         {
           "name": "frame",
@@ -4091,6 +4103,27 @@
       "emits": [],
       "slots": [
         {
+          "name": "header-leading",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Host header content alongside branding or navigation.",
+          "tags": []
+        },
+        {
+          "name": "header-center",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Host center content; replaces the desktop title/command-center presentation.",
+          "tags": []
+        },
+        {
+          "name": "header-trailing",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Host account controls/actions, before desktop window controls.",
+          "tags": []
+        },
+        {
           "name": "default",
           "parameters": "{ pane: WorkspacePane; }",
           "returns": "VNodeChild",
@@ -4151,27 +4184,63 @@
       "structure": [
         "div.frame-root.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "  a.frame-skip-link",
-        "  TitleBar",
-        "  UnifiedLayout",
+        "  FrameHeader",
         "    template",
-        "      section.workspace-banner",
-        "        component",
-        "      WorkspacePanes",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "  StatusBar",
+        "      div.frame-header-content-host",
+        "    template",
+        "      div.frame-header-content-host",
+        "    template",
+        "      div.frame-header-content-host",
+        "  FrameWebHeader",
+        "    template",
+        "      div.frame-header-navigation-host",
+        "    template",
+        "      div.frame-header-menu-host",
+        "    template",
+        "      div.frame-header-content-host",
+        "    template",
+        "      div.frame-header-menu-host",
+        "  div.frame-middle",
+        "    div.frame-side-navigation",
+        "    FrameBody",
+        "      template",
+        "        section.workspace-banner",
+        "          component",
+        "        WorkspacePanes",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "  FrameFooter",
         "    template",
         "      slot",
         "    template",
         "      slot",
+        "  div.frame-header-parking",
+        "  Teleport",
+        "    slot",
+        "  Teleport",
+        "    slot",
+        "  Teleport",
+        "    slot",
+        "  Teleport",
+        "    FrameShellNavigation",
+        "      template",
+        "        div.frame-header-content-host",
+        "  Teleport",
+        "    FrameShellMenu",
+        "      template",
+        "        div.frame-header-content-host",
+        "  Teleport",
+        "    FrameShellMenu",
+        "      template",
+        "        div.frame-header-content-host",
         "  Teleport",
         "    div.frame-overlays.frame-overlay-layer.frame-shell-text",
         "  Teleport",
@@ -5573,7 +5642,7 @@
     "packages/core/src/modules/chat/components/AIChat.vue": {
       "name": "AIChat",
       "source": "packages/core/src/modules/chat/components/AIChat.vue",
-      "sourceHash": "80def443ecc57468de403a036d68f1ba6ce3fa96033e241ed37670a16fd6c41f",
+      "sourceHash": "e2add484c958d9b19469df135b167567396a2eca7604ebcab27fff8ba7226d10",
       "props": [
         {
           "name": "chat",
@@ -5834,7 +5903,7 @@
         "      AIHistory",
         "        template",
         "          slot",
-        "    div.frame-ai-view-content",
+        "    div.frame-ai-panel-item-content",
         "      FrameIconButton.frame-ai-view-back",
         "      AIConversation",
         "        template",
@@ -18053,7 +18122,7 @@
     "packages/core/src/components/navigation/FrameNavigationMenu.vue": {
       "name": "FrameNavigationMenu",
       "source": "packages/core/src/components/navigation/FrameNavigationMenu.vue",
-      "sourceHash": "280ee82ae7f1cee51a818e3c9bc6cf21e55323db74d595cf8f0f904fde82f352",
+      "sourceHash": "8b7d1bca0bb5734644f51cba5cdde60265230dcc8408c946e6919fef7ae3dda6",
       "props": [
         {
           "name": "modelValue",
@@ -18336,9 +18405,10 @@
         "        template",
         "          NavigationMenuTrigger.frame-navigation-trigger.frame-navigation-control.frame-navigation-focus",
         "            FrameIcon",
-        "          NavigationMenuContent.frame-navigation-content.frame-navigation-surface.frame-overlay-surface",
+        "          NavigationMenuContent.frame-navigation-content.frame-navigation-surface.frame-menu-popup.frame-overlay-surface",
         "            slot",
-        "              NavigationMenuLink.frame-navigation-link.frame-navigation-control.frame-navigation-focus",
+        "              NavigationMenuLink.frame-menu-popup-row",
+        "                MenuPopupItemContent",
         "        NavigationMenuLink.frame-navigation-link.frame-navigation-control.frame-navigation-focus"
       ],
       "forwardsAttrs": true,
@@ -19629,7 +19699,7 @@
       "name": "FrameContextMenu",
       "source": "packages/core/src/components/navigation/FrameContextMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "d7c11b2651a3e1167f2ad6efa836cb15747b9c95ba04d0694e3a9422ade8bcb1",
+      "sourceHash": "eecc415ca8c20f5f096e148326491fb372372eff29692951b4c3b6522efd5a0e",
       "props": [
         {
           "name": "pressOpenDelay",
@@ -19916,7 +19986,7 @@
         "      slot",
         "        button.frame-general-button",
         "  ContextMenuPortal",
-        "    ContextMenuContent.frame-menu.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
+        "    ContextMenuContent.frame-menu.frame-menu-popup.frame-overlay-surface.frame-overlay-interactive.frame-box-scope.frame-control-scope.frame-shell-text.frame-scroll-scope",
         "      slot",
         "      MenuList",
         "        template",

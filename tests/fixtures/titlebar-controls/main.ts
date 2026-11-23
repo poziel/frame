@@ -1,7 +1,7 @@
 import {createApp, h, provide, ref} from 'vue';
 import {createFrame} from '../../../packages/core/src/framework/frame';
 import {frameKey} from '../../../packages/core/src/framework/useFrame';
-import TitleBar from '../../../packages/core/src/components/framework/TitleBar.vue';
+import FrameHeader from '../../../packages/core/src/components/framework/FrameHeader.vue';
 import '../../../packages/core/src/styles/index.scss';
 
 const frame = createFrame({navigation: true}),
@@ -14,7 +14,7 @@ createApp({
     provide(frameKey, frame);
     return () =>
       h('div', {class: 'workbench', style: 'height:240px'}, [
-        h(TitleBar, {
+        h(FrameHeader, {
           sidebarVisible: true,
           panelVisible: false,
           native: native.value,

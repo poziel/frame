@@ -271,7 +271,7 @@ export function consumerFixture() {
     label: 'Output',
     placement: {edge: 'bottom'},
   }).controller;
-  const actions = frame.surfaces.navigationBars.register({
+  const actions = frame.surfaces.menus.register({
     id: 'actions',
     label: 'Actions',
     placement: {edge: 'top'},

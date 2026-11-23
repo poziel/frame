@@ -33,6 +33,6 @@ The panel ID stays `project` when it moves. A panel owns selection and selectors
 
 User layout changes default to locked. This example enables resizing only. Trusted host operations can still construct and move the shell through `frame.placement`, while availability and structural constraints remain enforced. Frame does not persist application data or open backend connections automatically.
 
-Register independent arbitrary content through `frame.surfaces.docks`, and action/link bars through `frame.surfaces.navigationBars`. Read [shell contributions](../shell/README.md), [unified layouts](../shell/unified-layout.md) and [configuration](../configuration/frame-options.md) for the complete ownership model.
+Register independent arbitrary content through `frame.surfaces.docks`, and action/link bars through `frame.surfaces.menus`. Read [shell contributions](../shell/README.md), [unified layouts](../shell/unified-layout.md) and [configuration](../configuration/frame-options.md) for the complete ownership model.
 
 Historical `registerSidePanel`, `registerSecondaryTab`, `registerBottomTab`, region-based `registerView`, and fixed sidebar geometry properties do not place content in the current shell. New shell integrations use named panel and surface registries.

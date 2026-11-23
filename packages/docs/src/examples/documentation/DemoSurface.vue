@@ -56,7 +56,7 @@ const demoPanel = local.panels.register({
   label: 'Example panel',
   placement: {edge: 'right'},
 }).controller;
-const demoActions = local.surfaces.navigationBars.register({
+const demoActions = local.surfaces.menus.register({
   id: 'docs-demo-actions',
   label: 'Example actions',
   placement: {edge: 'top'},

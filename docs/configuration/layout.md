@@ -1,6 +1,6 @@
 # Layout and presentation
 
-`FrameRoot` renders the geometry owned by `frame.placement`. Named panels, docks and navigation bars share one reserved split tree. Attached docks are bounded to typed anchors; floating surfaces are a separate explicitly enabled mode. [Unified layouts](../shell/unified-layout.md) includes a complete editor example and live playground.
+`FrameRoot` renders the geometry owned by `frame.placement`. Named panels, docks and menus share one reserved split tree. Attached docks are bounded to typed anchors; floating surfaces are a separate explicitly enabled mode. [Unified layouts](../shell/unified-layout.md) includes a complete editor example and live playground.
 
 ## Initial geometry
 

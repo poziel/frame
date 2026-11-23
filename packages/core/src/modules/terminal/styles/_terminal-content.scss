@@ -1,7 +1,7 @@
-.view-content:has(> :is(.frame-terminal-view, .frame-terminal)) {
+.panel-item-content:has(> :is(.frame-terminal-view, .frame-terminal)) {
   display: flex;
   flex-direction: column;
-  /* Height for .view-content:has(> :is(.frame-terminal-view, .frame-terminal)); view content has is frame terminal view height. @token --frame-view-content-has-is-frame-terminal-view-height */
+  /* Height for .panel-item-content:has(> :is(.frame-terminal-view, .frame-terminal)); view content has is frame terminal view height. @token --frame-view-content-has-is-frame-terminal-view-height */
   --_frame-default-view-content-has-is-frame-terminal-view-height-7e5270ef07: 100%;
   height: var(
     --frame-view-content-has-is-frame-terminal-view-height,
@@ -9,7 +9,7 @@
       --_frame-default-view-content-has-is-frame-terminal-view-height-7e5270ef07
     )
   );
-  /* Min height for .view-content:has(> :is(.frame-terminal-view, .frame-terminal)); view content has is frame terminal view min height. @token --frame-view-content-has-is-frame-terminal-view-min-height */
+  /* Min height for .panel-item-content:has(> :is(.frame-terminal-view, .frame-terminal)); view content has is frame terminal view min height. @token --frame-view-content-has-is-frame-terminal-view-min-height */
   --_frame-default-view-content-has-is-frame-terminal-view-min-height-d21bed66c9: 0;
   min-height: var(
     --frame-view-content-has-is-frame-terminal-view-min-height,

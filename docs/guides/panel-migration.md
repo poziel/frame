@@ -1,6 +1,6 @@
 # Migrating to named panels
 
-The release-1 shell uses named panels, independent navigation bars, and docks.
+The release-1 shell uses named panels, independent menus, and docks.
 The fixed primary-sidebar, secondary-sidebar, and bottom-panel controllers and
 their registration methods have been removed. Applications migrate their
 registrations explicitly; there is no compatibility adapter.
@@ -54,7 +54,7 @@ Capture completed application setup with `frame.captureLayoutDefaults()` so
 Reset Layout restores those registrations' presentation and placement.
 
 Navigation actions belong to a registered
-`frame.surfaces.navigationBars.register(...)` controller and its `registerItem`
+`frame.surfaces.menus.register(...)` controller and its `registerItem`
 method. Arbitrary retained content belongs to
 `frame.surfaces.docks.register(...)`. Dock attachments target typed workspace,
 status-bar, panel, panel-bar, or navigation-bar anchors.
@@ -84,5 +84,5 @@ feature ends. Cleanup remains attached to the original item registration after
 transfers. Call `frame.dispose()` when the application shell ends. Chat and
 terminal controllers remain caller-owned and need their own disposal.
 
-See [panels](../shell/views.md), [panel bars](../shell/view-bars.md), and
+See [panels](../shell/panels.md), [panel bars](../shell/panel-bars.md), and
 [unified layouts](../shell/unified-layout.md) for the complete contracts.

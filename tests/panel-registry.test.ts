@@ -4,7 +4,7 @@ import {PanelRegistry} from '../packages/core/src/framework/views/panelRegistry'
 import {PlacementLayout} from '../packages/core/src/framework/layout/placementLayout';
 import type {CommandOptions} from '../packages/core/src/framework/commands/command';
 
-test('generated commands follow view membership and registration cleanup', () => {
+test('generated commands follow item membership and registration cleanup', () => {
   const commands = new Map<string, CommandOptions>();
   const panels = new PanelRegistry(undefined, {
     registerCommand: (command) => {
@@ -148,7 +148,7 @@ test('multiple bars mirror one selection with independent visibility', () => {
   expect(panel.items.value).toHaveLength(2);
 });
 
-test('view movement preserves definition and cleanup ownership', () => {
+test('item movement preserves definition and cleanup ownership', () => {
   const panels = new PanelRegistry();
   const source = panels.register({id: 'source', label: 'Source'}).controller;
   const target = panels.register({id: 'target', label: 'Target'}).controller;
@@ -169,7 +169,7 @@ test('view movement preserves definition and cleanup ownership', () => {
   expect(target.items.value).toHaveLength(1);
 });
 
-test('invalid transfers and duplicate view IDs are atomic', () => {
+test('invalid transfers and duplicate item IDs are atomic', () => {
   const panels = new PanelRegistry();
   const one = panels.register({id: 'one', label: 'One'}).controller;
   const two = panels.register({id: 'two', label: 'Two'}).controller;
@@ -227,7 +227,7 @@ test('bar cleanup cannot remove a later bar with the same identity', () => {
   expect(panel.bars.get('tools')).toBe(current);
 });
 
-test('view availability is reactive in definitions and shared selectors', () => {
+test('item availability is reactive in definitions and shared selectors', () => {
   const panels = new PanelRegistry();
   const panel = panels.register({id: 'p', label: 'Panel'}).controller;
   panel.registerItem(view('a'));
@@ -285,7 +285,7 @@ test('nonactivating transfer preserves an empty destination selection', () => {
   expect(target.visible.value).toBe(false);
 });
 
-test('synchronous observer cleanup cannot interrupt a view transfer', () => {
+test('synchronous observer cleanup cannot interrupt a item transfer', () => {
   const panels = new PanelRegistry();
   const source = panels.register({id: 'source', label: 'Source'}).controller;
   const removeTarget = panels.register({id: 'target', label: 'Target'});

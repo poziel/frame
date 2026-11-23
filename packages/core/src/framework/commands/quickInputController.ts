@@ -55,6 +55,11 @@ export interface QuickInputControllerServices {
 
   /** Bound registry execution path shared by picker and host calls. */
   readonly executeCommand: CommandRegistry['execute'];
+
+  /** Registered submenu rows projected into command discovery. */
+  readonly submenuEntry: (id: string) =>
+    | Pick<QuickMenuItem, 'items' | 'searchable' | 'submenuPresentation'>
+    | undefined;
 }
 
 /**
@@ -116,6 +121,7 @@ export class QuickInputController {
             label: command.label,
             detail: command.detail,
             shortcut: command.shortcut,
+            ...this.services.submenuEntry(command.id),
             disabled: !this.services.commands.isEnabled(command.id),
           }))
       )
@@ -224,20 +230,32 @@ export class QuickInputController {
   }
 
   /** Accepts an available selectable row from the current picker request. */
-  acceptQuickInput(id: string) {
-    const item = this.quickInputItems.value.find(
-      (candidate) => candidate.id === id
-    );
+  acceptQuickInput(id: string, path: readonly string[] = []) {
+    let rows: readonly QuickMenuItem[] = this.quickInputItems.value;
+    for (const segment of path) {
+      const parent = rows.find((row) => row.id === segment);
+      if (!parent?.items || parent.disabled || parent.available?.() === false)
+        return;
+      rows = parent.items;
+    }
+    const item = rows.find((candidate) => candidate.id === id);
     if (
       !item ||
+      item.available?.() === false ||
       item.disabled ||
       item.type === 'separator' ||
       item.type === 'heading'
     )
       return;
     const current = this.quickInput.value;
+    if (!current) return;
+    if (item.closeOnAccept === false && item.run) {
+      void item.run();
+      return;
+    }
     this.quickInput.value = null;
-    current?.finish(item);
+    if (path.length) void item.run?.();
+    else current.finish(item);
   }
 
   /** Releases state and subscriptions owned by this service. */

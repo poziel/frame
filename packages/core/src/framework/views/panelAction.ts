@@ -1,7 +1,7 @@
 import type {Component} from 'vue';
 import type {FrameMenuItem} from '../../components/navigation/generalMenu';
 
-/** Action displayed by a view or shell surface, optionally opening a nested menu. */
+/** Action displayed by a item or shell surface, optionally opening a nested menu. */
 export interface PanelAction {
 
   /** Stable identity used to address this contribution. */

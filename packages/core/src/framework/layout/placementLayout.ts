@@ -385,7 +385,7 @@ export class PlacementLayout {
           return {
             ok: false,
             code: 'invalid-layout',
-            reason: 'Navigation bars size to their content',
+            reason: 'Menus size to their content',
           };
       }
       const ids =

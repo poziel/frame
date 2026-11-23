@@ -13,8 +13,8 @@ with sync_playwright() as p:
   popup=page.get_by_role('menu',name='Panel View Bar',exact=True);expect(popup).to_be_visible();return popup
  draft=panel.get_by_role('textbox',name='Panel draft',exact=True);draft.fill('Retained through docking')
  popup=context();expect(popup.get_by_role('menuitem',name='Configure Keybinding',exact=True)).to_be_disabled()
- popup.get_by_role('menuitem',name='Hide Badge',exact=True).click();expect(panel.locator('.view-bar-badge').filter(visible=True)).to_have_count(0)
- context().get_by_role('menuitem',name='Show Badge',exact=True).click();expect(panel.locator('.view-bar-badge').filter(visible=True)).to_have_text('3')
+ popup.get_by_role('menuitem',name='Hide Badge',exact=True).click();expect(panel.locator('.panel-bar-badge').filter(visible=True)).to_have_count(0)
+ context().get_by_role('menuitem',name='Show Badge',exact=True).click();expect(panel.locator('.panel-bar-badge').filter(visible=True)).to_have_text('3')
  context().get_by_role('menuitem',name="Hide 'Terminal'",exact=True).click();expect(panel.get_by_role('tab',name='Terminal',exact=True)).to_have_count(0)
  api("openBottomPanel('terminal')");expect(panel.get_by_role('textbox',name='Panel draft',exact=True)).to_have_value('Retained through docking')
  context().get_by_role('menuitem',name='Align Panel',exact=True).hover();page.get_by_role('menuitemcheckbox',name='Justify',exact=True).click()

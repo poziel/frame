@@ -1,4 +1,4 @@
-# Navigation bar
+# Menu
 
 Register application actions, links, dropdowns, and separators in an independent
 shell surface. Navigation history remains a separate Frame service.
@@ -16,7 +16,7 @@ or backend work. The playground uses an independent Frame instance.
 import {createFrame} from '@frame/core';
 
 const frame = createFrame();
-const registration = frame.surfaces.navigationBars.register({
+const registration = frame.surfaces.menus.register({
   id: 'app.actions', label: 'Application actions',
   placement: {edge: 'top'}, display: 'both',
   items: [{id: 'app.refresh', type: 'action', label: 'Refresh',
@@ -33,7 +33,7 @@ frame.dispose();
 
 Use `bar.registerItem` for later contributions and call its returned disposer
 when they end. Item visibility, badges, ancestor availability, and activation
-belong to the bar controller. Read [navigation bars](../shell/navigation-bar.md).
+belong to the bar controller. Read [menus](../shell/navigation-bar.md).
 
 ## Styling
 

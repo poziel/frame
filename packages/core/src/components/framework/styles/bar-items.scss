@@ -479,8 +479,8 @@
 
 /* Bars are controls, not selectable document content. */
 .navigation-bar,
-.view-bar,
-.panel-view-bar {
+.panel-bar,
+.panel-panel-bar {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -525,7 +525,7 @@
     var(--_frame-default-spacing-small-3e5e0f3c4b)
   );
 }
-.view-bar-separator {
+.bar-separator {
   display: block;
   position: relative;
   flex: 0 0 auto;
@@ -533,7 +533,7 @@
   height: 16px;
   cursor: default;
 }
-.view-bar-separator::after {
+.bar-separator::after {
   content: '';
   position: absolute;
   left: 4px;
@@ -542,13 +542,13 @@
   /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
   border-top: 1px solid var(--frame-line);
 }
-.view-bar-horizontal .view-bar-separator,
-.panel-tabs .view-bar-separator {
+.panel-bar-horizontal .bar-separator,
+.panel-tabs .bar-separator {
   width: 16px;
   height: 28px;
 }
-.view-bar-horizontal .view-bar-separator::after,
-.panel-tabs .view-bar-separator::after {
+.panel-bar-horizontal .bar-separator::after,
+.panel-tabs .bar-separator::after {
   left: 50%;
   right: auto;
   top: 3px;
@@ -563,11 +563,11 @@
   cursor: grabbing !important;
 }
 
-.status-section .view-bar-separator {
+.status-section .bar-separator {
   width: 16px;
   height: 20px;
 }
-.status-section .view-bar-separator::after {
+.status-section .bar-separator::after {
   left: 50%;
   right: auto;
   top: 3px;

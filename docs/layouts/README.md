@@ -4,7 +4,7 @@ Layouts explain the initial workbench configuration and the Frame instance APIs
 that coordinate presentation. Each website page has Features, APIs, Styling,
 and a separate isolated Playground.
 
-- [Navigation bar](navigation-bar.md)
+- [Menu](navigation-bar.md)
 - [Left panel](primary-sidebar.md)
 - [Right panel](secondary-sidebar.md)
 - [Panel](panel.md)

@@ -47,9 +47,28 @@ export function layoutMenuPresentation(
     );
   }
   const find = (id: string) => source.find((item) => item.id === id);
+  function settings(ids: readonly string[]): QuickMenuItem[] {
+    return ids.flatMap((id) => {
+      const item = find(id);
+      if (!item) return [];
+      const choices = item.items;
+      return [
+        {
+          ...item,
+          detail: choices?.find((choice) => choice.selected)?.label,
+          disabled: choices?.length
+            ? choices.every((choice) => choice.disabled)
+            : item.disabled,
+        },
+      ];
+    });
+  }
+  group('Shell', settings(['shell-mode']));
   const visibility = [
     'menuBarVisible',
+    'commandCenterVisible',
     'bannerVisible',
+    'shellHeaderVisible',
     'statusBarVisible',
     'navigationVisible',
   ].flatMap((id) => {
@@ -131,7 +150,7 @@ export function layoutMenuPresentation(
         ? frame.panels.get(item.id.slice(6))
         : kind === 'dock'
           ? frame.surfaces.docks.get(item.id.slice(5))
-          : frame.surfaces.navigationBars.get(item.id.slice(11));
+          : frame.surfaces.menus.get(item.id.slice(11));
     const visible = controller?.visible.value ?? false;
     const visibilityAction = children.find((child) =>
       child.id.endsWith(':surface:visibility')
@@ -148,7 +167,7 @@ export function layoutMenuPresentation(
               ? 'Panel visibility'
               : kind === 'dock'
                 ? 'Dock visibility'
-                : 'Navigation bar visibility',
+                : 'Menu visibility',
           icon:
             kind === 'panel'
               ? 'layout-sidebar-right'
@@ -253,6 +272,16 @@ export function layoutMenuPresentation(
     }
     rows.splice(sectionStart + 1, 0, ...barVisibility);
   }
+  group(
+    'Navigation',
+    settings([
+      'shell-placement',
+      'shell-display',
+      'shellCollapsed',
+      'shell-submenu',
+      'shell-submenu-trigger',
+    ])
+  );
   for (const item of source) {
     if (item.id.startsWith('panel:')) surface(item, 'panel');
     else if (item.id.startsWith('dock:')) surface(item, 'dock');

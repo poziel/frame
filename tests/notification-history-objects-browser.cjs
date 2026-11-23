@@ -92,15 +92,15 @@ const path = require('node:path');
         .click();
       if (name === 'Top Right') {
         await page
-          .locator('.titlebar-layout')
+          .locator('.header-layout')
           .getByRole('button', {name: 'Notifications', exact: true})
           .waitFor();
         assert.equal(
-          await page.locator('.frame-statusbar .notification-toggle').count(),
+          await page.locator('.frame-footer .notification-toggle').count(),
           0
         );
       } else {
-        await page.locator('.frame-statusbar .notification-toggle').waitFor();
+        await page.locator('.frame-footer .notification-toggle').waitFor();
       }
     }
     await page.locator('#notify').click();

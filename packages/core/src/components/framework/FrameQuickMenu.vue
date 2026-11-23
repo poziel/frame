@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, ref, watch} from 'vue';
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
 import {
   ComboboxRoot,
   ComboboxInput,
@@ -29,6 +29,8 @@ const props = withDefaults(
     placeholder?: string;
     /** Preferred quick-input placement at the top or center of the owning shell. */
     position?: 'top' | 'center';
+    /** Preferred viewport CSS-pixel center, clamped within the owning overlay bounds. */
+    horizontalCenter?: number;
     /** Quick-pick mode used to select the command operator and category behavior. */
     mode?: 'application' | 'frame' | 'pick';
     /** Explicit active command-prefix category, overriding the mode-derived operator. */
@@ -52,7 +54,7 @@ const emit = defineEmits<{
   /** Requests dismissal of this presentation without disposing its owning controller. */
   close: [];
   /** Reports acceptance of an available quick-pick entry ID. */
-  accept: [id: string];
+  accept: [id: string, path: readonly string[]];
   /** Reports a command-prefix category change requested by input. */
   mode: [mode: string];
   /** Reports the current query and highlighted entry for host restoration. */
@@ -72,36 +74,50 @@ const path = ref<string[]>([]);
 const location = computed(() => {
   let items = props.items;
   let title = props.title;
+  let placeholder = props.placeholder;
+  let searchable = props.searchable;
   let disabled = false;
   let depth = 0;
   for (const id of path.value) {
     const item = items.find((entry) => entry.id === id);
     if (!item?.items) break;
     disabled ||= item.disabled === true;
-    title = item.label;
+    title = item.submenuPresentation?.title ?? item.label;
+    placeholder = item.submenuPresentation?.placeholder ?? 'Type to filter…';
+    searchable = item.searchable ?? searchable;
     items = item.items;
     depth++;
   }
-  return {items, title, disabled, depth};
+  return {items, title, placeholder, searchable, disabled, depth};
 });
+const searchEnabled = computed(() => location.value.searchable !== false);
+const list = ref<{$el: HTMLElement}>();
+let restoring = false;
 watch(
   () => location.value.depth,
   (depth) => {
-    if (depth < path.value.length) path.value.splice(depth);
+    if (depth < path.value.length) {
+      path.value.splice(depth);
+      parentPositions.splice(depth);
+    }
   },
   {flush: 'sync'}
 );
 function back(): void {
-  selectedId.value = path.value.pop() ?? '';
-  query.value = '';
+  path.value.pop();
+  const parent = parentPositions.pop();
+  query.value = parent?.query ?? '';
+  selectedId.value = parent?.selectedId ?? '';
+  void restoreHighlight();
 }
+const parentPositions: {query: string; selectedId: string}[] = [];
 watch([query, selectedId], () =>
   emit('state', {query: query.value, selectedId: selectedId.value})
 );
 const results = computed(() => {
-  const text =
-    props.searchable === false ? '' : query.value.trim().toLowerCase();
+  const text = !searchEnabled.value ? '' : query.value.trim().toLowerCase();
   return location.value.items
+    .filter((item) => item.available?.() !== false)
     .filter((item) =>
       `${item.label} ${item.detail ?? ''} ${item.description ?? ''}`
         .toLowerCase()
@@ -117,24 +133,47 @@ const enabledResults = computed(() =>
       !item.disabled && item.type !== 'separator' && item.type !== 'heading'
   )
 );
-watch(
-  [results, query, enabledResults],
-  async () => {
-    if (!enabledResults.value.some((item) => item.id === selectedId.value))
-      selectedId.value = enabledResults.value[0]?.id ?? '';
-    await nextTick();
-    if (selectedId.value) combo.value?.highlightItem(selectedId.value);
-  },
-  {immediate: true}
-);
+/** Keeps the visible highlight and Reka's active descendant on the same row. */
+function syncHighlight(): void {
+  if (!enabledResults.value.some((item) => item.id === selectedId.value))
+    selectedId.value = enabledResults.value[0]?.id ?? '';
+  if (selectedId.value) combo.value?.highlightItem(selectedId.value);
+}
+watch(enabledResults, syncHighlight, {flush: 'post'});
+onMounted(() => {
+  if (!props.inline) void restoreHighlight();
+});
+
+/** Reka can emit entry focus while swapping the parent and child collections. */
+async function restoreHighlight(): Promise<void> {
+  restoring = true;
+  await nextTick();
+  if (searchEnabled.value) input.value?.focus();
+  else list.value?.$el?.focus({preventScroll: true});
+  syncHighlight();
+  await nextTick();
+  syncHighlight();
+  restoring = false;
+}
+
+function recordHighlight(value: unknown): void {
+  if (
+    !restoring &&
+    typeof value === 'string' &&
+    enabledResults.value.some((item) => item.id === value)
+  )
+    selectedId.value = value;
+}
 function accept(value: unknown) {
   if (location.value.disabled) return;
   const id = String(value);
   const item = location.value.items.find((entry) => entry.id === id);
   if (props.navigate && item?.items && !item.disabled) {
+    parentPositions.push({query: query.value, selectedId: id});
     path.value.push(id);
     query.value = '';
-    selectedId.value = '';
+    selectedId.value = item.items.find((child) => child.selected)?.id ?? '';
+    void restoreHighlight();
     return;
   }
   if (
@@ -146,7 +185,7 @@ function accept(value: unknown) {
         item.type !== 'heading'
     )
   )
-    emit('accept', id);
+    emit('accept', id, [...path.value]);
 }
 function escape(event: KeyboardEvent) {
   if (event.isComposing) return;
@@ -155,7 +194,7 @@ function escape(event: KeyboardEvent) {
   emit('close');
 }
 watch(query, (value) => {
-  if (props.mode === 'pick' || operator.value) return;
+  if (props.mode === 'pick' || operator.value || path.value.length) return;
   const category = categories.value.find(
     (item) =>
       value.startsWith(item.prefix) &&
@@ -167,26 +206,74 @@ watch(query, (value) => {
   }
 });
 function compositionKey(event: KeyboardEvent) {
-  if (
-    !event.isComposing &&
-    props.navigate &&
-    props.searchable === false &&
-    event.key === 'ArrowLeft' &&
-    path.value.length
-  ) {
-    event.preventDefault();
-    event.stopPropagation();
-    back();
-    return;
-  }
   if (event.isComposing) {
     if (['Enter', 'Escape'].includes(event.key)) event.stopPropagation();
     return;
   }
+  const targetElement = event.target;
+  if (
+    targetElement instanceof Element &&
+    targetElement.closest('textarea, select, [contenteditable], input') &&
+    targetElement !== input.value?.element
+  )
+    return;
+  const plain =
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+  if (plain && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    const rows = enabledResults.value;
+    if (!rows.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const index = rows.findIndex((item) => item.id === selectedId.value);
+    const next =
+      event.key === 'ArrowDown'
+        ? (index + 1) % rows.length
+        : index < 0
+          ? rows.length - 1
+          : (index - 1 + rows.length) % rows.length;
+    selectedId.value = rows[next]!.id;
+    if (searchEnabled.value) input.value?.focus();
+    syncHighlight();
+    return;
+  }
   const target = event.target as HTMLInputElement;
+  const atStart =
+    !searchEnabled.value ||
+    (target.selectionStart === 0 && target.selectionEnd === 0);
+  const atEnd =
+    !searchEnabled.value ||
+    (target.selectionStart === query.value.length &&
+      target.selectionEnd === query.value.length);
+  if (
+    props.navigate &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey
+  ) {
+    const enter =
+      event.key === 'ArrowRight' &&
+      atEnd &&
+      enabledResults.value.some(
+        (item) => item.id === selectedId.value && item.items
+      );
+    const leave =
+      path.value.length &&
+      atStart &&
+      (event.key === 'ArrowLeft' ||
+        (event.key === 'Backspace' && !query.value));
+    if (enter || leave) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (enter) accept(selectedId.value);
+      else back();
+      return;
+    }
+  }
   const category = categories.value.find((item) => item.prefix === query.value);
   if (
     props.mode !== 'pick' &&
+    !path.value.length &&
     !operator.value &&
     category &&
     ['Tab', ' '].includes(event.key)
@@ -197,6 +284,7 @@ function compositionKey(event: KeyboardEvent) {
     emit('mode', category.prefix === '>' ? 'frame' : category.prefix);
   } else if (
     props.mode !== 'pick' &&
+    !path.value.length &&
     operator.value &&
     event.key === 'Backspace' &&
     target.selectionStart === 0 &&
@@ -206,6 +294,25 @@ function compositionKey(event: KeyboardEvent) {
     event.stopPropagation();
     emit('mode', 'application');
   }
+}
+/** Keeps keyboard navigation available after clicking a row, title, or padding. */
+function focusOnClick(event: MouseEvent): void {
+  if (
+    event.button !== 0 ||
+    !(event.target instanceof Element) ||
+    event.target.closest(
+      'button, input, textarea, select, a[href], [contenteditable]'
+    )
+  )
+    return;
+  event.preventDefault();
+  const clicked = event.target.closest('[data-quick-menu-item]');
+  if (clicked && clicked.getAttribute('aria-disabled') !== 'true') {
+    selectedId.value = clicked.getAttribute('data-quick-menu-item') ?? '';
+  }
+  if (searchEnabled.value) input.value?.focus();
+  else if (!selectedId.value) list.value?.$el?.focus({preventScroll: true});
+  syncHighlight();
 }
 const element = computed(() => input.value?.element);
 defineExpose({
@@ -228,13 +335,13 @@ defineSlots<{
     :inline="inline"
     :title="location.title"
     :position="position"
-    :panel="searchable === false"
+    :horizontal-center="horizontalCenter"
+    :panel="!searchEnabled"
+    @keydown.capture="compositionKey"
+    @mousedown="focusOnClick"
     @close="emit('close')"
   >
-    <template
-      v-if="searchable === false || (navigate && path.length > 0)"
-      #header
-    >
+    <template v-if="!searchEnabled || (navigate && path.length > 0)" #header>
       <QuickSurfaceHeader
         :title="location.title"
         :back="navigate && path.length > 0"
@@ -247,7 +354,7 @@ defineSlots<{
       /></QuickSurfaceHeader>
     </template>
     <component
-      :is="searchable === false ? ListboxRoot : ComboboxRoot"
+      :is="searchEnabled ? ComboboxRoot : ListboxRoot"
       ref="combo"
       as-child
       :open="true"
@@ -257,7 +364,7 @@ defineSlots<{
       :reset-search-term-on-select="false"
       :model-value="null"
       @update:model-value="accept"
-      @highlight="selectedId = String($event?.value ?? '')"
+      @highlight="recordHighlight($event?.value)"
     >
       <div
         class="quick-input-content"
@@ -267,11 +374,10 @@ defineSlots<{
           min-height: 0;
           flex: 1 1 auto;
         "
-        @keydown.capture="compositionKey"
       >
-        <div v-if="searchable !== false" class="palette-input">
+        <div v-if="searchEnabled" class="palette-input">
           <span
-            v-if="mode !== 'pick' && operator"
+            v-if="mode !== 'pick' && operator && !path.length"
             class="quick-input-operator"
             :aria-label="`${title} operator`"
             >{{ operator }}</span
@@ -280,16 +386,15 @@ defineSlots<{
               ref="input"
               v-model="query"
               data-quick-autofocus
-              :aria-label="title"
-              :placeholder="placeholder"
+              :aria-label="location.title"
+              :placeholder="location.placeholder"
           /></ComboboxInput>
         </div>
         <component
-          :is="
-            searchable === false || inline ? ListboxContent : ComboboxContent
-          "
-          :tabindex="searchable === false ? 0 : undefined"
-          :data-quick-autofocus="searchable === false ? '' : undefined"
+          ref="list"
+          :is="!searchEnabled || inline ? ListboxContent : ComboboxContent"
+          :tabindex="!searchEnabled ? 0 : undefined"
+          :data-quick-autofocus="!searchEnabled ? '' : undefined"
           class="palette-results"
           :aria-label="location.title"
           @escape-key-down="escape"
@@ -308,7 +413,7 @@ defineSlots<{
               {{ item.label }}
             </div>
             <component
-              :is="searchable === false ? ListboxItem : ComboboxItem"
+              :is="searchEnabled ? ComboboxItem : ListboxItem"
               v-else
               :value="item.id"
               :data-quick-menu-item="item.id"
@@ -376,9 +481,7 @@ defineSlots<{
           </template>
           <p v-if="!results.length" class="no-results" role="status">
             {{
-              searchable === false
-                ? 'No available choices.'
-                : 'No matching actions.'
+              !searchEnabled ? 'No available choices.' : 'No matching actions.'
             }}
           </p>
         </component>
@@ -400,9 +503,9 @@ defineSlots<{
 }
 .quick-menu-label-area {
   display: flex;
-  align-items: center;
-  // Center each font's text box without inherited document leading.
-  line-height: 1;
+  align-items: baseline;
+  // Ellipsis clips the label box, so leave room for glyph descenders.
+  line-height: 1.35;
   /* Spacing between the label, selection and supporting text. @token --frame-spacing-unit @context */
   gap: var(--frame-spacing-unit);
   min-width: 0;

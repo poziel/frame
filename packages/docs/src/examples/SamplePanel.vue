@@ -46,7 +46,7 @@ withDefaults(defineProps<{detail?: boolean}>(), {detail: false});
       >
       <button
         class="sample-button"
-        @click="frame.executeCommand('sample.frame-titlebar')"
+        @click="frame.executeCommand('sample.frame-header')"
         >Toggle search or plain title</button
       >
       <p class="sample-note"

@@ -64,10 +64,10 @@
     var(--_frame-default-navigation-container-expanded-width-2a384bfcb7)
   );
 }
-.view-bar {
-  /* Width for .view-bar. @token --frame-activity-rail-width */
+.panel-bar {
+  /* Width for .panel-bar. @token --frame-activity-rail-width */
   --_frame-default-activity-rail-width-526d906168: 38px;
-  /* Width for .view-bar. @token --frame-view-rail-width */
+  /* Width for .panel-bar. @token --frame-view-rail-width */
   --_frame-default-view-rail-width-067154550e: var(
     --frame-activity-rail-width,
     var(--_frame-default-activity-rail-width-526d906168)

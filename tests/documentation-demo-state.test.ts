@@ -92,7 +92,7 @@ test('navigation item examples own a registered bar and both cleanup handles', (
     (item) => item.name === 'bar.registerItem'
   )!;
   const code = serializeUsage(contract, createDemoState(contract).props, {});
-  expect(code).toContain('frame.surfaces.navigationBars.register(');
+  expect(code).toContain('frame.surfaces.menus.register(');
   expect(code).toContain('bar.controller.registerItem(');
   expect(code).toContain('removeItem(); bar();');
   expect(code).toContain('serviceCleanup?.()');

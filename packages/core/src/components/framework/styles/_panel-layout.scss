@@ -1,0 +1,4 @@
+/* Fixed view regions surround the middle scroll viewport. */
+.panel-item-host > .panel-item-content.panel-item-content-slotted {
+  overflow: hidden;
+}

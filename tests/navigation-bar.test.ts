@@ -4,12 +4,12 @@ import {createFrame} from '../packages/core/src/framework/frame';
 test('navigation justification is explicit, isolated and restored from captured defaults', () => {
   const frame = createFrame(),
     other = createFrame();
-  const first = frame.surfaces.navigationBars.register({
+  const first = frame.surfaces.menus.register({
     id: 'first',
     label: 'First',
     placement: {edge: 'right'},
   }).controller;
-  const second = other.surfaces.navigationBars.register({
+  const second = other.surfaces.menus.register({
     id: 'second',
     label: 'Second',
     justification: 'center',
@@ -31,14 +31,14 @@ test('navigation justification is explicit, isolated and restored from captured 
 test('navigation registration is optional with explicit placement and independent item cleanup', async () => {
   const frame = createFrame(),
     other = createFrame();
-  const bar = frame.surfaces.navigationBars.register({
+  const bar = frame.surfaces.menus.register({
     id: 'actions',
     label: 'Actions',
     placement: {edge: 'right'},
     display: 'both',
     size: 'compact',
   }).controller;
-  expect(other.surfaces.navigationBars.items.value).toEqual([]);
+  expect(other.surfaces.menus.items.value).toEqual([]);
   expect(bar.orientation.value).toBe('vertical');
   let calls = 0;
   const remove = bar.registerItem({

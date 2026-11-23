@@ -1,5 +1,7 @@
-import type {NavigationItem} from './views/navigationItems';
-import {navigateBrowserLink} from './views/navigationItems';
+import {FrameShell, validateShellOptions} from './shell/frameShell';
+import type {FrameShellOptions} from './shell/shellTypes';
+import type {MenuItem} from './views/menuItems';
+import {navigateBrowserLink} from './views/menuItems';
 import {ManageMenu} from './views/manageMenu';
 import type {FramePickerRequest} from './commands/quickInputController';
 import type {FrameNavigationLocation} from './views/shellNavigation';
@@ -64,6 +66,9 @@ import {
 
 /** Initial services, optional features, and presentation defaults for one Frame instance. */
 export interface FrameOptions {
+
+  /** Developer-selected application shell; omitted means desktop. */
+  shell?: FrameShellOptions;
 
   /** Generic reserved layout and user interaction grants; fixed by default. */
   layout?: {
@@ -138,6 +143,9 @@ export interface FrameOptions {
  * ```
  */
 export class Frame {
+
+  /** Shell identity and navigation, independent of movable content placement. */
+  readonly shell: FrameShell;
 
   /** Single generic shell placement authority, separate from chrome preferences. */
   readonly placement!: PlacementLayout;
@@ -405,8 +413,12 @@ export class Frame {
    * @param options - Explicit host adapters, optional features, and shell defaults.
    */
   constructor(options: FrameOptions = {}) {
+    validateShellOptions(options.shell);
     markRaw(this);
-    this.options = options;
+    this.options = {
+      ...options,
+      shell: options.shell ? {...options.shell} : undefined,
+    };
     this.use = this.use.bind(this);
     this.dispose = this.dispose.bind(this);
     this.openSettingsInTab = this.openSettingsInTab.bind(this);
@@ -527,9 +539,19 @@ export class Frame {
     });
     this.status = this.scope.run(
       () =>
-        new Status(this.layout, this.options.status, (id) => {
-          this.manageMenu.onStatusRemove(id, this.layout);
-        })
+        new Status(
+          this.layout,
+          {
+            ...this.options.status,
+            visible:
+              this.options.shell?.footer ??
+              this.options.status?.visible ??
+              this.options.shell?.mode !== 'web',
+          },
+          (id) => {
+            this.manageMenu.onStatusRemove(id, this.layout);
+          }
+        )
     )!;
     this.manageMenu.connect(this.status, this.layout, this.features);
     if (options.layout?.root && options.layout.placements)
@@ -591,7 +613,7 @@ export class Frame {
           ? this.panels.get(current.surface.id)
           : current.surface.kind === 'dock'
             ? this.surfaces.docks.get(current.surface.id)
-            : this.surfaces.navigationBars.get(current.surface.id)
+            : this.surfaces.menus.get(current.surface.id)
         : undefined;
     this.placement.configure({
       available: (id) =>
@@ -613,10 +635,7 @@ export class Frame {
       watch(
         () => [
           this.surfaces.docks.items.value,
-          this.surfaces.navigationBars.items.value.map((bar) => [
-            bar,
-            bar.items.value,
-          ]),
+          this.surfaces.menus.items.value.map((bar) => [bar, bar.items.value]),
         ],
         () => this.applyPendingSurfaces(),
         {flush: 'sync'}
@@ -641,7 +660,8 @@ export class Frame {
         new ShellPresentation(
           this.features,
           'menuBar',
-          () => this.layout.menuBarVisible,
+          () =>
+            this.shell.mode.value === 'desktop' && this.layout.menuBarVisible,
           () => {
             this.layout.menuBarVisible = true;
           },
@@ -665,6 +685,7 @@ export class Frame {
       },
     });
     this.quickInputController = new QuickInputController({
+      submenuEntry: (id) => owner.commandCenter?.entry(id),
       get commands() {
         return owner.commands;
       },
@@ -692,6 +713,17 @@ export class Frame {
           this.permissions
         )
     )!;
+    this.shell = new FrameShell(options.shell, {
+      captureChrome: () => this.shellLayout.captureChrome(),
+      applyChrome: (chrome) => this.shellLayout.applyChrome(chrome),
+      defaultChrome: (mode) => this.shellLayout.defaultChrome(mode),
+      available: () => this.features.isAvailable('shell'),
+      navigate: navigateBrowserLink,
+      reportError: (label, error) => {
+        this.status.show(`Could not run ${label}`, {severity: 'error'});
+        this.record(String(error));
+      },
+    });
     this.keybindings = this.scope.run(
       () =>
         new Keybindings(
@@ -844,7 +876,8 @@ export class Frame {
   resetLayout() {
     if (this.defaultUnifiedLayout)
       this.restoreLayout(this.defaultUnifiedLayout);
-    return this.shellLayout.resetLayout();
+    this.shell.resetPresentation();
+    return this.shellLayout.resetLayout(this.shell.mode.value);
   }
 
   /** Validates user visibility/closing policy immediately before presentation changes. */
@@ -858,7 +891,7 @@ export class Frame {
         ? this.panels.get(ref.id)
         : ref.kind === 'dock'
           ? this.surfaces.docks.get(ref.id)
-          : this.surfaces.navigationBars.get(ref.id);
+          : this.surfaces.menus.get(ref.id);
     if (
       this.disposed ||
       !surface?.available.value ||
@@ -872,7 +905,7 @@ export class Frame {
         : this.panels.get(ref.id)!.close();
     return ref.kind === 'dock'
       ? this.surfaces.docks.get(ref.id)!.setVisible(visible)
-      : this.surfaces.navigationBars.get(ref.id)!.setVisible(visible);
+      : this.surfaces.menus.get(ref.id)!.setVisible(visible);
   }
 
   /** Exports framework geometry and presentation without host data or grants. */
@@ -892,13 +925,13 @@ export class Frame {
         structuredClone(state),
       ]) ?? []
     );
-    for (const bar of this.surfaces.navigationBars.items.value) {
+    for (const bar of this.surfaces.menus.items.value) {
       const snapshot = bar.snapshot();
       const pending = this.pendingLayoutSurfaces?.navigationBars.find(
         (state) => state.id === bar.id
       );
-      const entries: NavigationItem[] = [];
-      const visit = (items: readonly NavigationItem[]) => {
+      const entries: MenuItem[] = [];
+      const visit = (items: readonly MenuItem[]) => {
         for (const item of items) {
           entries.push(item);
           if (item.type === 'dropdown') visit(item.items);
@@ -1014,7 +1047,7 @@ export class Frame {
         });
       this.pendingLayoutSurfaces.navigationBars =
         this.pendingLayoutSurfaces.navigationBars.filter((state) => {
-          const bar = this.surfaces.navigationBars.get(state.id);
+          const bar = this.surfaces.menus.get(state.id);
           if (!bar) return true;
           const ids = bar.items.value.map((item) => item.id);
           const previous = this.appliedNavigationItems.get(bar);
@@ -1096,8 +1129,8 @@ export class Frame {
   }
 
   /** Accepts an available selectable row from the current picker request. */
-  acceptQuickInput(id: string) {
-    return this.quickInputController.acceptQuickInput(id);
+  acceptQuickInput(id: string, path?: readonly string[]) {
+    return this.quickInputController.acceptQuickInput(id, path);
   }
 
   /** Projects command visibility, shortcuts, and enabled state into menu rows. */
@@ -1141,6 +1174,7 @@ export class Frame {
   /** Releases shell services and retained registrations after module disposal. */
   private disposeServices() {
     this.closeLayoutCustomizer();
+    this.shell.dispose();
     this.panels.dispose();
     this.surfaces.dispose();
     this.placement.dispose();

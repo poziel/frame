@@ -72,12 +72,12 @@ test('history restores arbitrary panels without restoring placement or availabil
 test('navigation action commands isolate bars and roll back failed surface registration', async () => {
   const frame = createFrame();
   let calls = 0;
-  const removeFirst = frame.surfaces.navigationBars.register({
+  const removeFirst = frame.surfaces.menus.register({
     id: 'a',
     label: 'First',
   });
   const first = removeFirst.controller;
-  const second = frame.surfaces.navigationBars.register({
+  const second = frame.surfaces.menus.register({
     id: 'a.items.b',
     label: 'Second',
   }).controller;
@@ -117,7 +117,7 @@ test('navigation action commands isolate bars and roll back failed surface regis
   expect(frame.restoreLayout(layout).ok).toBe(true);
   expect(second.getItemState('c')?.visible).toBe(true);
   expect(() =>
-    frame.surfaces.navigationBars.register({
+    frame.surfaces.menus.register({
       id: 'broken',
       label: 'Broken',
       items: [

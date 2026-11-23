@@ -4,7 +4,7 @@ import type {LayoutSplitSide} from '../layout/layoutTreeMove';
 import type {PlacementResult} from '../layout/placementLayout';
 import type {SurfacePlacement, LayoutAction} from '../layout/placementLayout';
 import type {BarSeparatorOptions} from '../layout/barSeparators';
-import type {ViewBadge} from '../layout/barTypes';
+import type {ItemBadge} from '../layout/barTypes';
 import type {PanelAction} from './panelAction';
 
 /** Retained item-owned content at one fixed edge of the main content. */
@@ -20,7 +20,7 @@ export interface PanelItemContent {
   padding?: boolean;
 }
 
-/** Content contribution owned by a stable view registration. */
+/** Content contribution owned by a stable item registration. */
 export interface PanelItemBase {
 
   /** Shows the title/action row; fixed regions and panel bars remain separate. */
@@ -56,7 +56,7 @@ export interface PanelItemBase {
   collapsed?: boolean;
 
   /** Optional selector badge. */
-  badge?: ViewBadge;
+  badge?: ItemBadge;
 
   /** Properties passed to the application component. */
   props?: Record<string, unknown>;
@@ -146,13 +146,13 @@ export interface PanelContainerDefinition {
 /** Exact-registration cleanup with convenient access to its controller. */
 export type PanelRegistration<T> = (() => void) & {readonly controller: T};
 
-/** Destination for an explicit view transfer or reordering. */
+/** Destination for an explicit item transfer or reordering. */
 export interface PanelItemDestination {
 
   /** Stable destination panel identity. */
   panelId: string;
 
-  /** Insert before this view; omission appends. Unknown IDs are rejected. */
+  /** Insert before this item; omission appends. Unknown IDs are rejected. */
   before?: string;
 
   /** Reveal/select on transfer; defaults to true. */
@@ -181,32 +181,32 @@ export interface PanelContainerServices {
     side: LayoutSplitSide
   ): PlacementResult;
 
-  /** Current view definitions in panel order. */
+  /** Current item definitions in panel order. */
   items(panelId: string): readonly PanelItemDefinition[];
 
   /** Registers content and returns exact-registration cleanup. */
-  registerItem(panel: PanelContainer, view: PanelItemDefinition): () => void;
+  registerItem(panel: PanelContainer, item: PanelItemDefinition): () => void;
 
-  /** Tests whether a view can be selected in this panel. */
-  selectable(panelId: string, viewId: string): boolean;
+  /** Tests whether a item can be selected in this panel. */
+  selectable(panelId: string, itemId: string): boolean;
 
   /** Resolves a descendant to its selectable root in this panel. */
-  rootItem(panelId: string, viewId: string): string | undefined;
+  rootItem(panelId: string, itemId: string): string | undefined;
 
   /** Changes retained group expansion without altering selection. */
   setItemCollapsed(
     panelId: string,
-    viewId: string,
+    itemId: string,
     collapsed: boolean
   ): boolean;
 
-  /** Reveals or hides a registered view. */
-  setItemVisible(panelId: string, viewId: string, visible: boolean): boolean;
+  /** Reveals or hides a registered item. */
+  setItemVisible(panelId: string, itemId: string, visible: boolean): boolean;
 
-  /** Updates view availability without unregistering it. */
+  /** Updates item availability without unregistering it. */
   setItemAvailable(
     panelId: string,
-    viewId: string,
+    itemId: string,
     available: boolean
   ): boolean;
 }
@@ -220,11 +220,14 @@ export interface PanelBarSource {
   /** Content owned by the panel, in authoritative order. */
   items: ComputedRef<readonly PanelItemDefinition[]>;
 
-  /** One selected view identity shared by every bar. */
+  /** One selected item identity shared by every bar. */
   selectedItemId: ComputedRef<string | null>;
 
   /** Activates through the owning content controller. */
   open(id?: string): boolean;
+
+  /** Optional interaction path for toggling a selected item's content. */
+  activate?(id: string): boolean;
 }
 
 /** Validates host-supplied registration identities. */

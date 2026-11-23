@@ -16,12 +16,12 @@ function css(file) {
   try {
     const page = await browser.newPage();
     await page.setContent(
-      '<div class="frame-root"><div class="workbench-body layout-grid"><div class="navigation-container shell-sidebar"><nav class="view-bar"></nav><section class="side-panel"></section></div></div></div>'
+      '<div class="frame-root"><div class="workbench-body layout-grid"><div class="navigation-container shell-sidebar"><nav class="panel-bar"></nav><section class="side-panel"></section></div></div></div>'
     );
     const root = path.resolve(__dirname, '../packages/core/src');
     for (const file of [
       'styles/index.scss',
-      'components/framework/styles/view-bars.scss',
+      'components/framework/styles/panel-bars.scss',
       'components/framework/styles/bar-items.scss',
       'components/framework/styles/shell-sidebars.scss',
     ]) {
@@ -48,13 +48,14 @@ function css(file) {
                   else if (position !== 'default')
                     shell.classList.add(
                       'sidebar-horizontal',
-                      `view-bar-${position}`
+                      `panel-bar-${position}`
                     );
                 },
                 {density, region, side, position, expanded}
               );
-              for (const selector of ['.view-bar', '.side-panel']) {
-                if (selector === '.view-bar' && position === 'hidden') continue;
+              for (const selector of ['.panel-bar', '.side-panel']) {
+                if (selector === '.panel-bar' && position === 'hidden')
+                  continue;
                 const radii = await page.locator(selector).evaluate((el) => {
                   const s = getComputedStyle(el);
                   return [

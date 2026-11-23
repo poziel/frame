@@ -184,7 +184,7 @@ layers.registerItem({
 });
 parameters.open();
 layers.open();
-frame.surfaces.navigationBars.register({
+frame.surfaces.menus.register({
   id: 'main-nav',
   label: 'Main navigation',
   items: [
