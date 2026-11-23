@@ -685,6 +685,7 @@ export class Frame {
       },
     });
     this.quickInputController = new QuickInputController({
+      submenuEntry: (id) => owner.commandCenter?.entry(id),
       get commands() {
         return owner.commands;
       },
@@ -1128,8 +1129,8 @@ export class Frame {
   }
 
   /** Accepts an available selectable row from the current picker request. */
-  acceptQuickInput(id: string) {
-    return this.quickInputController.acceptQuickInput(id);
+  acceptQuickInput(id: string, path?: readonly string[]) {
+    return this.quickInputController.acceptQuickInput(id, path);
   }
 
   /** Projects command visibility, shortcuts, and enabled state into menu rows. */

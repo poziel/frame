@@ -240,6 +240,25 @@ export class CommandCenter {
       : undefined;
   }
 
+  /** Projects a live submenu for keyboard navigation within command discovery. */
+  entry(id: string):
+    | Pick<QuickMenuItem, 'items' | 'searchable' | 'submenuPresentation'>
+    | undefined {
+    const owner = this.get(id);
+    const submenu = this.submenus.get(id);
+    if (!owner || !submenu) return;
+    return {
+      items: submenu.items
+        .map((item) => this.resolve(item, owner))
+        .filter((item) => item !== undefined),
+      searchable: submenu.searchable,
+      submenuPresentation: {
+        title: submenu.title,
+        placeholder: submenu.placeholder,
+      },
+    };
+  }
+
   /**
    * Closes navigation and resolves any pending picker without a choice.
    *
@@ -287,6 +306,10 @@ export class CommandCenter {
     if (!('unregister' in item)) {
       return {
         ...item,
+        get selected() {
+          return item.selected;
+        },
+        items: item.items?.map((child) => this.resolve(child, owner)!),
         get disabled() {
           return !!item.disabled || (!!owner && !commands.isEnabled(owner.id));
         },

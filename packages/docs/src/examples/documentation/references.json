@@ -364,7 +364,7 @@
   "QuickMenuAction": {
     "description": "Accessible secondary action independent of the containing menu row.",
     "usage": "Import QuickMenuAction from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickMenuAction {\r\n\r\n  /** Stable action identity within its row or header. */\r\n  id: string;\r\n\r\n  /** Accessible name and hover hint. */\r\n  label: string;\r\n\r\n  /** Optional glyph; omission displays the label. */\r\n  icon?: string;\r\n\r\n  /** Independent action availability, narrowed by the row's disabled state. */\r\n  disabled?: boolean;\r\n\r\n  /** Toggle state announced independently of the row's selection. */\r\n  pressed?: boolean;\r\n\r\n  /** Controls visual disclosure; keyboard focus always reveals the action. */\r\n  visibility?: 'always' | 'active';\r\n\r\n  /** Application-owned effect; never accepts the containing row. */\r\n  run: () => void | Promise<void>;\r\n}",
+    "code": "export interface QuickMenuAction {\n\n  /** Stable action identity within its row or header. */\n  id: string;\n\n  /** Accessible name and hover hint. */\n  label: string;\n\n  /** Optional glyph; omission displays the label. */\n  icon?: string;\n\n  /** Independent action availability, narrowed by the row's disabled state. */\n  disabled?: boolean;\n\n  /** Toggle state announced independently of the row's selection. */\n  pressed?: boolean;\n\n  /** Controls visual disclosure; keyboard focus always reveals the action. */\n  visibility?: 'always' | 'active';\n\n  /** Application-owned effect; never accepts the containing row. */\n  run: () => void | Promise<void>;\n}",
     "properties": [
       {
         "name": "id",
@@ -407,7 +407,7 @@
   "QuickMenuItem": {
     "description": "One configurable row or nested collection presented by FrameQuickMenu.",
     "usage": "Import QuickMenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickMenuItem {\r\n\r\n  /** Draws a separator before this row without introducing a heading row. */\r\n  separatorBefore?: boolean;\r\n\r\n  /** Optional live availability for explicit command projections. */\r\n  available?: () => boolean;\r\n\r\n  /** Structural rows are not selectable. */\r\n  type?: 'item' | 'separator' | 'heading' | 'submenu';\r\n\r\n  /** Inline secondary text. */\r\n  description?: string;\r\n\r\n  /** Trailing category annotation. */\r\n  sectionLabel?: string;\r\n\r\n  /** Marks the current choice independently of keyboard highlight. */\r\n  selected?: boolean;\r\n\r\n  /** Nested choices, opened by the Command Center. */\r\n  items?: readonly QuickMenuItem[];\r\n\r\n  /** Whether this nested submenu offers text filtering. */\r\n  searchable?: boolean;\r\n\r\n  /** Optional local action for non-command choices. */\r\n  run?: () => void | Promise<void>;\r\n\r\n  /** Independently accessible row actions. */\r\n  actions?: readonly QuickMenuAction[];\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Optional icon rendered beside the contribution. */\r\n  icon?: string | Component;\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Optional secondary text retained with this entry. */\r\n  detail?: string;\r\n\r\n  /** Shortcut text displayed with this choice. */\r\n  shortcut?: string;\r\n\r\n  /** Whether user interaction with this entry is currently blocked. */\r\n  disabled?: boolean;\r\n}",
+    "code": "export interface QuickMenuItem {\n\n  /** Draws a separator before this row without introducing a heading row. */\n  separatorBefore?: boolean;\n\n  /** Optional live availability for explicit command projections. */\n  available?: () => boolean;\n\n  /** Structural rows are not selectable. */\n  type?: 'item' | 'separator' | 'heading' | 'submenu';\n\n  /** Inline secondary text. */\n  description?: string;\n\n  /** Trailing category annotation. */\n  sectionLabel?: string;\n\n  /** Marks the current choice independently of keyboard highlight. */\n  selected?: boolean;\n\n  /** Nested choices, opened by the Command Center. */\n  items?: readonly QuickMenuItem[];\n\n  /** Whether this nested submenu offers text filtering. */\n  searchable?: boolean;\n\n  /** Title and filter hint for this row's nested choices. */\n  submenuPresentation?: Pick<QuickPickOptions, 'title' | 'placeholder'>;\n\n  /** Optional local action for non-command choices. */\n  run?: () => void | Promise<void>;\n\n  /** Runs the action without dismissing the picker when false. Defaults to true. */\n  closeOnAccept?: boolean;\n\n  /** Independently accessible row actions. */\n  actions?: readonly QuickMenuAction[];\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Optional icon rendered beside the contribution. */\n  icon?: string | Component;\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Optional secondary text retained with this entry. */\n  detail?: string;\n\n  /** Shortcut text displayed with this choice. */\n  shortcut?: string;\n\n  /** Whether user interaction with this entry is currently blocked. */\n  disabled?: boolean;\n}",
     "properties": [
       {
         "name": "separatorBefore",
@@ -450,9 +450,19 @@
         "description": "Whether this nested submenu offers text filtering."
       },
       {
+        "name": "submenuPresentation",
+        "type": "Pick<QuickPickOptions, 'title' | 'placeholder'>",
+        "description": "Title and filter hint for this row's nested choices."
+      },
+      {
         "name": "run",
         "type": "() => void | Promise<void>",
         "description": "Optional local action for non-command choices."
+      },
+      {
+        "name": "closeOnAccept",
+        "type": "boolean",
+        "description": "Runs the action without dismissing the picker when false. Defaults to true."
       },
       {
         "name": "actions",
@@ -495,7 +505,7 @@
   "QuickPickOptions": {
     "description": "Search and selection presentation supplied to a Frame-owned QuickPick request.",
     "usage": "Import QuickPickOptions from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickPickOptions {\r\n\r\n  /** Controls text filtering; defaults to true. */\r\n  searchable?: boolean;\r\n\r\n  /** Restores navigation state when returning to a submenu. */\r\n  initialQuery?: string;\r\n\r\n  /** Restores keyboard highlight when returning to a submenu. */\r\n  initialSelectedId?: string;\r\n\r\n  /** Reports state to the owning navigation controller. */\r\n  onStateChange?: (state: {query: string; selectedId: string}) => void;\r\n\r\n  /** Heading displayed by the owning presentation. */\r\n  title?: string;\r\n\r\n  /** Hint displayed when the input or search field is empty. */\r\n  placeholder?: string;\r\n}",
+    "code": "export interface QuickPickOptions {\n\n  /** Controls text filtering; defaults to true. */\n  searchable?: boolean;\n\n  /** Restores navigation state when returning to a submenu. */\n  initialQuery?: string;\n\n  /** Restores keyboard highlight when returning to a submenu. */\n  initialSelectedId?: string;\n\n  /** Reports state to the owning navigation controller. */\n  onStateChange?: (state: {query: string; selectedId: string}) => void;\n\n  /** Heading displayed by the owning presentation. */\n  title?: string;\n\n  /** Hint displayed when the input or search field is empty. */\n  placeholder?: string;\n}",
     "properties": [
       {
         "name": "searchable",

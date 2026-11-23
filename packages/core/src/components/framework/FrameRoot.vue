@@ -582,6 +582,7 @@ onBeforeUnmount(() => {
       v-if="quickInput"
       :key="quickInput.id"
       :items="quickInputItems"
+      :navigate="quickInput.mode !== 'pick'"
       :searchable="quickInput.searchable"
       :initial-query="quickInput.initialQuery"
       :initial-selected-id="quickInput.initialSelectedId"

@@ -52,8 +52,14 @@ export interface QuickMenuItem {
   /** Whether this nested submenu offers text filtering. */
   searchable?: boolean;
 
+  /** Title and filter hint for this row's nested choices. */
+  submenuPresentation?: Pick<QuickPickOptions, 'title' | 'placeholder'>;
+
   /** Optional local action for non-command choices. */
   run?: () => void | Promise<void>;
+
+  /** Runs the action without dismissing the picker when false. Defaults to true. */
+  closeOnAccept?: boolean;
 
   /** Independently accessible row actions. */
   actions?: readonly QuickMenuAction[];

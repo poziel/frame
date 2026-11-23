@@ -82,11 +82,26 @@ test('theme contributions and workspace activation commands follow their resourc
       (x) => x.id === 'frame.theme.select.test-theme'
     )
   ).toBe(false);
-  frame.acceptQuickInput('frame.theme.change');
-  frame.acceptQuickInput('frame.theme.select.test-theme');
+  const themePath = ['frame.theme.change'];
+  const request = frame.quickInput.value;
+  const choices = () =>
+    frame.quickInputItems.value.find(({id}) => id === themePath[0])!.items!;
+  expect(
+    frame.quickInputItems.value.some(({id}) => id === 'frame.theme.reset')
+  ).toBe(false);
+  expect(choices().find(({id}) => id === 'frame.theme.reset')?.selected).toBe(
+    true
+  );
+  frame.acceptQuickInput('frame.theme.select.test-theme', themePath);
   await Promise.resolve();
   await Promise.resolve();
   expect(frame.theme.current.value!.id).toBe(theme.id);
+  expect(frame.quickInput.value).toBe(request);
+  expect(
+    choices().find(({id}) => id === 'frame.theme.select.test-theme')?.selected
+  ).toBe(true);
+  frame.acceptQuickInput('frame.theme.reset', themePath);
+  expect(frame.theme.current.value).toBeNull();
   remove();
   expect(
     frame.commands.value.some((x) => x.id === 'frame.theme.select.test-theme')

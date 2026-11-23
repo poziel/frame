@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "c85b776f5c4affba6721b54971cbc736adfef1c3c8f01ed0b63fb2311f586300",
+      "sourceHash": "32a3ce4fd9b39a05c24691d20336140fdacfd170f1d21ce14ac9a0779ee9587b",
       "props": [
         {
           "name": "items",
@@ -3851,7 +3851,7 @@
       "emits": [
         {
           "name": "accept",
-          "parameters": "id: string",
+          "parameters": "id: string, path: readonly string[]",
           "returns": "void",
           "description": "Reports acceptance of an available quick-pick entry ID.",
           "tags": []
@@ -4019,7 +4019,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "a9bcd9c6d66e130a74aecdba6caf92ff0b4e85efb493397ca2ba86f16279ddbf",
+      "sourceHash": "15b744fd97069fc72cd0a558fa39dfa44783da98d4272ed76ec156092aa327d1",
       "props": [
         {
           "name": "frame",

@@ -160,3 +160,5 @@ submenu.unregister();
 ```
 
 Submenus provide Back and restore the previous search text and highlight. Each submenu can set `searchable`, `title`, and `placeholder`. Structural rows cannot be selected. Ordinary items can provide `description`, `sectionLabel`, `selected`, and accessible `actions` with their own labels and handlers. Selecting a value through `showQuickPick` still returns the original item; local actions and submenu navigation are coordinated by Command Center submenus.
+
+In command discovery, a chevron marks a submenu. Use Up or Down to highlight a row, Enter or Right to open it, and Left at the start of the search field or Backspace in an empty field to return. A local choice with `closeOnAccept: false` runs its action and leaves the picker open. The Change theme submenu uses this to let users apply several themes from one list, including Frame default, and marks the currently applied choice.

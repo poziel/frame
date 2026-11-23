@@ -41,11 +41,36 @@ export class BuiltinCommands {
       feature: 'theme',
       scope: 'frame',
       get items() {
-        return frame.theme.available.value
-          .map((definition) =>
-            frame.commands.get('frame.theme.select.' + definition.id)!
-          )
-          .filter(Boolean);
+        return [
+          {
+            id: 'frame.theme.reset',
+            label: 'Frame default',
+            sectionLabel: 'Default',
+            closeOnAccept: false,
+            get selected() {
+              return frame.theme.current.value === null;
+            },
+            get disabled() {
+              return !frame.commands.isEnabled('frame.theme.reset');
+            },
+            run: () => frame.commands.execute('frame.theme.reset'),
+          },
+          ...frame.theme.available.value.map((definition) => {
+            const id = 'frame.theme.select.' + definition.id;
+            return {
+              id,
+              label: definition.name,
+              closeOnAccept: false,
+              get selected() {
+                return frame.theme.current.value?.id === definition.id;
+              },
+              get disabled() {
+                return !frame.commands.isEnabled(id);
+              },
+              run: () => frame.commands.execute(id),
+            };
+          }),
+        ];
       },
     });
 
@@ -53,6 +78,8 @@ export class BuiltinCommands {
       {
         id: 'frame.theme.reset',
         label: 'Theme: Frame default',
+        feature: 'theme',
+        commandCenter: false,
         run: frame.theme.reset,
       },
       {

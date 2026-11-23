@@ -165,7 +165,7 @@ Source: `packages/core/src/components/framework/FrameQuickMenu.vue`
 
 | Name     | Parameters                                      | Return type | Description                                                                      |
 | -------- | ----------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
-| `accept` | `id: string`                                    | `void`      | Reports acceptance of an available quick-pick entry ID.                          |
+| `accept` | `id: string, path: readonly string[]`           | `void`      | Reports acceptance of an available quick-pick entry ID.                          |
 | `close`  | `None`                                          | `void`      | Requests dismissal of this presentation without disposing its owning controller. |
 | `state`  | `state: { query: string; selectedId: string; }` | `void`      | Reports the current query and highlighted entry for host restoration.            |
 | `mode`   | `mode: string`                                  | `void`      | Reports a command-prefix category change requested by input.                     |
