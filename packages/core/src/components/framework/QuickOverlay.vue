@@ -22,7 +22,8 @@ const props = defineProps<{
 const emit = defineEmits<{close: []}>();
 const frame = inject(frameKey, undefined);
 const origin = ref<HTMLElement>(),
-  surface = ref<HTMLElement>();
+  content = ref<HTMLElement>();
+const surface = computed(() => content.value?.closest<HTMLElement>('.palette'));
 const {target, getBounds, scale} = useOverlayBoundary(() => origin.value);
 const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
@@ -82,17 +83,15 @@ const previousFocus =
     : (document.activeElement as HTMLElement | null);
 function focusInitial(event: Event) {
   event.preventDefault();
-  surface.value =
-    event.target instanceof HTMLElement ? event.target : undefined;
-  measureSurface();
+  const panel =
+    surface.value ??
+    (event.target instanceof HTMLElement ? event.target : undefined);
   const first =
-    surface.value?.querySelector<HTMLElement>(
-      '[data-quick-autofocus], [autofocus]'
-    ) ??
-    surface.value?.querySelector<HTMLElement>(
+    panel?.querySelector<HTMLElement>('[data-quick-autofocus], [autofocus]') ??
+    panel?.querySelector<HTMLElement>(
       'input:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex="0"]'
     );
-  (first ?? surface.value)?.focus();
+  (first ?? panel)?.focus();
 }
 function escape(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing) return;
@@ -158,6 +157,7 @@ onBeforeUnmount(() => {
             >
             <slot name="header" />
             <div
+              ref="content"
               class="quick-overlay-content"
               :style="{
                 minHeight: '0',
