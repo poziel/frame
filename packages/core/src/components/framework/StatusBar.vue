@@ -36,7 +36,7 @@ function context(event: MouseEvent, id?: string) {
   <footer
     ref="root"
     v-show="frame.layout.statusBarVisible"
-    class="frame-statusbar frame-shell-label"
+    class="frame-statusbar frame-unselectable"
     aria-label="Status bar"
     @contextmenu="context"
   >

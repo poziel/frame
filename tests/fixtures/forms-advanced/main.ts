@@ -177,7 +177,7 @@ createApp(
           h('div', {
             id: 'advanced-overlay-host',
             ref: target,
-            class: 'frame-overlay-host frame-shell-text',
+            class: 'frame-overlays frame-shell-text',
             style: boundary.style.value,
           }),
         ]);

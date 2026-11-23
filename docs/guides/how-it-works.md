@@ -19,7 +19,7 @@ Render `FrameRoot` inside the host application's Vue mount element. The host own
 
 This diagram shows the primary structure; the root also owns retained content and portal infrastructure. The content element is the layout itself, without another enclosing content div. Density is recorded by `data-frame-density`. Host sizing and borders belong to the root; per-instance zoom scales its visual regions while preserving their allocation in the host.
 
-The skip link is normally clipped out of view and appears when focused from the keyboard. Each Frame has its own workspace target, so activating the link focuses that instance's workspace. Existing `--frame-*` theme-token names remain unchanged by the DOM-class migration.
+The skip link is normally clipped out of view and appears when focused from the keyboard. Each Frame has its own workspace target, so activating the link focuses that instance's workspace. Detached popups render in the instance’s `frame-overlays` container. Typography, density and overlay layout rules live in the stylesheet; the root and overlay container supply only dynamic zoom and measured coordinates through inline custom properties. Selected theme tokens live in instance-scoped stylesheets. Use `frame-unselectable` for labels or controls that should not select text. Existing `--frame-*` theme-token names remain unchanged.
 
 ## One instance and one lifecycle
 

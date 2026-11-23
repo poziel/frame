@@ -1,28 +1,56 @@
-.frame-overlay-host {
+[data-frame-theme-scope] {
+  /* Shared text color on attached theme surfaces. @token --frame-text @context */
+  color: var(--frame-text);
+  /* Body typeface shared by the root and detached overlays. @token --frame-font-body @context */
+  font-family: var(--frame-font-body);
+  /* Body text size on attached surfaces. @token --frame-font-size-body @context */
+  font-size: var(--frame-font-size-body);
+  /* Body line height on attached surfaces. @token --frame-line-height-body @context */
+  line-height: var(--frame-line-height-body);
+}
+
+[data-frame-density] {
+  --_frame-density-factor: 1;
+}
+
+[data-frame-density='comfortable'] {
+  --_frame-density-factor: 1.5;
+}
+
+.frame-overlay-layer {
   position: fixed;
+  left: var(--_frame-overlays-left, 0px);
+  top: var(--_frame-overlays-top, 0px);
+  width: var(--_frame-overlays-width, 0px);
+  height: var(--_frame-overlays-height, 0px);
+  right: auto;
+  bottom: auto;
+}
+
+.frame-overlays {
   z-index: 200;
   overflow: hidden;
   pointer-events: none;
 }
-.frame-overlay-host .frame-overlay-surface {
+.frame-overlays .frame-overlay-surface {
   zoom: var(--_frame-ui-zoom, 1);
 }
-.frame-overlay-host .frame-overlay-surface .frame-overlay-surface {
+.frame-overlays .frame-overlay-surface .frame-overlay-surface {
   zoom: 1;
 }
-.frame-overlay-host > .frame-overlay-interactive {
+.frame-overlays > .frame-overlay-interactive {
   pointer-events: auto;
 }
-.frame-overlay-host > .frame-menu {
+.frame-overlays > .frame-menu {
   z-index: 125;
 }
-.frame-overlay-host > .frame-tooltip {
+.frame-overlays > .frame-tooltip {
   z-index: 145;
 }
-.frame-overlay-host > .palette-backdrop {
+.frame-overlays > .palette-backdrop {
   z-index: 140;
 }
-.frame-overlay-host > .frame-notifications {
+.frame-overlays > .frame-notifications {
   position: fixed;
 }
 .frame-custom-overlays {
@@ -160,8 +188,8 @@
   );
   white-space: nowrap;
 }
-/* Shell labels are controls; application view content remains selectable. */
-.frame-shell-label {
+/* Opt-in helper for controls and labels that should not select text. */
+.frame-unselectable {
   -webkit-user-select: none;
   user-select: none;
 }

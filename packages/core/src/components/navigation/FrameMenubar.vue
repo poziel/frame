@@ -143,7 +143,7 @@ defineSlots<{
     v-bind="forwarded"
     :loop="loop ?? true"
     v-model="openValue"
-    class="frame-menubar frame-navigation-text frame-navigation-list-layout frame-shell-label"
+    class="frame-menubar frame-navigation-text frame-navigation-list-layout frame-unselectable"
     :aria-label="label"
     ><slot
       ><div class="menubar-groups"

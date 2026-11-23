@@ -32,7 +32,7 @@ with sync_playwright() as p:
   root=page.get_by_role('menu',name='Fixture menu '+str(i),exact=True);expect(root).to_be_visible()
   host=page.locator('#host-'+str(i)+' .workbench-body').bounding_box()
   def bounded(m):
-   page.wait_for_function("""(label)=>{const e=[...document.querySelectorAll('main [role=menu],.frame-overlay-host [role=menu]')].find(e=>e.getAttribute('aria-label')===label);if(!e)return false;const r=e.getBoundingClientRect();const b=e.closest('.frame-overlay-host').getBoundingClientRect();return r.x>=b.x-1&&r.y>=b.y-1&&r.right<=b.right+1&&r.bottom<=b.bottom+1}""",arg=m.get_attribute('aria-label'));r=m.bounding_box();assert r['x']>=host['x']-1 and r['y']>=host['y']-1 and r['x']+r['width']<=host['x']+host['width']+1 and r['y']+r['height']<=host['y']+host['height']+1,(r,host)
+   page.wait_for_function("""(label)=>{const e=[...document.querySelectorAll('main [role=menu],.frame-overlays [role=menu]')].find(e=>e.getAttribute('aria-label')===label);if(!e)return false;const r=e.getBoundingClientRect();const b=e.closest('.frame-overlays').getBoundingClientRect();return r.x>=b.x-1&&r.y>=b.y-1&&r.right<=b.right+1&&r.bottom<=b.bottom+1}""",arg=m.get_attribute('aria-label'));r=m.bounding_box();assert r['x']>=host['x']-1 and r['y']>=host['y']-1 and r['x']+r['width']<=host['x']+host['width']+1 and r['y']+r['height']<=host['y']+host['height']+1,(r,host)
   bounded(root);root.get_by_role('menuitem',name='Options',exact=True).hover();sub=page.get_by_role('menu',name='Options',exact=True);expect(sub).to_be_visible();bounded(sub)
   page.keyboard.press('Escape');expect(root).to_have_count(0)
  for alignment in ['center','right']:

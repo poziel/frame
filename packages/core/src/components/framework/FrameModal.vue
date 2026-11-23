@@ -168,8 +168,8 @@ function ownsPopup(target: HTMLElement) {
   );
   if (
     !popup?.id ||
-    popup.closest('.frame-overlay-host') !==
-      dialog.value?.closest('.frame-overlay-host')
+    popup.closest('.frame-overlays') !==
+      dialog.value?.closest('.frame-overlays')
   )
     return false;
   // Reka portals keep their logical owner through the trigger's ARIA relationship.

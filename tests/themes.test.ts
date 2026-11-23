@@ -19,11 +19,63 @@ const input = {
   appearance: 'dark' as const,
   tokens: {'--frame-accent': '#123456', '--frame-spacing-unit': '6px'},
 };
-// CSSStyleDeclaration storage only; rendered inheritance is tested in the production browser fixture.
-function element() {
+// Minimal DOM storage only; actual cascade and portals are browser-tested.
+function themeDocument(): Document {
+  const children: HTMLStyleElement[] = [];
+  const document = {
+    nodeType: 9,
+    head: {
+      children,
+      appendChild: (style: HTMLStyleElement) => children.push(style),
+    },
+    createElement: (tag: string) => {
+      if (tag === 'span') {
+        const declarations = new Map<string, string>();
+        return {
+          style: {
+            get cssText() {
+              return [...declarations]
+                .map(([name, value]) => `${name}: ${value};`)
+                .join(' ');
+            },
+            set cssText(_value: string) {
+              declarations.clear();
+            },
+            setProperty: (name: string, value: string) =>
+              declarations.set(name, value),
+          },
+        };
+      }
+      const attributes = new Map<string, string>();
+      const style = {
+        textContent: '',
+        setAttribute: (name: string, value: string) =>
+          attributes.set(name, value),
+        getAttribute: (name: string) => attributes.get(name) ?? null,
+        remove: () =>
+          children.splice(
+            children.indexOf(style as unknown as HTMLStyleElement),
+            1
+          ),
+      };
+      return style;
+    },
+  };
+  return document as unknown as Document;
+}
+
+function stylesheet(root: HTMLElement): string {
+  return [...root.ownerDocument.head.children]
+    .map((style) => style.textContent)
+    .join('\n');
+}
+
+function element(document = themeDocument()) {
   const values = new Map<string, [string, string]>();
   const attributes = new Map<string, string>();
   return {
+    ownerDocument: document,
+    getRootNode: () => document,
     getAttribute: (key: string) => attributes.get(key) ?? null,
     setAttribute: (key: string, value: string) => {
       attributes.set(key, value);
@@ -138,6 +190,79 @@ describe('theme definitions', () => {
 });
 
 describe('Frame theme ownership', () => {
+  test('scoped stylesheets share tokens across attachments without inline presentation', () => {
+    const document = themeDocument();
+    const root = element(document),
+      portal = element(document),
+      other = element(document);
+    const frame = createFrame({theme: input});
+    const second = createFrame({
+      theme: {...input, tokens: {'--frame-accent': '#abcdef'}},
+    });
+    const detachRoot = frame.theme.attach(root);
+    const detachPortal = frame.theme.attach(portal);
+    const detachOther = second.theme.attach(other);
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    expect(root.style.getPropertyValue('font-family')).toBe('');
+    expect(root.getAttribute('data-frame-theme-scope')).toBe(
+      portal.getAttribute('data-frame-theme-scope')
+    );
+    expect(root.getAttribute('data-frame-theme-scope')).not.toBe(
+      other.getAttribute('data-frame-theme-scope')
+    );
+    expect(document.head.children).toHaveLength(2);
+    expect(stylesheet(root)).toContain('--frame-accent: #123456;');
+    expect(stylesheet(root)).toContain('--frame-accent: #abcdef;');
+    detachRoot();
+    expect(document.head.children).toHaveLength(2);
+    detachPortal();
+    expect(document.head.children).toHaveLength(1);
+    detachOther();
+    expect(document.head.children).toHaveLength(0);
+    frame.dispose();
+    second.dispose();
+  });
+
+  test('theme stylesheets cover each document and reset releases their rules', () => {
+    const frame = createFrame({theme: input});
+    const root = element(),
+      external = element();
+    frame.theme.attach(root);
+    frame.theme.attach(external);
+    expect(root.ownerDocument.head.children).toHaveLength(1);
+    expect(external.ownerDocument.head.children).toHaveLength(1);
+    frame.theme.reset();
+    expect(root.ownerDocument.head.children).toHaveLength(0);
+    expect(external.ownerDocument.head.children).toHaveLength(0);
+    frame.theme.set(input);
+    expect(external.ownerDocument.head.children).toHaveLength(1);
+    frame.dispose();
+    expect(root.ownerDocument.head.children).toHaveLength(0);
+    expect(external.ownerDocument.head.children).toHaveLength(0);
+  });
+
+  test('host writes remain independent when another attachment joins the same theme', () => {
+    const document = themeDocument();
+    const root = element(document),
+      portal = element(document);
+    const frame = createFrame({theme: input});
+    root.style.setProperty('--frame-accent', '#111111', 'important');
+    const detach = frame.theme.attach(root);
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    root.style.setProperty('--frame-accent', '#222222');
+    frame.theme.attach(portal);
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('#222222');
+    frame.theme.set(input);
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    detach();
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('#222222');
+    root.setAttribute('data-frame-theme-scope', 'caller');
+    const remove = frame.theme.attach(root);
+    root.setAttribute('data-frame-theme-scope', 'new-caller');
+    remove();
+    expect(root.getAttribute('data-frame-theme-scope')).toBe('new-caller');
+    frame.dispose();
+  });
   test('component tokens preserve contextual defaults and restore caller overrides', () => {
     const frame = createFrame(),
       root = element(),
@@ -156,9 +281,8 @@ describe('Frame theme ownership', () => {
       ...input,
       tokens: {frame: {text: {input: {padding: '24px'}}}},
     });
-    expect(root.style.getPropertyValue('--frame-text-input-padding')).toBe(
-      '24px'
-    );
+    expect(root.style.getPropertyValue('--frame-text-input-padding')).toBe('');
+    expect(stylesheet(root)).toContain('--frame-text-input-padding: 24px;');
     frame.theme.set(input);
     expect(root.style.getPropertyValue('--frame-text-input-padding')).toBe(
       '3px'
@@ -193,9 +317,10 @@ describe('Frame theme ownership', () => {
     const detach = frame.theme.attach(root);
     expect(root.style.getPropertyValue('--frame-accent')).toBe('');
     frame.theme.set(input);
-    expect(root.style.getPropertyValue('--frame-accent')).toBe('#123456');
-    expect(root.style.getPropertyValue('--frame-menu-background')).toBe(
-      'var(--frame-overlay-background)'
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    expect(stylesheet(root)).toContain('--frame-accent: #123456;');
+    expect(stylesheet(root)).toContain(
+      '--frame-menu-background: var(--frame-overlay-background);'
     );
     expect(() =>
       frame.theme.set({
@@ -203,9 +328,10 @@ describe('Frame theme ownership', () => {
         tokens: {'--frame-accent': 'invalid()'},
       } as any)
     ).toThrow();
-    expect(root.style.getPropertyValue('--frame-accent')).toBe('#123456');
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    expect(stylesheet(root)).toContain('--frame-accent: #123456;');
     frame.theme.set({...input, tokens: {'--frame-bg': '#abc'}});
-    expect(root.style.getPropertyValue('--frame-accent')).toBe('#0078d4');
+    expect(stylesheet(root)).toContain('--frame-accent: #0078d4;');
     frame.theme.reset();
     expect(root.style.getPropertyValue('--frame-bg')).toBe('');
     detach();
@@ -219,7 +345,9 @@ describe('Frame theme ownership', () => {
     root.style.setProperty('color', 'pink');
     root.setAttribute('data-frame-theme-scope', 'host');
     const detach = frame.theme.attach(root);
-    expect(root.getAttribute('data-frame-theme-scope')).toBe('');
+    expect(root.getAttribute('data-frame-theme-scope')).toMatch(
+      /^frame-theme-/
+    );
     expect(() => other.theme.attach(root)).toThrow('already');
     expect(() => frame.theme.attach(root)).toThrow('already');
     root.style.setProperty('margin', '5px');
@@ -231,7 +359,8 @@ describe('Frame theme ownership', () => {
     const removeOther = other.theme.attach(root);
     detach();
     other.theme.set({...input, tokens: {'--frame-accent': '#bbb'}});
-    expect(root.style.getPropertyValue('--frame-accent')).toBe('#bbb');
+    expect(root.style.getPropertyValue('--frame-accent')).toBe('');
+    expect(stylesheet(root)).toContain('--frame-accent: #bbb;');
     removeOther();
     frame.dispose();
     other.dispose();

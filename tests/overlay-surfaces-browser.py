@@ -2,9 +2,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
  b=p.chromium.launch();page=b.new_page(viewport={'width':1100,'height':700});page.goto('http://localhost:1448/@fs/'+Path('tests/fixtures/shell-menu/index.html').resolve().as_posix());page.get_by_role('button',name='Open menu 0',exact=True).click()
- host=page.locator('.frame-overlay-host').first
+ host=page.locator('.frame-overlays').first
  assert host.evaluate('e=>getComputedStyle(e).clipPath')=='none','The overlay host clip-path blocks backdrop blur from sampling the application behind it'
- styles=page.evaluate('''()=>{const host=document.querySelector('.frame-overlay-host');return ['frame-menu','frame-select-popup frame-reka-select-popup','palette','frame-modal','frame-date-popover','frame-advanced-popup','frame-general-dialog','frame-tooltip','frame-notification'].map(name=>{const e=document.createElement('section');e.className=name;host.append(e);const s=getComputedStyle(e);const result={name,background:s.backgroundColor,filter:s.backdropFilter};e.remove();return result})}''')
+ styles=page.evaluate('''()=>{const host=document.querySelector('.frame-overlays');return ['frame-menu','frame-select-popup frame-reka-select-popup','palette','frame-modal','frame-date-popover','frame-advanced-popup','frame-general-dialog','frame-tooltip','frame-notification'].map(name=>{const e=document.createElement('section');e.className=name;host.append(e);const s=getComputedStyle(e);const result={name,background:s.backgroundColor,filter:s.backdropFilter};e.remove();return result})}''')
  assert len(set(item['background'] for item in styles))==1,styles
  assert all('blur(10px)' in item['filter'] for item in styles),styles
  assert '0.83' in styles[0]['background'],styles

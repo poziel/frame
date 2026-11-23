@@ -14,7 +14,7 @@ with sync_playwright() as p:
   assert box['y']>=bounds['y']-1 and box['y']+box['height']<=bounds['y']+bounds['height']+1,(title,box,bounds)
   if position=='center':assert abs(box['y']+box['height']/2-bounds['y']-bounds['height']/2)<3,(title,box,bounds)
   else:assert box['y']-bounds['y']<12,(title,box,bounds)
-  assert d.evaluate("el=>!!el.closest('.frame-overlay-host')")
+  assert d.evaluate("el=>!!el.closest('.frame-overlays')")
  # A standalone searched list uses viewport top and Frame's reusable text control.
  opener=page.get_by_role('button',name='Standalone open picker',exact=True);opener.click();search=page.get_by_role('combobox',name='Standalone picker',exact=True);expect(search).to_be_focused();expect(search).to_have_attribute('placeholder','Type to search…');expect(search).to_have_class(__import__('re').compile('frame-text-input'))
  assert dialog('Standalone picker').bounding_box()['y']<12

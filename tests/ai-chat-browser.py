@@ -127,7 +127,7 @@ with sync_playwright() as p:
         bar = page.locator(".frame-overlay-scrollbar").first
         expect(bar).to_be_attached()
         assert int(tooltip.evaluate("el => getComputedStyle(el).zIndex")) > int(bar.evaluate("el => getComputedStyle(el).zIndex"))
-        assert tooltip.evaluate("el => el.parentElement.classList.contains('frame-overlay-host')")
+        assert tooltip.evaluate("el => el.parentElement.classList.contains('frame-overlays')")
         page.mouse.move(0, 0)
     # The jump control follows text growth, context chips, and shrinkage.
     for draft in ["Short", "Line\n" * 12, "Short again"]:

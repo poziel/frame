@@ -5828,6 +5828,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-layer",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-surface",
         "description": ""
       },
@@ -6432,6 +6436,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-layer",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-surface",
         "description": ""
       },
@@ -6744,7 +6752,11 @@
         "description": ""
       },
       {
-        "name": ".frame-overlay-host",
+        "name": ".frame-overlay-layer",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlays",
         "description": ""
       },
       {
@@ -18491,7 +18503,7 @@
         "description": ""
       },
       {
-        "name": ".frame-shell-label",
+        "name": ".frame-unselectable",
         "description": ""
       }
     ],

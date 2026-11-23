@@ -94,12 +94,10 @@ export function fitOverlay(
 
 export function overlayLayerStyle(bounds: OverlayBounds) {
   return {
-    left: `${bounds.left}px`,
-    top: `${bounds.top}px`,
-    width: `${bounds.width}px`,
-    height: `${bounds.height}px`,
-    right: 'auto',
-    bottom: 'auto',
+    '--_frame-overlays-left': `${bounds.left}px`,
+    '--_frame-overlays-top': `${bounds.top}px`,
+    '--_frame-overlays-width': `${bounds.width}px`,
+    '--_frame-overlays-height': `${bounds.height}px`,
   };
 }
 
@@ -160,11 +158,11 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
   let observer: ResizeObserver | undefined;
   function owner() {
     const origin = anchor?.();
-    const host = origin?.closest<HTMLElement>('.frame-overlay-host');
+    const host = origin?.closest<HTMLElement>('.frame-overlays');
     const shell = origin?.closest<HTMLElement>('.frame-root');
     const id = shell?.dataset.frameOverlayHost;
     return {
-      area: shell?.querySelector<HTMLElement>('.workbench-body') ?? host,
+      area: shell?.querySelector<HTMLElement>('.frame-content') ?? host,
       host: host ?? (id ? document.getElementById(id) : undefined),
     };
   }

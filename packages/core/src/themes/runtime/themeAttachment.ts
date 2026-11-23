@@ -1,22 +1,11 @@
-import type {FrameTheme} from '../theme';
-import {themeTokenNames, themeTokens} from '../tokens/tokenCatalog';
-
 /** Exclusive DOM ownership only; selected themes remain instance-local. */
 const owners = new WeakMap<HTMLElement, ThemeAttachment>();
 
-/** Typography inherited by both shell surfaces and detached overlay roots. */
-const typography = {
-  color: 'var(--frame-text)',
-  'font-family': 'var(--frame-font-body)',
-  'font-size': 'var(--frame-font-size-body)',
-  'line-height': 'var(--frame-line-height-body)',
-} as const;
-
 /**
- * Applies a controller's theme to one element and restores host-owned styles.
+ * Associates one element with its controller's scoped theme stylesheet.
  *
- * Only declarations still matching this attachment's last write are restored.
- * Subsequent host writes survive cleanup, as do unrelated inline declarations.
+ * Host inline token overrides are temporarily suspended while themed. Later
+ * host writes survive cleanup, as do unrelated inline declarations.
  * Callers receive a bound, idempotent detach callback from the controller.
  */
 export class ThemeAttachment {
@@ -30,8 +19,8 @@ export class ThemeAttachment {
   /** Inline values and priorities captured before managed writes. */
   private readonly previous = new Map<string, [string, string]>();
 
-  /** Actual CSSOM values used to recognize declarations still owned here. */
-  private readonly written = new Map<string, string>();
+  /** Generated attribute value shared by this controller's attached surfaces. */
+  private readonly scopeId: string;
 
   /** Prevents stale cleanup from releasing a replacement attachment. */
   private detached = false;
@@ -46,30 +35,32 @@ export class ThemeAttachment {
    * Claims an element without accessing browser globals during module import.
    * @throws If another attachment already owns the element.
    */
-  constructor(element: HTMLElement, release: () => void) {
+  constructor(element: HTMLElement, scopeId: string, release: () => void) {
     if (owners.has(element))
       throw new Error('Theme target is already attached');
     this.element = element;
+    this.scopeId = scopeId;
     this.release = release;
     this.previousScope = element.getAttribute(this.scopeAttribute);
     owners.set(element, this);
-    element.setAttribute(this.scopeAttribute, '');
+    element.setAttribute(this.scopeAttribute, scopeId);
     this.detach = this.detach.bind(this);
   }
 
-  /** Replaces managed declarations, filling omitted shared tokens from defaults. */
-  update(theme: FrameTheme | null): void {
+  /** Allows the stylesheet to override existing host token values reversibly. */
+  update(declarations: ReadonlyMap<string, string>): void {
     if (this.detached) return;
     this.restore();
-    if (theme) {
-      for (const name of themeTokenNames) {
-        const value = theme.tokens[name] ?? themeTokens[name].value;
-        if (value !== '') this.write(name, value);
+    for (const name of declarations.keys()) {
+      const value = this.element.style.getPropertyValue(name);
+      if (value !== '') {
+        this.previous.set(name, [
+          value,
+          this.element.style.getPropertyPriority(name),
+        ]);
+        this.element.style.removeProperty(name);
       }
-      this.write('color-scheme', theme.appearance);
     }
-    for (const [key, value] of Object.entries(typography))
-      this.write(key, value);
   }
 
   /** Restores managed styles and releases exclusive ownership exactly once. */
@@ -79,38 +70,19 @@ export class ThemeAttachment {
     this.restore();
     this.release();
     owners.delete(this.element);
-    if (this.element.getAttribute(this.scopeAttribute) === '') {
+    if (this.element.getAttribute(this.scopeAttribute) === this.scopeId) {
       if (this.previousScope === null)
         this.element.removeAttribute(this.scopeAttribute);
       else this.element.setAttribute(this.scopeAttribute, this.previousScope);
     }
   }
 
-  /** Restores declarations whose value and priority still match our last write. */
+  /** Restores suspended host values unless the host has supplied a new value. */
   private restore(): void {
-    for (const [key, value] of this.written) {
-      if (
-        this.element.style.getPropertyValue(key) === value &&
-        this.element.style.getPropertyPriority(key) === ''
-      ) {
-        const [old, priority] = this.previous.get(key)!;
-        if (old) this.element.style.setProperty(key, old, priority);
-        else this.element.style.removeProperty(key);
-      }
+    for (const [key, [value, priority]] of this.previous) {
+      if (this.element.style.getPropertyValue(key) === '')
+        this.element.style.setProperty(key, value, priority);
     }
     this.previous.clear();
-    this.written.clear();
-  }
-
-  /** Captures host declarations and records normalized values after CSSOM writes. */
-  private write(key: string, value: string): void {
-    if (!this.previous.has(key)) {
-      this.previous.set(key, [
-        this.element.style.getPropertyValue(key),
-        this.element.style.getPropertyPriority(key),
-      ]);
-    }
-    this.element.style.setProperty(key, value);
-    this.written.set(key, this.element.style.getPropertyValue(key));
   }
 }

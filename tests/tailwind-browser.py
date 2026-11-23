@@ -73,11 +73,11 @@ try:
         page.get_by_role("button", name="Open first", exact=True).click()
         page.wait_for_selector("#first-portal-sample")
         assert styles("#first-portal-sample")[:5] == styles("#first-sample")[:5]
-        assert page.locator("#first-portal-sample").evaluate("el => !!el.closest('.frame-overlay-host')")
+        assert page.locator("#first-portal-sample").evaluate("el => !!el.closest('.frame-overlays')")
         cdp = page.context.new_cdp_session(page)
         cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "reduce"}]})
-        assert page.locator("#first-portal-sample").evaluate("el => getComputedStyle(el.closest('.frame-overlay-host')).getPropertyValue('--frame-overlay-background').trim()") == "#112233"
-        assert page.locator("#first-portal-sample").evaluate("el => getComputedStyle(el.closest('.frame-overlay-host')).getPropertyValue('--frame-overlay-backdrop-filter').trim()") == "none"
+        assert page.locator("#first-portal-sample").evaluate("el => getComputedStyle(el.closest('.frame-overlays')).getPropertyValue('--frame-overlay-background').trim()") == "#112233"
+        assert page.locator("#first-portal-sample").evaluate("el => getComputedStyle(el.closest('.frame-overlays')).getPropertyValue('--frame-overlay-backdrop-filter').trim()") == "none"
         cdp.send("Emulation.setEmulatedMedia", {"features": []})
         assert page.locator("#first-control").evaluate("el => getComputedStyle(el).paddingLeft") == "12.5px"
         imported = {"version": 1, "id": "imported", "name": "Imported", "appearance": "light", "tokens": {"--frame-surface": "#abcdef", "--frame-spacing-unit": "9px", "--frame-font-size-body": "16px"}}
@@ -101,7 +101,7 @@ try:
         page.evaluate("window.themeFixture.detach()")
         assert styles("#standalone-sample")[1] == "24px"
         page.evaluate("window.themeFixture.dispose()")
-        assert page.locator(".frame-overlay-host").count() == 0
+        assert page.locator(".frame-overlays").count() == 0
         page.goto(f"http://127.0.0.1:{server.server_port}/additive.html")
         assert page.locator("#host-palette").evaluate("el => [getComputedStyle(el).paddingTop, getComputedStyle(el).borderRadius, getComputedStyle(el).backgroundColor]") == ["20px", "9px", "oklch(0.637 0.237 25.331)"]
         assert page.locator("#host-override").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(171, 205, 239)"
@@ -124,7 +124,7 @@ try:
         page.screenshot(path=str(output / "vscode-light-2026.png"), full_page=True)
         page.get_by_role("button", name="Preview popup", exact=True).click()
         page.wait_for_selector("#preset-portal")
-        assert page.locator("#preset-portal").evaluate("el => !!el.closest('.frame-overlay-host')")
+        assert page.locator("#preset-portal").evaluate("el => !!el.closest('.frame-overlays')")
         assert palette(".frame-general-popup") == ["rgb(250, 250, 253)", "rgb(32, 32, 32)"]
         assert page.locator(".frame-general-popup").evaluate("el => getComputedStyle(el).boxShadow") == "none"
         page.keyboard.press("Escape")
@@ -161,7 +161,7 @@ try:
             page.get_by_role("button", name="Preview popup", exact=True).click()
             page.wait_for_selector("#preset-portal")
             assert palette(".frame-general-popup") == [expected_bg, expected_fg]
-            assert page.locator("#preset-portal").evaluate("el => !!el.closest('.frame-overlay-host')")
+            assert page.locator("#preset-portal").evaluate("el => !!el.closest('.frame-overlays')")
             page.keyboard.press("Escape")
             page.get_by_role("combobox", name="Theme preset", exact=True).click()
             highlighted = page.locator("[role=option][data-highlighted]").first
@@ -180,7 +180,7 @@ try:
             page.evaluate("id => window.lightThemeFixture.importJSON(id)", f"vscode-high-contrast-{suffix}")
             assert palette(".frame-titlebar")[0] == expected_bg
         page.evaluate("window.lightThemeFixture.dispose()")
-        assert page.locator(".frame-overlay-host").count() == 0
+        assert page.locator(".frame-overlays").count() == 0
         assert not errors, errors
         browser.close()
         print("Tailwind verified: scales, imports, isolation, portals, cleanup; Light 2026 selected-row regression; High Contrast Black/White text, button, focus, quick-input and popup checks; raw JSON and UI switching. Previews: .ai-workspace/themes/.")

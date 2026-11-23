@@ -66,9 +66,6 @@ const parentScale = inject(
 );
 const uiScale = computed(() => parentScale.value * frame.layout.zoom);
 provide(uiScaleKey, uiScale);
-const densityFactor = computed(() =>
-  frame.layout.density === 'comfortable' ? 1.5 : 1
-);
 defineSlots<{
   /** Plain content for the initial workspace pane. */
   default?(props: {pane: WorkspacePane}): unknown;
@@ -248,7 +245,6 @@ onBeforeUnmount(() => {
     :data-frame-density="frame.layout.density"
     :style="{
       '--_frame-local-zoom': frame.layout.zoom,
-      '--_frame-density-factor': densityFactor,
     }"
     :data-ui-zoom="uiScale"
     :data-frame-overlay-host="overlayId"
@@ -306,11 +302,11 @@ onBeforeUnmount(() => {
       ><div
         :id="overlayId"
         ref="overlayHost"
-        class="frame-overlay-host frame-shell-text"
+        class="frame-overlays frame-overlay-layer frame-shell-text"
+        :data-frame-density="frame.layout.density"
         :style="{
           ...overlayStyle,
           '--_frame-ui-zoom': uiScale,
-          '--_frame-density-factor': densityFactor,
         }"
     /></Teleport>
     <Teleport :to="overlayHost ?? 'body'">

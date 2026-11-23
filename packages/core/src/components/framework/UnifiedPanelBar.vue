@@ -376,7 +376,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   <nav
     v-if="bar.visible.value && bar.available.value"
     ref="root"
-    class="unified-panel-bar view-bar frame-shell-label"
+    class="unified-panel-bar view-bar frame-unselectable"
     :class="{
       'view-bar-horizontal': horizontal,
       'view-bar-compact': bar.size.value === 'compact',

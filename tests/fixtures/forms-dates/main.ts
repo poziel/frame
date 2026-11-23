@@ -66,7 +66,7 @@ createApp(
           h('div', {
             id: 'date-overlay-host',
             ref: target,
-            class: 'frame-overlay-host',
+            class: 'frame-overlays',
             style: {
               position: 'fixed',
               zIndex: 200,

@@ -9,14 +9,14 @@
   "FrameMenuItem": {
     "description": "A shell menu action or structural separator, with optional nested command entries.",
     "usage": "Import FrameMenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type FrameMenuItem =\r\n  | {\r\n      /** Stable identity used to address this contribution. */\r\n      id: string;\r\n\r\n      /** Kind of control or structural row represented by this definition. */\r\n      type: 'separator';\r\n    }\r\n  | {\r\n      /** Stable identity used to address this contribution. */\r\n      id: string;\r\n      /** Kind of control or structural row represented by this definition. */\r\n      type?: 'item';\r\n      /** Human-readable name displayed by the owning surface. */\r\n      label: string;\r\n      /** Registered command whose state and execution are shared with this row. */\r\n      command?: string;\r\n      /** Shortcut text displayed with this menu action. */\r\n      shortcut?: string;\r\n      /** Whether user interaction with this entry is currently blocked. */\r\n      disabled?: boolean;\r\n      /** Current checked or visible state rendered by the menu row. */\r\n      checked?: boolean;\r\n      /** Uses a visibility indicator instead of an ordinary check mark. */\r\n      visibility?: boolean;\r\n      /** Nested definitions rendered and registered beneath this entry. */\r\n      children?: readonly FrameMenuItem[];\r\n    };",
+    "code": "export type FrameMenuItem =\n  | {\n      /** Stable identity used to address this contribution. */\n      id: string;\n\n      /** Kind of control or structural row represented by this definition. */\n      type: 'separator';\n    }\n  | {\n      /** Stable identity used to address this contribution. */\n      id: string;\n      /** Kind of control or structural row represented by this definition. */\n      type?: 'item';\n      /** Human-readable name displayed by the owning surface. */\n      label: string;\n      /** Registered command whose state and execution are shared with this row. */\n      command?: string;\n      /** Shortcut text displayed with this menu action. */\n      shortcut?: string;\n      /** Whether user interaction with this entry is currently blocked. */\n      disabled?: boolean;\n      /** Current checked or visible state rendered by the menu row. */\n      checked?: boolean;\n      /** Uses a visibility indicator instead of an ordinary check mark. */\n      visibility?: boolean;\n      /** Nested definitions rendered and registered beneath this entry. */\n      children?: readonly FrameMenuItem[];\n    };",
     "properties": [],
     "package": "@frame/core"
   },
   "CommandPrefix": {
     "description": "",
     "usage": "Import CommandPrefix from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface CommandPrefix {\r\n\r\n  /** Unique single-symbol prefix used to enter this command category. */\r\n  prefix: string;\r\n\r\n  /** Human-readable category label. */\r\n  label: string;\r\n\r\n  /** Optional search hint displayed inside this category. */\r\n  placeholder?: string;\r\n}",
+    "code": "export interface CommandPrefix {\n\n  /** Unique single-symbol prefix used to enter this command category. */\n  prefix: string;\n\n  /** Human-readable category label. */\n  label: string;\n\n  /** Optional search hint displayed inside this category. */\n  placeholder?: string;\n}",
     "properties": [
       {
         "name": "prefix",
@@ -39,14 +39,14 @@
   "NavigationItem": {
     "description": "",
     "usage": "Import NavigationItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type NavigationItem =\n  | NavigationActionItem\n  | NavigationLinkItem\n  | NavigationDropdownItem\n  | NavigationSeparatorItem;",
+    "code": "export type NavigationItem =\r\n  | NavigationActionItem\r\n  | NavigationLinkItem\r\n  | NavigationDropdownItem\r\n  | NavigationSeparatorItem;",
     "properties": [],
     "package": "@frame/core"
   },
   "PanelAction": {
     "description": "Action displayed by a view or shell surface, optionally opening a nested menu.",
     "usage": "Import PanelAction from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface PanelAction {\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Optional icon rendered beside the contribution. */\n  icon?: Component;\n\n  /** Application callback invoked when the action is activated. */\n  run: () => void;\n\n  /** Whether user interaction with this entry is currently blocked. */\n  disabled?: boolean;\n\n  /** Optional nested menu displayed by this action. */\n  menu?: readonly FrameMenuItem[];\n\n  /** Receives a choice from the action's nested menu. */\n  onSelect?: (item: FrameMenuItem) => void;\n}",
+    "code": "export interface PanelAction {\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Optional icon rendered beside the contribution. */\r\n  icon?: Component;\r\n\r\n  /** Application callback invoked when the action is activated. */\r\n  run: () => void;\r\n\r\n  /** Whether user interaction with this entry is currently blocked. */\r\n  disabled?: boolean;\r\n\r\n  /** Optional nested menu displayed by this action. */\r\n  menu?: readonly FrameMenuItem[];\r\n\r\n  /** Receives a choice from the action's nested menu. */\r\n  onSelect?: (item: FrameMenuItem) => void;\r\n}",
     "properties": [
       {
         "name": "id",
@@ -89,7 +89,7 @@
   "ModalDefinition": {
     "description": "Host-owned modal content combined with its shell presentation options.",
     "usage": "Import ModalDefinition from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ModalDefinition extends ModalOptions {\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Heading displayed by the owning presentation. */\n  title: string;\n\n  /** Host-supplied Vue component rendered for this contribution. */\n  component: Component;\n\n  /** Properties forwarded to the host-supplied component. */\n  props?: Record<string, unknown>;\n\n  /** Optional icon rendered beside the contribution. */\n  icon?: Component;\n\n  /** Actions offered by the owning surface. */\n  actions?: readonly PanelAction[];\n\n  /** Requested presentation width in pixels, constrained by the shell bounds. */\n  width?: number;\n\n  /** Requested presentation height in pixels, constrained by the shell bounds. */\n  height?: number;\n\n  /** Initial maximized presentation for this modal. */\n  maximized?: boolean;\n\n  /** Optional host-owned footer component. */\n  footer?: Component;\n\n  /** Properties forwarded to the footer component. */\n  footerProps?: Record<string, unknown>;\n}",
+    "code": "export interface ModalDefinition extends ModalOptions {\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Heading displayed by the owning presentation. */\r\n  title: string;\r\n\r\n  /** Host-supplied Vue component rendered for this contribution. */\r\n  component: Component;\r\n\r\n  /** Properties forwarded to the host-supplied component. */\r\n  props?: Record<string, unknown>;\r\n\r\n  /** Optional icon rendered beside the contribution. */\r\n  icon?: Component;\r\n\r\n  /** Actions offered by the owning surface. */\r\n  actions?: readonly PanelAction[];\r\n\r\n  /** Requested presentation width in pixels, constrained by the shell bounds. */\r\n  width?: number;\r\n\r\n  /** Requested presentation height in pixels, constrained by the shell bounds. */\r\n  height?: number;\r\n\r\n  /** Initial maximized presentation for this modal. */\r\n  maximized?: boolean;\r\n\r\n  /** Optional host-owned footer component. */\r\n  footer?: Component;\r\n\r\n  /** Properties forwarded to the footer component. */\r\n  footerProps?: Record<string, unknown>;\r\n}",
     "properties": [
       {
         "name": "id",
@@ -152,7 +152,7 @@
   "QuickMenuAction": {
     "description": "Accessible secondary action independent of the containing menu row.",
     "usage": "Import QuickMenuAction from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickMenuAction {\n\n  /** Stable action identity within its row or header. */\n  id: string;\n\n  /** Accessible name and hover hint. */\n  label: string;\n\n  /** Optional glyph; omission displays the label. */\n  icon?: string;\n\n  /** Independent action availability, narrowed by the row's disabled state. */\n  disabled?: boolean;\n\n  /** Toggle state announced independently of the row's selection. */\n  pressed?: boolean;\n\n  /** Controls visual disclosure; keyboard focus always reveals the action. */\n  visibility?: 'always' | 'active';\n\n  /** Application-owned effect; never accepts the containing row. */\n  run: () => void | Promise<void>;\n}",
+    "code": "export interface QuickMenuAction {\r\n\r\n  /** Stable action identity within its row or header. */\r\n  id: string;\r\n\r\n  /** Accessible name and hover hint. */\r\n  label: string;\r\n\r\n  /** Optional glyph; omission displays the label. */\r\n  icon?: string;\r\n\r\n  /** Independent action availability, narrowed by the row's disabled state. */\r\n  disabled?: boolean;\r\n\r\n  /** Toggle state announced independently of the row's selection. */\r\n  pressed?: boolean;\r\n\r\n  /** Controls visual disclosure; keyboard focus always reveals the action. */\r\n  visibility?: 'always' | 'active';\r\n\r\n  /** Application-owned effect; never accepts the containing row. */\r\n  run: () => void | Promise<void>;\r\n}",
     "properties": [
       {
         "name": "id",
@@ -195,7 +195,7 @@
   "QuickMenuItem": {
     "description": "One configurable row or nested collection presented by FrameQuickMenu.",
     "usage": "Import QuickMenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickMenuItem {\n\n  /** Draws a separator before this row without introducing a heading row. */\n  separatorBefore?: boolean;\n\n  /** Optional live availability for explicit command projections. */\n  available?: () => boolean;\n\n  /** Structural rows are not selectable. */\n  type?: 'item' | 'separator' | 'heading' | 'submenu';\n\n  /** Inline secondary text. */\n  description?: string;\n\n  /** Trailing category annotation. */\n  sectionLabel?: string;\n\n  /** Marks the current choice independently of keyboard highlight. */\n  selected?: boolean;\n\n  /** Nested choices, opened by the Command Center. */\n  items?: readonly QuickMenuItem[];\n\n  /** Whether this nested submenu offers text filtering. */\n  searchable?: boolean;\n\n  /** Optional local action for non-command choices. */\n  run?: () => void | Promise<void>;\n\n  /** Independently accessible row actions. */\n  actions?: readonly QuickMenuAction[];\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Optional icon rendered beside the contribution. */\n  icon?: string | Component;\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Optional secondary text retained with this entry. */\n  detail?: string;\n\n  /** Shortcut text displayed with this choice. */\n  shortcut?: string;\n\n  /** Whether user interaction with this entry is currently blocked. */\n  disabled?: boolean;\n}",
+    "code": "export interface QuickMenuItem {\r\n\r\n  /** Draws a separator before this row without introducing a heading row. */\r\n  separatorBefore?: boolean;\r\n\r\n  /** Optional live availability for explicit command projections. */\r\n  available?: () => boolean;\r\n\r\n  /** Structural rows are not selectable. */\r\n  type?: 'item' | 'separator' | 'heading' | 'submenu';\r\n\r\n  /** Inline secondary text. */\r\n  description?: string;\r\n\r\n  /** Trailing category annotation. */\r\n  sectionLabel?: string;\r\n\r\n  /** Marks the current choice independently of keyboard highlight. */\r\n  selected?: boolean;\r\n\r\n  /** Nested choices, opened by the Command Center. */\r\n  items?: readonly QuickMenuItem[];\r\n\r\n  /** Whether this nested submenu offers text filtering. */\r\n  searchable?: boolean;\r\n\r\n  /** Optional local action for non-command choices. */\r\n  run?: () => void | Promise<void>;\r\n\r\n  /** Independently accessible row actions. */\r\n  actions?: readonly QuickMenuAction[];\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Optional icon rendered beside the contribution. */\r\n  icon?: string | Component;\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Optional secondary text retained with this entry. */\r\n  detail?: string;\r\n\r\n  /** Shortcut text displayed with this choice. */\r\n  shortcut?: string;\r\n\r\n  /** Whether user interaction with this entry is currently blocked. */\r\n  disabled?: boolean;\r\n}",
     "properties": [
       {
         "name": "separatorBefore",
@@ -283,7 +283,7 @@
   "QuickPickOptions": {
     "description": "Search and selection presentation supplied to a Frame-owned QuickPick request.",
     "usage": "Import QuickPickOptions from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface QuickPickOptions {\n\n  /** Controls text filtering; defaults to true. */\n  searchable?: boolean;\n\n  /** Restores navigation state when returning to a submenu. */\n  initialQuery?: string;\n\n  /** Restores keyboard highlight when returning to a submenu. */\n  initialSelectedId?: string;\n\n  /** Reports state to the owning navigation controller. */\n  onStateChange?: (state: {query: string; selectedId: string}) => void;\n\n  /** Heading displayed by the owning presentation. */\n  title?: string;\n\n  /** Hint displayed when the input or search field is empty. */\n  placeholder?: string;\n}",
+    "code": "export interface QuickPickOptions {\r\n\r\n  /** Controls text filtering; defaults to true. */\r\n  searchable?: boolean;\r\n\r\n  /** Restores navigation state when returning to a submenu. */\r\n  initialQuery?: string;\r\n\r\n  /** Restores keyboard highlight when returning to a submenu. */\r\n  initialSelectedId?: string;\r\n\r\n  /** Reports state to the owning navigation controller. */\r\n  onStateChange?: (state: {query: string; selectedId: string}) => void;\r\n\r\n  /** Heading displayed by the owning presentation. */\r\n  title?: string;\r\n\r\n  /** Hint displayed when the input or search field is empty. */\r\n  placeholder?: string;\r\n}",
     "properties": [
       {
         "name": "searchable",
@@ -321,7 +321,7 @@
   "WorkspacePaneContent": {
     "description": "Host-owned component content displayed in a plain workspace pane.",
     "usage": "Import WorkspacePaneContent from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface WorkspacePaneContent {\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Host-supplied Vue component rendered for this contribution. */\r\n  component?: Component;\r\n\r\n  /** Properties forwarded to the host-supplied component. */\r\n  props?: Record<string, unknown>;\r\n}",
+    "code": "export interface WorkspacePaneContent {\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Host-supplied Vue component rendered for this contribution. */\n  component?: Component;\n\n  /** Properties forwarded to the host-supplied component. */\n  props?: Record<string, unknown>;\n}",
     "properties": [
       {
         "name": "label",
@@ -344,7 +344,7 @@
   "PanelItemContent": {
     "description": "Retained item-owned content at one fixed edge of the main content.",
     "usage": "Import PanelItemContent from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface PanelItemContent {\n\n  /** Contributed Vue component, never recreated by geometry changes. */\n  component: Component;\n\n  /** Host-owned reactive properties forwarded to that component. */\n  props?: Record<string, unknown>;\n\n  /** Theme spacing, independently configurable for this fixed region. */\n  padding?: boolean;\n}",
+    "code": "export interface PanelItemContent {\r\n\r\n  /** Contributed Vue component, never recreated by geometry changes. */\r\n  component: Component;\r\n\r\n  /** Host-owned reactive properties forwarded to that component. */\r\n  props?: Record<string, unknown>;\r\n\r\n  /** Theme spacing, independently configurable for this fixed region. */\r\n  padding?: boolean;\r\n}",
     "properties": [
       {
         "name": "component",
@@ -367,14 +367,14 @@
   "PanelItemDefinition": {
     "description": "Exactly one retained component or an ordered group of child registrations.",
     "usage": "Import PanelItemDefinition from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type PanelItemDefinition = PanelItemBase &\n  (\n    | {component: Component; children?: never}\n    | {children: readonly PanelItemDefinition[]; component?: never}\n  );",
+    "code": "export type PanelItemDefinition = PanelItemBase &\r\n  (\r\n    | {component: Component; children?: never}\r\n    | {children: readonly PanelItemDefinition[]; component?: never}\r\n  );",
     "properties": [],
     "package": "@frame/core"
   },
   "WorkspaceBannerDefinition": {
     "description": "Host-owned banner content registered and presented by a Frame instance.",
     "usage": "Import WorkspaceBannerDefinition from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface WorkspaceBannerDefinition {\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Host-supplied Vue component rendered for this contribution. */\r\n  component: Component;\r\n\r\n  /** Properties forwarded to the host-supplied component. */\r\n  props?: Record<string, unknown>;\r\n}",
+    "code": "export interface WorkspaceBannerDefinition {\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Host-supplied Vue component rendered for this contribution. */\n  component: Component;\n\n  /** Properties forwarded to the host-supplied component. */\n  props?: Record<string, unknown>;\n}",
     "properties": [
       {
         "name": "id",
@@ -400,7 +400,7 @@
     "package": "@frame/core"
   },
   "SelectItem": {
-    "description": "Runtime base for select options and separators.\r\n\r\nThe constructor supports shared instanceof checks. Its companion type is a\r\nstructural union, so existing plain-object options and separators remain\r\naccepted and consumers can narrow them using the separator discriminator.\nValue-bearing option or non-selectable separator, including plain objects.",
+    "description": "Runtime base for select options and separators.\n\nThe constructor supports shared instanceof checks. Its companion type is a\nstructural union, so existing plain-object options and separators remain\naccepted and consumers can narrow them using the separator discriminator.\nValue-bearing option or non-selectable separator, including plain objects.",
     "usage": "Import SelectItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
     "code": "export type SelectItem = SelectOption | SelectSeparator;",
     "properties": [],
@@ -416,7 +416,7 @@
   "SettingDefinition": {
     "description": "Host-supplied field metadata, validation constraints, and domain value callbacks.",
     "usage": "Import SettingDefinition from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface SettingDefinition {\r\n\r\n  /** Hide this persisted field from the settings form, while keeping it editable in JSON. */\r\n  visible?: boolean;\r\n\r\n  /** Exclude a contextual form control from the application preferences file. */\r\n  persist?: boolean;\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Explanatory text displayed alongside the entry. */\r\n  description?: string;\r\n\r\n  /** Kind of control or structural row represented by this definition. */\r\n  type:\r\n    'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'range' | 'color';\r\n\r\n  /** Value restored when this field is reset. */\r\n  default: SettingValue;\r\n\r\n  /** Hint displayed when the input or search field is empty. */\r\n  placeholder?: string;\r\n\r\n  /** Minimum accepted numeric value. */\r\n  min?: number;\r\n\r\n  /** Maximum accepted numeric value. */\r\n  max?: number;\r\n\r\n  /** Increment supplied to the numeric or range control. */\r\n  step?: number;\r\n\r\n  /** Selectable values and structural separator rows offered by the control. */\r\n  options?: readonly SelectItem[];\r\n\r\n  /** Whether user interaction with this entry is currently blocked. */\r\n  disabled?: boolean;\r\n\r\n  /** Reads the effective value from host-owned domain state. */\r\n  getValue?: () => SettingValue;\r\n\r\n  /** Receives validated edits before controller fallback values are updated. */\r\n  onChange?: (value: SettingValue) => void;\r\n\r\n  /** Custom control, including a FieldGroup. Frame retains the label, description and row actions. */\r\n  component?: Component;\r\n\r\n  /** Properties forwarded to the host-supplied component. */\r\n  props?: Record<string, unknown>;\r\n}",
+    "code": "export interface SettingDefinition {\n\n  /** Hide this persisted field from the settings form, while keeping it editable in JSON. */\n  visible?: boolean;\n\n  /** Exclude a contextual form control from the application preferences file. */\n  persist?: boolean;\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Explanatory text displayed alongside the entry. */\n  description?: string;\n\n  /** Kind of control or structural row represented by this definition. */\n  type:\n    'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'range' | 'color';\n\n  /** Value restored when this field is reset. */\n  default: SettingValue;\n\n  /** Hint displayed when the input or search field is empty. */\n  placeholder?: string;\n\n  /** Minimum accepted numeric value. */\n  min?: number;\n\n  /** Maximum accepted numeric value. */\n  max?: number;\n\n  /** Increment supplied to the numeric or range control. */\n  step?: number;\n\n  /** Selectable values and structural separator rows offered by the control. */\n  options?: readonly SelectItem[];\n\n  /** Whether user interaction with this entry is currently blocked. */\n  disabled?: boolean;\n\n  /** Reads the effective value from host-owned domain state. */\n  getValue?: () => SettingValue;\n\n  /** Receives validated edits before controller fallback values are updated. */\n  onChange?: (value: SettingValue) => void;\n\n  /** Custom control, including a FieldGroup. Frame retains the label, description and row actions. */\n  component?: Component;\n\n  /** Properties forwarded to the host-supplied component. */\n  props?: Record<string, unknown>;\n}",
     "properties": [
       {
         "name": "visible",
@@ -509,7 +509,7 @@
   "SettingsSection": {
     "description": "Registered settings section with optional fields, nested sections, or custom content.",
     "usage": "Import SettingsSection from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface SettingsSection {\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id: string;\r\n\r\n  /** Heading displayed by the owning presentation. */\r\n  title: string;\r\n\r\n  /** Explanatory text displayed alongside the entry. */\r\n  description?: string;\r\n\r\n  /** Field definitions registered within this section. */\r\n  settings?: readonly SettingDefinition[];\r\n\r\n  /** Nested definitions rendered and registered beneath this entry. */\r\n  children?: readonly SettingsSection[];\r\n\r\n  /** Host-supplied Vue component rendered for this contribution. */\r\n  component?: Component;\r\n\r\n  /** Properties forwarded to the host-supplied component. */\r\n  props?: Record<string, unknown>;\r\n}",
+    "code": "export interface SettingsSection {\n\n  /** Stable identity used to address this contribution. */\n  id: string;\n\n  /** Heading displayed by the owning presentation. */\n  title: string;\n\n  /** Explanatory text displayed alongside the entry. */\n  description?: string;\n\n  /** Field definitions registered within this section. */\n  settings?: readonly SettingDefinition[];\n\n  /** Nested definitions rendered and registered beneath this entry. */\n  children?: readonly SettingsSection[];\n\n  /** Host-supplied Vue component rendered for this contribution. */\n  component?: Component;\n\n  /** Properties forwarded to the host-supplied component. */\n  props?: Record<string, unknown>;\n}",
     "properties": [
       {
         "name": "id",
@@ -559,7 +559,7 @@
   "NotificationAction": {
     "description": "Optional application action offered by a notification.",
     "usage": "Import NotificationAction from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface NotificationAction {\r\n\r\n  /** Human-readable name displayed by the owning surface. */\r\n  label: string;\r\n\r\n  /** Application callback invoked when the action is activated. */\r\n  run: () => void | Promise<void>;\r\n}",
+    "code": "export interface NotificationAction {\n\n  /** Human-readable name displayed by the owning surface. */\n  label: string;\n\n  /** Application callback invoked when the action is activated. */\n  run: () => void | Promise<void>;\n}",
     "properties": [
       {
         "name": "label",
@@ -577,7 +577,7 @@
   "NotificationOptions": {
     "description": "Host-supplied delivery data used to create a live notification.",
     "usage": "Import NotificationOptions from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface NotificationOptions {\r\n\r\n  /** Stable identity used to address this contribution. */\r\n  id?: string;\r\n\r\n  /** Heading displayed by the owning presentation. */\r\n  title: string;\r\n\r\n  /** Semantic severity used to style the notification. */\r\n  severity?: NotificationSeverity;\r\n\r\n  /** Optional expanded notification content. */\r\n  details?: string;\r\n\r\n  /** Optional application source identifying the notification origin. */\r\n  source?: string;\r\n\r\n  /** Optional host priority annotation retained with the notification. */\r\n  priority?: string;\r\n\r\n  /** Dismissal delay in milliseconds; zero keeps the notification persistent. */\r\n  duration?: number;\r\n\r\n  /** Optional application action offered by the notification. */\r\n  action?: NotificationAction;\r\n}",
+    "code": "export interface NotificationOptions {\n\n  /** Stable identity used to address this contribution. */\n  id?: string;\n\n  /** Heading displayed by the owning presentation. */\n  title: string;\n\n  /** Semantic severity used to style the notification. */\n  severity?: NotificationSeverity;\n\n  /** Optional expanded notification content. */\n  details?: string;\n\n  /** Optional application source identifying the notification origin. */\n  source?: string;\n\n  /** Optional host priority annotation retained with the notification. */\n  priority?: string;\n\n  /** Dismissal delay in milliseconds; zero keeps the notification persistent. */\n  duration?: number;\n\n  /** Optional application action offered by the notification. */\n  action?: NotificationAction;\n}",
     "properties": [
       {
         "name": "id",
@@ -976,9 +976,9 @@
     "package": "reka-ui"
   },
   "FrameMenubarItem": {
-    "description": "One top-level menu supplied through FrameMenubar's data-driven items prop.\r\nThe menus prop supports the separate FrameMenuItem command-oriented model;\r\nthis contract preserves the existing simpler action-event API.",
+    "description": "One top-level menu supplied through FrameMenubar's data-driven items prop.\nThe menus prop supports the separate FrameMenuItem command-oriented model;\nthis contract preserves the existing simpler action-event API.",
     "usage": "Import FrameMenubarItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameMenubarItem {\r\n\r\n  /** Stable selection value identifying this top-level menu. */\r\n  value: string;\r\n\r\n  /** Visible top-level trigger label. */\r\n  label: string;\r\n\r\n  /** Prevents user activation of the menu trigger. */\r\n  disabled?: boolean;\r\n\r\n  /** Ordered actions normalized into the menu's displayed entries. */\r\n  items: FrameMenubarAction[];\r\n}",
+    "code": "export interface FrameMenubarItem {\n\n  /** Stable selection value identifying this top-level menu. */\n  value: string;\n\n  /** Visible top-level trigger label. */\n  label: string;\n\n  /** Prevents user activation of the menu trigger. */\n  disabled?: boolean;\n\n  /** Ordered actions normalized into the menu's displayed entries. */\n  items: FrameMenubarAction[];\n}",
     "properties": [
       {
         "name": "value",
@@ -1020,7 +1020,7 @@
   "FrameAccordionItem": {
     "description": "",
     "usage": "Import FrameAccordionItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameAccordionItem {\n\n  /** Stable section value used for expanded-state selection. */\n  value: string;\n\n  /** Fallback visible text for the section trigger. */\n  title: string;\n\n  /** Fallback body text when no content slot is provided. */\n  description?: string;\n\n  /** Prevents user activation of this section trigger. */\n  disabled?: boolean;\n}",
+    "code": "export interface FrameAccordionItem {\r\n\r\n  /** Stable section value used for expanded-state selection. */\r\n  value: string;\r\n\r\n  /** Fallback visible text for the section trigger. */\r\n  title: string;\r\n\r\n  /** Fallback body text when no content slot is provided. */\r\n  description?: string;\r\n\r\n  /** Prevents user activation of this section trigger. */\r\n  disabled?: boolean;\r\n}",
     "properties": [
       {
         "name": "value",
@@ -1046,9 +1046,9 @@
     "package": "@frame/core"
   },
   "FrameTabItem": {
-    "description": "One tab rendered by FrameTabs' default trigger and content slots.\r\nThe value identifies both the trigger and its panel; plain data objects can\r\nalso provide metadata to the component's custom item slots.",
+    "description": "One tab rendered by FrameTabs' default trigger and content slots.\nThe value identifies both the trigger and its panel; plain data objects can\nalso provide metadata to the component's custom item slots.",
     "usage": "Import FrameTabItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameTabItem {\r\n\r\n  /** Stable selection value shared by the trigger and corresponding panel. */\r\n  value: string | number;\r\n\r\n  /** Visible text in the default tab trigger. */\r\n  label: string;\r\n\r\n  /** Prevents activation of this trigger while retaining its panel definition. */\r\n  disabled?: boolean;\r\n\r\n  /** Fallback panel text when the content slot is not supplied. */\r\n  content?: string;\r\n\r\n  /** Optional icon displayed before the default trigger label. */\r\n  icon?: string;\r\n}",
+    "code": "export interface FrameTabItem {\n\n  /** Stable selection value shared by the trigger and corresponding panel. */\n  value: string | number;\n\n  /** Visible text in the default tab trigger. */\n  label: string;\n\n  /** Prevents activation of this trigger while retaining its panel definition. */\n  disabled?: boolean;\n\n  /** Fallback panel text when the content slot is not supplied. */\n  content?: string;\n\n  /** Optional icon displayed before the default trigger label. */\n  icon?: string;\n}",
     "properties": [
       {
         "name": "value",
@@ -1081,7 +1081,7 @@
   "FrameStepItem": {
     "description": "One step presented by FrameStepper's default item rendering.",
     "usage": "Import FrameStepItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameStepItem {\r\n\r\n  /** Step value forwarded to Reka and displayed in the default indicator. */\r\n  step: number;\r\n\r\n  /** Visible step title. */\r\n  label: string;\r\n\r\n  /** Optional supporting text displayed below the title. */\r\n  description?: string;\r\n\r\n  /** Prevents user activation of this step. */\r\n  disabled?: boolean;\r\n\r\n  /** Explicit completion state forwarded to the underlying step item. */\r\n  completed?: boolean;\r\n}",
+    "code": "export interface FrameStepItem {\n\n  /** Step value forwarded to Reka and displayed in the default indicator. */\n  step: number;\n\n  /** Visible step title. */\n  label: string;\n\n  /** Optional supporting text displayed below the title. */\n  description?: string;\n\n  /** Prevents user activation of this step. */\n  disabled?: boolean;\n\n  /** Explicit completion state forwarded to the underlying step item. */\n  completed?: boolean;\n}",
     "properties": [
       {
         "name": "step",
@@ -1112,9 +1112,9 @@
     "package": "@frame/core"
   },
   "FrameToolbarItem": {
-    "description": "One button, link, or separator rendered by FrameToolbar.\r\nActivating a non-separator emits this item through the component's action\r\nevent. Application command registration remains separate from this contract.",
+    "description": "One button, link, or separator rendered by FrameToolbar.\nActivating a non-separator emits this item through the component's action\nevent. Application command registration remains separate from this contract.",
     "usage": "Import FrameToolbarItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameToolbarItem {\r\n\r\n  /** Stable rendering identity within the toolbar. */\r\n  id: string;\r\n\r\n  /** Visible text for a button or link; unused when rendering a separator. */\r\n  label: string;\r\n\r\n  /** Optional icon displayed before a non-separator label. */\r\n  icon?: string;\r\n\r\n  /** Prevents activation and renders a button instead of an active link. */\r\n  disabled?: boolean;\r\n\r\n  /** Link destination used when the item is enabled and not a separator. */\r\n  href?: string;\r\n\r\n  /** Renders a structural separator instead of a button or link. */\r\n  separator?: boolean;\r\n}",
+    "code": "export interface FrameToolbarItem {\n\n  /** Stable rendering identity within the toolbar. */\n  id: string;\n\n  /** Visible text for a button or link; unused when rendering a separator. */\n  label: string;\n\n  /** Optional icon displayed before a non-separator label. */\n  icon?: string;\n\n  /** Prevents activation and renders a button instead of an active link. */\n  disabled?: boolean;\n\n  /** Link destination used when the item is enabled and not a separator. */\n  href?: string;\n\n  /** Renders a structural separator instead of a button or link. */\n  separator?: boolean;\n}",
     "properties": [
       {
         "name": "id",
@@ -1152,7 +1152,7 @@
   "FrameTreeItem": {
     "description": "Recursive tree data accepted by FrameTree and its custom item slot.",
     "usage": "Import FrameTreeItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameTreeItem {\r\n\r\n  /** Default rendering and selection key, unless getKey overrides it. */\r\n  id: string;\r\n\r\n  /** Visible label in the default tree row. */\r\n  label: string;\r\n\r\n  /** Optional row icon, independent of the expansion indicator. */\r\n  icon?: string;\r\n\r\n  /** Disables interaction with this item through the underlying tree primitive. */\r\n  disabled?: boolean;\r\n\r\n  /** Descendants consumed by the tree's item-flattening behavior. */\r\n  children?: FrameTreeItem[];\r\n}",
+    "code": "export interface FrameTreeItem {\n\n  /** Default rendering and selection key, unless getKey overrides it. */\n  id: string;\n\n  /** Visible label in the default tree row. */\n  label: string;\n\n  /** Optional row icon, independent of the expansion indicator. */\n  icon?: string;\n\n  /** Disables interaction with this item through the underlying tree primitive. */\n  disabled?: boolean;\n\n  /** Descendants consumed by the tree's item-flattening behavior. */\n  children?: FrameTreeItem[];\n}",
     "properties": [
       {
         "name": "id",
@@ -1183,9 +1183,9 @@
     "package": "@frame/core"
   },
   "FrameSplitPanel": {
-    "description": "One FrameSplitter panel with the existing Reka sizing and identity props.\r\nFrame consumes label and content for its fallback presentation and forwards\r\nthe remaining properties to the panel primitive unchanged.",
+    "description": "One FrameSplitter panel with the existing Reka sizing and identity props.\nFrame consumes label and content for its fallback presentation and forwards\nthe remaining properties to the panel primitive unchanged.",
     "usage": "Import FrameSplitPanel from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameSplitPanel extends SplitterPanelProps {\r\n\r\n  /** Resize-handle name and fallback panel text when content is omitted. */\r\n  label?: string;\r\n\r\n  /** Fallback text displayed when the panel slot is not supplied. */\r\n  content?: string;\r\n}",
+    "code": "export interface FrameSplitPanel extends SplitterPanelProps {\n\n  /** Resize-handle name and fallback panel text when content is omitted. */\n  label?: string;\n\n  /** Fallback text displayed when the panel slot is not supplied. */\n  content?: string;\n}",
     "properties": [
       {
         "name": "label",
@@ -1203,7 +1203,7 @@
   "FrameNavigationItem": {
     "description": "A link or submenu entry supplied to FrameNavigationMenu.",
     "usage": "Import FrameNavigationItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameNavigationItem {\r\n\r\n  /** Stable item value forwarded to the navigation menu primitive. */\r\n  value: string;\r\n\r\n  /** Visible link text or submenu trigger label. */\r\n  label: string;\r\n\r\n  /** Link destination used when this entry has no submenu children. */\r\n  href?: string;\r\n\r\n  /** Blocks navigation or submenu activation without removing the entry. */\r\n  disabled?: boolean;\r\n\r\n  /** Links shown in the default submenu, or supplied to its custom content slot. */\r\n  children?: FrameNavigationItem[];\r\n}",
+    "code": "export interface FrameNavigationItem {\n\n  /** Stable item value forwarded to the navigation menu primitive. */\n  value: string;\n\n  /** Visible link text or submenu trigger label. */\n  label: string;\n\n  /** Link destination used when this entry has no submenu children. */\n  href?: string;\n\n  /** Blocks navigation or submenu activation without removing the entry. */\n  disabled?: boolean;\n\n  /** Links shown in the default submenu, or supplied to its custom content slot. */\n  children?: FrameNavigationItem[];\n}",
     "properties": [
       {
         "name": "value",
@@ -1236,7 +1236,7 @@
   "ViewerFile": {
     "description": "Host-owned source with optional metadata overrides.",
     "usage": "Import ViewerFile from @frame/core/modules/viewer. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ViewerFile {\r\n\r\n  /** Portable bytes or a browser-fetchable URL; authentication stays host-owned. */\r\n  source: ViewerSource;\r\n\r\n  /** Explicit display name; otherwise resolved from File or URL. */\r\n  name?: string;\r\n\r\n  /** Explicit MIME type preferred over the supplied Blob or response metadata. */\r\n  mimeType?: string;\r\n\r\n  /** Optional syntax language override for code detection. */\r\n  language?: string;\r\n}",
+    "code": "export interface ViewerFile {\n\n  /** Portable bytes or a browser-fetchable URL; authentication stays host-owned. */\n  source: ViewerSource;\n\n  /** Explicit display name; otherwise resolved from File or URL. */\n  name?: string;\n\n  /** Explicit MIME type preferred over the supplied Blob or response metadata. */\n  mimeType?: string;\n\n  /** Optional syntax language override for code detection. */\n  language?: string;\n}",
     "properties": [
       {
         "name": "source",
@@ -1264,25 +1264,25 @@
   "NotificationHistory": {
     "description": "Structural history API retained for existing panels and host implementations.",
     "usage": "Import NotificationHistory from @frame/core/modules/notifications. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type NotificationHistory = Pick<\r\n  NotificationHistoryController,\r\n  keyof NotificationHistoryController\r\n>;",
+    "code": "export type NotificationHistory = Pick<\n  NotificationHistoryController,\n  keyof NotificationHistoryController\n>;",
     "properties": [],
     "package": "@frame/core/modules/notifications"
   },
   "CodeEditorOptions": {
     "description": "Value, model, language and theme are managed by the component.",
     "usage": "Import CodeEditorOptions from @frame/core/modules/editor. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type CodeEditorOptions = Omit<\r\n  Monaco.editor.IStandaloneEditorConstructionOptions,\r\n  'value' | 'model' | 'language' | 'theme'\r\n> &\r\n  Monaco.editor.ITextModelUpdateOptions;",
+    "code": "export type CodeEditorOptions = Omit<\n  Monaco.editor.IStandaloneEditorConstructionOptions,\n  'value' | 'model' | 'language' | 'theme'\n> &\n  Monaco.editor.ITextModelUpdateOptions;",
     "properties": [],
     "package": "@frame/core/modules/editor"
   },
   "CodeEditorController": {
     "description": "Structural host contract for one mounted surface; no Frame is required.",
     "usage": "Import CodeEditorController from @frame/core/modules/editor. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface CodeEditorController {\r\n\r\n  /** Readonly reactive reference to the currently attached Monaco surface. */\r\n  readonly instance: Readonly<\r\n    ShallowRef<Monaco.editor.IStandaloneCodeEditor | undefined>\r\n  >;\r\n\r\n  /** Focuses the mounted surface, returning false before attachment. */\r\n  focus(): boolean;\r\n\r\n  /** Runs Monaco undo on the mounted surface. */\r\n  undo(): boolean;\r\n\r\n  /** Runs Monaco redo on the mounted surface. */\r\n  redo(): boolean;\r\n\r\n  /** Opens the mounted editor’s find widget. */\r\n  find(): boolean;\r\n\r\n  /** Replaces the complete model within undo boundaries, including read-only models. */\r\n  replaceCode(code: string): boolean;\r\n\r\n  /** Runs a supported Monaco action; returns false when unavailable. */\r\n  runAction(id: string): Promise<boolean>;\r\n\r\n  /** Runs the registered document formatter when supported. */\r\n  format(): Promise<boolean>;\r\n\r\n  /** Recomputes the mounted editor layout. */\r\n  layout(): void;\r\n\r\n  /** Used by CodeEditor to claim one mounted surface. Returns an idempotent release. */\r\n  attach(instance: Monaco.editor.IStandaloneCodeEditor): () => void;\r\n}",
+    "code": "export interface CodeEditorController {\n\n  /** Readonly reactive reference to the currently attached Monaco surface. */\n  readonly instance: Readonly<\n    ShallowRef<Monaco.editor.IStandaloneCodeEditor | undefined>\n  >;\n\n  /** Focuses the mounted surface, returning false before attachment. */\n  focus(): boolean;\n\n  /** Runs Monaco undo on the mounted surface. */\n  undo(): boolean;\n\n  /** Runs Monaco redo on the mounted surface. */\n  redo(): boolean;\n\n  /** Opens the mounted editor’s find widget. */\n  find(): boolean;\n\n  /** Replaces the complete model within undo boundaries, including read-only models. */\n  replaceCode(code: string): boolean;\n\n  /** Runs a supported Monaco action; returns false when unavailable. */\n  runAction(id: string): Promise<boolean>;\n\n  /** Runs the registered document formatter when supported. */\n  format(): Promise<boolean>;\n\n  /** Recomputes the mounted editor layout. */\n  layout(): void;\n\n  /** Used by CodeEditor to claim one mounted surface. Returns an idempotent release. */\n  attach(instance: Monaco.editor.IStandaloneCodeEditor): () => void;\n}",
     "properties": [
       {
         "name": "instance",
-        "type": "Readonly<\r\n    ShallowRef<Monaco.editor.IStandaloneCodeEditor | undefined>\r\n  >",
+        "type": "Readonly<\n    ShallowRef<Monaco.editor.IStandaloneCodeEditor | undefined>\n  >",
         "description": "Readonly reactive reference to the currently attached Monaco surface."
       }
     ],
@@ -1298,19 +1298,19 @@
   "TerminalController": {
     "description": "Structural public API supporting class-backed or host-provided controllers.",
     "usage": "Import TerminalController from @frame/core/modules/terminal. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type TerminalController = Pick<\r\n  TerminalSessionController,\r\n  keyof TerminalSessionController\r\n>;",
+    "code": "export type TerminalController = Pick<\n  TerminalSessionController,\n  keyof TerminalSessionController\n>;",
     "properties": [],
     "package": "@frame/core/modules/terminal"
   },
   "ChatAttachment": {
     "description": "Host-selected file, folder, or context reference attached to a chat message.",
     "usage": "Import ChatAttachment from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ChatAttachment {\r\n\r\n  /**\r\n   * Stable identity used to address this entry within its owning message or\r\n   * schema.\r\n   */\r\n  id: string;\r\n\r\n  /** Display name supplied by the host. */\r\n  name: string;\r\n\r\n  /** Distinguishes file, folder, and application-context references. */\r\n  kind: 'file' | 'folder' | 'context';\r\n\r\n  /**\r\n   * Optional browser File objects retained by reference; copying clones only\r\n   * the list.\r\n   */\r\n  files?: File[];\r\n}",
+    "code": "export interface ChatAttachment {\n\n  /**\n   * Stable identity used to address this entry within its owning message or\n   * schema.\n   */\n  id: string;\n\n  /** Display name supplied by the host. */\n  name: string;\n\n  /** Distinguishes file, folder, and application-context references. */\n  kind: 'file' | 'folder' | 'context';\n\n  /**\n   * Optional browser File objects retained by reference; copying clones only\n   * the list.\n   */\n  files?: File[];\n}",
     "properties": [
       {
         "name": "id",
         "type": "string",
-        "description": "Stable identity used to address this entry within its owning message or\r\nschema."
+        "description": "Stable identity used to address this entry within its owning message or\nschema."
       },
       {
         "name": "name",
@@ -1325,20 +1325,20 @@
       {
         "name": "files",
         "type": "File[]",
-        "description": "Optional browser File objects retained by reference; copying clones only\r\nthe list."
+        "description": "Optional browser File objects retained by reference; copying clones only\nthe list."
       }
     ],
     "package": "@frame/core/modules/chat"
   },
   "ChatMessage": {
-    "description": "One ordered conversation entry, including content, attachments, and\r\ncompletion.",
+    "description": "One ordered conversation entry, including content, attachments, and\ncompletion.",
     "usage": "Import ChatMessage from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ChatMessage {\r\n\r\n  /**\r\n   * Stable identity used to address this entry within its owning message or\r\n   * schema.\r\n   */\r\n  id: string;\r\n\r\n  /** Conversation role identifying the entry as user or assistant content. */\r\n  role: 'user' | 'assistant';\r\n\r\n  /** Creation timestamp in milliseconds since the Unix epoch. */\r\n  createdAt: number;\r\n\r\n  /** Content parts retained in their original event order. */\r\n  parts: ChatPart[];\r\n\r\n  /**\r\n   * Host-selected attachment references associated with this entry or request.\r\n   */\r\n  attachments: ChatAttachment[];\r\n\r\n  /** Whether the entry is pending, complete, stopped, or failed. */\r\n  status: 'pending' | 'complete' | 'stopped' | 'error';\r\n\r\n  /**\r\n   * Completion timestamp in milliseconds since the Unix epoch, when finished.\r\n   */\r\n  finishedAt?: number;\r\n\r\n  /** Failure explanation retained when the message finishes with an error. */\r\n  error?: string;\r\n}",
+    "code": "export interface ChatMessage {\n\n  /**\n   * Stable identity used to address this entry within its owning message or\n   * schema.\n   */\n  id: string;\n\n  /** Conversation role identifying the entry as user or assistant content. */\n  role: 'user' | 'assistant';\n\n  /** Creation timestamp in milliseconds since the Unix epoch. */\n  createdAt: number;\n\n  /** Content parts retained in their original event order. */\n  parts: ChatPart[];\n\n  /**\n   * Host-selected attachment references associated with this entry or request.\n   */\n  attachments: ChatAttachment[];\n\n  /** Whether the entry is pending, complete, stopped, or failed. */\n  status: 'pending' | 'complete' | 'stopped' | 'error';\n\n  /**\n   * Completion timestamp in milliseconds since the Unix epoch, when finished.\n   */\n  finishedAt?: number;\n\n  /** Failure explanation retained when the message finishes with an error. */\n  error?: string;\n}",
     "properties": [
       {
         "name": "id",
         "type": "string",
-        "description": "Stable identity used to address this entry within its owning message or\r\nschema."
+        "description": "Stable identity used to address this entry within its owning message or\nschema."
       },
       {
         "name": "role",
@@ -1379,9 +1379,9 @@
     "package": "@frame/core/modules/chat"
   },
   "ChatResponder": {
-    "description": "Host responder invoked for one turn; responses are published through its\r\nwriter.",
+    "description": "Host responder invoked for one turn; responses are published through its\nwriter.",
     "usage": "Import ChatResponder from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type ChatResponder = (\r\n  request: ChatRequest,\r\n  response: ChatResponseWriter\r\n) => void | Promise<void>;",
+    "code": "export type ChatResponder = (\n  request: ChatRequest,\n  response: ChatResponseWriter\n) => void | Promise<void>;",
     "properties": [],
     "package": "@frame/core/modules/chat"
   },
@@ -1395,7 +1395,7 @@
   "AIChatConversation": {
     "description": "In-memory conversation metadata retaining one history-owned chat controller.",
     "usage": "Import AIChatConversation from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface AIChatConversation {\r\n\r\n  /** Unique identity within this history store. */\r\n  id: string;\r\n\r\n  /** User-visible name preserved while the conversation is retained. */\r\n  title: string;\r\n\r\n  /** Application scope identity, independent of the native provider session. */\r\n  applicationId?: string;\r\n\r\n  /** Creation time in epoch milliseconds. */\r\n  createdAt: number;\r\n\r\n  /** Whether the conversation sorts before unpinned entries. */\r\n  pinned: boolean;\r\n\r\n  /** Whether the conversation is retained outside the normal visible list. */\r\n  archived: boolean;\r\n\r\n  /** Owned chat controller disposed when the conversation is removed. */\r\n  chat: AIChatController;\r\n}",
+    "code": "export interface AIChatConversation {\n\n  /** Unique identity within this history store. */\n  id: string;\n\n  /** User-visible name preserved while the conversation is retained. */\n  title: string;\n\n  /** Application scope identity, independent of the native provider session. */\n  applicationId?: string;\n\n  /** Creation time in epoch milliseconds. */\n  createdAt: number;\n\n  /** Whether the conversation sorts before unpinned entries. */\n  pinned: boolean;\n\n  /** Whether the conversation is retained outside the normal visible list. */\n  archived: boolean;\n\n  /** Owned chat controller disposed when the conversation is removed. */\n  chat: AIChatController;\n}",
     "properties": [
       {
         "name": "id",
@@ -1438,7 +1438,7 @@
   "AIChatHistoryController": {
     "description": "Structural history API used by existing components and host factories.",
     "usage": "Import AIChatHistoryController from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type AIChatHistoryController = Pick<\r\n  ChatHistoryController,\r\n  keyof ChatHistoryController\r\n>;",
+    "code": "export type AIChatHistoryController = Pick<\n  ChatHistoryController,\n  keyof ChatHistoryController\n>;",
     "properties": [],
     "package": "@frame/core/modules/chat"
   }

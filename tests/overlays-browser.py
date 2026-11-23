@@ -50,7 +50,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="External menu", exact=True).click()
     expect(page.get_by_role("menu", name="External menu", exact=True)).to_be_visible()
     contained(page, ".frame-menu")
-    assert page.locator(".frame-menu").evaluate("el => !!el.closest('.frame-overlay-host')")
+    assert page.locator(".frame-menu").evaluate("el => !!el.closest('.frame-overlays')")
     menu = page.get_by_role("menu", name="External menu", exact=True)
     menu.get_by_role("menuitem", name="Action 1", exact=True).hover()
     menu_bar = menu.locator(":scope > .frame-overlay-scrollbar.y")
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     page.keyboard.press("Enter")
     expect(page.get_by_role("combobox", name="Modal choice", exact=True)).to_contain_text("Choice 50")
     # An unrelated portal in the same shell must not bypass the active modal's focus guard.
-    page.locator(".frame-overlay-host").evaluate("""host => {
+    page.locator(".frame-overlays").evaluate("""host => {
       const popup=document.createElement('div'); popup.className='frame-select-popup'; popup.id='unrelated-popup';
       const button=document.createElement('button'); button.textContent='Unrelated portal'; popup.append(button); host.append(popup); button.focus();
     }""")
@@ -137,7 +137,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Dismiss notification:", exact=False).first.click()
     # Shells embedded away from the window origin use their own content rectangle.
     page.locator(".frame-root").evaluate("el => { el.style.width = '700px'; el.style.height = '500px'; el.style.margin = '24px 30px'; }")
-    page.wait_for_function("document.querySelector('.frame-overlay-host').getBoundingClientRect().top === document.querySelector('.workbench-body').getBoundingClientRect().top")
+    page.wait_for_function("document.querySelector('.frame-overlays').getBoundingClientRect().top === document.querySelector('.workbench-body').getBoundingClientRect().top")
     page.get_by_role("button", name="Manage", exact=True).click()
     contained(page, ".frame-menu")
     page.keyboard.press("Escape")

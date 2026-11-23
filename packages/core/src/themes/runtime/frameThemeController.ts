@@ -5,6 +5,8 @@ import {
   type FrameThemeDefinition,
 } from '../theme';
 import {ThemeAttachment} from './themeAttachment';
+import {ThemeStyleSheet, type ThemeStyleRoot} from './themeStyleSheet';
+import {themeTokenNames, themeTokens} from '../tokens/tokenCatalog';
 
 /**
  * Owns theme selection, registration, and attached surfaces for one Frame.
@@ -36,6 +38,12 @@ export class FrameThemeController {
 
   /** Owned DOM bindings released on explicit detach or controller disposal. */
   private readonly bindings = new Map<HTMLElement, ThemeAttachment>();
+
+  /** One generated identity shared by root, overlays and application scopes. */
+  private readonly scopeId = `frame-theme-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+
+  /** Rules live alongside their targets, including separate documents. */
+  private readonly stylesheets = new Map<ThemeStyleRoot, ThemeStyleSheet>();
 
   /** Terminal lifecycle flag guarding state mutations and attachment. */
   private disposed = false;
@@ -95,11 +103,19 @@ export class FrameThemeController {
    */
   attach(element: HTMLElement): () => void {
     this.assertActive();
-    const binding = new ThemeAttachment(element, () =>
-      this.bindings.delete(element)
-    );
+    const binding = new ThemeAttachment(element, this.scopeId, () => {
+      this.bindings.delete(element);
+      this.updateStyleSheets(this.declarations());
+    });
     this.bindings.set(element, binding);
-    binding.update(this.selected.value);
+    try {
+      const declarations = this.declarations();
+      this.updateStyleSheets(declarations);
+      binding.update(declarations);
+    } catch (error) {
+      binding.detach();
+      throw error;
+    }
     return binding.detach;
   }
 
@@ -109,6 +125,8 @@ export class FrameThemeController {
     this.disposed = true;
     this.definitions.clear();
     for (const binding of [...this.bindings.values()]) binding.detach();
+    for (const sheet of this.stylesheets.values()) sheet.dispose();
+    this.stylesheets.clear();
     this.selected.value = null;
   }
 
@@ -119,7 +137,49 @@ export class FrameThemeController {
 
   /** Projects the current selection onto all owned DOM attachments. */
   private apply(): void {
-    for (const binding of this.bindings.values())
-      binding.update(this.selected.value);
+    const declarations = this.declarations();
+    this.updateStyleSheets(declarations);
+    for (const binding of this.bindings.values()) binding.update(declarations);
+  }
+
+  /** Builds explicit tokens and shared defaults without inventing component defaults. */
+  private declarations(): ReadonlyMap<string, string> {
+    const declarations = new Map<string, string>();
+    const theme = this.selected.value;
+    if (theme) {
+      for (const name of themeTokenNames) {
+        const value = theme.tokens[name] ?? themeTokens[name].value;
+        if (value !== '') declarations.set(name, value);
+      }
+      declarations.set('color-scheme', theme.appearance);
+    }
+    return declarations;
+  }
+
+  /** Creates and releases sheets as attachments join or leave style roots. */
+  private updateStyleSheets(declarations: ReadonlyMap<string, string>): void {
+    const roots = new Set<ThemeStyleRoot>();
+    if (declarations.size)
+      for (const element of this.bindings.keys()) {
+        const root = element.getRootNode();
+        roots.add(
+          root.nodeType === 11 && 'host' in root
+            ? (root as ShadowRoot)
+            : element.ownerDocument
+        );
+      }
+    for (const [root, sheet] of this.stylesheets) {
+      if (roots.has(root)) continue;
+      sheet.dispose();
+      this.stylesheets.delete(root);
+    }
+    for (const root of roots) {
+      let sheet = this.stylesheets.get(root);
+      if (!sheet) {
+        sheet = new ThemeStyleSheet(root, this.scopeId);
+        this.stylesheets.set(root, sheet);
+      }
+      sheet.update(declarations);
+    }
   }
 }

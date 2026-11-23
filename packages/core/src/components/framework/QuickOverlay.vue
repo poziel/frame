@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
     <DialogRoot :open="true" :modal="false">
       <Teleport :to="target">
         <div
-          class="palette-backdrop frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
+          class="palette-backdrop frame-overlay-layer frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
           :class="{'position-center': position === 'center'}"
           :style="layerStyle"
           @pointerdown.self.prevent="emit('close')"
@@ -132,8 +132,6 @@ onBeforeUnmount(() => {
 }
 /* One quick-input surface, with no dimming or blur over the workbench. */
 .palette-backdrop {
-  position: fixed;
-  inset: 0;
   z-index: 20;
   display: flex;
   align-items: flex-start;

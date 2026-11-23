@@ -79,7 +79,7 @@ Use `.frame-overlay-surface` for the paired backdrop effect. Each surface keeps
 its existing background, border and shadow tokens. Add the class in markup on
 the actual portaled surface; adding a new overlay requires no selector list.
 `frame-box-scope`, `frame-control-scope`, `frame-shell-text`, `frame-scroll-scope`,
-`frame-shell-label` and `frame-overlay-interactive` similarly make shared shell
+`frame-unselectable` and `frame-overlay-interactive` similarly make shared shell
 presentation explicit. Theme scopes continue using the managed runtime marker.
 
 Reusable families provide responsibility classes such as `frame-input-surface`,

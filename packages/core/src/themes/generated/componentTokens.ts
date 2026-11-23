@@ -484,6 +484,7 @@ export const componentTokenNames = [
   "--frame-layout-grid-primary-region-view-bar-border-radius",
   "--frame-layout-grid-primary-region-without-rail-side-panel-border-radius",
   "--frame-line",
+  "--frame-line-height-body",
   "--frame-list-active-selection-background",
   "--frame-list-hover-background",
   "--frame-list-selection-background",

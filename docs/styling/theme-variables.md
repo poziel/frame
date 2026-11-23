@@ -53,9 +53,11 @@ const detach = frame.theme.attach(applicationElement);
 detach();
 ```
 
-Each element has one owner; duplicate attachment throws. Detachment restores previous inline values and priorities, leaving unrelated host declarations intact. Subsequent host writes to managed properties are preserved on cleanup. A later theme selection reapplies its managed declarations. Frame disposal detaches all roots; `set` and `attach` then throw. Callers own their Vue watchers and application elements. Construction and parsing work during SSR without browser globals; attachment requires a real element.
+Each element has one owner; duplicate attachment throws. Selected tokens and native color scheme live in a generated stylesheet scoped by a unique `data-frame-theme-scope` value. Attachments belonging to one Frame share a rule in each document or shadow tree. Reset removes the selected-theme rules; detaching the last surface removes its stylesheet. Construction and parsing remain SSR-safe and create no stylesheet until an element is attached with a selected theme.
 
-Attached surfaces carry a managed `data-frame-theme-scope` marker, restored on detach. Core's reduced-transparency and unsupported-backdrop-filter fallbacks apply to these scopes too, taking priority over theme translucency values.
+Host inline token values that a selected theme overrides are temporarily suspended and restored when that override ends, with their original priorities. Unrelated host declarations remain intact. Subsequent host writes are preserved on cleanup; selecting a theme again reapplies its managed declarations. Frame disposal detaches all roots and removes its stylesheets; `set` and `attach` then throw. Callers own their Vue watchers and application elements.
+
+Attached surfaces carry a generated `data-frame-theme-scope` identifier, restored on detach. Typography comes from the shared stylesheet rather than inline declarations. Core's reduced-transparency and unsupported-backdrop-filter fallbacks apply to these scopes too, taking priority over theme translucency values.
 
 Existing CSS themes remain supported. Omit `theme` (or call `reset`) and load document overrides after Core defaults. Apply shared values at the document root so body portals inherit them:
 

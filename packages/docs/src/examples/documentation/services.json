@@ -592,7 +592,7 @@
       },
       {
         "name": "fixed",
-        "type": "Partial<\n    Record<'top' | 'bottom' | 'left' | 'right', PanelItemContent>\n  >",
+        "type": "Partial<\r\n    Record<'top' | 'bottom' | 'left' | 'right', PanelItemContent>\r\n  >",
         "default": {
           "kind": "omitted"
         },
@@ -911,7 +911,7 @@
         "default": {
           "kind": "required"
         },
-        "description": "Host callback that produces responses when the conversation explicitly\r\nsends.",
+        "description": "Host callback that produces responses when the conversation explicitly\nsends.",
         "control": "fixture",
         "references": [
           "ChatResponder"
@@ -1030,7 +1030,7 @@
         "default": {
           "kind": "required"
         },
-        "description": "Host callback that produces responses when the conversation explicitly\r\nsends.",
+        "description": "Host callback that produces responses when the conversation explicitly\nsends.",
         "control": "fixture",
         "references": [
           "ChatResponder"
