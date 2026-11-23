@@ -70,12 +70,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         );
         assert(popupBox.y >= box.y + box.height);
         await page.keyboard.press('Escape');
-        await page.keyboard.press('Control+Alt+P');
-        const customizer = page.getByRole('dialog', {
-          name: 'Customize Layout',
-          exact: true,
-        });
-        await customizer.waitFor();
+        await openLayout(page);
         await page.waitForFunction(({x, width}) => {
           const box = document
             .querySelector('.palette[aria-label="Customize Layout"]')

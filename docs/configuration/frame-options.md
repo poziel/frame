@@ -168,7 +168,7 @@ frame.shell.setNavigationDisplay('both');
 
 The web header shows `FrameRoot`'s `appIcon` and `appName` branding before its leading content for every navigation placement. The default icon is Frame's logo. Its default minimum height is 44px, and `--frame-titlebar-height` overrides the row height. When the header is hidden, its host controls are hidden. Left navigation displays the application branding above its items in that configuration.
 
-Command Center and Customize Layout share the header's horizontal center and clamp to the body overlay boundary at narrow widths. Open Customize Layout with Ctrl+Alt+P on Windows or Command+Option+P on macOS. The shortcut can be changed in Keyboard Shortcuts.
+Command Center and Customize Layout share the header's horizontal center and clamp to the body overlay boundary at narrow widths. Choose Customize Layout from the shell's controls or the footer's Manage menu.
 
 `FrameRoot` accepts `header-leading`, `header-center` and `header-trailing` slots. They share the web header with navigation or remain available while navigation is on a side. On desktop, leading content follows branding/menu/history, center content replaces the default title/Command Center, and trailing controls precede native window controls. Empty slots preserve the existing desktop arrangement. Header components retain local state when the header is hidden or navigation is relocated.
 
