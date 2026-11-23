@@ -23,8 +23,23 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     assert.equal(
       await layout
         .locator('[data-quick-menu-item="shellHeaderVisible"]')
-        .count(),
-      0
+        .getAttribute('aria-disabled'),
+      'true'
+    );
+    for (const id of ['shell-placement', 'shell-display']) {
+      assert.equal(
+        await layout
+          .locator(`[data-quick-menu-item="${id}"]`)
+          .getAttribute('aria-disabled'),
+        'true'
+      );
+    }
+    assert(
+      await layout
+        .locator(
+          '[data-quick-menu-item="shellHeaderVisible"] + [data-quick-menu-item="statusBarVisible"]'
+        )
+        .count()
     );
     await page.keyboard.press('Escape');
     assert.equal(
@@ -153,7 +168,19 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             expandedToggle.height
         ) <= 8
       );
-      await chooseLayout(page, 'shellHeaderVisible', false);
+      if (edge === 'left') {
+        await chooseLayout(page, 'shellHeaderVisible', false);
+      } else {
+        const options = await openLayout(page);
+        assert.equal(
+          await options
+            .locator('[data-quick-menu-item="shellHeaderVisible"]')
+            .getAttribute('aria-disabled'),
+          'true'
+        );
+        await page.keyboard.press('Escape');
+        assert(await page.locator('header.frame-header').isVisible());
+      }
       await chooseLayout(page, 'statusBarVisible', true);
       await chooseLayout(page, 'shellCollapsed', true);
       for (const item of await rootItems.all()) {

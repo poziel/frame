@@ -1,6 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const {chooseLayout} = require('./docs-layout-helpers.cjs');
+const {chooseLayout, openLayout} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -87,6 +87,34 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       popupBox.x >= bodyBox.x &&
         popupBox.x + popupBox.width <= bodyBox.x + bodyBox.width + 1
     );
+    await page.keyboard.press('Escape');
+    const layout = await openLayout(page);
+    const highlighted = () =>
+      layout
+        .locator('.command-result.active')
+        .getAttribute('data-quick-menu-item');
+    assert.equal(await highlighted(), 'shell-mode');
+    await page.keyboard.press('ArrowDown');
+    assert.notEqual(await highlighted(), 'shell-mode');
+    const placement = layout.locator(
+      '[data-quick-menu-item="shell-placement"]'
+    );
+    const previous = await placement.evaluate((row) => {
+      let candidate = row.previousElementSibling;
+      while (
+        candidate &&
+        (!candidate.matches('.command-result') ||
+          candidate.getAttribute('aria-disabled') === 'true')
+      ) {
+        candidate = candidate.previousElementSibling;
+      }
+      return candidate?.getAttribute('data-quick-menu-item');
+    });
+    await placement.click();
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await highlighted(), 'shell-placement');
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await highlighted(), previous);
     await page.keyboard.press('Escape');
     await chooseLayout(page, 'shell-mode', 'desktop');
     assert.equal(

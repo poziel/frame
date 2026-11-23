@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, ref, watch} from 'vue';
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
 import {
   ComboboxRoot,
   ComboboxInput,
@@ -91,13 +91,8 @@ const location = computed(() => {
   return {items, title, placeholder, searchable, disabled, depth};
 });
 const searchEnabled = computed(() => location.value.searchable !== false);
-const pickerContent = ref<HTMLElement>();
-watch(searchEnabled, async () => {
-  await nextTick();
-  pickerContent.value
-    ?.querySelector<HTMLElement>('[data-quick-autofocus]')
-    ?.focus();
-});
+const list = ref<{$el: HTMLElement}>();
+let restoring = false;
 watch(
   () => location.value.depth,
   (depth) => {
@@ -113,6 +108,7 @@ function back(): void {
   const parent = parentPositions.pop();
   query.value = parent?.query ?? '';
   selectedId.value = parent?.selectedId ?? '';
+  void restoreHighlight();
 }
 const parentPositions: {query: string; selectedId: string}[] = [];
 watch([query, selectedId], () =>
@@ -137,16 +133,37 @@ const enabledResults = computed(() =>
       !item.disabled && item.type !== 'separator' && item.type !== 'heading'
   )
 );
-watch(
-  [results, query, enabledResults],
-  async () => {
-    if (!enabledResults.value.some((item) => item.id === selectedId.value))
-      selectedId.value = enabledResults.value[0]?.id ?? '';
-    await nextTick();
-    if (selectedId.value) combo.value?.highlightItem(selectedId.value);
-  },
-  {immediate: true}
-);
+/** Keeps the visible highlight and Reka's active descendant on the same row. */
+function syncHighlight(): void {
+  if (!enabledResults.value.some((item) => item.id === selectedId.value))
+    selectedId.value = enabledResults.value[0]?.id ?? '';
+  if (selectedId.value) combo.value?.highlightItem(selectedId.value);
+}
+watch(enabledResults, syncHighlight, {flush: 'post'});
+onMounted(() => {
+  if (!props.inline) void restoreHighlight();
+});
+
+/** Reka can emit entry focus while swapping the parent and child collections. */
+async function restoreHighlight(): Promise<void> {
+  restoring = true;
+  await nextTick();
+  if (searchEnabled.value) input.value?.focus();
+  else list.value?.$el?.focus({preventScroll: true});
+  syncHighlight();
+  await nextTick();
+  syncHighlight();
+  restoring = false;
+}
+
+function recordHighlight(value: unknown): void {
+  if (
+    !restoring &&
+    typeof value === 'string' &&
+    enabledResults.value.some((item) => item.id === value)
+  )
+    selectedId.value = value;
+}
 function accept(value: unknown) {
   if (location.value.disabled) return;
   const id = String(value);
@@ -156,6 +173,7 @@ function accept(value: unknown) {
     path.value.push(id);
     query.value = '';
     selectedId.value = item.items.find((child) => child.selected)?.id ?? '';
+    void restoreHighlight();
     return;
   }
   if (
@@ -190,6 +208,32 @@ watch(query, (value) => {
 function compositionKey(event: KeyboardEvent) {
   if (event.isComposing) {
     if (['Enter', 'Escape'].includes(event.key)) event.stopPropagation();
+    return;
+  }
+  const targetElement = event.target;
+  if (
+    targetElement instanceof Element &&
+    targetElement.closest('textarea, select, [contenteditable], input') &&
+    targetElement !== input.value?.element
+  )
+    return;
+  const plain =
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+  if (plain && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    const rows = enabledResults.value;
+    if (!rows.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const index = rows.findIndex((item) => item.id === selectedId.value);
+    const next =
+      event.key === 'ArrowDown'
+        ? (index + 1) % rows.length
+        : index < 0
+          ? rows.length - 1
+          : (index - 1 + rows.length) % rows.length;
+    selectedId.value = rows[next]!.id;
+    if (searchEnabled.value) input.value?.focus();
+    syncHighlight();
     return;
   }
   const target = event.target as HTMLInputElement;
@@ -251,6 +295,21 @@ function compositionKey(event: KeyboardEvent) {
     emit('mode', 'application');
   }
 }
+/** Keeps keyboard navigation available after clicking a row, title, or padding. */
+function focusOnClick(event: MouseEvent): void {
+  if (
+    event.button !== 0 ||
+    !(event.target instanceof Element) ||
+    event.target.closest(
+      'button, input, textarea, select, a[href], [contenteditable]'
+    )
+  )
+    return;
+  event.preventDefault();
+  if (searchEnabled.value) input.value?.focus();
+  else if (!selectedId.value) list.value?.$el?.focus({preventScroll: true});
+  syncHighlight();
+}
 const element = computed(() => input.value?.element);
 defineExpose({
   /** Search input element, when mounted, for host focus integration. */
@@ -274,6 +333,8 @@ defineSlots<{
     :position="position"
     :horizontal-center="horizontalCenter"
     :panel="!searchEnabled"
+    @keydown.capture="compositionKey"
+    @mousedown="focusOnClick"
     @close="emit('close')"
   >
     <template v-if="!searchEnabled || (navigate && path.length > 0)" #header>
@@ -299,10 +360,9 @@ defineSlots<{
       :reset-search-term-on-select="false"
       :model-value="null"
       @update:model-value="accept"
-      @highlight="selectedId = String($event?.value ?? '')"
+      @highlight="recordHighlight($event?.value)"
     >
       <div
-        ref="pickerContent"
         class="quick-input-content"
         style="
           display: flex;
@@ -310,7 +370,6 @@ defineSlots<{
           min-height: 0;
           flex: 1 1 auto;
         "
-        @keydown.capture="compositionKey"
       >
         <div v-if="searchEnabled" class="palette-input">
           <span
@@ -328,6 +387,7 @@ defineSlots<{
           /></ComboboxInput>
         </div>
         <component
+          ref="list"
           :is="!searchEnabled || inline ? ListboxContent : ComboboxContent"
           :tabindex="!searchEnabled ? 0 : undefined"
           :data-quick-autofocus="!searchEnabled ? '' : undefined"
@@ -439,7 +499,7 @@ defineSlots<{
 }
 .quick-menu-label-area {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   // Ellipsis clips the label box, so leave room for glyph descenders.
   line-height: 1.35;
   /* Spacing between the label, selection and supporting text. @token --frame-spacing-unit @context */

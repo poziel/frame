@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "32a3ce4fd9b39a05c24691d20336140fdacfd170f1d21ce14ac9a0779ee9587b",
+      "sourceHash": "5d2cdbcd0ec9675d71b75dafbb3a6c4d9796adbaceb805bbea1e148da1e51c53",
       "props": [
         {
           "name": "items",

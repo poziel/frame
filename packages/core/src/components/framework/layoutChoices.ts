@@ -90,74 +90,76 @@ export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] 
       )
     );
   }
-  if (web) {
-    const inHeader = shell.navigationPlacement.value === 'header';
+  const placement = shell.navigationPlacement.value;
+  const inHeader = placement === 'header';
+  rows.push(
+    action(
+      'shellHeaderVisible',
+      'Header',
+      () => shell.setHeaderVisible(!shell.headerVisible.value),
+      shell.headerVisible.value,
+      !web || placement !== 'left'
+    ),
+    choices(
+      'shell-placement',
+      'Navigation placement',
+      [
+        ['header', 'Header'],
+        ['left', 'Left'],
+        ['right', 'Right'],
+      ],
+      placement,
+      (next) => {
+        if (next !== 'left') shell.setHeaderVisible(true);
+        shell.setNavigationPlacement(next);
+      },
+      !web
+    ),
+    choices(
+      'shell-display',
+      'Navigation display',
+      [
+        ['icons', 'Icons only'],
+        ['text', 'Text only'],
+        ['both', 'Icons and text'],
+      ],
+      shell.navigationDisplay.value,
+      (display) => shell.setNavigationDisplay(display),
+      !web || !inHeader
+    ),
+    action(
+      'shellCollapsed',
+      'Collapse navigation to icons',
+      () => shell.setNavigationCollapsed(!shell.navigationCollapsed.value),
+      shell.navigationCollapsed.value,
+      !web || inHeader
+    )
+  );
+  if (shell.allowSubmenuCustomization) {
     rows.push(
-      action(
-        'shellHeaderVisible',
-        'Header',
-        () => shell.setHeaderVisible(!shell.headerVisible.value),
-        shell.headerVisible.value,
-        inHeader
+      choices(
+        'shell-submenu',
+        'Navigation submenus',
+        [
+          ['popup', 'Popup'],
+          ['inline', 'Inline'],
+        ],
+        shell.navigationSubmenu.value,
+        (value) => shell.setNavigationSubmenu(value),
+        !web || inHeader
       ),
       choices(
-        'shell-placement',
-        'Navigation placement',
+        'shell-submenu-trigger',
+        'Open navigation submenus on',
         [
-          ['header', 'Header'],
-          ['left', 'Left'],
-          ['right', 'Right'],
+          ['click', 'Click'],
+          ['hover', 'Hover'],
         ],
-        shell.navigationPlacement.value,
-        (placement) => {
-          if (placement === 'header') shell.setHeaderVisible(true);
-          shell.setNavigationPlacement(placement);
-        }
-      ),
-      inHeader
-        ? choices(
-            'shell-display',
-            'Navigation display',
-            [
-              ['icons', 'Icons only'],
-              ['text', 'Text only'],
-              ['both', 'Icons and text'],
-            ],
-            shell.navigationDisplay.value,
-            (display) => shell.setNavigationDisplay(display)
-          )
-        : action(
-            'shellCollapsed',
-            'Collapse navigation to icons',
-            () =>
-              shell.setNavigationCollapsed(!shell.navigationCollapsed.value),
-            shell.navigationCollapsed.value
-          )
+        shell.navigationSubmenuTrigger.value,
+        (value) => shell.setNavigationSubmenuTrigger(value),
+        !web || inHeader
+      )
     );
-    if (!inHeader && shell.allowSubmenuCustomization) {
-      rows.push(
-        choices(
-          'shell-submenu',
-          'Navigation submenus',
-          [
-            ['popup', 'Popup'],
-            ['inline', 'Inline'],
-          ],
-          shell.navigationSubmenu.value,
-          (value) => shell.setNavigationSubmenu(value)
-        ),
-        choices(
-          'shell-submenu-trigger',
-          'Open navigation submenus on',
-          [
-            ['click', 'Click'],
-            ['hover', 'Hover'],
-          ],
-          shell.navigationSubmenuTrigger.value,
-          (value) => shell.setNavigationSubmenuTrigger(value)
-        )
-      );
-    }
   }
   for (const [key, feature, label] of [
     ['menuBarVisible', 'menuBar', 'Menu bar'],

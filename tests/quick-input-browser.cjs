@@ -65,6 +65,17 @@ const path = require('node:path');
     await input().fill('Change theme');
     await page.keyboard.press('ArrowRight');
     await page.getByText('Frame default', {exact: true}).waitFor();
+    await page
+      .getByRole('dialog', {name: 'Change theme…', exact: true})
+      .locator('header')
+      .click({position: {x: 100, y: 10}});
+    await page.keyboard.press('ArrowDown');
+    assert.equal(
+      await page
+        .locator('.command-result.active')
+        .getAttribute('data-quick-menu-item'),
+      'frame.theme.select.fixture-light'
+    );
     await page.keyboard.press('ArrowLeft');
     assert.equal(await input().inputValue(), 'Change theme');
     await page.keyboard.press('ArrowRight');
@@ -82,6 +93,14 @@ const path = require('node:path');
       .getByLabel('Selected', {exact: true})
       .waitFor();
     await input().fill('');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(
+      await page
+        .locator('.command-result.active')
+        .getAttribute('data-quick-menu-item'),
+      'frame.theme.select.fixture-light'
+    );
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
     await page.waitForFunction(
