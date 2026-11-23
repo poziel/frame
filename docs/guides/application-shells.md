@@ -66,7 +66,7 @@ Header slots retain component state when hidden or relocated. The header, body a
 
 The Docs web header demonstrates a centered Command Center, a leading Help menu with side navigation, and a circular example account menu registered as a custom item in the trailing header menu. Header navigation replaces the leading Help menu when selected. The Command Center uses `header-center`; the account menu is shown only in the web shell. Core supplies the application icon through `FrameRoot`'s shared branding props. The example account menu does not authenticate or sign anyone out; its Settings action opens Frame settings, and other sample actions record demo feedback.
 
-In Web mode, toggle **Command Center** under **Shell options** to compare the header with and without center content. Removing the center contribution lets both menus use the available header width.
+In Web mode, open **Workspace → Customize Layout** to toggle **Command Center** or change how side navigation submenus open. Removing the center contribution lets both header menus use the available width.
 
 ```ts
 const switchable = createFrame({shell: {

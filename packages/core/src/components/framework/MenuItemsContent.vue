@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import {shallowReactive, watch, type ComponentPublicInstance} from 'vue';
+import {
+  onBeforeUnmount,
+  shallowReactive,
+  ref,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue';
 import type {
   MenuItem,
   MenuLinkItem,
@@ -15,6 +21,7 @@ import {
   DropdownMenuSubTrigger,
 } from 'reka-ui';
 import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
+import FrameIcon from '../data-display/FrameIcon.vue';
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
@@ -53,6 +60,12 @@ const props = defineProps<{
   customPool?: MenuCustomPool;
   /** Internal geometry pass; never creates application custom content. */
   measureWidths?: ReadonlyMap<string, number>;
+  /** Side navigation categories render disclosure rows in document flow. */
+  inlineSubmenus?: boolean;
+  /** Mouse interaction for side categories; touch and keyboard remain explicit. */
+  hoverSubmenus?: boolean;
+  /** Carries mouse intent through portalled descendants of an open root. */
+  popupPointer?: (inside: boolean, event: PointerEvent) => void;
 }>();
 defineEmits<{
   /** Reorders root actions without conflating dragging with activation. */
@@ -62,6 +75,65 @@ defineEmits<{
 }>();
 const {target} = useOverlayBoundary();
 const triggers = shallowReactive(new Map<string, HTMLElement>());
+const openCategory = ref<string>();
+const pointerCategory = ref<string>();
+let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Cancels mouse transitions while crossing from the anchor to its popup. */
+function cancelHover(): void {
+  clearTimeout(hoverTimer);
+}
+
+/** Opens only mouse-hovered, enabled categories. Inline disclosures stay open in flow. */
+function enterCategory(id: string, event: PointerEvent): void {
+  if (
+    !props.hoverSubmenus ||
+    event.pointerType !== 'mouse' ||
+    !props.enabled(id)
+  )
+    return;
+  cancelHover();
+  hoverTimer = setTimeout(() => {
+    if (!props.inlineSubmenus) pointerCategory.value = id;
+    openCategory.value = id;
+  }, 100);
+}
+
+/** Lets the pointer cross the gap between the navigation rail and a popup. */
+function popupPointer(id: string, inside: boolean, event: PointerEvent): void {
+  if (
+    !props.hoverSubmenus ||
+    props.inlineSubmenus ||
+    event.pointerType !== 'mouse'
+  )
+    return;
+  cancelHover();
+  if (!inside && openCategory.value === id && pointerCategory.value === id) {
+    hoverTimer = setTimeout(() => {
+      if (openCategory.value === id) openCategory.value = undefined;
+    }, 240);
+  }
+}
+
+/** Synchronizes Reka keyboard, touch, and outside-dismiss interactions. */
+function updateCategory(id: string, open: boolean): void {
+  if (!props.hoverSubmenus || props.menu || props.measureWidths) return;
+  cancelHover();
+  if (open) {
+    pointerCategory.value = undefined;
+    openCategory.value = id;
+  } else if (openCategory.value === id) openCategory.value = undefined;
+}
+
+watch(
+  () => [props.inlineSubmenus, props.hoverSubmenus, props.dropdownSide],
+  () => {
+    cancelHover();
+    openCategory.value = undefined;
+    pointerCategory.value = undefined;
+  }
+);
+onBeforeUnmount(cancelHover);
 
 type TriggerRef = (value: Element | ComponentPublicInstance | null) => void;
 
@@ -190,9 +262,67 @@ function followLink(
           $emit('itemKey', item.id, $event)
         "
       />
+      <div
+        v-else-if="item.type === 'dropdown' && inlineSubmenus"
+        class="frame-inline-menu-category"
+        :data-menu-item="item.id"
+      >
+        <button
+          type="button"
+          :ref="triggerRef(item.id)"
+          class="frame-bar-item frame-menu-category"
+          :class="{'menu-item-active': active(item)}"
+          :disabled="!enabled(item.id)"
+          :aria-expanded="openCategory === item.id"
+          @pointerenter="enterCategory(item.id, $event)"
+          @pointerleave="cancelHover"
+          @click="
+            cancelHover();
+            openCategory = openCategory === item.id ? undefined : item.id;
+          "
+        >
+          <BarItemContent
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge?.(item.id)"
+            display="both"
+          />
+          <FrameIcon
+            :name="openCategory === item.id ? 'chevron-down' : 'chevron-right'"
+            :size="14"
+            aria-hidden="true"
+          />
+        </button>
+        <div
+          v-if="openCategory === item.id && enabled(item.id)"
+          class="frame-inline-menu-children"
+          @keydown.esc.stop="
+            openCategory = undefined;
+            triggers.get(item.id)?.focus();
+          "
+        >
+          <MenuItemsContent
+            :items="item.items"
+            :visible="visible"
+            :enabled="enabled"
+            :activate="activate"
+            display="both"
+            :badge="badge"
+            :active-state="activeState"
+            inline-submenus
+            :hover-submenus="hoverSubmenus"
+          />
+        </div>
+      </div>
       <component
         :is="menu ? DropdownMenuSub : DropdownMenuRoot"
         v-else-if="item.type === 'dropdown'"
+        v-bind="
+          !menu && hoverSubmenus && !measureWidths
+            ? {open: openCategory === item.id, modal: false}
+            : {}
+        "
+        @update:open="updateCategory(item.id, $event)"
       >
         <FrameControlTooltip
           :tooltip="
@@ -218,6 +348,10 @@ function followLink(
             :data-menu-item="measureWidths ? undefined : item.id"
             :data-menu-measure="measureWidths ? item.id : undefined"
             :aria-label="item.label"
+            @pointerenter="
+              !menu && !measureWidths && enterCategory(item.id, $event)
+            "
+            @pointerleave="!menu && popupPointer(item.id, false, $event)"
             @pointerdown="
               !menu &&
               canReorder &&
@@ -251,6 +385,19 @@ function followLink(
             :side="dropdownSide"
             :rail="dropdownRail"
             :trigger="triggers.get(item.id)"
+            :pointer-opened="
+              !menu && hoverSubmenus && pointerCategory === item.id
+            "
+            @pointerenter="
+              menu
+                ? props.popupPointer?.(true, $event)
+                : popupPointer(item.id, true, $event)
+            "
+            @pointerleave="
+              menu
+                ? props.popupPointer?.(false, $event)
+                : popupPointer(item.id, false, $event)
+            "
           >
             <MenuItemsContent
               :items="item.items"
@@ -261,6 +408,13 @@ function followLink(
               :badge="badge"
               :active-state="activeState"
               :boundary="boundary"
+              :popup-pointer="
+                menu
+                  ? props.popupPointer
+                  : hoverSubmenus
+                    ? (inside, event) => popupPointer(item.id, inside, event)
+                    : undefined
+              "
               menu
             />
           </MenuDropdownContent>
@@ -385,6 +539,26 @@ function followLink(
 </template>
 
 <style scoped lang="scss">
+.frame-inline-menu-category,
+.frame-inline-menu-children {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.frame-inline-menu-children {
+  /* Indent children relative to their category. @token --frame-spacing-unit @context */
+  padding-inline-start: var(--frame-spacing-unit);
+  /* Reuse navigation row spacing within the disclosure. @token --frame-spacing-small @context */
+  gap: var(--frame-spacing-small);
+}
+.frame-inline-menu-children :deep(.frame-bar-item) {
+  width: 100%;
+  justify-content: flex-start;
+}
+.frame-inline-menu-category > .frame-menu-category > :last-child {
+  margin-inline-start: auto;
+}
 .frame-menu-title {
   /* Noninteractive category heading. @token --frame-muted @context */
   color: var(--frame-muted);

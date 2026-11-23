@@ -7,6 +7,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 950}});
+    page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
@@ -297,6 +298,45 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         );
       });
       await page.keyboard.press('Escape');
+    }
+    await page.setViewportSize({width: 1440, height: 950});
+    for (const edge of ['left', 'right']) {
+      await chooseLayout(page, 'shell-placement', edge);
+      await chooseLayout(page, 'shellCollapsed', false);
+      await chooseLayout(page, 'shell-submenu', 'inline');
+      await chooseLayout(page, 'shell-submenu-trigger', 'click');
+      const guides = nav.getByRole('button', {name: 'Guides', exact: true});
+      await guides.click();
+      await nav
+        .getByRole('link', {name: 'Getting Started', exact: true})
+        .waitFor();
+      assert.equal(await page.locator('.menu-dropdown:visible').count(), 0);
+      await guides.click();
+      await nav
+        .getByRole('link', {name: 'Getting Started', exact: true})
+        .waitFor({state: 'hidden'});
+      await chooseLayout(page, 'shell-submenu-trigger', 'hover');
+      await guides.hover();
+      await nav
+        .getByRole('link', {name: 'Getting Started', exact: true})
+        .waitFor();
+      await chooseLayout(page, 'shellCollapsed', true);
+      await page.mouse.move(700, 450);
+      await guides.hover();
+      const popup = page.getByRole('menu', {name: 'Guides', exact: true});
+      await popup.waitFor();
+      await popup
+        .getByRole('menuitem', {name: 'Getting Started', exact: true})
+        .hover();
+      await page.waitForTimeout(300);
+      assert(await popup.isVisible());
+      await page.mouse.move(700, 450);
+      await popup.waitFor({state: 'hidden'});
+      await chooseLayout(page, 'shellCollapsed', false);
+      await guides.hover();
+      await nav
+        .getByRole('link', {name: 'Getting Started', exact: true})
+        .waitFor();
     }
     assert.deepEqual(errors, []);
     console.log(

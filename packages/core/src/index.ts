@@ -456,4 +456,8 @@ export type {
 } from './framework/views/menuItems';
 export type {ShellNavigationAdapter} from './framework/shell/shellTypes';
 
-export type {ShellNavigationPlacement} from './framework/shell/shellTypes';
+export type {
+  ShellNavigationPlacement,
+  ShellNavigationSubmenu,
+  ShellNavigationTrigger,
+} from './framework/shell/shellTypes';

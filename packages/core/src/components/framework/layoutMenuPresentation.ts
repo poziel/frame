@@ -55,6 +55,8 @@ export function layoutMenuPresentation(
       'shell-placement',
       'shell-display',
       'shellCollapsed',
+      'shell-submenu',
+      'shell-submenu-trigger',
     ].flatMap((id) => {
       const item = find(id);
       if (!item) return [];

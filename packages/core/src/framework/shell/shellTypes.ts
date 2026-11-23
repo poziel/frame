@@ -7,6 +7,12 @@ export type ShellMode = 'desktop' | 'web';
 /** Protected web navigation location, independent of movable layouts. */
 export type ShellNavigationPlacement = 'header' | 'left' | 'right';
 
+/** Presentation of submenus in expanded side navigation. */
+export type ShellNavigationSubmenu = 'popup' | 'inline';
+
+/** Pointer interaction used to open side navigation categories. */
+export type ShellNavigationTrigger = 'click' | 'hover';
+
 /** Host-owned routing integration; Frame does not install routes or a history listener. */
 export interface ShellNavigationAdapter {
 
@@ -36,6 +42,15 @@ export interface ShellNavigationOptions {
 
   /** Header item presentation; defaults to both. Side presentation follows collapse. */
   display?: BarDisplay;
+
+  /** Expanded side submenu presentation; defaults to popup. */
+  submenu?: ShellNavigationSubmenu;
+
+  /** Side submenu pointer interaction; defaults to click. */
+  submenuTrigger?: ShellNavigationTrigger;
+
+  /** Exposes side submenu preferences in Customize Layout. */
+  allowSubmenuCustomization?: boolean;
 }
 
 /** Menu/footer preferences bridged through the existing common layout owner. */

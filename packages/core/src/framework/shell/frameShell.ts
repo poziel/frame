@@ -6,6 +6,8 @@ import type {
   ShellMode,
   ShellNavigationPlacement,
   ShellChromeState,
+  ShellNavigationSubmenu,
+  ShellNavigationTrigger,
 } from './shellTypes';
 
 /** Validates required shell configuration before Frame allocates other services. */
@@ -75,6 +77,24 @@ export function validateShellOptions(options?: FrameShellOptions): void {
     )
       throw new TypeError('shell.navigation.adapter requires navigate');
     const placement = options.navigation.placement ?? 'header';
+    const {submenu, submenuTrigger, allowSubmenuCustomization} =
+      options.navigation;
+    if (submenu !== undefined && !['popup', 'inline'].includes(submenu))
+      throw new TypeError('shell.navigation.submenu must be popup or inline');
+    if (
+      submenuTrigger !== undefined &&
+      !['click', 'hover'].includes(submenuTrigger)
+    )
+      throw new TypeError(
+        'shell.navigation.submenuTrigger must be click or hover'
+      );
+    if (
+      allowSubmenuCustomization !== undefined &&
+      typeof allowSubmenuCustomization !== 'boolean'
+    )
+      throw new TypeError(
+        'shell.navigation.allowSubmenuCustomization must be boolean'
+      );
     if (
       options.navigation.display !== undefined &&
       !['icons', 'text', 'both'].includes(options.navigation.display)
@@ -216,6 +236,30 @@ export class FrameShell {
   /** Accessible shell navigation name, separate from history controls. */
   readonly navigationLabel: string;
 
+  /** Host policy for offering side submenu settings in Customize Layout. */
+  readonly allowSubmenuCustomization: boolean;
+
+  /** Requested expanded-side submenu presentation. */
+  readonly navigationSubmenu: ComputedRef<ShellNavigationSubmenu>;
+
+  /** Requested pointer activation for side navigation. */
+  readonly navigationSubmenuTrigger: ComputedRef<ShellNavigationTrigger>;
+
+  /** Inline presentation applies only to expanded side navigation. */
+  readonly effectiveNavigationSubmenu: ComputedRef<ShellNavigationSubmenu>;
+
+  /** Host defaults restored when resetting web layout. */
+  private readonly initialSubmenu: ShellNavigationSubmenu;
+
+  /** Host default pointer interaction restored when resetting web layout. */
+  private readonly initialSubmenuTrigger: ShellNavigationTrigger;
+
+  /** Retained presentation across header placement and collapse. */
+  private readonly submenu = shallowRef<ShellNavigationSubmenu>('popup');
+
+  /** Retained side pointer interaction across shell and placement changes. */
+  private readonly submenuTrigger = shallowRef<ShellNavigationTrigger>('click');
+
   /** Constructs navigation without executing application actions or links. */
   constructor(
     options: FrameShellOptions | undefined,
@@ -230,6 +274,21 @@ export class FrameShell {
     this.initialPlacement = options?.navigation?.placement ?? 'header';
     this.initialCollapsed = options?.navigation?.collapsed ?? false;
     this.initialDisplay = options?.navigation?.display ?? 'both';
+    this.initialSubmenu = this.submenu.value =
+      options?.navigation?.submenu ?? 'popup';
+    this.initialSubmenuTrigger = this.submenuTrigger.value =
+      options?.navigation?.submenuTrigger ?? 'click';
+    this.allowSubmenuCustomization =
+      options?.navigation?.allowSubmenuCustomization === true;
+    this.navigationSubmenu = computed(() => this.submenu.value);
+    this.navigationSubmenuTrigger = computed(() => this.submenuTrigger.value);
+    this.effectiveNavigationSubmenu = computed(() =>
+      this.mode.value === 'web' &&
+      this.placement.value !== 'header' &&
+      !this.effectiveNavigationCollapsed.value
+        ? this.submenu.value
+        : 'popup'
+    );
     this.switchingAllowed = computed(
       () => this.switchingOptIn && !this.disposed.value
     );
@@ -341,6 +400,8 @@ export class FrameShell {
         this.placement.value = this.initialPlacement;
         this.sideCollapsed.value = this.initialCollapsed;
         this.headerDisplay.value = this.initialDisplay;
+        this.submenu.value = this.initialSubmenu;
+        this.submenuTrigger.value = this.initialSubmenuTrigger;
       }
       this.headerRequested.value = initial.header;
       this.services.applyChrome?.(initial.chrome);
@@ -405,6 +466,30 @@ export class FrameShell {
     )
       return false;
     this.headerDisplay.value = display;
+    return true;
+  }
+
+  /** Changes the retained expanded side submenu presentation. */
+  setNavigationSubmenu(submenu: ShellNavigationSubmenu): boolean {
+    if (
+      this.disposed.value ||
+      this.transitioning ||
+      !['popup', 'inline'].includes(submenu)
+    )
+      return false;
+    this.submenu.value = submenu;
+    return true;
+  }
+
+  /** Changes pointer activation while retaining keyboard and touch access. */
+  setNavigationSubmenuTrigger(trigger: ShellNavigationTrigger): boolean {
+    if (
+      this.disposed.value ||
+      this.transitioning ||
+      !['click', 'hover'].includes(trigger)
+    )
+      return false;
+    this.submenuTrigger.value = trigger;
     return true;
   }
 

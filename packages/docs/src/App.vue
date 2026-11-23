@@ -55,6 +55,7 @@ const frame = createFrame({
     mode: 'desktop',
     allowRuntimeSwitching: true,
     navigation: {
+      allowSubmenuCustomization: true,
       label: 'Documentation navigation',
       items: [],
       adapter: {

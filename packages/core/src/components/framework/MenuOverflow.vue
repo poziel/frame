@@ -52,6 +52,10 @@ const props = defineProps<{
   dropdownSide?: 'left' | 'right' | 'bottom';
   /** Side navigation rail reference. */
   dropdownRail?: HTMLElement;
+  /** Shows side navigation descendants in flow instead of in a popup. */
+  inlineSubmenus?: boolean;
+  /** Allows the mouse to open a side navigation category. */
+  hoverSubmenus?: boolean;
   /** Legacy slot is visible only in its original presentation. */
   legacyVisible?: boolean;
 }>();
@@ -252,6 +256,8 @@ onBeforeUnmount(() => {
     :class="{'frame-menu-overflow-enabled': overflowEnabled}"
   >
     <MenuItemsContent
+      :inline-submenus="inlineSubmenus"
+      :hover-submenus="hoverSubmenus"
       :items="allItems"
       :visible="(id) => visible(id) && !overflowIds.has(id)"
       :enabled="enabled"

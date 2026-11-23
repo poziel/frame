@@ -15,6 +15,12 @@ const props = defineProps<{
   trigger?: HTMLElement;
   /** Nested groups participate in the parent menu's keyboard focus model. */
   sub?: boolean;
+  /** Pointer-opened menus preserve the user's current keyboard focus. */
+  pointerOpened?: boolean;
+}>();
+defineEmits<{
+  pointerenter: [event: PointerEvent];
+  pointerleave: [event: PointerEvent];
 }>();
 defineSlots<{
   /** Shared menu entries with existing keyboard semantics. */ default?(): unknown;
@@ -67,6 +73,16 @@ function unmountSurface(node: VNode): void {
     :side-offset="4"
     :collision-boundary="collisionBoundary"
     :collision-padding="8"
+    @open-auto-focus="
+      (event: Event) => {
+        if (pointerOpened) event.preventDefault();
+      }
+    "
+    @close-auto-focus="
+      (event: Event) => {
+        if (pointerOpened) event.preventDefault();
+      }
+    "
     :style="{
       minWidth: `min(240px, ${maxWidth})`,
       width: 'max-content',
@@ -74,7 +90,11 @@ function unmountSurface(node: VNode): void {
       maxHeight: `min(${Math.max(0, layoutBounds.height - 16)}px, calc(var(--reka-dropdown-menu-content-available-height) / var(--_frame-ui-zoom, 1)))`,
       overflow: 'auto',
     }"
-    ><div @vue:mounted="mountSurface" @vue:unmounted="unmountSurface"
+    ><div
+      @pointerenter="$emit('pointerenter', $event)"
+      @pointerleave="$emit('pointerleave', $event)"
+      @vue:mounted="mountSurface"
+      @vue:unmounted="unmountSurface"
       ><slot /></div
   ></component>
   <OverlayScrollbars v-if="surface" :root="surface" />

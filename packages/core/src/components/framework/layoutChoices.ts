@@ -134,6 +134,30 @@ export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] 
             shell.navigationCollapsed.value
           )
     );
+    if (!inHeader && shell.allowSubmenuCustomization) {
+      rows.push(
+        choices(
+          'shell-submenu',
+          'Navigation submenus',
+          [
+            ['popup', 'Popup'],
+            ['inline', 'Inline'],
+          ],
+          shell.navigationSubmenu.value,
+          (value) => shell.setNavigationSubmenu(value)
+        ),
+        choices(
+          'shell-submenu-trigger',
+          'Open navigation submenus on',
+          [
+            ['click', 'Click'],
+            ['hover', 'Hover'],
+          ],
+          shell.navigationSubmenuTrigger.value,
+          (value) => shell.setNavigationSubmenuTrigger(value)
+        )
+      );
+    }
   }
   for (const [key, feature, label] of [
     ['menuBarVisible', 'menuBar', 'Menu bar'],

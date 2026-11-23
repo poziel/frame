@@ -113,3 +113,27 @@ test('header display is guarded and retained independently of side collapse and 
   }
   expect(frame.shell.setNavigationDisplay('text')).toBe(false);
 });
+test('web side submenu preferences survive collapse and reset to host defaults', () => {
+  const frame = createFrame({
+    shell: {
+      mode: 'web',
+      navigation: {items: [], placement: 'left', submenu: 'inline'},
+    },
+  });
+  const shell = frame.shell;
+  expect(shell.allowSubmenuCustomization).toBe(false);
+  expect(shell.effectiveNavigationSubmenu.value).toBe('inline');
+  shell.setNavigationCollapsed(true);
+  expect(shell.effectiveNavigationSubmenu.value).toBe('popup');
+  expect(shell.navigationSubmenu.value).toBe('inline');
+  shell.setNavigationCollapsed(false);
+  expect(shell.setNavigationSubmenuTrigger('hover')).toBe(true);
+  shell.setNavigationPlacement('header');
+  expect(shell.effectiveNavigationSubmenu.value).toBe('popup');
+  shell.setNavigationPlacement('right');
+  expect(shell.effectiveNavigationSubmenu.value).toBe('inline');
+  frame.resetLayout();
+  expect(shell.navigationSubmenuTrigger.value).toBe('click');
+  frame.dispose();
+  expect(shell.setNavigationSubmenu('popup')).toBe(false);
+});
