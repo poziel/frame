@@ -307,9 +307,17 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       await chooseLayout(page, 'shell-submenu-trigger', 'click');
       const guides = nav.getByRole('button', {name: 'Guides', exact: true});
       await guides.click();
-      await nav
-        .getByRole('link', {name: 'Getting Started', exact: true})
-        .waitFor();
+      const child = nav.getByRole('link', {
+        name: 'Getting Started',
+        exact: true,
+      });
+      await child.waitFor();
+      const rootBox = await guides.boundingBox();
+      const inlineBox = await child.boundingBox();
+      assert(inlineBox.y > rootBox.y + rootBox.height);
+      assert(inlineBox.x > rootBox.x);
+      assert(inlineBox.height < rootBox.height);
+      assert.equal(await child.locator('.menu-popup-dot').count(), 1);
       assert.equal(await page.locator('.menu-dropdown:visible').count(), 0);
       await guides.click();
       await nav
@@ -317,26 +325,37 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .waitFor({state: 'hidden'});
       await chooseLayout(page, 'shell-submenu-trigger', 'hover');
       await guides.hover();
-      await nav
-        .getByRole('link', {name: 'Getting Started', exact: true})
-        .waitFor();
+      await page.waitForTimeout(250);
+      assert.equal(await guides.getAttribute('aria-expanded'), 'false');
+      await guides.click();
+      await child.waitFor();
       await chooseLayout(page, 'shellCollapsed', true);
       await page.mouse.move(700, 450);
       await guides.hover();
       const popup = page.getByRole('menu', {name: 'Guides', exact: true});
       await popup.waitFor();
-      await popup
-        .getByRole('menuitem', {name: 'Getting Started', exact: true})
-        .hover();
+      const popupChild = popup.getByRole('menuitem', {
+        name: 'Getting Started',
+        exact: true,
+      });
+      await popupChild.hover();
+      assert.equal((await popupChild.boundingBox()).height, inlineBox.height);
       await page.waitForTimeout(300);
       assert(await popup.isVisible());
       await page.mouse.move(700, 450);
       await popup.waitFor({state: 'hidden'});
       await chooseLayout(page, 'shellCollapsed', false);
       await guides.hover();
-      await nav
-        .getByRole('link', {name: 'Getting Started', exact: true})
-        .waitFor();
+      await page.waitForTimeout(250);
+      assert.equal(await guides.getAttribute('aria-expanded'), 'false');
+      await guides.click();
+      await child.waitFor();
+      await guides.click();
+      await chooseLayout(page, 'shell-submenu', 'popup');
+      await guides.hover();
+      await popup.waitFor();
+      await page.mouse.move(700, 450);
+      await popup.waitFor({state: 'hidden'});
     }
     assert.deepEqual(errors, []);
     console.log(

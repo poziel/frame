@@ -62,6 +62,8 @@ const props = defineProps<{
   measureWidths?: ReadonlyMap<string, number>;
   /** Side navigation categories render disclosure rows in document flow. */
   inlineSubmenus?: boolean;
+  /** Compact descendants share popup row sizing and icon alignment. */
+  inlineChild?: boolean;
   /** Mouse interaction for side categories; touch and keyboard remain explicit. */
   hoverSubmenus?: boolean;
   /** Carries mouse intent through portalled descendants of an open root. */
@@ -84,7 +86,7 @@ function cancelHover(): void {
   clearTimeout(hoverTimer);
 }
 
-/** Opens only mouse-hovered, enabled categories. Inline disclosures stay open in flow. */
+/** Opens only mouse-hovered, enabled popup categories. */
 function enterCategory(id: string, event: PointerEvent): void {
   if (
     !props.hoverSubmenus ||
@@ -94,7 +96,7 @@ function enterCategory(id: string, event: PointerEvent): void {
     return;
   cancelHover();
   hoverTimer = setTimeout(() => {
-    if (!props.inlineSubmenus) pointerCategory.value = id;
+    pointerCategory.value = id;
     openCategory.value = id;
   }, 100);
 }
@@ -270,27 +272,40 @@ function followLink(
         <button
           type="button"
           :ref="triggerRef(item.id)"
-          class="frame-bar-item frame-menu-category"
-          :class="{'menu-item-active': active(item)}"
+          class="frame-menu-category"
+          :class="{
+            'menu-item-active': active(item),
+            'frame-bar-item': !inlineChild,
+            'frame-menu-popup-row': inlineChild,
+          }"
           :disabled="!enabled(item.id)"
           :aria-expanded="openCategory === item.id"
-          @pointerenter="enterCategory(item.id, $event)"
-          @pointerleave="cancelHover"
           @click="
             cancelHover();
             openCategory = openCategory === item.id ? undefined : item.id;
           "
         >
           <BarItemContent
+            v-if="!inlineChild"
             :label="item.label"
             :icon="item.icon"
             :badge="badge?.(item.id)"
             display="both"
           />
           <FrameIcon
+            v-if="!inlineChild"
             :name="openCategory === item.id ? 'chevron-down' : 'chevron-right'"
             :size="14"
             aria-hidden="true"
+          />
+          <MenuPopupItemContent
+            v-else
+            :label="item.label"
+            :icon="item.icon"
+            :badge="badge?.(item.id)"
+            :expanded="openCategory === item.id"
+            submenu
+            dot
           />
         </button>
         <div
@@ -310,7 +325,7 @@ function followLink(
             :badge="badge"
             :active-state="activeState"
             inline-submenus
-            :hover-submenus="hoverSubmenus"
+            inline-child
           />
         </div>
       </div>
@@ -466,8 +481,8 @@ function followLink(
             "
             :class="{
               'menu-item-active': active(item),
-              'frame-bar-item': !menu,
-              'frame-menu-popup-row': menu,
+              'frame-bar-item': !menu && !inlineChild,
+              'frame-menu-popup-row': menu || inlineChild,
             }"
             v-if="item.type === 'link' || item.type === 'destination'"
             :href="enabled(item.id) ? item.href : undefined"
@@ -479,7 +494,7 @@ function followLink(
             @click="followLink($event, item)"
           >
             <BarItemContent
-              v-if="!menu"
+              v-if="!menu && !inlineChild"
               :label="item.label"
               :icon="item.icon"
               :badge="badge?.(item.id)"
@@ -489,6 +504,7 @@ function followLink(
               :label="item.label"
               :icon="display === 'text' ? undefined : item.icon"
               :badge="badge?.(item.id)"
+              :dot="inlineChild"
             />
           </a>
           <button
@@ -509,8 +525,8 @@ function followLink(
             "
             :class="{
               'menu-item-active': active(item),
-              'frame-bar-item': !menu,
-              'frame-menu-popup-row': menu,
+              'frame-bar-item': !menu && !inlineChild,
+              'frame-menu-popup-row': menu || inlineChild,
             }"
             v-else
             type="button"
@@ -520,7 +536,7 @@ function followLink(
             @click="activate(item.id)"
           >
             <BarItemContent
-              v-if="!menu"
+              v-if="!menu && !inlineChild"
               :label="item.label"
               :icon="item.icon"
               :badge="badge?.(item.id)"
@@ -530,6 +546,7 @@ function followLink(
               :label="item.label"
               :icon="display === 'text' ? undefined : item.icon"
               :badge="badge?.(item.id)"
+              :dot="inlineChild"
             />
           </button>
         </component>
@@ -549,14 +566,10 @@ function followLink(
 .frame-inline-menu-children {
   /* Indent children relative to their category. @token --frame-spacing-unit @context */
   padding-inline-start: var(--frame-spacing-unit);
-  /* Reuse navigation row spacing within the disclosure. @token --frame-spacing-small @context */
-  gap: var(--frame-spacing-small);
+  /* Separate the first child from its category's highlight. @token --frame-spacing-small @context */
+  margin-block-start: var(--frame-spacing-small);
 }
-.frame-inline-menu-children :deep(.frame-bar-item) {
-  width: 100%;
-  justify-content: flex-start;
-}
-.frame-inline-menu-category > .frame-menu-category > :last-child {
+.frame-inline-menu-category > .frame-bar-item > :last-child {
   margin-inline-start: auto;
 }
 .frame-menu-title {

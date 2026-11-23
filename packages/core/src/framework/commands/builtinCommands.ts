@@ -133,6 +133,7 @@ export class BuiltinCommands {
       {
         id: 'frame.layout.customize',
         label: 'Layout: Customize layout',
+        shortcut: 'Ctrl+Alt+P',
         run: () => {
           frame.openLayoutCustomizer();
         },

@@ -18,9 +18,15 @@
 }
 
 // Custom component descendants keep their application-owned control styling.
-.menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
+.menu
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ),
 .unified-section-toggle,
-.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)),
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ),
 .menu summary:not(:where(.frame-menu-custom *)) {
   display: inline-flex;
   align-items: center;
@@ -35,15 +41,26 @@
   text-decoration: none;
 }
 
-.menu button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
-.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):hover,
+.menu
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):hover,
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):hover,
 .menu summary:not(:where(.frame-menu-custom *)):hover {
   background: var(--frame-menu-hover);
 }
 
 .menu
-  button:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
-.menu a:not(.frame-bar-item):not(:where(.frame-menu-custom *)):focus-visible,
+  button:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):focus-visible,
+.menu
+  a:not(.frame-bar-item, .frame-menu-popup-row):not(
+    :where(.frame-menu-custom *)
+  ):focus-visible,
 .menu summary:not(:where(.frame-menu-custom *)):focus-visible {
   outline: 2px solid var(--frame-accent);
   outline-offset: -2px;

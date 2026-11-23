@@ -19,6 +19,10 @@ defineProps<{
   badge?: string | number;
   /** Nested categories show a trailing arrow. */
   submenu?: boolean;
+  /** Indicates an expanded inline submenu. */
+  expanded?: boolean;
+  /** Marks an iconless inline navigation row without changing its alignment. */
+  dot?: boolean;
 }>();
 </script>
 
@@ -30,7 +34,7 @@ defineProps<{
       :size="14" /><component
       v-else-if="icon"
       :is="icon"
-      class="menu-popup-icon"
+      class="menu-popup-icon" /><span v-else-if="dot" class="menu-popup-dot"
   /></span>
   <span class="menu-label">{{ label }}</span>
   <VisibilityIndicator v-if="visibility" :visible="!!checked" />
@@ -42,7 +46,7 @@ defineProps<{
   >
   <FrameIcon
     v-if="submenu"
-    name="chevron-right"
+    :name="expanded ? 'chevron-down' : 'chevron-right'"
     :size="13"
     class="menu-chevron"
   /><span v-else class="menu-chevron" />

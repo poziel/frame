@@ -15,6 +15,13 @@ export function matchesShortcut(
     event.altKey === modifiers.includes('alt') &&
     !event.getModifierState?.('AltGraph') &&
     ((event.key === ' ' ? 'space' : event.key.toLowerCase()) === key ||
+      // Option may report a symbol even with Command held.
+      (event.metaKey &&
+        event.altKey &&
+        /^[a-z]$/.test(key) &&
+        !/^[a-z]$/i.test(event.key) &&
+        event.key.length === 1 &&
+        event.code === `Key${key.toUpperCase()}`) ||
       (key === ',' && event.code === 'Comma') ||
       // Shift turns the physical minus key into an underscore.
       (key === '-' &&

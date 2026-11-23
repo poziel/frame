@@ -42,6 +42,13 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count()
     );
     await page.keyboard.press('Escape');
+    await page
+      .locator('.frame-footer')
+      .getByRole('button', {name: 'Manage', exact: true})
+      .click();
+    const manageLayout = page.getByRole('menuitem', {name: /Customize layout/});
+    assert.equal(await manageLayout.locator('kbd').textContent(), 'Ctrl+Alt+P');
+    await page.keyboard.press('Escape');
     assert.equal(
       await page
         .locator('header.frame-header')

@@ -141,6 +141,19 @@ test('shortcut matching requires exact modifiers and supports command on macOS',
   ).toBe(true);
   expect(matchesShortcut(event({altKey: true}), 'Ctrl+Shift+Y')).toBe(false);
   expect(matchesShortcut(event({shiftKey: false}), 'Ctrl+Shift+Y')).toBe(false);
+  expect(
+    matchesShortcut(
+      event({
+        key: 'π',
+        code: 'KeyP',
+        ctrlKey: false,
+        metaKey: true,
+        altKey: true,
+        shiftKey: false,
+      }),
+      'Ctrl+Alt+P'
+    )
+  ).toBe(true);
 });
 
 test('duplicate view names carry panel labels, icons and follow transferred ownership', async () => {

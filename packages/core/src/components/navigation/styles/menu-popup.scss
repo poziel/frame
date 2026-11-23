@@ -24,7 +24,7 @@
     var(--_frame-default-menu-box-shadow-9bbfe7b8d5)
   );
 }
-.frame-menu-popup .frame-menu-popup-row {
+:is(.frame-menu-popup, .frame-inline-menu-children) .frame-menu-popup-row {
   box-sizing: border-box;
   background: transparent;
   cursor: pointer;
@@ -103,6 +103,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.menu-popup-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
 .menu-popup-icon {
   /* Glyph size within a menu popup's reserved icon column. @token --frame-menu-icon-size */
   --_frame-default-menu-icon-size: 16px;
@@ -118,17 +124,20 @@
 .menu-popup-metadata {
   grid-column: 3;
 }
-.frame-menu-popup
+.frame-menu-popup,
+.frame-inline-menu-children {
+  .frame-menu-popup-row:focus-visible {
+    outline: 1px solid var(--frame-accent);
+    outline-offset: -1px;
+  }
+}
+:is(.frame-menu-popup, .frame-inline-menu-children)
   .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state='open']):not(
     :disabled
   ):not([data-disabled]):not([aria-disabled='true']):not(.menu-item-active) {
   background: var(--frame-menu-hover);
 }
-.frame-menu-popup .frame-menu-popup-row:focus-visible {
-  outline: 1px solid var(--frame-accent);
-  outline-offset: -1px;
-}
-.frame-menu-popup
+:is(.frame-menu-popup, .frame-inline-menu-children)
   .frame-menu-popup-row:is(:disabled, [data-disabled], [aria-disabled='true']) {
   opacity: 0.5;
   cursor: default;

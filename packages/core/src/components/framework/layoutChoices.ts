@@ -150,7 +150,7 @@ export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] 
       ),
       choices(
         'shell-submenu-trigger',
-        'Open navigation submenus on',
+        'Open navigation popups on',
         [
           ['click', 'Click'],
           ['hover', 'Hover'],

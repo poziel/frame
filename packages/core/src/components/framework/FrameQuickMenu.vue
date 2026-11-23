@@ -306,6 +306,10 @@ function focusOnClick(event: MouseEvent): void {
   )
     return;
   event.preventDefault();
+  const clicked = event.target.closest('[data-quick-menu-item]');
+  if (clicked && clicked.getAttribute('aria-disabled') !== 'true') {
+    selectedId.value = clicked.getAttribute('data-quick-menu-item') ?? '';
+  }
   if (searchEnabled.value) input.value?.focus();
   else if (!selectedId.value) list.value?.$el?.focus({preventScroll: true});
   syncHighlight();

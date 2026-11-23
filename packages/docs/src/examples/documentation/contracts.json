@@ -3658,7 +3658,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "5d2cdbcd0ec9675d71b75dafbb3a6c4d9796adbaceb805bbea1e148da1e51c53",
+      "sourceHash": "6e1928472ff6fc1ef5343a1c3e8cd0c076ad3fffef1b6fd38f54d96e4c016b76",
       "props": [
         {
           "name": "items",
@@ -4019,7 +4019,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "15b744fd97069fc72cd0a558fa39dfa44783da98d4272ed76ec156092aa327d1",
+      "sourceHash": "45ca864d88f93be3f446787db3c058adddfc92b22412685fd5bbf36074670385",
       "props": [
         {
           "name": "frame",

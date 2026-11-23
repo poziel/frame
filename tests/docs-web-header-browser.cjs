@@ -70,6 +70,21 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         );
         assert(popupBox.y >= box.y + box.height);
         await page.keyboard.press('Escape');
+        await page.keyboard.press('Control+Alt+P');
+        const customizer = page.getByRole('dialog', {
+          name: 'Customize Layout',
+          exact: true,
+        });
+        await customizer.waitFor();
+        await page.waitForFunction(({x, width}) => {
+          const box = document
+            .querySelector('.palette[aria-label="Customize Layout"]')
+            ?.getBoundingClientRect();
+          return (
+            box && Math.abs(box.x - x) < 1 && Math.abs(box.width - width) < 1
+          );
+        }, popupBox);
+        await page.keyboard.press('Escape');
       }
     }
     assert.equal(new Set(heights).size, 1);

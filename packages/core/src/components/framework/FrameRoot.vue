@@ -185,14 +185,18 @@ const {bounds, style: overlayStyle} = provideOverlayBoundary(
 const {quickInput, quickInputItems} = frame;
 const commandCenterX = ref<number>();
 let commandCenterObserver: ResizeObserver | undefined;
-/** Root command discovery follows the header center rather than a narrowed body. */
+/** Command discovery and layout settings share the header center. */
 function measureCommandCenter(): void {
   const rect = root.value?.getBoundingClientRect();
   commandCenterX.value = rect ? rect.left + rect.width / 2 : undefined;
 }
-watch([root, () => quickInput.value?.id], measureCommandCenter, {
-  flush: 'post',
-});
+watch(
+  [root, () => quickInput.value?.id, frame.layoutCustomizerOpen],
+  measureCommandCenter,
+  {
+    flush: 'post',
+  }
+);
 onMounted(() => {
   commandCenterObserver = new ResizeObserver(measureCommandCenter);
   if (root.value) commandCenterObserver.observe(root.value);
@@ -601,6 +605,7 @@ onBeforeUnmount(() => {
     <LayoutSettings
       v-if="frame.layoutCustomizerOpen.value"
       :frame="frame"
+      :horizontal-center="commandCenterX"
       :show-search="
         showSearch &&
         (frame.shell.mode.value === 'desktop' || !!$slots['header-center'])

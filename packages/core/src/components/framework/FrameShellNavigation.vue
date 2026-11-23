@@ -152,7 +152,9 @@ const collapseIconStyle = computed(() => ({
         frame.shell.effectiveNavigationSubmenu.value === 'inline'
       "
       :hover-submenus="
-        side && frame.shell.navigationSubmenuTrigger.value === 'hover'
+        side &&
+        frame.shell.effectiveNavigationSubmenu.value === 'popup' &&
+        frame.shell.navigationSubmenuTrigger.value === 'hover'
       "
       :display="frame.shell.effectiveNavigationDisplay.value"
       :label="'More ' + frame.shell.navigationLabel.toLowerCase()"
