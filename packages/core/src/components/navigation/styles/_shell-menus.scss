@@ -86,6 +86,12 @@
 .frame-menu .menu-row > button.frame-button:disabled .menu-chevron {
   color: inherit;
 }
+.frame-menu
+  .menu-row
+  > button.frame-button[data-destructive]:hover:not(:disabled) {
+  /* Red hover fill for destructive menu actions. @token --frame-danger @context */
+  background: color-mix(in srgb, var(--frame-danger) 36%, transparent);
+}
 .menu-row > button > kbd {
   grid-column: 3;
   /* Text size for .menu-row > button > kbd. @token --frame-menu-row-button-kbd-font-size */

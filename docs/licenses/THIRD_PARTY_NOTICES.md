@@ -27,4 +27,5 @@ Reka UI (https://github.com/unovue/reka-ui) supplies Frame's accessible form int
 
 ## Core modules
 
-Core modules integrate Monaco Editor (`monaco-editor.txt`, `monaco-third-party.txt`), Shiki Monaco (`shiki-monaco.txt`), and xterm with its fit, search, and web-links addons (`xterm.txt`, `xterm-fit.txt`, `xterm-search.txt`, `xterm-web-links.txt`). Retain these notices when distributing applications using those modules. PDF.js and Markdown-it are Apache-2.0 and MIT licensed respectively; their license texts accompany Core as `pdfjs.txt` and `markdown-it.txt`.
+Core modules integrate Monaco Editor (`monaco-editor.txt`, `monaco-third-party.txt`), Shiki Monaco (`shiki-monaco.txt`), and xterm with its fit, search, and web-links addons (`xterm.txt`, `xterm-fit.txt`, `xterm-search.txt`, `xterm-web-links.txt`). Retain these notices when distributing applications using those modules. PDF.js and Markdown-it are Apache-2.0 and MIT licensed respectively; their license texts accompany Core as `pdfjs.txt` and `markdown-it.txt`. The Office viewer uses zip.js (BSD-3-Clause), distributed with `zip-js.txt`.
+FrameMarkdown sanitizes rendered HTML with DOMPurify (Apache-2.0 or MPL-2.0), distributed with `dompurify.txt`.

@@ -133,6 +133,9 @@ export type {
 } from './components/feedback/loading';
 export type {OverlayBounds} from './components/overlays/overlays';
 export {default as FrameCodeBlock} from './components/data-display/FrameCodeBlock.vue';
+export {default as FrameMarkdown} from './components/data-display/FrameMarkdown.vue';
+export {renderMarkdown} from './components/data-display/markdown';
+export type {MarkdownRenderOptions} from './components/data-display/markdown';
 export {
   CodeBlockTheme,
   codeBlockThemes,

@@ -38,7 +38,6 @@ const languages: Record<string, string> = {
   htm: 'html',
   xml: 'xml',
   svg: 'xml',
-  md: 'markdown',
   mdx: 'mdx',
   yaml: 'yaml',
   yml: 'yaml',
@@ -92,6 +91,33 @@ export function detectViewerType(
       language: 'xml',
       hasSource: mime === 'image/svg+xml' || extension === 'svg',
     };
+  if (extension === 'csv' || /^(?:text|application)\/csv$/.test(mime))
+    return {kind: 'csv', language: 'csv', hasSource: true};
+  if (
+    language === 'markdown' ||
+    (!language &&
+      (mime === 'text/markdown' ||
+        mime === 'text/x-markdown' ||
+        /^(md|markdown|mdown|mkd)$/.test(extension)))
+  )
+    return {kind: 'markdown', language: 'markdown', hasSource: true};
+  if (
+    extension === 'docx' ||
+    mime ===
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  )
+    return {kind: 'docx', language: 'text', hasSource: false};
+  if (
+    extension === 'pptx' ||
+    mime ===
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  )
+    return {kind: 'pptx', language: 'text', hasSource: false};
+  if (
+    extension === 'xlsx' ||
+    mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  )
+    return {kind: 'xlsx', language: 'text', hasSource: false};
   if (mime === 'application/pdf' || extension === 'pdf')
     return {kind: 'pdf', language: 'text', hasSource: false};
   if (
@@ -102,7 +128,7 @@ export function detectViewerType(
   if (
     language ||
     languages[extension] ||
-    /(?:json|javascript|typescript|xml|yaml)/.test(mime)
+    /(?:^|[\/+])(?:json|javascript|typescript|xml|yaml)$/.test(mime)
   )
     return {
       kind: 'code',

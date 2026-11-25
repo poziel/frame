@@ -42,6 +42,14 @@ interface OverlayBoundary {
 const boundaryKey: InjectionKey<OverlayBoundary> = Symbol(
   'frame-overlay-boundary'
 );
+const overlayActivityKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol(
+  'frame-overlay-activity'
+);
+
+/** Scopes transient controls to the active workspace or modal. */
+export function provideOverlayActivity(active: Readonly<Ref<boolean>>) {
+  provide(overlayActivityKey, active);
+}
 
 export function viewportBounds(): OverlayBounds {
   return {
@@ -172,6 +180,10 @@ export function provideOverlayBoundary(
 
 /** Standalone controls fall back to their anchor's shell, then to the browser viewport. */
 export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
+  const active = inject(
+    overlayActivityKey,
+    computed(() => true)
+  );
   const scale = inject(
     uiScaleKey,
     computed(() => 1)
@@ -233,6 +245,7 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
     return resolveBounds();
   }
   return {
+    active,
     scale,
     /** Physical boundary expressed in zoomed UI units for surface size limits. */
     layoutBounds: computed(() => {

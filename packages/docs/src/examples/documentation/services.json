@@ -941,6 +941,18 @@
         "references": [
           "ChatMessage"
         ]
+      },
+      {
+        "name": "permissions",
+        "type": "ChatPermissionController | undefined",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Optional permission controls provided by the conversation's backend.",
+        "control": "fixture",
+        "references": [
+          "ChatPermissionController"
+        ]
       }
     ],
     "methods": [
@@ -964,6 +976,13 @@
         "parameters": "",
         "returns": "ChatState",
         "description": "Reactive conversation state shared by its visual presentations."
+      },
+      {
+        "name": "permissions",
+        "kind": "property",
+        "parameters": "",
+        "returns": "ChatPermissionController | undefined",
+        "description": "Optional permission mode control advertised by the host backend."
       },
       {
         "name": "cancelRewind",
@@ -1060,6 +1079,18 @@
         "references": [
           "ChatMessage"
         ]
+      },
+      {
+        "name": "permissions",
+        "type": "ChatPermissionController | undefined",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Optional permission controls provided by the conversation's backend.",
+        "control": "fixture",
+        "references": [
+          "ChatPermissionController"
+        ]
       }
     ],
     "methods": [
@@ -1083,6 +1114,13 @@
         "parameters": "",
         "returns": "ChatState",
         "description": "Reactive conversation state shared by its visual presentations."
+      },
+      {
+        "name": "permissions",
+        "kind": "property",
+        "parameters": "",
+        "returns": "ChatPermissionController | undefined",
+        "description": "Optional permission mode control advertised by the host backend."
       },
       {
         "name": "cancelRewind",
@@ -1220,11 +1258,11 @@
     "props": [
       {
         "name": "createChat",
-        "type": "() => AIChatController",
+        "type": "(() => AIChatController) | undefined",
         "default": {
-          "kind": "required"
+          "kind": "omitted"
         },
-        "description": "Creates a new owned controller only when create() is explicitly called.",
+        "description": "Creates a controller on create(). Omit when the host adopts pre-opened chats.",
         "control": "fixture",
         "references": [
           "AIChatController"
@@ -1312,7 +1350,7 @@
         "name": "create",
         "kind": "method",
         "parameters": "title: string, applicationId: string | undefined",
-        "returns": "ShallowReactive<{ id: string; title: string; applicationId: string | undefined; createdAt: number; pinned: boolean; archived: boolean; chat: Raw<AIChatController>; }>",
+        "returns": "AIChatConversation",
         "description": "Creates and owns a chat only on explicit request, then selects its conversation."
       },
       {

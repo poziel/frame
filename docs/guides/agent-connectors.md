@@ -29,6 +29,14 @@ Messages, exposed thinking summaries, tool activity, approvals, and choice/free-
 
 Configure the native runtime with `applicationId`, `allowedRoots`, and an optional `historyPath`. Application-only history is the default. Access to all provider history requires both host `allowAllHistory: true` and an explicit `session/list` request with `scope: 'all'`. The ownership registry contains session metadata; it is not a persisted transcript store. A resumed backend session does not automatically restore the visible transcript: applications own transcript persistence and restoration.
 
-Read the companion module's README for executable paths, Python environment setup, provider authentication, transport configuration, and capability limits. Authentication and subscription eligibility are provider-specific. This adapter does not convert subscriptions into API credentials.
+Read the companion module's README for executable paths, Python environment setup, provider authentication, transport configuration, and capability limits. Authentication and subscription eligibility are provider-specific. This adapter does not convert subscriptions into API credentials. The [live agent chat example](../../packages/docs/examples/agent-chat/README.md) exercises the session controller against a running Rust server.
+
+## Optional session permissions
+
+A host that supports changing permission modes can return `permissions: {activeMode, modes}` in `session/create`. Each mode has an `id`, `label`, and optional `description`. IDs are scoped to the session. Supply only modes that this provider and host policy can enforce. Provider-advertised modes preserve differences in tool approvals, workspace writes, and full access. Shared presets would require a separate mapping and guarantees about what each preset grants.
+
+When a user selects a different mode, the session sends `session/setPermissionMode` with `{sessionId, mode}`. The backend must verify session ownership, policy, and the absence of a running turn before applying the change. Return `{activeMode}` with the requested ID only after the mode takes effect. Frame pauses prompt submission while waiting for confirmation. If the result cannot be confirmed, the user must open a new session to continue.
+
+Hosts that lack this operation should omit `permissions`. The existing Rust connectors use their configured policies. The selector does not change those policies on its own.
 
 File uploads are currently rejected before a native turn starts. Native context rewind/reset is not uniform across providers; use a new agent chat session to start a fresh conversation. The factory owns its native session handle, while the supplied connection and its underlying transport remain caller-owned.

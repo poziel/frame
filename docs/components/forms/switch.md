@@ -273,16 +273,17 @@ Use the shared theme variables in application content. Component-specific declar
 
 <!-- frame:generated styles="switch" -->
 
-| CSS variable       | Theme path       | Default expression | Purpose                                                   | Context                              |
-| ------------------ | ---------------- | ------------------ | --------------------------------------------------------- | ------------------------------------ |
-| `--frame-gap`      | `frame.gap`      | `6px`              | Space between children for .frame-form-inline-layout.     | `.frame-form-inline-layout`          |
-| `--frame-accent`   | `frame.accent`   | `#0078d4`          | Elevation shadow for .frame-control-focus:focus-visible.  | `.frame-control-focus:focus-visible` |
-| `--frame-line`     | `frame.line`     | `#454545`          | Border for .frame-switch.                                 | `.frame-switch`                      |
-| `--frame-surface`  | `frame.surface`  | `#242424`          | Background for .frame-switch.                             | `.frame-switch`                      |
-| `--frame-accent`   | `frame.accent`   | `#0078d4`          | Elevation shadow for .frame-switch[data-state='checked']. | `.frame-switch[data-state=checked]`  |
-| `--frame-text`     | `frame.text`     | `#ccc`             | Foreground for .frame-switch-thumb.                       | `.frame-switch-thumb`                |
-| `--frame-duration` | `frame.duration` | `150ms`            | Duration of the switch thumb movement.                    | `.frame-switch-thumb`                |
-| `--frame-ease`     | `frame.ease`     | `ease-out`         | Timing curve of the switch thumb movement.                | `.frame-switch-thumb`                |
+| CSS variable       | Theme path       | Default expression | Purpose                                                   | Context                                                  |
+| ------------------ | ---------------- | ------------------ | --------------------------------------------------------- | -------------------------------------------------------- |
+| `--frame-gap`      | `frame.gap`      | `6px`              | Space between children for .frame-form-inline-layout.     | `.frame-form-inline-layout`                              |
+| `--frame-accent`   | `frame.accent`   | `#0078d4`          | Elevation shadow for .frame-control-focus:focus-visible.  | `.frame-control-focus:focus-visible`                     |
+| `--frame-line`     | `frame.line`     | `#454545`          | Border for .frame-switch.                                 | `.frame-switch`                                          |
+| `--frame-surface`  | `frame.surface`  | `#242424`          | Background for .frame-switch.                             | `.frame-switch`                                          |
+| `--frame-accent`   | `frame.accent`   | `#0078d4`          | Elevation shadow for .frame-switch[data-state='checked']. | `.frame-switch[data-state=checked]`                      |
+| `--frame-accent`   | `frame.accent`   | `#0078d4`          | Accent used for the checked switch on hover.              | `.frame-switch[data-state=checked]:hover:not(:disabled)` |
+| `--frame-text`     | `frame.text`     | `#ccc`             | Foreground for .frame-switch-thumb.                       | `.frame-switch-thumb`                                    |
+| `--frame-duration` | `frame.duration` | `150ms`            | Duration of the switch thumb movement.                    | `.frame-switch-thumb`                                    |
+| `--frame-ease`     | `frame.ease`     | `ease-out`         | Timing curve of the switch thumb movement.                | `.frame-switch-thumb`                                    |
 
 Expressions are preserved as written; their computed values depend on the active theme and component state.
 

@@ -30,6 +30,19 @@ export interface AgentCapabilities {
   artifacts: boolean;
 }
 
+/** Optional session permission modes the backend can enforce. */
+export interface AgentPermissionModes {
+
+  /** Current mode confirmed during session creation. */
+  readonly activeMode: string;
+
+  /** Modes authorized for this session by the backend. */
+  readonly modes: readonly import('./chatPermissions').ChatPermissionMode[];
+
+  /** Starting policies cannot be updated on the current native session. */
+  readonly change?: 'newSession';
+}
+
 /** Host session identity, provider identity, and negotiated capabilities. */
 export interface AgentSession {
 
@@ -42,8 +55,20 @@ export interface AgentSession {
   /** Provider selected for the host agent session. */
   provider: AgentProvider;
 
+  /** Effective model confirmed by the connector at session creation. */
+  resolvedModel?: string;
+
   /** Capability flags reported for this session by the host. */
   capabilities: AgentCapabilities;
+
+  /** Omit when the backend does not support session permission changes. */
+  permissions?: AgentPermissionModes;
+
+  /** Confirms the session was opened without transcript persistence. */
+  ephemeral?: boolean;
+
+  /** Whether the host can fork this session through a completed turn. */
+  canFork?: boolean;
 }
 
 /** Explicit host parameters for creating or resuming an agent session. */
@@ -61,11 +86,23 @@ export interface AgentSessionOptions {
   /** Optional provider model selection forwarded to the host. */
   model?: string;
 
+  /** Session-scoped effort for backends that apply it during creation. */
+  effort?: string;
+
+  /** Initial permission requested and confirmed by the backend before the first turn. */
+  permissionMode?: string;
+
   /** Optional system instructions forwarded when creating the session. */
   systemPrompt?: string;
 
   /** Optional provider session identity to resume instead of starting fresh. */
   resumeId?: string;
+
+  /** Requires the provider and host to skip writing conversation history. */
+  ephemeral?: boolean;
+
+  /** Forks through a confirmed provider turn of an existing host session. */
+  fork?: {sessionId: string; throughTurnId: string};
 }
 
 /**
@@ -254,6 +291,12 @@ export interface AgentConnection {
  */
 export interface AgentChatOptions extends AgentSessionOptions {
 
+  /** Synchronous host gate for sends while the application is replacing this session. */
+  canSend?: () => boolean;
+
+  /** Supplies the explicit model, effort, and service tier for the next native turn. */
+  turnConfiguration?: () => {model?: string; effort?: string; speed?: string};
+
   /**
    * Host validates and snapshots selected files. The returned references are
    * forwarded with the turn.
@@ -268,6 +311,9 @@ export interface AgentChatOptions extends AgentSessionOptions {
 
       /** Host-defined metadata payload, or host-prepared attachment content. */
       data: string;
+
+      /** Base64 marks original file bytes for a backend with upload support. */
+      encoding?: 'base64';
     }[]
   >;
 

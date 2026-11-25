@@ -5,6 +5,7 @@ import {frameKey} from '../../framework/useFrame';
 import {
   fitOverlay,
   overlayLayerStyle,
+  provideOverlayActivity,
   useOverlayBoundary,
 } from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
@@ -24,7 +25,10 @@ const frame = inject(frameKey, undefined);
 const origin = ref<HTMLElement>(),
   content = ref<HTMLElement>();
 const surface = computed(() => content.value?.closest<HTMLElement>('.palette'));
-const {target, getBounds, scale} = useOverlayBoundary(() => origin.value);
+const {active, target, getBounds, scale} = useOverlayBoundary(
+  () => origin.value
+);
+provideOverlayActivity(computed(() => (props.inline ? active.value : true)));
 const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
 );

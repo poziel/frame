@@ -57,6 +57,9 @@ export interface AIChatConversation {
   /** Whether the conversation is retained outside the normal visible list. */
   archived: boolean;
 
+  /** True when the provider confirms this conversation is memory-only. */
+  ephemeral?: boolean;
+
   /** Owned chat controller disposed when the conversation is removed. */
   chat: AIChatController;
 }
@@ -70,6 +73,7 @@ export interface AIChatConversation {
 | `createdAt`     | `number`           | Creation time in epoch milliseconds.                                    |
 | `pinned`        | `boolean`          | Whether the conversation sorts before unpinned entries.                 |
 | `archived`      | `boolean`          | Whether the conversation is retained outside the normal visible list.   |
+| `ephemeral`     | `boolean`          | True when the provider confirms this conversation is memory-only.       |
 | `chat`          | `AIChatController` | Owned chat controller disposed when the conversation is removed.        |
 
 <!-- /frame:generated -->

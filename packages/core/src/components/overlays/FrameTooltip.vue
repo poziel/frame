@@ -51,7 +51,11 @@ const child = ref<{$el: HTMLElement | Text | Comment}>();
 const id = useId(),
   visible = ref(props.open ?? props.defaultOpen ?? false),
   anchor = ref<HTMLElement>();
-const {target, layoutBounds: bounds} = useOverlayBoundary(() => {
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => {
   const node = props.asChild ? child.value?.$el : anchor.value;
   return node instanceof HTMLElement
     ? node
@@ -59,7 +63,7 @@ const {target, layoutBounds: bounds} = useOverlayBoundary(() => {
 });
 const rootProps = computed(() => {
   const {text, shortcut, placement, asChild, ...root} = props;
-  const disabled = props.disabled || (!text && !slots.content);
+  const disabled = !active.value || props.disabled || (!text && !slots.content);
   return {
     ...root,
     open: disabled ? false : (root.open ?? visible.value),
@@ -67,6 +71,9 @@ const rootProps = computed(() => {
   };
 });
 const forwarded = useForwardPropsEmits(rootProps, emit);
+watch(active, (value) => {
+  if (!value) visible.value = false;
+});
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );

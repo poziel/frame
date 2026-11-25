@@ -60,15 +60,15 @@
         "description": ""
       },
       {
+        "name": ".frame-file-overlay",
+        "description": ""
+      },
+      {
         "name": ".frame-file-drop-zone",
         "description": ""
       },
       {
         "name": ".frame-file-presentation",
-        "description": ""
-      },
-      {
-        "name": ".frame-file-overlay",
         "description": ""
       }
     ],
@@ -152,7 +152,15 @@
         "description": ""
       },
       {
+        "name": ".frame-viewer-control-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-viewer-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -168,11 +176,23 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-title",
+        "name": ".frame-viewer-navigation",
         "description": ""
       },
       {
-        "name": ".frame-viewer-close",
+        "name": ".frame-viewer-identity",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-actions",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-icon-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-title",
         "description": ""
       }
     ],
@@ -187,43 +207,43 @@
       {
         "name": "--frame-surface",
         "value": "#181818",
-        "description": "Background for .frame-viewer-button; surface.",
-        "selector": ".frame-viewer-button",
+        "description": "Background for .frame-viewer-control-surface; surface.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-line",
         "value": "#333",
-        "description": "Border for .frame-viewer-button; line.",
-        "selector": ".frame-viewer-button",
+        "description": "Border for .frame-viewer-control-surface; line.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-radius",
         "value": "3px",
-        "description": "Border radius for .frame-viewer-button; control radius.",
-        "selector": ".frame-viewer-button",
+        "description": "Border radius for .frame-viewer-control-surface; control radius.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-y",
         "value": "5px",
-        "description": "_frame default control padding x a7f84e125c for .frame-viewer-button; control padding y.",
-        "selector": ".frame-viewer-button",
+        "description": "_frame default control padding x a7f84e125c for .frame-viewer-control-surface; control padding y.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-x",
         "value": "10px",
-        "description": "Padding for .frame-viewer-button; control padding x.",
-        "selector": ".frame-viewer-button",
+        "description": "Padding for .frame-viewer-control-surface; control padding x.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-text",
         "value": "",
-        "description": "Color for .frame-viewer-button; text.",
-        "selector": ".frame-viewer-button",
+        "description": "Color for .frame-viewer-control-surface; text.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
@@ -232,6 +252,13 @@
         "description": "Outline for .frame-viewer-button:focus-visible,\n  .frame-viewer-content :focus-visible; accent.",
         "selector": ".frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
+      },
+      {
+        "name": "--frame-overlay-backdrop-filter",
+        "value": "",
+        "description": "Blur and saturation treatment behind shared translucent floating surfaces.",
+        "selector": ".frame-overlay-surface",
+        "source": "packages/core/src/styles/_overlay-surfaces.scss"
       },
       {
         "name": "--frame-viewer-z-index",
@@ -295,6 +322,27 @@
         "description": "Margin bottom for .frame-viewer-header; gap.",
         "selector": ".frame-viewer-header",
         "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "6px",
+        "description": "Spacing between floating viewer controls.",
+        "selector": ".frame-viewer-actions",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-background",
+        "value": "rgb(\n    31 31 31 / 83%\n  )",
+        "description": "Translucent fill behind floating viewer labels and controls.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-control-surface",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-surface",
+        "value": "#1f1f1f",
+        "description": "Opaque color mixed into the hovered viewer control.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-button:enabled:is(:hover, :focus-visible)",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
       }
     ]
   },
@@ -309,7 +357,11 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-control-row",
+        "name": ".frame-viewer-toolbar",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-control-surface",
         "description": ""
       },
       {
@@ -317,7 +369,15 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-media",
+        "name": ".frame-viewer-icon-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-control-row",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-video",
         "description": ""
       },
       {
@@ -338,6 +398,20 @@
         "source": "packages/core/src/modules/chat/components/conversation/ChatArtifact.vue"
       },
       {
+        "name": "--frame-overlay-background",
+        "value": "rgb(\n    31 31 31 / 83%\n  )",
+        "description": "Translucent fill behind floating viewer labels and controls.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-control-surface",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-surface",
+        "value": "#1f1f1f",
+        "description": "Opaque color mixed into the hovered viewer control.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-button:enabled:is(:hover, :focus-visible)",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
         "name": "--frame-gap",
         "value": "6px",
         "description": "Gap for .frame-viewer-control-row; gap.",
@@ -347,43 +421,43 @@
       {
         "name": "--frame-surface",
         "value": "#181818",
-        "description": "Background for .frame-viewer-button; surface.",
-        "selector": ".frame-viewer-button",
+        "description": "Background for .frame-viewer-control-surface; surface.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-line",
         "value": "#333",
-        "description": "Border for .frame-viewer-button; line.",
-        "selector": ".frame-viewer-button",
+        "description": "Border for .frame-viewer-control-surface; line.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-radius",
         "value": "3px",
-        "description": "Border radius for .frame-viewer-button; control radius.",
-        "selector": ".frame-viewer-button",
+        "description": "Border radius for .frame-viewer-control-surface; control radius.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-y",
         "value": "5px",
-        "description": "_frame default control padding x a7f84e125c for .frame-viewer-button; control padding y.",
-        "selector": ".frame-viewer-button",
+        "description": "_frame default control padding x a7f84e125c for .frame-viewer-control-surface; control padding y.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-x",
         "value": "10px",
-        "description": "Padding for .frame-viewer-button; control padding x.",
-        "selector": ".frame-viewer-button",
+        "description": "Padding for .frame-viewer-control-surface; control padding x.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-text",
         "value": "",
-        "description": "Color for .frame-viewer-button; text.",
-        "selector": ".frame-viewer-button",
+        "description": "Color for .frame-viewer-control-surface; text.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
@@ -992,6 +1066,41 @@
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Red hover fill for destructive menu actions.",
+        "selector": ".frame-menu .menu-row > button.frame-button[data-destructive]:hover:not(:disabled)",
+        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-button-frame-button-border",
+        "value": "0",
+        "description": "Resting border of the compact action.",
+        "selector": ".agent-configuration-compact :deep(.frame-button)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-button-frame-button-ghost-hover-not-disabled-background",
+        "value": "transparent",
+        "description": "Hover background of an enabled compact action.",
+        "selector": ".agent-configuration-compact :deep(.frame-button)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-muted",
+        "value": "#8e9496",
+        "description": "Secondary foreground for descriptions, hints, and visually subordinate content.",
+        "selector": ".agent-configuration-compact :deep(.frame-button)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "#cccccc",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".agent-configuration-compact :deep(.frame-button:not(:disabled):hover)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
         "name": "--frame-button-frame-button-gap",
         "value": "7px",
         "description": "Space between the button icon and label.",
@@ -1271,6 +1380,13 @@
         "description": "Background for .icon-button:hover.",
         "selector": ".icon-button:hover",
         "source": "packages/core/src/components/framework/styles/_sidebars.scss"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Foreground for the filled pin.",
+        "selector": ".frame-chat-history-quick .frame-icon-button.frame-chat-history-pin[aria-pressed=true]",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
       },
       {
         "name": "--frame-icon-button-padding",
@@ -1876,15 +1992,15 @@
         "description": ""
       },
       {
+        "name": ".frame-select-anchor",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-surface",
         "description": ""
       },
       {
         "name": ".frame-overlay-interactive",
-        "description": ""
-      },
-      {
-        "name": ".frame-select-anchor",
         "description": ""
       },
       {
@@ -1897,6 +2013,14 @@
       },
       {
         "name": ".frame-select-description-measure",
+        "description": ""
+      },
+      {
+        "name": ".frame-select-value",
+        "description": ""
+      },
+      {
+        "name": ".frame-select-value-label",
         "description": ""
       },
       {
@@ -2249,6 +2373,76 @@
         "source": "packages/core/src/components/forms/styles/controls.scss"
       },
       {
+        "name": "--frame-button-frame-select-gap",
+        "value": "var(--frame-spacing-small)",
+        "description": "Gap between the compact select value and its icon.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-button-frame-select-border",
+        "value": "0",
+        "description": "Resting border of the compact select trigger.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-button-frame-select-background",
+        "value": "transparent",
+        "description": "Resting background of the compact select trigger.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-input-border",
+        "value": "0",
+        "description": "Shared input border override for the compact select.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-input-hover-border",
+        "value": "0",
+        "description": "Pointer hover border override for the compact select.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-input-hover-outline",
+        "value": "none",
+        "description": "Pointer hover outline override for the compact select.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-button-frame-select-color",
+        "value": "var(--frame-muted)",
+        "description": "Foreground color of the compact select trigger.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-button-frame-select-border-radius",
+        "value": "var(--frame-control-radius)",
+        "description": "Corner radius of the compact select trigger.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".agent-configuration-compact :deep(.frame-select)",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "#cccccc",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".agent-configuration-compact :deep(.frame-select:not(:disabled):hover),\n.agent-configuration-compact :deep(.frame-select[data-state='open'])",
+        "source": "packages/core/src/modules/chat/components/configuration/AgentConfigurationFields.vue"
+      },
+      {
         "name": "--frame-terminal-toolbar-frame-select-width",
         "value": "160px",
         "description": "Width for .frame-terminal-toolbar .frame-select; terminal toolbar frame select width.",
@@ -2554,6 +2748,13 @@
         "value": "",
         "description": "Resting fill of text-entry controls and other control surfaces.",
         "selector": "button.frame-select",
+        "source": "packages/core/src/components/forms/FrameSelect.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-select-value",
         "source": "packages/core/src/components/forms/FrameSelect.vue"
       },
       {
@@ -3763,11 +3964,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -3909,6 +4110,13 @@
         "value": "",
         "description": "Foreground of unavailable or disabled menu actions.",
         "selector": ".frame-menu .menu-row > button.frame-button:disabled",
+        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Red hover fill for destructive menu actions.",
+        "selector": ".frame-menu .menu-row > button.frame-button[data-destructive]:hover:not(:disabled)",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
@@ -4057,6 +4265,20 @@
         "description": "Neutral hover and highlight fill for ordinary menu rows.",
         "selector": ":is(.frame-menu-popup, .frame-inline-menu-children) .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
         "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -4671,14 +4893,14 @@
         "name": "--frame-modal-button-border",
         "value": "0",
         "description": "Border for .frame-modal :where(button:not(.frame-button):not([role='checkbox'])).",
-        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox]))",
+        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox]):not([role=switch]))",
         "source": "packages/core/src/components/framework/styles/_modals.scss"
       },
       {
         "name": "--frame-modal-button-background",
         "value": "transparent",
         "description": "Background for .frame-modal :where(button:not(.frame-button):not([role='checkbox'])).",
-        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox]))",
+        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox]):not([role=switch]))",
         "source": "packages/core/src/components/framework/styles/_modals.scss"
       },
       {
@@ -4699,7 +4921,7 @@
         "name": "--frame-modal-button-hover-background",
         "value": "#ffffff09",
         "description": "Background for .frame-modal :where(button:not(.frame-button):not([role='checkbox'])):hover:not(:disabled).",
-        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox])):hover:not(:disabled)",
+        "selector": ".frame-modal :where(button:not(.frame-button):not([role=checkbox]):not([role=switch])):hover:not(:disabled)",
         "source": "packages/core/src/components/framework/styles/_modals.scss"
       },
       {
@@ -8418,6 +8640,10 @@
         "description": ""
       },
       {
+        "name": ".frame-ai-view-body",
+        "description": ""
+      },
+      {
         "name": ".frame-ai-view-layout",
         "description": ""
       },
@@ -8426,7 +8652,19 @@
         "description": ""
       },
       {
+        "name": ".frame-ai-view-history-toggle",
+        "description": ""
+      },
+      {
+        "name": ".frame-ai-view-toolbar-actions",
+        "description": ""
+      },
+      {
         "name": ".frame-ai-view-back",
+        "description": ""
+      },
+      {
+        "name": ".frame-ai-view-history-resize",
         "description": ""
       }
     ],
@@ -8436,6 +8674,41 @@
         "value": "",
         "description": "Color for .frame-ai-view; text.",
         "selector": ".frame-ai-view",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-ai-view-history-toggle",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "calc(var(--frame-spacing-unit) * 1.5)",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-ai-view-history-toggle",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "calc(var(--frame-spacing-unit) * 1.5)",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-ai-view-toolbar-actions",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-ai-view-toolbar-actions",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "#181818",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-ai-view.has-toggleable-history.has-conversation .frame-ai-view-body::after",
         "source": "packages/core/src/modules/chat/components/AIChat.vue"
       },
       {
@@ -8463,7 +8736,21 @@
         "name": "--frame-ai-history-back-clearance",
         "value": "24px",
         "description": "Padding top for .frame-ai-view.has-history .frame-ai-conversation .frame-chat-transcript; ai history back clearance.",
-        "selector": ".frame-ai-view.has-history .frame-ai-conversation .frame-chat-transcript",
+        "selector": ".frame-ai-view.has-history:not(.has-toggleable-history) .frame-ai-conversation .frame-chat-transcript",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-ai-history-back-clearance",
+        "value": "24px",
+        "description": "Space for the history back button above empty content.",
+        "selector": ".frame-ai-view.has-history.has-empty-content:not(.has-toggleable-history) .frame-ai-panel-item-content",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "#181818",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": "@container (width < 720px) { .frame-ai-view.has-toggleable-history .frame-ai-view-history }",
         "source": "packages/core/src/modules/chat/components/AIChat.vue"
       },
       {
@@ -8479,17 +8766,66 @@
         "description": "Border right for .frame-ai-view .frame-ai-view-history; line.",
         "selector": "@container (min-width: 720px) { .frame-ai-view .frame-ai-view-history }",
         "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-ai-history-width",
+        "value": "280px",
+        "description": "Initial width of the resizable history pane.",
+        "selector": "@container (min-width: 720px) { .frame-ai-view.has-toggleable-history .frame-ai-view-history }",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-resize-handle-vertical-width",
+        "value": "12px",
+        "description": "Pointer target width for the conversation history divider.",
+        "selector": "@container (min-width: 720px) { .frame-ai-view-layout > .frame-ai-view-history-resize }",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Resting color of the shared chat and history boundary.",
+        "selector": "@container (min-width: 720px) { .frame-ai-view-history-resize:not(:is(:hover, :focus-visible, .dragging))::after }",
+        "source": "packages/core/src/modules/chat/components/AIChat.vue"
       }
     ]
   },
   "packages/core/src/modules/chat/components/AIHistory.vue": {
     "classes": [
       {
+        "name": ".frame-icon-button-icon",
+        "description": ""
+      },
+      {
+        "name": ".frame-ai-history-toolbar",
+        "description": ""
+      },
+      {
         "name": ".frame-chat-history",
         "description": ""
       },
       {
+        "name": ".frame-chat-history-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-history-quick",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-history-pin",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-history-row",
+        "description": ""
+      },
+      {
         "name": ".frame-chat-history-empty",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-history-empty-state",
         "description": ""
       },
       {
@@ -8499,21 +8835,30 @@
       {
         "name": ".frame-ai-history-prompt",
         "description": ""
-      },
-      {
-        "name": ".frame-ai-history-footer",
-        "description": ""
-      },
-      {
-        "name": ".frame-ai-history-archive",
-        "description": ""
-      },
-      {
-        "name": ".frame-chat-history-row",
-        "description": ""
       }
     ],
     "tokens": [
+      {
+        "name": "--frame-icon-button-icon-size",
+        "value": "16px",
+        "description": "Value of inline-size for .frame-icon-button-icon.",
+        "selector": ".frame-icon-button-icon",
+        "source": "packages/core/src/components/actions/FrameIconButton.vue"
+      },
+      {
+        "name": "--frame-icon-button-icon-hover-color",
+        "value": "color-mix(\n    in srgb,\n    var(--frame-text) 65%,\n    white\n  )",
+        "description": "Foreground for button.frame-button.frame-icon-button.frame-icon-button-icon-only:hover:not( :disabled ) > .frame-icon-button-icon.",
+        "selector": "button.frame-button.frame-icon-button.frame-icon-button-icon-only:hover:not(:disabled) > .frame-icon-button-icon",
+        "source": "packages/core/src/components/actions/FrameIconButton.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": "button.frame-button.frame-icon-button.frame-icon-button-icon-only:hover:not(:disabled) > .frame-icon-button-icon",
+        "source": "packages/core/src/components/actions/FrameIconButton.vue"
+      },
       {
         "name": "--frame-ai-history-padding",
         "value": "12px",
@@ -8526,6 +8871,48 @@
         "value": "13px",
         "description": "Font size for .frame-chat-history; font size.",
         "selector": ".frame-chat-history",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "calc(var(--frame-spacing-unit) * 1.5)",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-chat-history-heading",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-muted",
+        "value": "#8e9496",
+        "description": "Secondary foreground for descriptions, hints, and visually subordinate content.",
+        "selector": ".frame-chat-history-heading",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-radius-medium",
+        "value": "4px",
+        "description": "Medium shared corner radius used by ordinary controls.",
+        "selector": ".frame-chat-history li:is(:hover, :focus-within)",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-list-selection-background",
+        "value": "#ffffff0d",
+        "description": "Background of a selected application list row.",
+        "selector": ".frame-chat-history li:is(:hover, :focus-within)",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-chat-history-quick",
+        "source": "packages/core/src/modules/chat/components/AIHistory.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Foreground for the filled pin.",
+        "selector": ".frame-chat-history-quick .frame-icon-button.frame-chat-history-pin[aria-pressed=true]",
         "source": "packages/core/src/modules/chat/components/AIHistory.vue"
       },
       {
@@ -8545,22 +8932,22 @@
       {
         "name": "--frame-ai-history-footer-padding",
         "value": "0 12px",
-        "description": "Padding for .frame-ai-history-footer; ai history footer padding.",
-        "selector": ".frame-ai-history-footer",
+        "description": "Padding for the history toolbar.",
+        "selector": ".frame-ai-history-toolbar",
         "source": "packages/core/src/modules/chat/components/AIHistory.vue"
       },
       {
-        "name": "--frame-ai-history-archive-font-size",
-        "value": "11px",
-        "description": "Font size for .frame-ai-history-footer .frame-ai-history-archive; ai history archive font size.",
-        "selector": ".frame-ai-history-footer .frame-ai-history-archive",
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-ai-history-toolbar",
         "source": "packages/core/src/modules/chat/components/AIHistory.vue"
       },
       {
-        "name": "--frame-muted",
-        "value": "",
-        "description": "Color for .frame-ai-history-footer .frame-ai-history-archive; muted.",
-        "selector": ".frame-ai-history-footer .frame-ai-history-archive",
+        "name": "--frame-gap",
+        "value": "calc(var(--frame-spacing-unit) * 1.5)",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-ai-history-toolbar",
         "source": "packages/core/src/modules/chat/components/AIHistory.vue"
       },
       {
@@ -8582,11 +8969,11 @@
   "packages/core/src/modules/chat/components/AIPrompt.vue": {
     "classes": [
       {
-        "name": ".frame-chat-attachments",
+        "name": ".frame-chat-composer",
         "description": ""
       },
       {
-        "name": ".frame-chat-chip",
+        "name": ".frame-chat-attachments",
         "description": ""
       },
       {
@@ -8594,7 +8981,7 @@
         "description": ""
       },
       {
-        "name": ".frame-chat-composer",
+        "name": ".frame-chat-drop-zone",
         "description": ""
       },
       {
@@ -8603,6 +8990,10 @@
       },
       {
         "name": ".frame-chat-spacer",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-working",
         "description": ""
       },
       {
@@ -8634,55 +9025,6 @@
         "value": "100%",
         "description": "Max width for .frame-chat-attachments; chat attachments max width.",
         "selector": ".frame-chat-attachments",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-gap",
-        "value": "5px",
-        "description": "Gap for .frame-chat-chip; chat chip gap.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-border-radius",
-        "value": "4px",
-        "description": "Border radius for .frame-chat-chip; chat chip border radius.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-background",
-        "value": "#ffffff0b",
-        "description": "Background for .frame-chat-chip; chat chip background.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-border",
-        "value": "1px solid #ffffff16",
-        "description": "Border for .frame-chat-chip; chat chip border.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-padding",
-        "value": "2px 6px",
-        "description": "Padding for .frame-chat-chip; chat chip padding.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-font-size",
-        "value": "11px",
-        "description": "Font size for .frame-chat-chip; chat chip font size.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-max-width",
-        "value": "100%",
-        "description": "Max width for .frame-chat-chip; chat chip max width.",
-        "selector": ".frame-chat-chip",
         "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
       },
       {
@@ -8737,8 +9079,8 @@
       {
         "name": "--frame-chat-composer-padding",
         "value": "8px",
-        "description": "Padding for .frame-chat-composer; chat composer padding.",
-        "selector": ".frame-chat-composer",
+        "description": "Padding inside the composer drop target.",
+        "selector": ".frame-chat-composer > .frame-chat-drop-zone",
         "source": "packages/core/src/modules/chat/components/AIPrompt.vue"
       },
       {
@@ -8960,11 +9302,15 @@
         "description": ""
       },
       {
+        "name": ".frame-chat-transcript",
+        "description": ""
+      },
+      {
         "name": ".frame-ai-conversation",
         "description": ""
       },
       {
-        "name": ".frame-chat-transcript",
+        "name": ".frame-chat-message",
         "description": ""
       },
       {
@@ -8980,19 +9326,11 @@
         "description": ""
       },
       {
-        "name": ".frame-chat-chip",
-        "description": ""
-      },
-      {
         "name": ".sr-only",
         "description": ""
       },
       {
         "name": ".frame-chat-empty",
-        "description": ""
-      },
-      {
-        "name": ".frame-chat-message",
         "description": ""
       },
       {
@@ -9016,6 +9354,18 @@
         "description": ""
       },
       {
+        "name": ".frame-chat-edit-original",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-edit-original-text",
+        "description": ""
+      },
+      {
+        "name": ".frame-chat-edit-original-tooltip",
+        "description": ""
+      },
+      {
         "name": ".frame-chat-original-prompt",
         "description": ""
       },
@@ -9029,7 +9379,7 @@
         "name": "--frame-ai-history-back-clearance",
         "value": "24px",
         "description": "Padding top for .frame-ai-view.has-history .frame-ai-conversation .frame-chat-transcript; ai history back clearance.",
-        "selector": ".frame-ai-view.has-history .frame-ai-conversation .frame-chat-transcript",
+        "selector": ".frame-ai-view.has-history:not(.has-toggleable-history) .frame-ai-conversation .frame-chat-transcript",
         "source": "packages/core/src/modules/chat/components/AIChat.vue"
       },
       {
@@ -9072,55 +9422,6 @@
         "value": "100%",
         "description": "Max width for .frame-chat-attachments; chat attachments max width.",
         "selector": ".frame-chat-attachments",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-gap",
-        "value": "5px",
-        "description": "Gap for .frame-chat-chip; chat chip gap.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-border-radius",
-        "value": "4px",
-        "description": "Border radius for .frame-chat-chip; chat chip border radius.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-background",
-        "value": "#ffffff0b",
-        "description": "Background for .frame-chat-chip; chat chip background.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-border",
-        "value": "1px solid #ffffff16",
-        "description": "Border for .frame-chat-chip; chat chip border.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-padding",
-        "value": "2px 6px",
-        "description": "Padding for .frame-chat-chip; chat chip padding.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-font-size",
-        "value": "11px",
-        "description": "Font size for .frame-chat-chip; chat chip font size.",
-        "selector": ".frame-chat-chip",
-        "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
-      },
-      {
-        "name": "--frame-chat-chip-max-width",
-        "value": "100%",
-        "description": "Max width for .frame-chat-chip; chat chip max width.",
-        "selector": ".frame-chat-chip",
         "source": "packages/core/src/modules/chat/styles/_transcript-content.scss"
       },
       {
@@ -9422,6 +9723,34 @@
         "value": "11px",
         "description": "Font size for .frame-chat-rewind-notice; chat rewind notice font size.",
         "selector": ".frame-chat-rewind-notice",
+        "source": "packages/core/src/modules/chat/components/AIConversation.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "calc(var(--frame-spacing-unit) * 1.5)",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-chat-edit-original",
+        "source": "packages/core/src/modules/chat/components/AIConversation.vue"
+      },
+      {
+        "name": "--frame-line",
+        "value": "#2b2b2b",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-chat-edit-original",
+        "source": "packages/core/src/modules/chat/components/AIConversation.vue"
+      },
+      {
+        "name": "--frame-muted",
+        "value": "#8e9496",
+        "description": "Secondary foreground for descriptions, hints, and visually subordinate content.",
+        "selector": ".frame-chat-edit-original",
+        "source": "packages/core/src/modules/chat/components/AIConversation.vue"
+      },
+      {
+        "name": "--frame-font-size-body",
+        "value": "12px",
+        "description": "Base text size inherited by shell content and ordinary controls.",
+        "selector": ".frame-chat-edit-original",
         "source": "packages/core/src/modules/chat/components/AIConversation.vue"
       },
       {
@@ -13303,6 +13632,13 @@
         "value": "#0078d4",
         "description": "Elevation shadow for .frame-switch[data-state='checked'].",
         "selector": ".frame-switch[data-state=checked]",
+        "source": "packages/core/src/components/forms/FrameSwitch.vue"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "#0078d4",
+        "description": "Accent used for the checked switch on hover.",
+        "selector": ".frame-switch[data-state=checked]:hover:not(:disabled)",
         "source": "packages/core/src/components/forms/FrameSwitch.vue"
       },
       {
@@ -17662,11 +17998,11 @@
         "description": ""
       },
       {
-        "name": ".frame-tabs",
+        "name": ".frame-tabs-list",
         "description": ""
       },
       {
-        "name": ".frame-tabs-list",
+        "name": ".frame-tabs",
         "description": ""
       }
     ],
@@ -17705,6 +18041,27 @@
         "description": "Opacity for .frame-tabs-trigger:disabled, .frame-toolbar-button:disabled, .frame-menubar-trigger:disabled, .frame-navigation-trigger:disabled, [aria-disabled='true'].frame-navigation-link, .frame-tree-item[data-disabled], .frame-stepper-item[data-disabled].",
         "selector": ".frame-tabs-trigger:disabled,\n.frame-toolbar-button:disabled,\n.frame-menubar-trigger:disabled,\n.frame-navigation-trigger:disabled,\n[aria-disabled=true].frame-navigation-link,\n.frame-tree-item[data-disabled],\n.frame-stepper-item[data-disabled]",
         "source": "packages/core/src/components/navigation/styles/navigation.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "#181818",
+        "description": "Background of the worksheet tab strip.",
+        "selector": ".frame-viewer-worksheets > :deep(.frame-tabs-list)",
+        "source": "packages/core/src/modules/viewer/components/renderers/ViewerGrid.vue"
+      },
+      {
+        "name": "--frame-line",
+        "value": "#333",
+        "description": "Border color around the worksheet tabs.",
+        "selector": ".frame-viewer-worksheets > :deep(.frame-tabs-list)",
+        "source": "packages/core/src/modules/viewer/components/renderers/ViewerGrid.vue"
+      },
+      {
+        "name": "--frame-line",
+        "value": "#333",
+        "description": "Border color around the worksheet tabs.",
+        "selector": ".frame-viewer-worksheets :deep(.frame-tabs-trigger)",
+        "source": "packages/core/src/modules/viewer/components/renderers/ViewerGrid.vue"
       },
       {
         "name": "--frame-tabs-gap",
@@ -18807,11 +19164,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -18892,6 +19249,20 @@
         "description": "Base text size inherited by shell content and ordinary controls.",
         "selector": ".frame-advanced-popup",
         "source": "packages/core/src/components/forms/styles/advanced.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -19355,6 +19726,20 @@
         "description": "Blur and saturation treatment behind shared translucent floating surfaces.",
         "selector": ".frame-overlay-surface",
         "source": "packages/core/src/styles/_overlay-surfaces.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       }
     ]
   },
@@ -19369,11 +19754,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -19462,6 +19847,20 @@
         "description": "Base text size inherited by shell content and ordinary controls.",
         "selector": ".frame-advanced-popup",
         "source": "packages/core/src/components/forms/styles/advanced.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -19654,11 +20053,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -19727,6 +20126,20 @@
         "description": "Base text size inherited by shell content and ordinary controls.",
         "selector": ".frame-advanced-popup",
         "source": "packages/core/src/components/forms/styles/advanced.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -19912,11 +20325,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -19985,6 +20398,20 @@
         "description": "Base text size inherited by shell content and ordinary controls.",
         "selector": ".frame-advanced-popup",
         "source": "packages/core/src/components/forms/styles/advanced.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -20178,11 +20605,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -20324,6 +20751,13 @@
         "value": "",
         "description": "Foreground of unavailable or disabled menu actions.",
         "selector": ".frame-menu .menu-row > button.frame-button:disabled",
+        "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Red hover fill for destructive menu actions.",
+        "selector": ".frame-menu .menu-row > button.frame-button[data-destructive]:hover:not(:disabled)",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
       },
       {
@@ -20472,6 +20906,20 @@
         "description": "Neutral hover and highlight fill for ordinary menu rows.",
         "selector": ":is(.frame-menu-popup, .frame-inline-menu-children) .frame-menu-popup-row:is(:hover, [data-highlighted], [data-state=open]):not(:disabled):not([data-disabled]):not([aria-disabled=true]):not(.menu-item-active)",
         "source": "packages/core/src/components/navigation/styles/menu-popup.scss"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
       },
       {
         "name": "--frame-control-text",
@@ -20699,11 +21147,11 @@
         "description": ""
       },
       {
-        "name": ".frame-general-anchor",
+        "name": ".frame-general-button",
         "description": ""
       },
       {
-        "name": ".frame-general-button",
+        "name": ".frame-general-anchor",
         "description": ""
       },
       {
@@ -20732,6 +21180,20 @@
       }
     ],
     "tokens": [
+      {
+        "name": "--frame-danger",
+        "value": "",
+        "description": "Fill for a destructive confirmation.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
+      {
+        "name": "--frame-danger",
+        "value": "#f48771",
+        "description": "Error and destructive-action color used for validation messages and invalid field borders.",
+        "selector": ".frame-alert-confirm-danger.frame-general-button:hover",
+        "source": "packages/core/src/components/overlays/FrameAlertDialog.vue"
+      },
       {
         "name": "--frame-control-text",
         "value": "var(--frame-foreground)",

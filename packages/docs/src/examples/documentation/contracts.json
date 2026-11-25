@@ -719,7 +719,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewer.vue": {
       "name": "UniversalViewer",
       "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue",
-      "sourceHash": "7b2142e50a6bd3d16af42f69db5c8186b0715b91e847cd20f9deb465ce5f65c3",
+      "sourceHash": "f7770a3ba6d1be066939c7a94e3c326126b086bfba1f1552fab42e6079e4d2d7",
       "props": [
         {
           "name": "open",
@@ -783,9 +783,15 @@
         "  DialogPortal",
         "    DialogOverlay.frame-viewer-backdrop",
         "    DialogContent.frame-viewer-dialog",
-        "      header.frame-viewer-header.frame-viewer-control-row",
-        "        DialogTitle.frame-viewer-title",
-        "        DialogClose.frame-viewer-button.frame-viewer-close",
+        "      header.frame-viewer-header",
+        "        div.frame-viewer-identity.frame-viewer-control-row",
+        "          DialogTitle.frame-viewer-title.frame-viewer-control-surface.frame-overlay-surface",
+        "          div",
+        "        div.frame-viewer-actions",
+        "          div",
+        "          DialogClose.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button.frame-overlay-surface",
+        "            FrameIcon",
+        "        div.frame-viewer-navigation",
         "      UniversalViewerContent",
         "      p"
       ],
@@ -795,7 +801,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewerContent.vue": {
       "name": "UniversalViewerContent",
       "source": "packages/core/src/modules/viewer/components/UniversalViewerContent.vue",
-      "sourceHash": "f28df6fafdfed47634df3d19809a64efd2a5cf9c2e661d1befcd9b38f95b2b5e",
+      "sourceHash": "3ee248bc105540e6adec0ac7afa136890279580399faed5bda3df29e113635c8",
       "props": [
         {
           "name": "file",
@@ -840,13 +846,24 @@
         "  p",
         "  p",
         "  template",
-        "    div.frame-viewer-toolbar.frame-viewer-control-row",
-        "      button.frame-viewer-button",
+        "    Teleport",
+        "      div.frame-viewer-toolbar.frame-viewer-control-row",
+        "        button.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button",
+        "          FrameIcon",
+        "    Teleport",
+        "      div.frame-viewer-toolbar.frame-viewer-control-row",
+        "        span.frame-viewer-control-surface",
+        "        button.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button",
+        "          FrameIcon",
         "    FrameCodeBlock.frame-viewer-code",
         "    pre.frame-viewer-text",
-        "    img.frame-viewer-image.frame-viewer-media",
-        "    video.frame-viewer-video.frame-viewer-media",
+        "    MarkdownViewer",
+        "    ViewerCanvas",
+        "      img.frame-viewer-image",
+        "    video.frame-viewer-video",
         "    PdfViewer",
+        "    ViewerGrid",
+        "    OfficeViewer",
         "    p"
       ],
       "forwardsAttrs": true,
@@ -1352,13 +1369,13 @@
             "submit",
             "reset",
             "file",
+            "image",
             "checkbox",
             "color",
             "date",
             "datetime-local",
             "email",
             "hidden",
-            "image",
             "month",
             "password",
             "radio",
@@ -1568,7 +1585,7 @@
     "packages/core/src/components/forms/FrameSelect.vue": {
       "name": "FrameSelect",
       "source": "packages/core/src/components/forms/FrameSelect.vue",
-      "sourceHash": "00088ba66ab2fde0fbbc91b98250cc878d1386a1b981ddc316ad580921da6a3b",
+      "sourceHash": "180996b6ad10251a5302e3abb126cc1ff886cdd816f94ab66d7ee881e8c624bc",
       "props": [
         {
           "name": "tooltip",
@@ -1700,6 +1717,24 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "popupSide",
+          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred side for the option list; it can flip to fit the available space.",
+          "options": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
         }
       ],
       "emits": [
@@ -1718,6 +1753,13 @@
           "returns": "VNodeChild",
           "description": "Custom tooltip content for the select trigger.",
           "tags": []
+        },
+        {
+          "name": "option-icon",
+          "parameters": "{ option: SelectOption; }",
+          "returns": "VNodeChild",
+          "description": "Optional icon beside options and the currently selected value.",
+          "tags": []
         }
       ],
       "methods": [],
@@ -1727,7 +1769,9 @@
         "    span.frame-select-anchor",
         "      SelectRoot",
         "        SelectTrigger.frame-select.frame-input-surface.frame-input-focus-visible",
-        "          span",
+        "          span.frame-select-value",
+        "            slot",
+        "            span.frame-select-value-label",
         "          FrameIcon",
         "        SelectPortal",
         "          SelectContent.frame-select-popup.frame-reka-select-popup.frame-select-content.frame-overlay-surface.frame-overlay-interactive",
@@ -1736,6 +1780,7 @@
         "                template",
         "                  SelectSeparator.frame-select-separator",
         "                  SelectItem.frame-reka-select-item",
+        "                    slot",
         "                    SelectItemText",
         "                    small",
         "                    small.select-default",
@@ -2310,7 +2355,7 @@
     "packages/core/src/components/overlays/FrameTooltip.vue": {
       "name": "FrameTooltip",
       "source": "packages/core/src/components/overlays/FrameTooltip.vue",
-      "sourceHash": "d1cfa00a3e1035f12ef8812f34677f1a0362d48723a1ea5ad24ab6f2fcc85b32",
+      "sourceHash": "da36b68ccbbb963329e48b820c866a5e3dec381973878438bc6d5f23bf137c29",
       "props": [
         {
           "name": "delayDuration",
@@ -2527,7 +2572,7 @@
       "name": "FrameDropdownMenu",
       "source": "packages/core/src/components/navigation/FrameDropdownMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "e68f2aa1fe5ab647b1bb9ccd156a9a5a7e2a40fdfd30998f23e62c0e7010825d",
+      "sourceHash": "b411d8f0c4937f3b5f36b4251b8e7e230bf985f05cbf0563b5268910c0c02109",
       "props": [
         {
           "name": "defaultOpen",
@@ -3207,7 +3252,7 @@
     "packages/core/src/components/framework/FrameModal.vue": {
       "name": "FrameModal",
       "source": "packages/core/src/components/framework/FrameModal.vue",
-      "sourceHash": "10e7750c971a79b16d1ff3d5d75c354db13a911210a6114f781adf828e1dd250",
+      "sourceHash": "17e1078ae782da00098f8d6efa3bae63c4a96961f6c9df263d39bda57463496d",
       "props": [
         {
           "name": "title",
@@ -3857,6 +3902,13 @@
           "tags": []
         },
         {
+          "name": "mode",
+          "parameters": "mode: string",
+          "returns": "void",
+          "description": "Reports a command-prefix category change requested by input.",
+          "tags": []
+        },
+        {
           "name": "close",
           "parameters": "",
           "returns": "void",
@@ -3868,13 +3920,6 @@
           "parameters": "state: { query: string; selectedId: string; }",
           "returns": "void",
           "description": "Reports the current query and highlighted entry for host restoration.",
-          "tags": []
-        },
-        {
-          "name": "mode",
-          "parameters": "mode: string",
-          "returns": "void",
-          "description": "Reports a command-prefix category change requested by input.",
           "tags": []
         }
       ],
@@ -4019,7 +4064,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "f846642e57b18d9c3646b9b60d874f1c3af6364b054930970694e3b72afe843f",
+      "sourceHash": "5254c179b5873e536fa46e75bd266b0de9b453810d87f05ab4383db68eb174e3",
       "props": [
         {
           "name": "frame",
@@ -4770,7 +4815,7 @@
     "packages/core/src/components/data-display/FrameCodeBlock.vue": {
       "name": "FrameCodeBlock",
       "source": "packages/core/src/components/data-display/FrameCodeBlock.vue",
-      "sourceHash": "2e2bc1f09d663c28712110cb12ad279666d398dc0c483643c2c49db3b99a38c7",
+      "sourceHash": "8a6e973b64b47e3de500f9a8487ba81c774094ba0ece749094a19d5140eb0ecc",
       "props": [
         {
           "name": "code",
@@ -4981,7 +5026,19 @@
         }
       ],
       "slots": [],
-      "methods": [],
+      "methods": [
+        {
+          "name": "copy",
+          "kind": "method",
+          "signatures": [
+            "(): Promise<boolean>"
+          ],
+          "parameters": "",
+          "returns": "Promise<boolean>",
+          "description": "Copies the current source and reports whether the clipboard write succeeded.",
+          "tags": []
+        }
+      ],
       "structure": [
         "section.frame-code-block",
         "  header.frame-code-toolbar",
@@ -5631,7 +5688,7 @@
     "packages/core/src/modules/chat/components/AIChat.vue": {
       "name": "AIChat",
       "source": "packages/core/src/modules/chat/components/AIChat.vue",
-      "sourceHash": "e2add484c958d9b19469df135b167567396a2eca7604ebcab27fff8ba7226d10",
+      "sourceHash": "91bbc3a152991605be55d17a167ac41737234dd93470ccf944a40ed2e1d91724",
       "props": [
         {
           "name": "chat",
@@ -5659,6 +5716,57 @@
           "references": [
             "AIChatHistoryController"
           ],
+          "tags": []
+        },
+        {
+          "name": "showHistoryPrompt",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "true"
+          },
+          "description": "Shows the built-in prompt for history with a synchronous chat factory.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "showEmptyContent",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the host's no-conversation content beside retained history.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "historyOpen",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "When supplied, the host controls whether the history sidebar is open.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "allowHistoryPinning",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "true"
+          },
+          "description": "Allows pinned history groups and pin actions.",
+          "control": "boolean",
+          "references": [],
           "tags": []
         },
         {
@@ -5771,6 +5879,33 @@
           "tags": []
         },
         {
+          "name": "editingMessage",
+          "type": "ChatMessage | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Original message being edited by the host in the active conversation.",
+          "control": "json",
+          "references": [
+            "ChatMessage"
+          ],
+          "tags": []
+        },
+        {
+          "name": "editPending",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Locks submission and cancellation while the host opens an edited continuation.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "allowFork",
           "type": "boolean | undefined",
           "required": false,
@@ -5779,6 +5914,19 @@
             "value": "true"
           },
           "description": "Offers conversation branching controls when supported.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "showPermissions",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the built-in native permission control when available.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -5814,6 +5962,20 @@
       ],
       "emits": [
         {
+          "name": "copy",
+          "parameters": "message: ChatMessage",
+          "returns": "void",
+          "description": "Reports copying a transcript message.",
+          "tags": []
+        },
+        {
+          "name": "update:historyOpen",
+          "parameters": "open: boolean",
+          "returns": "void",
+          "description": "Requests a change to the controlled history sidebar.",
+          "tags": []
+        },
+        {
           "name": "forge",
           "parameters": "messages: ChatMessage[], source: ChatMessage",
           "returns": "void",
@@ -5835,10 +5997,17 @@
           "tags": []
         },
         {
-          "name": "copy",
-          "parameters": "message: ChatMessage",
+          "name": "submitEdit",
+          "parameters": "draft: { text: string; attachments: ChatAttachment[]; }",
           "returns": "void",
-          "description": "Reports copying a transcript message.",
+          "description": "Forwards a draft for an alternate version of the active edit.",
+          "tags": []
+        },
+        {
+          "name": "cancelEdit",
+          "parameters": "",
+          "returns": "void",
+          "description": "Forwards a request to cancel the active edit.",
           "tags": []
         },
         {
@@ -5850,6 +6019,34 @@
         }
       ],
       "slots": [
+        {
+          "name": "no-conversation",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Host content for the workspace before a conversation has been opened.",
+          "tags": []
+        },
+        {
+          "name": "history-actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Actions shown above the conversation history rows.",
+          "tags": []
+        },
+        {
+          "name": "new-chat-action",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "New-chat control that follows the managed history sidebar.",
+          "tags": []
+        },
+        {
+          "name": "toolbar-actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Floating controls on the trailing side of the chat.",
+          "tags": []
+        },
         {
           "name": "empty",
           "parameters": "",
@@ -5870,9 +6067,38 @@
           "returns": "VNodeChild",
           "description": "Additional actions shared by conversation and new-conversation composers.",
           "tags": []
+        },
+        {
+          "name": "message-status",
+          "parameters": "{ message: ChatMessage; }",
+          "returns": "VNodeChild",
+          "description": "Persistent controls for navigating alternate replies.",
+          "tags": []
         }
       ],
       "methods": [
+        {
+          "name": "composerElement",
+          "kind": "method",
+          "signatures": [
+            "(): HTMLFormElement | undefined"
+          ],
+          "parameters": "",
+          "returns": "HTMLFormElement | undefined",
+          "description": "Returns the active composer surface when the conversation is mounted.",
+          "tags": []
+        },
+        {
+          "name": "openConversation",
+          "kind": "method",
+          "signatures": [
+            "(): Promise<void>"
+          ],
+          "parameters": "",
+          "returns": "Promise<void>",
+          "description": "Shows the workspace pane after a host history action on narrow layouts.",
+          "tags": []
+        },
         {
           "name": "focus",
           "kind": "method",
@@ -5892,16 +6118,30 @@
         "      AIHistory",
         "        template",
         "          slot",
+        "        template",
+        "          slot",
+        "        template",
+        "          slot",
+        "    ResizeHandle.frame-ai-view-history-resize",
         "    div.frame-ai-panel-item-content",
+        "      div.frame-ai-view-toolbar-actions",
+        "        slot",
+        "      div.frame-ai-view-history-toggle",
+        "        FrameIconButton",
+        "        slot",
         "      FrameIconButton.frame-ai-view-back",
-        "      AIConversation",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "        template",
-        "          slot",
-        "      p"
+        "      div.frame-ai-view-body",
+        "        AIConversation",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "          template",
+        "            slot",
+        "        slot",
+        "        p"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -5909,7 +6149,7 @@
     "packages/core/src/modules/chat/components/AIHistory.vue": {
       "name": "AIHistory",
       "source": "packages/core/src/modules/chat/components/AIHistory.vue",
-      "sourceHash": "7e9978b05de27654f62645c6b64c7ed2f049570c02772054393dd04e69014382",
+      "sourceHash": "c773f963dbb99a849fd369ed7d6f622a88aec53f1236aef5686574d10386c098",
       "props": [
         {
           "name": "history",
@@ -5934,6 +6174,19 @@
             "value": "true"
           },
           "description": "Includes the shared prompt for creating and sending a new conversation.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "allowPinning",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "true"
+          },
+          "description": "Enables pinned grouping and pin actions.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -6033,6 +6286,20 @@
       ],
       "slots": [
         {
+          "name": "actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Host actions such as creating a backend conversation.",
+          "tags": []
+        },
+        {
+          "name": "toolbar",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Additional actions beside the archive toggle.",
+          "tags": []
+        },
+        {
           "name": "composer-actions",
           "parameters": "",
           "returns": "VNodeChild",
@@ -6055,17 +6322,28 @@
       ],
       "structure": [
         "section.frame-ai-history",
+        "  div.frame-ai-history-toolbar",
+        "    FrameIconButton",
+        "    slot",
         "  nav.frame-chat-history",
-        "    p.frame-chat-history-empty",
-        "    ul",
-        "      li",
-        "        FrameContextMenu",
-        "          template",
-        "            FrameButton.frame-chat-history-row",
-        "              FrameIcon",
-        "              span",
-        "  div.frame-ai-history-footer",
-        "    FrameButton.frame-ai-history-archive",
+        "    slot",
+        "    div.frame-chat-history-empty-state",
+        "      p.frame-chat-history-empty",
+        "    template",
+        "      section",
+        "        h2.frame-chat-history-heading",
+        "        ul",
+        "          li",
+        "            FrameContextMenu",
+        "              template",
+        "                FrameButton.frame-chat-history-row",
+        "                  span",
+        "            div.frame-chat-history-quick",
+        "              FrameIconButton.frame-chat-history-pin",
+        "                span.frame-icon-button-icon",
+        "                  svg",
+        "                    path",
+        "              FrameIconButton",
         "  div.frame-ai-history-prompt",
         "    AIPrompt",
         "      template",
@@ -6077,7 +6355,10 @@
         "      FrameTextField",
         "    template",
         "      FrameButton",
-        "      FrameButton"
+        "      FrameButton",
+        "  FrameAlertDialog",
+        "    template",
+        "      span"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -6085,7 +6366,7 @@
     "packages/core/src/modules/chat/components/AIPrompt.vue": {
       "name": "AIPrompt",
       "source": "packages/core/src/modules/chat/components/AIPrompt.vue",
-      "sourceHash": "20bfb8b1ac5913c7a4aa4d14aa7b14a1fd7ff4f566c55704a56102bccce3932a",
+      "sourceHash": "aeeda8dd53a2a5e285e1f725109ba13a9ab896be6a5be409e26216244137bbc2",
       "props": [
         {
           "name": "modelValue",
@@ -6123,7 +6404,20 @@
             "kind": "literal",
             "value": "false"
           },
-          "description": "Shows Stop instead of Send while allowing the next draft to be edited.",
+          "description": "Shows progress and offers Stop on hover or keyboard focus.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "opening",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows startup progress in place of Send while a session opens.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -6136,7 +6430,20 @@
             "kind": "literal",
             "value": "false"
           },
-          "description": "Prevents editing, attachment selection, submission, and Stop.",
+          "description": "Locks editing and submission. A busy opening still allows cancellation.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "submitDisabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Allows draft editing while withholding submission.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -6298,26 +6605,36 @@
           "returns": "void",
           "description": "Recalculates the draft input height after host content or layout changes.",
           "tags": []
+        },
+        {
+          "name": "element",
+          "kind": "property",
+          "signatures": [],
+          "parameters": "",
+          "returns": "HTMLFormElement | undefined",
+          "description": "The composer surface, for transitions between chat layouts.",
+          "tags": []
         }
       ],
       "structure": [
         "form.frame-chat-composer.frame-ai-prompt",
-        "  slot",
-        "  div.frame-chat-attachments",
-        "    span.frame-chat-chip",
-        "      FrameIconButton",
-        "  FrameTextArea",
-        "  div.frame-chat-composer-actions",
-        "    FrameDropdownMenu",
-        "      template",
-        "        FrameIconButton",
+        "  FrameFileDropZone.frame-chat-drop-zone",
         "    slot",
-        "    span.frame-chat-spacer",
-        "    FrameIconButton",
-        "    FrameIconButton",
-        "    FrameIconButton.frame-chat-send",
-        "  input.frame-chat-file-input",
-        "  input.frame-chat-file-input"
+        "    div.frame-chat-attachments",
+        "      ChatAttachmentTile",
+        "    FrameTextArea",
+        "    div.frame-chat-composer-actions",
+        "      FrameDropdownMenu",
+        "        template",
+        "          FrameIconButton",
+        "      slot",
+        "      span.frame-chat-spacer",
+        "      FrameIconButton",
+        "      div.frame-chat-working",
+        "        FrameLoader",
+        "        FrameIconButton",
+        "      FrameIconButton.frame-chat-send",
+        "    input.frame-chat-file-input"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -6325,7 +6642,7 @@
     "packages/core/src/modules/chat/components/AIConversation.vue": {
       "name": "AIConversation",
       "source": "packages/core/src/modules/chat/components/AIConversation.vue",
-      "sourceHash": "cb96b8f60d3808596dc0f2680d364f4924142512e7c0347efafa9d9833f302d9",
+      "sourceHash": "91027f8d6a4314401946a3346977d0661435ede97b1967243813f2b2c31cb303",
       "props": [
         {
           "name": "chat",
@@ -6456,6 +6773,33 @@
           "tags": []
         },
         {
+          "name": "editingMessage",
+          "type": "ChatMessage | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Original message being edited by the host in this conversation.",
+          "control": "json",
+          "references": [
+            "ChatMessage"
+          ],
+          "tags": []
+        },
+        {
+          "name": "editPending",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Locks the edit while its new continuation is being opened.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "allowFork",
           "type": "boolean | undefined",
           "required": false,
@@ -6464,6 +6808,19 @@
             "value": "true"
           },
           "description": "Offers conversation branching controls when supported.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "showPermissions",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the built-in native permission control when available.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -6483,6 +6840,13 @@
         }
       ],
       "emits": [
+        {
+          "name": "copy",
+          "parameters": "message: ChatMessage",
+          "returns": "void",
+          "description": "Reports copying a transcript message.",
+          "tags": []
+        },
         {
           "name": "forge",
           "parameters": "messages: ChatMessage[], source: ChatMessage",
@@ -6505,10 +6869,17 @@
           "tags": []
         },
         {
-          "name": "copy",
-          "parameters": "message: ChatMessage",
+          "name": "submitEdit",
+          "parameters": "draft: { text: string; attachments: ChatAttachment[]; }",
           "returns": "void",
-          "description": "Reports copying a transcript message.",
+          "description": "Requests submission of an alternate version of the original message.",
+          "tags": []
+        },
+        {
+          "name": "cancelEdit",
+          "parameters": "",
+          "returns": "void",
+          "description": "Restores the draft that preceded the current edit.",
           "tags": []
         }
       ],
@@ -6528,6 +6899,13 @@
           "tags": []
         },
         {
+          "name": "message-status",
+          "parameters": "{ message: ChatMessage; }",
+          "returns": "VNodeChild",
+          "description": "Persistent controls for navigating alternate replies.",
+          "tags": []
+        },
+        {
           "name": "composer-actions",
           "parameters": "",
           "returns": "VNodeChild",
@@ -6536,6 +6914,17 @@
         }
       ],
       "methods": [
+        {
+          "name": "composerElement",
+          "kind": "method",
+          "signatures": [
+            "(): HTMLFormElement | undefined"
+          ],
+          "parameters": "",
+          "returns": "HTMLFormElement | undefined",
+          "description": "Returns the chat composer surface for a host layout transition.",
+          "tags": []
+        },
         {
           "name": "focus",
           "kind": "method",
@@ -6556,15 +6945,15 @@
         "    article.frame-chat-message",
         "      span.frame-chat-edit-label",
         "      ChatTurn",
-        "      div.frame-chat-text",
+        "      ChatMarkdown.frame-chat-text",
         "      div.frame-chat-attachments",
-        "        span.frame-chat-chip",
+        "        ChatAttachmentTile",
         "      p.frame-chat-error",
         "      footer.frame-chat-message-footer",
+        "        slot",
         "        div.frame-chat-message-actions",
-        "          template",
-        "            FrameIconButton",
-        "            FrameIconButton",
+        "          FrameIconButton",
+        "          FrameIconButton",
         "          FrameIconButton",
         "          slot",
         "        span.frame-chat-message-meta",
@@ -6573,10 +6962,18 @@
         "    template",
         "      button.frame-chat-latest",
         "        FrameIcon",
+        "      div.frame-chat-edit-original",
+        "        FrameTooltip",
+        "          template",
+        "            span.frame-chat-edit-original-text",
+        "          template",
+        "            span.frame-chat-edit-original-tooltip",
+        "        FrameIconButton",
         "      div.frame-chat-rewind-notice",
         "        button.frame-chat-original-prompt",
         "        FrameIconButton",
         "    template",
+        "      ChatPermissionSelector",
         "      slot",
         "  span.sr-only"
       ],
@@ -7707,7 +8104,7 @@
         },
         {
           "name": "escapeKeyBehavior",
-          "type": "\"none\" | \"clearSelection\" | undefined",
+          "type": "\"clearSelection\" | \"none\" | undefined",
           "required": false,
           "default": {
             "kind": "literal",
@@ -7715,8 +8112,8 @@
           },
           "description": "Whether pressing <kbd>Escape</kbd> clears the selection.",
           "options": [
-            "none",
-            "clearSelection"
+            "clearSelection",
+            "none"
           ],
           "control": "text",
           "references": [],
@@ -10412,7 +10809,7 @@
     "packages/core/src/components/forms/FrameSwitch.vue": {
       "name": "FrameSwitch",
       "source": "packages/core/src/components/forms/FrameSwitch.vue",
-      "sourceHash": "2c7a4a81929575fbe9ef4754b77298897cda0ba1ccf65dd75ba505ffe285bb3c",
+      "sourceHash": "6e15b27742d30691646659554bef603b701b5bc2696dc20bb4bfdd70dcc3eab5",
       "props": [
         {
           "name": "tooltip",
@@ -18852,7 +19249,7 @@
     "packages/core/src/components/overlays/FrameAlertDialog.vue": {
       "name": "FrameAlertDialog",
       "source": "packages/core/src/components/overlays/FrameAlertDialog.vue",
-      "sourceHash": "d30557a769d6e4661e038c594d9e42a8077927d6039868df6f2323194918aada",
+      "sourceHash": "dc2b786b84681adeaaefb4a1feaff9853bbf466b83f1cfa4b7eb990a6583961e",
       "props": [
         {
           "name": "title",
@@ -18913,6 +19310,19 @@
           },
           "description": "Text for the default confirmation action, when that action is rendered.",
           "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "destructive",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Gives the confirmation action a danger fill.",
+          "control": "boolean",
           "references": [],
           "tags": []
         },
@@ -19385,7 +19795,7 @@
     "packages/core/src/components/overlays/FramePopover.vue": {
       "name": "FramePopover",
       "source": "packages/core/src/components/overlays/FramePopover.vue",
-      "sourceHash": "7c8b06e619b8809f9d72a6cd34b6bc95eb9739f07e50131357ddc230ea4f3818",
+      "sourceHash": "3666bc473565cc7f2d5efc89843af52dd497871273cadaaec922d0c5863afc9c",
       "props": [
         {
           "name": "triggerLabel",
@@ -19396,6 +19806,19 @@
           },
           "description": "Text for the built-in trigger when no trigger slot is supplied.",
           "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "dismissOnFocusOutside",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Dismisses when focus leaves the trigger, content, and any nested menus.",
+          "control": "boolean",
           "references": [],
           "tags": []
         },
@@ -19688,7 +20111,7 @@
       "name": "FrameContextMenu",
       "source": "packages/core/src/components/navigation/FrameContextMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "eecc415ca8c20f5f096e148326491fb372372eff29692951b4c3b6522efd5a0e",
+      "sourceHash": "87830ea758414c2efb8f712afd454c1938a3578762c5d0850436d5c223eedb7c",
       "props": [
         {
           "name": "pressOpenDelay",

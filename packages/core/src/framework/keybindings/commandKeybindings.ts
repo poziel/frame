@@ -23,9 +23,11 @@ export class CommandKeybindings {
 
   /** Returns an override or the registered default; null removes the shortcut. */
   get(id: string): string | undefined {
+    const command = this.read(id);
+    if (command?.keybindable === false) return undefined;
     return this.bindings.has(id)
       ? (this.bindings.get(id) ?? undefined)
-      : this.read(id)?.shortcut;
+      : command?.shortcut;
   }
 
   /** Returns a detached snapshot suitable for host persistence. */
@@ -38,7 +40,10 @@ export class CommandKeybindings {
    * @throws If the command is unknown or a non-null shortcut is empty.
    */
   set(id: string, shortcut: string | null): void {
-    if (!this.read(id)) throw new Error(`Unknown command: ${id}`);
+    const command = this.read(id);
+    if (!command) throw new Error(`Unknown command: ${id}`);
+    if (command.keybindable === false)
+      throw new Error(`Command does not support shortcuts: ${id}`);
     if (shortcut !== null && !shortcut.trim()) {
       throw new Error('Shortcut must not be empty; use null to remove it');
     }

@@ -110,6 +110,7 @@
       "FrameAvatar",
       "FrameCodeBlock",
       "FrameIcon",
+      "FrameMarkdown",
       "FrameTree",
       "FrameKeycap"
     ]

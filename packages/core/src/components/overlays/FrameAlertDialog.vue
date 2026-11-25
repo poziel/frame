@@ -42,6 +42,9 @@ interface Props extends AlertDialogProps {
   /** Text for the default confirmation action, when that action is rendered. */
 
   confirmLabel?: string;
+
+  /** Gives the confirmation action a danger fill. */
+  destructive?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -60,6 +63,7 @@ const rootProps = computed(() => {
     triggerLabel,
     contentProps,
     confirmLabel,
+    destructive,
     ...root
   } = props;
   return root;
@@ -114,6 +118,7 @@ defineSlots<{
                 >Cancel</AlertDialogCancel
               ><AlertDialogAction
                 class="frame-general-button"
+                :class="{'frame-alert-confirm-danger': destructive}"
                 @click="emit('confirm')"
                 >{{ confirmLabel }}</AlertDialogAction
               ></slot
@@ -124,3 +129,16 @@ defineSlots<{
     </AlertDialogPortal>
   </AlertDialogRoot>
 </template>
+
+<style lang="scss">
+.frame-alert-confirm-danger.frame-general-button {
+  /* Fill for a destructive confirmation. @token --frame-danger @context */
+  background: color-mix(in srgb, var(--frame-danger) 40%, #721a13);
+  color: white;
+  border-color: transparent;
+}
+
+.frame-alert-confirm-danger.frame-general-button:hover {
+  background: color-mix(in srgb, var(--frame-danger) 48%, #721a13);
+}
+</style>

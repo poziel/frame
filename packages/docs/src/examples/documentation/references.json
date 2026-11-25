@@ -9,7 +9,7 @@
   "FrameMenuItem": {
     "description": "A shell menu action or structural separator, with optional nested command entries.",
     "usage": "Import FrameMenuItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type FrameMenuItem =\r\n  | {\r\n      /** Stable identity used to address this contribution. */\r\n      id: string;\r\n\r\n      /** Kind of control or structural row represented by this definition. */\r\n      type: 'separator';\r\n    }\r\n  | {\r\n      /** Stable identity used to address this contribution. */\r\n      id: string;\r\n      /** Kind of control or structural row represented by this definition. */\r\n      type?: 'item';\r\n      /** Human-readable name displayed by the owning surface. */\r\n      label: string;\r\n      /** Optional icon in the popup's reserved leading column. */\r\n      icon?: Component;\r\n      /** Registered command whose state and execution are shared with this row. */\r\n      command?: string;\r\n      /** Shortcut text displayed with this menu action. */\r\n      shortcut?: string;\r\n      /** Whether user interaction with this entry is currently blocked. */\r\n      disabled?: boolean;\r\n      /** Current checked or visible state rendered by the menu row. */\r\n      checked?: boolean;\r\n      /** Uses a visibility indicator instead of an ordinary check mark. */\r\n      visibility?: boolean;\r\n      /** Nested definitions rendered and registered beneath this entry. */\r\n      children?: readonly FrameMenuItem[];\r\n    };",
+    "code": "export type FrameMenuItem =\n  | {\n      /** Stable identity used to address this contribution. */\n      id: string;\n\n      /** Kind of control or structural row represented by this definition. */\n      type: 'separator';\n    }\n  | {\n      /** Stable identity used to address this contribution. */\n      id: string;\n      /** Kind of control or structural row represented by this definition. */\n      type?: 'item';\n      /** Human-readable name displayed by the owning surface. */\n      label: string;\n      /** Optional icon in the popup's reserved leading column. */\n      icon?: Component;\n      /** Registered command whose state and execution are shared with this row. */\n      command?: string;\n      /** Shortcut text displayed with this menu action. */\n      shortcut?: string;\n      /** Whether user interaction with this entry is currently blocked. */\n      disabled?: boolean;\n      /** Gives a destructive action a distinct treatment in a menu. */\n      destructive?: boolean;\n      /** Current checked or visible state rendered by the menu row. */\n      checked?: boolean;\n      /** Uses a visibility indicator instead of an ordinary check mark. */\n      visibility?: boolean;\n      /** Nested definitions rendered and registered beneath this entry. */\n      children?: readonly FrameMenuItem[];\n    };",
     "properties": [],
     "package": "@frame/core"
   },
@@ -1197,6 +1197,79 @@
     "properties": [],
     "package": "reka-ui"
   },
+  "CodeBlockTheme": {
+    "description": "",
+    "usage": "Import CodeBlockTheme from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export enum CodeBlockTheme {\r\n  Andromeeda = \"andromeeda\",\r\n  AuroraX = \"aurora-x\",\r\n  AyuDark = \"ayu-dark\",\r\n  AyuLight = \"ayu-light\",\r\n  AyuMirage = \"ayu-mirage\",\r\n  CatppuccinFrappe = \"catppuccin-frappe\",\r\n  CatppuccinLatte = \"catppuccin-latte\",\r\n  CatppuccinMacchiato = \"catppuccin-macchiato\",\r\n  CatppuccinMocha = \"catppuccin-mocha\",\r\n  DarkPlus = \"dark-plus\",\r\n  Dracula = \"dracula\",\r\n  DraculaSoft = \"dracula-soft\",\r\n  EverforestDark = \"everforest-dark\",\r\n  EverforestLight = \"everforest-light\",\r\n  GithubDark = \"github-dark\",\r\n  GithubDarkDefault = \"github-dark-default\",\r\n  GithubDarkDimmed = \"github-dark-dimmed\",\r\n  GithubDarkHighContrast = \"github-dark-high-contrast\",\r\n  GithubLight = \"github-light\",\r\n  GithubLightDefault = \"github-light-default\",\r\n  GithubLightHighContrast = \"github-light-high-contrast\",\r\n  GruvboxDarkHard = \"gruvbox-dark-hard\",\r\n  GruvboxDarkMedium = \"gruvbox-dark-medium\",\r\n  GruvboxDarkSoft = \"gruvbox-dark-soft\",\r\n  GruvboxLightHard = \"gruvbox-light-hard\",\r\n  GruvboxLightMedium = \"gruvbox-light-medium\",\r\n  GruvboxLightSoft = \"gruvbox-light-soft\",\r\n  Horizon = \"horizon\",\r\n  HorizonBright = \"horizon-bright\",\r\n  Houston = \"houston\",\r\n  KanagawaDragon = \"kanagawa-dragon\",\r\n  KanagawaLotus = \"kanagawa-lotus\",\r\n  KanagawaWave = \"kanagawa-wave\",\r\n  Laserwave = \"laserwave\",\r\n  LightPlus = \"light-plus\",\r\n  MaterialTheme = \"material-theme\",\r\n  MaterialThemeDarker = \"material-theme-darker\",\r\n  MaterialThemeLighter = \"material-theme-lighter\",\r\n  MaterialThemeOcean = \"material-theme-ocean\",\r\n  MaterialThemePalenight = \"material-theme-palenight\",\r\n  MinDark = \"min-dark\",\r\n  MinLight = \"min-light\",\r\n  Monokai = \"monokai\",\r\n  NightOwl = \"night-owl\",\r\n  NightOwlLight = \"night-owl-light\",\r\n  Nord = \"nord\",\r\n  OneDarkPro = \"one-dark-pro\",\r\n  OneLight = \"one-light\",\r\n  Plastic = \"plastic\",\r\n  Poimandres = \"poimandres\",\r\n  Red = \"red\",\r\n  RosePine = \"rose-pine\",\r\n  RosePineDawn = \"rose-pine-dawn\",\r\n  RosePineMoon = \"rose-pine-moon\",\r\n  SlackDark = \"slack-dark\",\r\n  SlackOchin = \"slack-ochin\",\r\n  SnazzyLight = \"snazzy-light\",\r\n  SolarizedDark = \"solarized-dark\",\r\n  SolarizedLight = \"solarized-light\",\r\n  Synthwave84 = \"synthwave-84\",\r\n  TokyoNight = \"tokyo-night\",\r\n  Vesper = \"vesper\",\r\n  VitesseBlack = \"vitesse-black\",\r\n  VitesseDark = \"vitesse-dark\",\r\n  VitesseLight = \"vitesse-light\",\r\n}",
+    "properties": [],
+    "package": "@frame/core"
+  },
+  "FrameTabItem": {
+    "description": "One tab rendered by FrameTabs' default trigger and content slots.\nThe value identifies both the trigger and its panel; plain data objects can\nalso provide metadata to the component's custom item slots.",
+    "usage": "Import FrameTabItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface FrameTabItem {\n\n  /** Stable selection value shared by the trigger and corresponding panel. */\n  value: string | number;\n\n  /** Visible text in the default tab trigger. */\n  label: string;\n\n  /** Prevents activation of this trigger while retaining its panel definition. */\n  disabled?: boolean;\n\n  /** Fallback panel text when the content slot is not supplied. */\n  content?: string;\n\n  /** Optional icon displayed before the default trigger label. */\n  icon?: string;\n}",
+    "properties": [
+      {
+        "name": "value",
+        "type": "string | number",
+        "description": "Stable selection value shared by the trigger and corresponding panel."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "Visible text in the default tab trigger."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "Prevents activation of this trigger while retaining its panel definition."
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "description": "Fallback panel text when the content slot is not supplied."
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "description": "Optional icon displayed before the default trigger label."
+      }
+    ],
+    "package": "@frame/core"
+  },
+  "ViewerFile": {
+    "description": "Host-owned source with optional metadata overrides.",
+    "usage": "Import ViewerFile from @frame/core/modules/viewer. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface ViewerFile {\n\n  /** Portable bytes or a browser-fetchable URL; authentication stays host-owned. */\n  source: ViewerSource;\n\n  /** Explicit display name; otherwise resolved from File or URL. */\n  name?: string;\n\n  /** Explicit MIME type preferred over the supplied Blob or response metadata. */\n  mimeType?: string;\n\n  /** Optional syntax language override for code detection. */\n  language?: string;\n\n  /** Markdown image options. The viewer allows external images and uses the fetched URL as its base by default. */\n  markdown?: MarkdownRenderOptions;\n}",
+    "properties": [
+      {
+        "name": "source",
+        "type": "ViewerSource",
+        "description": "Portable bytes or a browser-fetchable URL; authentication stays host-owned."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Explicit display name; otherwise resolved from File or URL."
+      },
+      {
+        "name": "mimeType",
+        "type": "string",
+        "description": "Explicit MIME type preferred over the supplied Blob or response metadata."
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "description": "Optional syntax language override for code detection."
+      },
+      {
+        "name": "markdown",
+        "type": "MarkdownRenderOptions",
+        "description": "Markdown image options. The viewer allows external images and uses the fetched URL as its base by default."
+      }
+    ],
+    "package": "@frame/core/modules/viewer"
+  },
   "FrameMenubarItem": {
     "description": "One top-level menu supplied through FrameMenubar's data-driven items prop.\nThe menus prop supports the separate FrameMenuItem command-oriented model;\nthis contract preserves the existing simpler action-event API.",
     "usage": "Import FrameMenubarItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
@@ -1232,13 +1305,6 @@
     "properties": [],
     "package": "@frame/core"
   },
-  "CodeBlockTheme": {
-    "description": "",
-    "usage": "Import CodeBlockTheme from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export enum CodeBlockTheme {\r\n  Andromeeda = \"andromeeda\",\r\n  AuroraX = \"aurora-x\",\r\n  AyuDark = \"ayu-dark\",\r\n  AyuLight = \"ayu-light\",\r\n  AyuMirage = \"ayu-mirage\",\r\n  CatppuccinFrappe = \"catppuccin-frappe\",\r\n  CatppuccinLatte = \"catppuccin-latte\",\r\n  CatppuccinMacchiato = \"catppuccin-macchiato\",\r\n  CatppuccinMocha = \"catppuccin-mocha\",\r\n  DarkPlus = \"dark-plus\",\r\n  Dracula = \"dracula\",\r\n  DraculaSoft = \"dracula-soft\",\r\n  EverforestDark = \"everforest-dark\",\r\n  EverforestLight = \"everforest-light\",\r\n  GithubDark = \"github-dark\",\r\n  GithubDarkDefault = \"github-dark-default\",\r\n  GithubDarkDimmed = \"github-dark-dimmed\",\r\n  GithubDarkHighContrast = \"github-dark-high-contrast\",\r\n  GithubLight = \"github-light\",\r\n  GithubLightDefault = \"github-light-default\",\r\n  GithubLightHighContrast = \"github-light-high-contrast\",\r\n  GruvboxDarkHard = \"gruvbox-dark-hard\",\r\n  GruvboxDarkMedium = \"gruvbox-dark-medium\",\r\n  GruvboxDarkSoft = \"gruvbox-dark-soft\",\r\n  GruvboxLightHard = \"gruvbox-light-hard\",\r\n  GruvboxLightMedium = \"gruvbox-light-medium\",\r\n  GruvboxLightSoft = \"gruvbox-light-soft\",\r\n  Horizon = \"horizon\",\r\n  HorizonBright = \"horizon-bright\",\r\n  Houston = \"houston\",\r\n  KanagawaDragon = \"kanagawa-dragon\",\r\n  KanagawaLotus = \"kanagawa-lotus\",\r\n  KanagawaWave = \"kanagawa-wave\",\r\n  Laserwave = \"laserwave\",\r\n  LightPlus = \"light-plus\",\r\n  MaterialTheme = \"material-theme\",\r\n  MaterialThemeDarker = \"material-theme-darker\",\r\n  MaterialThemeLighter = \"material-theme-lighter\",\r\n  MaterialThemeOcean = \"material-theme-ocean\",\r\n  MaterialThemePalenight = \"material-theme-palenight\",\r\n  MinDark = \"min-dark\",\r\n  MinLight = \"min-light\",\r\n  Monokai = \"monokai\",\r\n  NightOwl = \"night-owl\",\r\n  NightOwlLight = \"night-owl-light\",\r\n  Nord = \"nord\",\r\n  OneDarkPro = \"one-dark-pro\",\r\n  OneLight = \"one-light\",\r\n  Plastic = \"plastic\",\r\n  Poimandres = \"poimandres\",\r\n  Red = \"red\",\r\n  RosePine = \"rose-pine\",\r\n  RosePineDawn = \"rose-pine-dawn\",\r\n  RosePineMoon = \"rose-pine-moon\",\r\n  SlackDark = \"slack-dark\",\r\n  SlackOchin = \"slack-ochin\",\r\n  SnazzyLight = \"snazzy-light\",\r\n  SolarizedDark = \"solarized-dark\",\r\n  SolarizedLight = \"solarized-light\",\r\n  Synthwave84 = \"synthwave-84\",\r\n  TokyoNight = \"tokyo-night\",\r\n  Vesper = \"vesper\",\r\n  VitesseBlack = \"vitesse-black\",\r\n  VitesseDark = \"vitesse-dark\",\r\n  VitesseLight = \"vitesse-light\",\r\n}",
-    "properties": [],
-    "package": "@frame/core"
-  },
   "FrameAccordionItem": {
     "description": "",
     "usage": "Import FrameAccordionItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
@@ -1263,39 +1329,6 @@
         "name": "disabled",
         "type": "boolean",
         "description": "Prevents user activation of this section trigger."
-      }
-    ],
-    "package": "@frame/core"
-  },
-  "FrameTabItem": {
-    "description": "One tab rendered by FrameTabs' default trigger and content slots.\nThe value identifies both the trigger and its panel; plain data objects can\nalso provide metadata to the component's custom item slots.",
-    "usage": "Import FrameTabItem from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface FrameTabItem {\n\n  /** Stable selection value shared by the trigger and corresponding panel. */\n  value: string | number;\n\n  /** Visible text in the default tab trigger. */\n  label: string;\n\n  /** Prevents activation of this trigger while retaining its panel definition. */\n  disabled?: boolean;\n\n  /** Fallback panel text when the content slot is not supplied. */\n  content?: string;\n\n  /** Optional icon displayed before the default trigger label. */\n  icon?: string;\n}",
-    "properties": [
-      {
-        "name": "value",
-        "type": "string | number",
-        "description": "Stable selection value shared by the trigger and corresponding panel."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "description": "Visible text in the default tab trigger."
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "description": "Prevents activation of this trigger while retaining its panel definition."
-      },
-      {
-        "name": "content",
-        "type": "string",
-        "description": "Fallback panel text when the content slot is not supplied."
-      },
-      {
-        "name": "icon",
-        "type": "string",
-        "description": "Optional icon displayed before the default trigger label."
       }
     ],
     "package": "@frame/core"
@@ -1455,34 +1488,6 @@
     ],
     "package": "@frame/core"
   },
-  "ViewerFile": {
-    "description": "Host-owned source with optional metadata overrides.",
-    "usage": "Import ViewerFile from @frame/core/modules/viewer. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ViewerFile {\n\n  /** Portable bytes or a browser-fetchable URL; authentication stays host-owned. */\n  source: ViewerSource;\n\n  /** Explicit display name; otherwise resolved from File or URL. */\n  name?: string;\n\n  /** Explicit MIME type preferred over the supplied Blob or response metadata. */\n  mimeType?: string;\n\n  /** Optional syntax language override for code detection. */\n  language?: string;\n}",
-    "properties": [
-      {
-        "name": "source",
-        "type": "ViewerSource",
-        "description": "Portable bytes or a browser-fetchable URL; authentication stays host-owned."
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "description": "Explicit display name; otherwise resolved from File or URL."
-      },
-      {
-        "name": "mimeType",
-        "type": "string",
-        "description": "Explicit MIME type preferred over the supplied Blob or response metadata."
-      },
-      {
-        "name": "language",
-        "type": "string",
-        "description": "Optional syntax language override for code detection."
-      }
-    ],
-    "package": "@frame/core/modules/viewer"
-  },
   "NotificationHistory": {
     "description": "Structural history API retained for existing panels and host implementations.",
     "usage": "Import NotificationHistory from @frame/core/modules/notifications. The definition below is the source contract; optional fields may be omitted.",
@@ -1523,6 +1528,24 @@
     "code": "export type TerminalController = Pick<\n  TerminalSessionController,\n  keyof TerminalSessionController\n>;",
     "properties": [],
     "package": "@frame/core/modules/terminal"
+  },
+  "ChatPermissionController": {
+    "description": "Optional permission controls owned by one conversation's backend.",
+    "usage": "Import ChatPermissionController from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
+    "code": "export interface ChatPermissionController {\n\n  /** Modes supported and authorized for this session. */\n  readonly modes: readonly ChatPermissionMode[];\n\n  /** Reactive state updated when the backend confirms a mode. */\n  readonly state: ChatPermissionState;\n\n  /** Requests an advertised mode while the conversation is idle. */\n  select(mode: string): Promise<boolean>;\n}",
+    "properties": [
+      {
+        "name": "modes",
+        "type": "readonly ChatPermissionMode[]",
+        "description": "Modes supported and authorized for this session."
+      },
+      {
+        "name": "state",
+        "type": "ChatPermissionState",
+        "description": "Reactive state updated when the backend confirms a mode."
+      }
+    ],
+    "package": "@frame/core/modules/chat"
   },
   "ChatAttachment": {
     "description": "Host-selected file, folder, or context reference attached to a chat message.",
@@ -1617,7 +1640,7 @@
   "AIChatConversation": {
     "description": "In-memory conversation metadata retaining one history-owned chat controller.",
     "usage": "Import AIChatConversation from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface AIChatConversation {\n\n  /** Unique identity within this history store. */\n  id: string;\n\n  /** User-visible name preserved while the conversation is retained. */\n  title: string;\n\n  /** Application scope identity, independent of the native provider session. */\n  applicationId?: string;\n\n  /** Creation time in epoch milliseconds. */\n  createdAt: number;\n\n  /** Whether the conversation sorts before unpinned entries. */\n  pinned: boolean;\n\n  /** Whether the conversation is retained outside the normal visible list. */\n  archived: boolean;\n\n  /** Owned chat controller disposed when the conversation is removed. */\n  chat: AIChatController;\n}",
+    "code": "export interface AIChatConversation {\n\n  /** Unique identity within this history store. */\n  id: string;\n\n  /** User-visible name preserved while the conversation is retained. */\n  title: string;\n\n  /** Application scope identity, independent of the native provider session. */\n  applicationId?: string;\n\n  /** Creation time in epoch milliseconds. */\n  createdAt: number;\n\n  /** Whether the conversation sorts before unpinned entries. */\n  pinned: boolean;\n\n  /** Whether the conversation is retained outside the normal visible list. */\n  archived: boolean;\n\n  /** True when the provider confirms this conversation is memory-only. */\n  ephemeral?: boolean;\n\n  /** Owned chat controller disposed when the conversation is removed. */\n  chat: AIChatController;\n}",
     "properties": [
       {
         "name": "id",
@@ -1650,6 +1673,11 @@
         "description": "Whether the conversation is retained outside the normal visible list."
       },
       {
+        "name": "ephemeral",
+        "type": "boolean",
+        "description": "True when the provider confirms this conversation is memory-only."
+      },
+      {
         "name": "chat",
         "type": "AIChatController",
         "description": "Owned chat controller disposed when the conversation is removed."
@@ -1660,7 +1688,7 @@
   "AIChatHistoryController": {
     "description": "Structural history API used by existing components and host factories.",
     "usage": "Import AIChatHistoryController from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type AIChatHistoryController = Pick<\n  ChatHistoryController,\n  keyof ChatHistoryController\n>;",
+    "code": "export type AIChatHistoryController = Pick<\n  ChatHistoryController,\n  Exclude<\n    keyof ChatHistoryController,\n    'adopt' | 'replaceChat' | 'clearSelection'\n  >\n>;",
     "properties": [],
     "package": "@frame/core/modules/chat"
   }

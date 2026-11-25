@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import '../styles/index.scss';
 import {computed, nextTick, onBeforeUnmount, ref, watch} from 'vue';
-import {FrameIcon, FrameIconButton, type FrameMenuItem} from '../../../index';
+import {
+  FrameIcon,
+  FrameIconButton,
+  FrameTooltip,
+  type FrameMenuItem,
+} from '../../../index';
 import type {AIChatController, ChatMessage} from '../controllers/aiChat';
+import type {ChatAttachment} from '../types/chatTypes';
 import {groupChatParts} from '../services/content/chatParts';
 import ChatTurn from './conversation/ChatTurn.vue';
+import ChatMarkdown from './content/ChatMarkdown.vue';
+import ChatPermissionSelector from './conversation/ChatPermissionSelector.vue';
 import AIPrompt from './AIPrompt.vue';
+import ChatAttachmentTile from './ChatAttachmentTile.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -27,8 +36,14 @@ const props = withDefaults(
     speechEnabled?: boolean;
     /** Hide unsupported actions for native provider sessions. */
     allowRewind?: boolean;
+    /** Original message being edited by the host in this conversation. */
+    editingMessage?: ChatMessage;
+    /** Locks the edit while its new continuation is being opened. */
+    editPending?: boolean;
     /** Offers conversation branching controls when supported. */
     allowFork?: boolean;
+    /** Shows the built-in native permission control when available. */
+    showPermissions?: boolean;
     /** Offers file and folder attachment controls; files remain host-owned until submitted. */
     allowAttachments?: boolean;
   }>(),
@@ -54,8 +69,16 @@ const emit = defineEmits<{
   speech: [];
   /** Reports copying a transcript message. */
   copy: [message: ChatMessage];
+  /** Requests submission of an alternate version of the original message. */
+  submitEdit: [draft: {text: string; attachments: ChatAttachment[]}];
+  /** Restores the draft that preceded the current edit. */
+  cancelEdit: [];
 }>();
-const composerInput = ref<{focus: () => void; measure: () => void}>();
+const composerInput = ref<{
+  focus: () => void;
+  measure: () => void;
+  element?: HTMLFormElement;
+}>();
 const transcript = ref<HTMLElement>();
 
 const nearBottom = ref(true),
@@ -63,6 +86,10 @@ const nearBottom = ref(true),
   announcement = ref('');
 let timer: ReturnType<typeof setInterval> | undefined;
 const state = computed(() => props.chat.state);
+const permissionBlocked = computed(() => {
+  const permissions = props.chat.permissions?.state;
+  return !!(permissions?.pending || permissions?.error);
+});
 const canSend = computed(
   () =>
     (!!state.value.draft.trim() || !!state.value.attachments.length) &&
@@ -77,6 +104,33 @@ const originalPrompt = computed(
       .filter((part) => part.type === 'message')
       .map((part) => part.text)
       .join('\n\n') ?? ''
+);
+const originalEditText = computed(
+  () =>
+    props.editingMessage?.parts
+      .filter((part) => part.type === 'message')
+      .map(({text}) => text)
+      .join('\n\n') ||
+    props.editingMessage?.attachments.map(({name}) => name).join(', ') ||
+    ''
+);
+const originalEditElement = ref<HTMLElement>();
+const originalEditTruncated = ref(false);
+watch(
+  [originalEditElement, originalEditText],
+  ([element], _, onCleanup) => {
+    originalEditTruncated.value = false;
+    if (!element) return;
+    const measure = () => {
+      originalEditTruncated.value = element.scrollWidth > element.clientWidth;
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+  },
+  {flush: 'post'}
 );
 const messageElements = new Map<string, HTMLElement>();
 function jumpToRewind() {
@@ -110,15 +164,24 @@ function trackScroll() {
   if (el)
     nearBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
 }
-async function send() {
+async function send(draft: {text: string; attachments: ChatAttachment[]}) {
   if (!canSend.value) return;
   nearBottom.value = true;
+  if (props.editingMessage) {
+    if (!props.editPending) emit('submitEdit', draft);
+    return;
+  }
   const task = props.chat.send();
   await nextTick();
   measure();
   scroll();
   composerInput.value?.focus();
   await task;
+}
+function cancelComposer() {
+  if (props.editingMessage) {
+    if (!props.editPending) emit('cancelEdit');
+  } else props.chat.cancelRewind();
 }
 async function rewind(id: string) {
   props.chat.rewind(id);
@@ -210,12 +273,19 @@ onBeforeUnmount(() => {
   if (timer) clearInterval(timer);
 });
 defineExpose({
+  /** Returns the chat composer surface for a host layout transition. */
+  composerElement: () => composerInput.value?.element,
   /** Focuses the active input or terminal surface without creating or disposing its owning controller. */
   focus: () => composerInput.value?.focus(),
 });
 defineSlots<{
   /** Empty transcript content replacing emptyMessage. */ empty?(): unknown;
   /** Additional actions for one transcript message. */ 'message-actions'?(
+    props: {
+    message: ChatMessage;
+  }
+  ): unknown;
+  /** Persistent controls for navigating alternate replies. */ 'message-status'?(
     props: {
     message: ChatMessage;
   }
@@ -254,13 +324,15 @@ defineSlots<{
           message.role,
           message.role === 'user' ? userAlignment : assistantAlignment,
           {
-            editing: message.id === state.rewindId,
+            editing: message.id === (editingMessage?.id ?? state.rewindId),
             'after-rewind': rewindIndex >= 0 && index > rewindIndex,
           },
         ]"
         :aria-label="`${message.role === 'user' ? 'You' : 'Assistant'}, ${timestamp(message.createdAt)}`"
       >
-        <span v-if="message.id === state.rewindId" class="frame-chat-edit-label"
+        <span
+          v-if="message.id === (editingMessage?.id ?? state.rewindId)"
+          class="frame-chat-edit-label"
           >Editing this message</span
         >
         <ChatTurn
@@ -269,38 +341,40 @@ defineSlots<{
           :chat="chat"
           :now="now"
         />
-        <div
+        <ChatMarkdown
           v-for="part in message.role === 'user'
             ? groupChatParts(message.parts)
             : []"
           :key="part.id"
           class="frame-chat-text"
-          >{{ part.text }}</div
-        >
-        <div v-if="message.attachments.length" class="frame-chat-attachments"
-          ><span
+          :text="part.text"
+        />
+        <div v-if="message.attachments.length" class="frame-chat-attachments">
+          <ChatAttachmentTile
             v-for="item in message.attachments"
             :key="item.id"
-            class="frame-chat-chip"
-            >{{ item.name }}</span
-          ></div
-        >
+            :attachment="item"
+          />
+        </div>
         <p v-if="message.error" class="frame-chat-error" role="alert">{{
           message.error
         }}</p>
         <footer class="frame-chat-message-footer">
+          <slot name="message-status" :message="message" />
           <div class="frame-chat-message-actions">
-            <template v-if="message.role === 'assistant'"
-              ><FrameIconButton
-                label="Copy message"
-                icon="copy"
-                @click="copy(message)" /><FrameIconButton
-                v-if="allowFork"
-                label="Forge conversation from here"
-                icon="repo-forked"
-                :disabled="state.busy"
-                @click="emit('forge', chat.fork(message.id), message)"
-            /></template>
+            <FrameIconButton
+              v-if="message.role === 'user' || message.role === 'assistant'"
+              label="Copy message"
+              icon="copy"
+              @click="copy(message)"
+            />
+            <FrameIconButton
+              v-if="message.role === 'assistant' && allowFork"
+              label="Forge conversation from here"
+              icon="repo-forked"
+              :disabled="state.busy"
+              @click="emit('forge', chat.fork(message.id), message)"
+            />
             <FrameIconButton
               v-else-if="message.role === 'user' && allowRewind"
               :label="
@@ -331,13 +405,14 @@ defineSlots<{
       v-model="state.draft"
       v-model:attachments="state.attachments"
       :busy="state.busy"
+      :disabled="permissionBlocked || editPending"
       :placeholder="placeholder"
       :attachment-actions="attachmentActions"
       :speech-enabled="speechEnabled"
-      :class="{rewinding: state.rewindId}"
+      :class="{rewinding: state.rewindId || editingMessage}"
       @submit="send"
       @stop="chat.stop()"
-      @cancel="chat.cancelRewind()"
+      @cancel="cancelComposer"
       @speech="emit('speech')"
       @attachment-action="emit('attachmentAction', $event)"
     >
@@ -354,7 +429,36 @@ defineSlots<{
           "
           ><FrameIcon name="arrow-down" :size="16"
         /></button>
-        <div v-if="state.rewindId" class="frame-chat-rewind-notice"
+        <div v-if="editingMessage" class="frame-chat-edit-original">
+          <FrameTooltip
+            as-child
+            placement="top"
+            :text="originalEditText"
+            :disabled="!originalEditTruncated"
+          >
+            <template #default="{describedby}">
+              <span
+                ref="originalEditElement"
+                class="frame-chat-edit-original-text"
+                :aria-describedby="describedby"
+                :tabindex="originalEditTruncated ? 0 : undefined"
+                >{{ originalEditText }}</span
+              >
+            </template>
+            <template #content>
+              <span class="frame-chat-edit-original-tooltip">{{
+                originalEditText
+              }}</span>
+            </template>
+          </FrameTooltip>
+          <FrameIconButton
+            label="Cancel edit"
+            icon="close"
+            :disabled="editPending"
+            @click="cancelComposer"
+          />
+        </div>
+        <div v-else-if="state.rewindId" class="frame-chat-rewind-notice"
           ><button
             type="button"
             class="frame-chat-original-prompt"
@@ -368,7 +472,14 @@ defineSlots<{
             @click="chat.cancelRewind()"
         /></div>
       </template>
-      <template #actions><slot name="composer-actions" /></template>
+      <template #actions>
+        <ChatPermissionSelector
+          v-if="showPermissions !== false && chat.permissions"
+          :permissions="chat.permissions"
+          :busy="state.busy"
+        />
+        <slot name="composer-actions" />
+      </template>
     </AIPrompt>
     <span class="sr-only" role="status">{{ announcement }}</span>
   </section>
@@ -792,6 +903,33 @@ defineSlots<{
     --frame-chat-rewind-notice-font-size,
     var(--_frame-default-chat-rewind-notice-font-size-5b6c3e93ec)
   );
+}
+
+.frame-chat-edit-original {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--frame-gap);
+  margin-block-end: var(--frame-gap);
+  padding-block-end: var(--frame-gap);
+  border-block-end: 1px solid var(--frame-line);
+  color: var(--frame-muted);
+  font-size: var(--frame-font-size-body);
+}
+
+.frame-chat-edit-original-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-chat-edit-original-tooltip {
+  max-inline-size: 48ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .frame-chat-original-prompt {

@@ -76,6 +76,16 @@ defineSlots<{
   background: var(--frame-accent, var(--_frame-default-accent-1583861c13));
 }
 
+.frame-switch[data-state='checked']:hover:not(:disabled) {
+  /* Accent used for the checked switch on hover. @token --frame-accent */
+  --_frame-default-accent-background: #0078d4;
+  background: color-mix(
+    in srgb,
+    var(--frame-accent, var(--_frame-default-accent-background)) 90%,
+    white
+  );
+}
+
 .frame-switch-thumb {
   display: block;
   width: 12px;

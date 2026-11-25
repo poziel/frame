@@ -1,4 +1,7 @@
-.frame-modal :where(button:not(.frame-button):not([role='checkbox'])) {
+.frame-modal
+  :where(
+    button:not(.frame-button):not([role='checkbox']):not([role='switch'])
+  ) {
   font: inherit;
   cursor: pointer;
   /* Border for .frame-modal :where(button:not(.frame-button):not([role='checkbox'])). @token --frame-modal-button-border */
@@ -30,9 +33,9 @@
 }
 
 .frame-modal
-  :where(button:not(.frame-button):not([role='checkbox'])):hover:not(
-    :disabled
-  ) {
+  :where(
+    button:not(.frame-button):not([role='checkbox']):not([role='switch'])
+  ):hover:not(:disabled) {
   /* Background for .frame-modal :where(button:not(.frame-button):not([role='checkbox'])):hover:not(:disabled). @token --frame-modal-button-hover-background */
   --_frame-default-modal-button-hover-background-dd4f2b2c91: #ffffff09;
   background: var(

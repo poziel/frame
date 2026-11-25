@@ -28,7 +28,10 @@ import {useWindowControls} from '../../framework/configuration/useWindowControls
 import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter';
 import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
-import {provideOverlayBoundary} from '../overlays/overlays';
+import {
+  provideOverlayActivity,
+  provideOverlayBoundary,
+} from '../overlays/overlays';
 import type {OverlayInsets} from '../overlays/overlays';
 import FrameHeader from './FrameHeader.vue';
 import FrameWebHeader from './FrameWebHeader.vue';
@@ -120,6 +123,9 @@ function hasRenderedContent(content: unknown): boolean {
   return true;
 }
 provide(frameKey, frame);
+provideOverlayActivity(
+  computed(() => frame.modals.length === 0 && !frame.quickInput.value)
+);
 const root = ref<HTMLElement>();
 watch(
   () => frame.modals.length,

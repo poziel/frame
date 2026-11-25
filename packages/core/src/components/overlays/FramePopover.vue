@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, ref, watch} from 'vue';
 import {
   PopoverRoot,
   PopoverTrigger,
@@ -24,6 +24,9 @@ interface Props extends PopoverRootProps {
   /** Text for the built-in trigger when no trigger slot is supplied. */
   triggerLabel?: string;
 
+  /** Dismisses when focus leaves the trigger, content, and any nested menus. */
+  dismissOnFocusOutside?: boolean;
+
   /** Properties forwarded to the overlay content primitive, separate from root state. */
 
   contentProps?: PopoverContentProps;
@@ -33,19 +36,66 @@ const props = defineProps<Props>();
 const emit = defineEmits<PopoverRootEmits & PopoverContentEmits>();
 const contentEvents = useEmitAsProps(emit);
 const rootProps = computed(() => {
-  const {triggerLabel, contentProps, ...root} = props;
+  const {triggerLabel, contentProps, dismissOnFocusOutside, ...root} = props;
   return root;
 });
 const forwarded = useForwardPropsEmits(rootProps, emit);
 const rootBindings = computed(() =>
   Object.fromEntries(
-    Object.entries(forwarded.value).filter(
-      ([key]) => !key.startsWith('on') || key.startsWith('onUpdate:')
-    )
+    Object.entries(forwarded.value).filter(([key]) => !key.startsWith('on'))
   )
 );
 const anchor = ref<HTMLElement>();
-const {target, layoutBounds: bounds} = useOverlayBoundary(() => anchor.value);
+const content = ref<InstanceType<typeof PopoverContent>>();
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => anchor.value);
+const localOpen = ref(props.defaultOpen ?? false);
+const open = computed(() => props.open ?? localOpen.value);
+let focusLeft = false;
+function updateOpen(value: boolean) {
+  localOpen.value = value;
+  emit('update:open', value);
+}
+watch(active, (value) => {
+  if (!value && open.value) updateOpen(false);
+});
+function onCloseAutoFocus(event: Event) {
+  if (focusLeft || !active.value) event.preventDefault();
+  focusLeft = false;
+  emit('closeAutoFocus', event);
+}
+watch(
+  () => open.value && props.dismissOnFocusOutside,
+  (enabled, _, onCleanup) => {
+    if (!enabled || typeof document === 'undefined') return;
+    function onFocus(event: FocusEvent) {
+      const destination = event.target;
+      const surface = content.value?.$el;
+      if (
+        !(destination instanceof Element) ||
+        !(surface instanceof HTMLElement) ||
+        surface.contains(destination) ||
+        anchor.value?.contains(destination)
+      )
+        return;
+      const nested = [...surface.querySelectorAll('[aria-controls]')].some(
+        (trigger) =>
+          trigger
+            .getAttribute('aria-controls')
+            ?.split(/\s+/)
+            .some((id) => document.getElementById(id)?.contains(destination))
+      );
+      if (nested) return;
+      focusLeft = true;
+      updateOpen(false);
+    }
+    document.addEventListener('focusin', onFocus, true);
+    onCleanup(() => document.removeEventListener('focusin', onFocus, true));
+  }
+);
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );
@@ -56,7 +106,10 @@ defineSlots<{
 }>();
 </script>
 <template>
-  <PopoverRoot v-bind="rootBindings"
+  <PopoverRoot
+    v-bind="rootBindings"
+    :open="active && open"
+    @update:open="updateOpen"
     ><span ref="anchor" class="frame-general-anchor"
       ><PopoverTrigger as-child
         ><slot name="trigger"
@@ -67,7 +120,13 @@ defineSlots<{
       ></span
     ><PopoverPortal :to="target"
       ><PopoverContent
-        v-bind="{...contentEvents, ...contentProps, ...$attrs}"
+        ref="content"
+        v-bind="{
+          ...contentEvents,
+          ...contentProps,
+          ...$attrs,
+          onCloseAutoFocus,
+        }"
         class="frame-general-popup frame-advanced-popup frame-general-surface frame-overlay-surface"
         :collision-boundary="collisionBoundary"
         :collision-padding="8"

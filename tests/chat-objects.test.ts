@@ -76,6 +76,33 @@ test('history classes create lazily and dispose owned class conversations', () =
   expect(() => create()).toThrow('disposed');
 });
 
+test('history adopts and replaces a native chat without replacing the named row', async () => {
+  const history = new ChatHistoryController({applicationId: 'app'});
+  const original = createAIChat({respond() {}});
+  const replacement = createAIChat({respond() {}});
+  const row = history.adopt('native-view', original);
+  history.rename(row.id, 'Release notes');
+  history.pin(row.id);
+  expect(history.replaceChat(row.id, replacement)).toBe(true);
+  expect(history.active.value).toBe(row);
+  expect(history.active.value?.chat).toBe(replacement);
+  expect(row.title).toBe('Release notes');
+  expect(row.pinned).toBe(true);
+  original.state.draft = 'Already replaced';
+  expect(await original.send()).toBe(false);
+  history.clearSelection();
+  expect(history.active.value).toBeUndefined();
+  expect(history.visible.value).toEqual([row]);
+  expect(history.select(row.id)).toBe(true);
+  history.archive(row.id);
+  expect(history.active.value).toBeUndefined();
+  expect(history.archived.value).toEqual([row]);
+  history.remove(row.id);
+  replacement.state.draft = 'Already removed';
+  expect(await replacement.send()).toBe(false);
+  history.dispose();
+});
+
 test('interaction instances settle their own callbacks once', async () => {
   let settlements = 0;
   const interactions = new ChatInteractions(() => {

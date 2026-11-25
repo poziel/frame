@@ -109,7 +109,9 @@ No declared entries.
 
 #### Exposed API
 
-No declared entries.
+| Name   | Parameters | Return type        | Description                                                                  |
+| ------ | ---------- | ------------------ | ---------------------------------------------------------------------------- |
+| `copy` | `None`     | `Promise<boolean>` | Copies the current source and reports whether the clipboard write succeeded. |
 
 <!-- /frame:generated -->
 

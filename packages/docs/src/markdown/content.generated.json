@@ -2688,7 +2688,7 @@
       {
         "id": "basic",
         "title": "Try the file viewer",
-        "description": "Choose a local file or a built-in sample, then open it fullscreen. Escape closes the dialog and restores focus. SVG offers an XML source toggle. Files stay in your browser. Office documents are unsupported; media decoding depends on the browser. PDF pages are visual previews without text selection or search.",
+        "description": "Choose a local file or a built-in sample, then open it fullscreen. Escape closes the dialog and restores focus. SVG, CSV, and Markdown can switch between preview and highlighted source. PDF, DOCX, and PPTX scroll vertically with page fitting and two-page spreads. XLSX shows saved cell values across worksheets. Office previews are read-only and simplify formatting. Files stay in your browser. PDF pages are visual previews without text selection or search.",
         "code": "import { ref } from 'vue';\nimport { UniversalViewer, UniversalViewerContent, type ViewerFile } from '@frame/core/modules/viewer';\n\n\nconst open = ref(false);\nconst file = ref<ViewerFile>(); // Set to { source: selectedFile } from a file input.\n// <UniversalViewerContent v-if=\"file\" :file=\"file\" style=\"height: 400px\" />\n// <UniversalViewer v-model:open=\"open\" :file=\"file\" />",
         "variant": "default",
         "preview": true

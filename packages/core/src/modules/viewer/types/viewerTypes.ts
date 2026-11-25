@@ -1,9 +1,21 @@
+import type {MarkdownRenderOptions} from '../../../components/data-display/markdown';
+
 /** URL sources use ordinary browser fetch rules (including CORS). */
 export type ViewerSource = File | Blob | string | URL;
 
 /** Renderers supported by the portable viewer. */
 export type ViewerKind =
-  'image' | 'pdf' | 'video' | 'code' | 'text' | 'unsupported';
+  | 'image'
+  | 'pdf'
+  | 'video'
+  | 'code'
+  | 'text'
+  | 'markdown'
+  | 'csv'
+  | 'docx'
+  | 'pptx'
+  | 'xlsx'
+  | 'unsupported';
 
 /** Host-owned source with optional metadata overrides. */
 export interface ViewerFile {
@@ -19,6 +31,9 @@ export interface ViewerFile {
 
   /** Optional syntax language override for code detection. */
   language?: string;
+
+  /** Markdown image options. The viewer allows external images and uses the fetched URL as its base by default. */
+  markdown?: MarkdownRenderOptions;
 }
 
 /** Conservative renderer selection and source-view capability. */
@@ -27,9 +42,9 @@ export interface ViewerType {
   /** Renderer selected for the document. */
   kind: ViewerKind;
 
-  /** Syntax language used by code and SVG source views. */
+  /** Syntax language used by highlighted code and document source views. */
   language: string;
 
-  /** Whether an image can also display inert XML source. */
+  /** Whether the document can also display its inert source. */
   hasSource: boolean;
 }

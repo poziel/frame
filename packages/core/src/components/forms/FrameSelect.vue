@@ -12,6 +12,7 @@ import {
 } from 'reka-ui';
 import {isSelectOption} from './shared/select';
 import type {SelectItem as ChoiceItem} from './shared/selectItem';
+import type {SelectOption} from './shared/selectOption';
 import {useOverlayBoundary} from '../overlays/overlays';
 import {encodeChoiceValue, decodeChoiceValue} from './shared/controls';
 import FrameIcon from '../data-display/FrameIcon.vue';
@@ -41,6 +42,8 @@ const props = withDefaults(
       disabled?: boolean;
       /** Option value marked with a visible default badge; does not change selection. */
       defaultValue?: string;
+      /** Preferred side for the option list; it can flip to fit the available space. */
+      popupSide?: 'top' | 'right' | 'bottom' | 'left';
     }
   >(),
   {tooltip: undefined, label: 'Select an option'}
@@ -57,8 +60,19 @@ const popup = computed<HTMLElement | undefined>(
 const trigger = ref<InstanceType<typeof SelectTrigger>>(),
   open = ref(false),
   description = ref<string>();
-const {target, layoutBounds: bounds} = useOverlayBoundary(
-  () => trigger.value?.$el
+const insidePopover = computed(() =>
+  Boolean(trigger.value?.$el.closest('.frame-advanced-popup'))
+);
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+  getBounds,
+  scale,
+} = useOverlayBoundary(() => trigger.value?.$el);
+const placement = ref(props.popupSide);
+const sidePopup = computed(
+  () => placement.value === 'left' || placement.value === 'right'
 );
 const selected = computed(() =>
   props.options.find(
@@ -81,17 +95,41 @@ const boundary = computed(() =>
 watch(bounds, () => {
   open.value = false;
 });
+watch(active, (value) => {
+  if (!value) open.value = false;
+});
 watch(open, (value) => {
-  if (value)
+  if (value) {
+    placement.value = props.popupSide;
+    const anchor = trigger.value?.$el as HTMLElement | undefined;
+    if (sidePopup.value && anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const area = getBounds();
+      const left = rect.left - area.left;
+      const right = area.left + area.width - rect.right;
+      const preferred = placement.value === 'left' ? left : right;
+      const opposite = placement.value === 'left' ? right : left;
+      const menuSpace = 296 * scale.value;
+      if (preferred < menuSpace)
+        placement.value =
+          opposite >= menuSpace
+            ? placement.value === 'left'
+              ? 'right'
+              : 'left'
+            : 'bottom';
+    }
     description.value =
       selected.value && isSelectOption(selected.value)
         ? selected.value.description
         : undefined;
+  }
 });
 
 defineSlots<{
   /** Custom tooltip content for the select trigger. */
   tooltip?(): unknown;
+  /** Optional icon beside options and the currently selected value. */
+  'option-icon'?(props: {option: SelectOption}): unknown;
 }>();
 </script>
 <template>
@@ -103,7 +141,8 @@ defineSlots<{
         ><SelectRoot
           name=""
           :required="required"
-          v-model:open="open"
+          :open="active && open"
+          @update:open="open = $event"
           :model-value="encodeChoiceValue(modelValue)"
           :disabled="disabled"
           @update:model-value="
@@ -115,19 +154,36 @@ defineSlots<{
             :aria-describedby="describedBy(describedby)"
             class="frame-select frame-input-surface frame-input-focus-visible"
             :aria-label="label"
-            ><span>{{
-              selected && isSelectOption(selected) ? selected.label : 'Select…'
-            }}</span
+            ><span class="frame-select-value">
+              <slot
+                v-if="selected && isSelectOption(selected)"
+                name="option-icon"
+                :option="selected"
+              />
+              <span class="frame-select-value-label">{{
+                selected && isSelectOption(selected)
+                  ? selected.label
+                  : 'Select…'
+              }}</span> </span
             ><FrameIcon name="chevron-down" :size="16" /></SelectTrigger
           ><SelectPortal :to="target"
             ><SelectContent
               as-child
               position="popper"
+              :side="placement"
+              :align="sidePopup ? 'start' : undefined"
+              :side-offset="sidePopup ? 12 : undefined"
+              @close-auto-focus="!active && $event.preventDefault()"
               class="frame-select-popup frame-reka-select-popup frame-select-content frame-overlay-surface frame-overlay-interactive"
+              :class="{
+                'frame-select-nested': insidePopover,
+                'frame-select-side':
+                  popupSide === 'left' || popupSide === 'right',
+              }"
               :collision-boundary="boundary"
               :collision-padding="8"
               :style="{
-                maxWidth: `${Math.max(0, bounds.width - 16)}px`,
+                '--_frame-select-max-width': `${Math.max(0, bounds.width - 16)}px`,
                 maxHeight: `min(${Math.max(0, bounds.height - 16)}px, calc(var(--reka-select-content-available-height) / var(--_frame-ui-zoom, 1)))`,
               }"
               ><div
@@ -150,7 +206,10 @@ defineSlots<{
                       :text-value="option.label"
                       @focus="description = option.description"
                       @pointermove="description = option.description"
-                      ><SelectItemText>{{ option.label }}</SelectItemText
+                      ><slot
+                        name="option-icon"
+                        :option="option"
+                      /><SelectItemText>{{ option.label }}</SelectItemText
                       ><small v-if="option.detail">{{ option.detail }}</small
                       ><small
                         v-if="option.value === defaultValue"
@@ -210,7 +269,11 @@ defineSlots<{
 /* FrameSelect shares menu surface defaults and quick-action selection, with local overrides. */
 .frame-select-popup.frame-reka-select-popup.frame-select-content {
   width: var(--reka-select-trigger-width);
-  min-width: var(--reka-select-trigger-width);
+  min-width: min(
+    var(--reka-select-trigger-width),
+    var(--_frame-select-max-width)
+  );
+  max-width: var(--_frame-select-max-width);
   /* Surface behind the select option list. @token --frame-select-popup-background */
   --_frame-default-select-popup-background-100: var(--frame-menu-background);
   /* Surface behind floating menu containers, following the shared overlay background. @token --frame-menu-background @context */
@@ -250,6 +313,16 @@ defineSlots<{
     --frame-select-popup-backdrop-filter,
     var(--_frame-default-select-popup-backdrop-filter-104)
   );
+}
+
+.frame-select-popup.frame-select-nested {
+  z-index: 1103;
+}
+
+.frame-select-popup.frame-reka-select-popup.frame-select-side {
+  width: max-content;
+  min-width: min(10rem, var(--_frame-select-max-width));
+  max-width: min(18rem, var(--_frame-select-max-width));
 }
 
 .frame-select-content .frame-select-options {
@@ -353,6 +426,10 @@ defineSlots<{
 
 .frame-select-content .frame-select-description {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  max-block-size: 35%;
+  overflow: auto;
   /* Border color around floating menus, independently overridable from control borders. @token --frame-menu-border @context */
   border-color: var(--frame-menu-border);
 }
@@ -446,7 +523,13 @@ button.frame-select {
   text-align: left;
   font: inherit;
 }
-.frame-select > span:first-child {
+.frame-select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--frame-spacing-small);
+  min-width: 0;
+}
+.frame-select-value-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

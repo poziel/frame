@@ -7,24 +7,24 @@
   flex-wrap: wrap;
 }
 
-.frame-viewer-button {
-  /* Color for .frame-viewer-button; text. @token --frame-text @context */
+.frame-viewer-control-surface {
+  /* Color for .frame-viewer-control-surface; text. @token --frame-text @context */
   color: var(--frame-text);
-  /* Background for .frame-viewer-button; surface. @token --frame-surface */
+  /* Background for .frame-viewer-control-surface; surface. @token --frame-surface */
   --_frame-default-surface-7fcb70be5e: #181818;
   background: var(--frame-surface, var(--_frame-default-surface-7fcb70be5e));
-  /* Border for .frame-viewer-button; line. @token --frame-line */
+  /* Border for .frame-viewer-control-surface; line. @token --frame-line */
   --_frame-default-line-b8a143df52: #333;
   border: 1px solid var(--frame-line, var(--_frame-default-line-b8a143df52));
-  /* Border radius for .frame-viewer-button; control radius. @token --frame-control-radius */
+  /* Border radius for .frame-viewer-control-surface; control radius. @token --frame-control-radius */
   --_frame-default-control-radius-a17c4333cc: 3px;
   border-radius: var(
     --frame-control-radius,
     var(--_frame-default-control-radius-a17c4333cc)
   );
-  /*   _frame default control padding x a7f84e125c for .frame-viewer-button; control padding y. @token --frame-control-padding-y */
+  /*   _frame default control padding x a7f84e125c for .frame-viewer-control-surface; control padding y. @token --frame-control-padding-y */
   --_frame-default-control-padding-y-6f187fc61a: 5px;
-  /* Padding for .frame-viewer-button; control padding x. @token --frame-control-padding-x */
+  /* Padding for .frame-viewer-control-surface; control padding x. @token --frame-control-padding-x */
   --_frame-default-control-padding-x-a7f84e125c: 10px;
   padding: var(
       --frame-control-padding-y,
@@ -35,6 +35,9 @@
       var(--_frame-default-control-padding-x-a7f84e125c)
     );
   font: inherit;
+}
+
+.frame-viewer-button {
   cursor: pointer;
 }
 

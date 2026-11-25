@@ -32,6 +32,9 @@ export class ChatController {
   /** Reactive conversation state shared by its visual presentations. */
   readonly state: ChatState;
 
+  /** Optional permission mode control advertised by the host backend. */
+  readonly permissions?: ChatOptions['permissions'];
+
   /** Turn currently permitted to mutate the conversation. */
   private active: ChatTurn | undefined;
 
@@ -44,6 +47,7 @@ export class ChatController {
   /** Creates independent state and binds operations used as callbacks by consumers. */
   constructor(options: ChatOptions) {
     this.options = options;
+    this.permissions = options.permissions;
     this.state = reactive({
       messages: copyChatMessages(options.messages ?? []),
       draft: '',
@@ -133,9 +137,12 @@ export class ChatController {
    * unhandled rejection. A stopped send does not await an uncooperative responder.
    */
   async send(): Promise<boolean> {
-    const prompt = this.state.draft.trim();
+    const prompt = this.state.draft;
+    const permissions = this.permissions?.state;
     if (
-      (!prompt && !this.state.attachments.length) ||
+      permissions?.pending ||
+      permissions?.error ||
+      (!prompt.trim() && !this.state.attachments.length) ||
       this.state.busy ||
       this.disposed
     )

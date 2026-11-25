@@ -41,15 +41,19 @@ export interface ViewerFile {
 
   /** Optional syntax language override for code detection. */
   language?: string;
+
+  /** Markdown image options. The viewer allows external images and uses the fetched URL as its base by default. */
+  markdown?: MarkdownRenderOptions;
 }
 ```
 
-| Name       | Type           | Description                                                                 |
-| ---------- | -------------- | --------------------------------------------------------------------------- |
-| `source`   | `ViewerSource` | Portable bytes or a browser-fetchable URL; authentication stays host-owned. |
-| `name`     | `string`       | Explicit display name; otherwise resolved from File or URL.                 |
-| `mimeType` | `string`       | Explicit MIME type preferred over the supplied Blob or response metadata.   |
-| `language` | `string`       | Optional syntax language override for code detection.                       |
+| Name       | Type                    | Description                                                                                                |
+| ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `source`   | `ViewerSource`          | Portable bytes or a browser-fetchable URL; authentication stays host-owned.                                |
+| `name`     | `string`                | Explicit display name; otherwise resolved from File or URL.                                                |
+| `mimeType` | `string`                | Explicit MIME type preferred over the supplied Blob or response metadata.                                  |
+| `language` | `string`                | Optional syntax language override for code detection.                                                      |
+| `markdown` | `MarkdownRenderOptions` | Markdown image options. The viewer allows external images and uses the fetched URL as its base by default. |
 
 <!-- /frame:generated -->
 

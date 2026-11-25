@@ -20,7 +20,10 @@ export type AIChatHistoryController = Pick<
 ```ts
 export type AIChatHistoryController = Pick<
   ChatHistoryController,
-  keyof ChatHistoryController
+  Exclude<
+    keyof ChatHistoryController,
+    'adopt' | 'replaceChat' | 'clearSelection'
+  >
 >;
 ```
 
