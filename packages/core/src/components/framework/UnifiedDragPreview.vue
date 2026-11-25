@@ -49,7 +49,7 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
   <div
     ref="root"
-    class="unified-drag-preview"
+    class="frame-drag-preview"
     :style="position"
     aria-hidden="true"
     inert
@@ -59,7 +59,7 @@ onBeforeUnmount(() => observer?.disconnect());
 </template>
 
 <style scoped lang="scss">
-.unified-drag-preview {
+.frame-drag-preview {
   position: absolute;
   z-index: 30;
   max-width: min(280px, 100%);
@@ -78,8 +78,8 @@ onBeforeUnmount(() => observer?.disconnect());
   border-radius: var(--frame-radius-medium);
   box-shadow: var(--frame-overlay-shadow);
 }
-.unified-drag-preview,
-.unified-drag-preview :deep(*) {
+.frame-drag-preview,
+.frame-drag-preview :deep(*) {
   pointer-events: none !important;
 }
 </style>

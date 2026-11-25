@@ -558,7 +558,7 @@
 .panel-bar:not(.panel-bar-horizontal):is(
     .panel-bar-display-both,
     .panel-bar-display-text
-  ).unified-bar-right
+  ).frame-bar-right
   button.frame-button.rail-button {
   justify-content: flex-end;
 }

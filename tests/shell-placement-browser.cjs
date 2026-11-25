@@ -48,7 +48,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         placement
       );
       await settle();
-      assert.equal(await web.locator('.frame-shell-navigation').count(), 1);
+      assert.equal(await web.locator('.frame-navigation').count(), 1);
       assert.equal(
         await web
           .getByRole('textbox', {name: 'Header draft', exact: true})
@@ -69,7 +69,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         )
       );
       assert.equal(
-        await web.locator('.frame-body .frame-shell-navigation').count(),
+        await web.locator('.frame-body .frame-navigation').count(),
         0
       );
       const rootBox = await web.locator('.frame-root').boundingBox();
@@ -80,10 +80,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       assert(Math.abs(headerBox.width - rootBox.width) < 1);
       assert(Math.abs(footerBox.width - rootBox.width) < 1);
       if (placement === 'header') {
-        assert.equal(
-          await header.locator('.frame-shell-navigation').count(),
-          1
-        );
+        assert.equal(await header.locator('.frame-navigation').count(), 1);
         assert.equal(
           await nav
             .getByRole('button', {name: 'Collapse navigation', exact: true})
@@ -128,7 +125,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             1
           );
         }
-        const top = await web.locator('.frame-middle').boundingBox();
+        const top = await web.locator('.frame-body').boundingBox();
         assert(Math.abs(top.y - rootBox.y) < 1);
         await page.evaluate(() =>
           window.shellsFixture.web.shell.setHeaderVisible(true)

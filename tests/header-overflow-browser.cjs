@@ -183,7 +183,7 @@ const assert = require('node:assert/strict');
       frame.shell.setNavigationPlacement('left');
       frame.layout.zoom = 1;
     });
-    const rail = page.locator('.frame-shell-navigation-items');
+    const rail = page.locator('.frame-navigation-items');
     assert(
       await rail.evaluate(
         (element) =>

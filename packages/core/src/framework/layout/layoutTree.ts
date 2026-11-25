@@ -15,6 +15,9 @@ export type LayoutNode =
   | {id: string; kind: 'panelBar'; panelId: string; barId: string}
   | {id: string; kind: 'split'; axis: 'x' | 'y'; children: LayoutTrack[]};
 
+/** A rendered content allocation, excluding structural split nodes. */
+export type LayoutRegion = Exclude<LayoutNode, {kind: 'split'}>;
+
 /** Preferred allocation of one child, preserved across viewport clamping. */
 export interface LayoutTrack {
 

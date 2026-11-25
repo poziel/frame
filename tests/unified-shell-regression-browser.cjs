@@ -51,7 +51,7 @@ async function verify(page) {
   );
   check(
     (await page
-      .locator('.frame-root > .frame-middle > .frame-body.frame-layout-area')
+      .locator('.frame-root > .frame-body.frame-layout-area')
       .count()) === 1,
     'Missing body/layout area'
   );
@@ -262,7 +262,7 @@ async function verify(page) {
     const thickness = await navigation.evaluate((element) => {
       const content = element.getBoundingClientRect();
       const leaf = element
-        .closest('.unified-layout-leaf')
+        .closest('.frame-layout-region')
         .getBoundingClientRect();
       const vertical = getComputedStyle(element).flexDirection === 'column';
       return vertical
@@ -364,7 +364,7 @@ async function verify(page) {
       .evaluate((element) => {
         const root = element.getBoundingClientRect();
         const leaves = [
-          ...element.querySelectorAll(':scope > .unified-layout-leaf'),
+          ...element.querySelectorAll(':scope > .frame-layout-region'),
         ]
           .map((leaf) => leaf.getBoundingClientRect())
           .filter((rect) => rect.width && rect.height);
@@ -500,11 +500,11 @@ async function verify(page) {
     exact: true,
   });
   const floatBounds = await floatingNav.evaluate((element) => {
-    const leaf = element.closest('.unified-layout-leaf');
+    const leaf = element.closest('.frame-layout-region');
     return {
       right: leaf.getBoundingClientRect().right,
       shellRight: leaf.closest('.frame-body').getBoundingClientRect().right,
-      resize: leaf.querySelectorAll('.unified-floating-resize').length,
+      resize: leaf.querySelectorAll('.frame-floating-resize').length,
     };
   });
   check(

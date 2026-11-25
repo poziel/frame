@@ -41,7 +41,7 @@ Locations below are relative to `packages/core/src`.
 
 | Location                                                                                                                                 | Responsibility                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `styles/_foundations.scss`                                                                                                               | Explicit shell box/control scopes, overlay hit testing, and nonselectable shell labels.                                               |
+| `styles/_foundations.scss`                                                                                                               | Explicit shell box/control scopes and overlay hit testing.                                                                            |
 | `styles/_accessibility-and-responsive.scss`                                                                                              | Screen-reader helpers, skip link, and shared early responsive shell treatments.                                                       |
 | `styles/_scroll-treatment.scss`                                                                                                          | Shared native-scrollbar treatment applied through a scroll-scope class.                                                               |
 | `styles/_overlay-surfaces.scss`                                                                                                          | Explicit frosted-overlay class and reduced-transparency/backdrop-filter fallbacks for theme scopes.                                   |
@@ -72,6 +72,21 @@ Some inherited selectors have no current Core template owner (for example log
 content and older pane-header classes). They remain in their existing shared
 host-facing group to preserve consumers. Do not invent a component owner, remove
 them, or copy private rules back into shared sheets merely to empty a file.
+
+## Shared utilities
+
+Core's shared `packages/core/src/styles/_utilities.scss` provides `.hidden`, `.-hidden`, `.frame-hidden`,
+`[hidden]` and `[frame-hidden]` to remove an element from layout; `.invisible`,
+`.-invisible`, `.frame-invisible`, `[invisible]` and `[frame-invisible]` to retain
+its space while hiding it; and `.transparent`, `.-transparent`,
+`.frame-transparent`, `[transparent]` and `[frame-transparent]` to set zero
+opacity. Prefer native `hidden` for presentation gates. The hidden rule overrides
+component display styles. Transparency retains hit testing and keyboard access.
+
+The same stylesheet provides `.unselectable`, `.-unselectable`,
+`.frame-unselectable`, `[unselectable]` and `[frame-unselectable]`, all applying
+`user-select: none` with the WebKit equivalent. These helpers ship through the
+normal `@frame/core/style.css` import; no extra consumer import is required.
 
 ## Explicit classes and Sass tools
 

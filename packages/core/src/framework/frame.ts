@@ -84,8 +84,10 @@ export interface FrameOptions {
     user?: PlacementPolicies['user'];
     /** Enable dragging and movement context menus independently. */
     interactions?: PlacementPolicies['interactions'];
-    /** Source preview shared by all unified-shell movement gestures. */
+    /** Source preview shared by all shell movement gestures. */
     dragPreview?: PlacementPolicies['dragPreview'];
+    /** Additional classes on allocated regions, separate from saved geometry. */
+    regionClass?: PlacementPolicies['regionClass'];
     floating?: boolean;
   };
 
@@ -564,6 +566,7 @@ export class Frame {
             user: options.layout?.user,
             interactions: options.layout?.interactions,
             dragPreview: options.layout?.dragPreview,
+            regionClass: options.layout?.regionClass,
             floating: options.layout?.floating,
           }
         )
@@ -714,10 +717,6 @@ export class Frame {
         )
     )!;
     this.shell = new FrameShell(options.shell, {
-      captureChrome: () => this.shellLayout.captureChrome(),
-      applyChrome: (chrome) => this.shellLayout.applyChrome(chrome),
-      defaultChrome: (mode) => this.shellLayout.defaultChrome(mode),
-      available: () => this.features.isAvailable('shell'),
       navigate: navigateBrowserLink,
       reportError: (label, error) => {
         this.status.show(`Could not run ${label}`, {severity: 'error'});
@@ -877,7 +876,7 @@ export class Frame {
     if (this.defaultUnifiedLayout)
       this.restoreLayout(this.defaultUnifiedLayout);
     this.shell.resetPresentation();
-    return this.shellLayout.resetLayout(this.shell.mode.value);
+    return this.shellLayout.resetLayout();
   }
 
   /** Validates user visibility/closing policy immediately before presentation changes. */

@@ -78,7 +78,6 @@ test('header display is guarded and retained independently of side collapse and 
   const frame = createFrame({
     shell: {
       mode: 'web',
-      allowRuntimeSwitching: true,
       navigation: {items: [], display: 'icons'},
     },
   });
@@ -98,9 +97,6 @@ test('header display is guarded and retained independently of side collapse and 
     frame.restoreLayout(snapshot);
     expect(frame.shell.navigationDisplay.value).toBe('both');
     frame.shell.setNavigationDisplay('text');
-    frame.shell.setMode('desktop');
-    frame.resetLayout();
-    frame.shell.setMode('web');
     frame.shell.setNavigationPlacement('header');
     expect(frame.shell.effectiveNavigationDisplay.value).toBe('text');
     expect(other.shell.navigationDisplay.value).toBe('both');

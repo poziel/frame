@@ -395,6 +395,7 @@ export type {
 } from './framework/layout/placementLayout';
 export type {
   LayoutNode,
+  LayoutRegion,
   LayoutTrack,
   LayoutSurfaceRef,
 } from './framework/layout/layoutTree';

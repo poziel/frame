@@ -1,5 +1,5 @@
 import {computed, shallowRef, type ComputedRef, type ShallowRef} from 'vue';
-import type {LayoutNode, LayoutSurfaceRef} from './layoutTree';
+import type {LayoutNode, LayoutRegion, LayoutSurfaceRef} from './layoutTree';
 import {normalizeLayoutTree} from './layoutTree';
 import {moveLayoutNode} from './layoutTreeMove';
 import type {LayoutDragSource, LayoutDragPreview} from './dragPreview';
@@ -153,6 +153,14 @@ export class PlacementLayout {
     return preview === false
       ? false
       : {label: source.label, icon: source.icon, ...preview};
+  }
+
+  /** Resolves host presentation classes without changing placement or registration. */
+  resolveRegionClass(
+    region: Readonly<LayoutRegion>
+  ): string | readonly string[] | undefined {
+    void this.policyEpoch.value;
+    return this.disposed ? undefined : this.policies.regionClass?.(region);
   }
 
   /** Signals a registry or policy change to pending interactions. */

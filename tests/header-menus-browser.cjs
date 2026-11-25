@@ -112,15 +112,6 @@ const assert = require('node:assert/strict');
       window.headerMenusFixture.frame.shell.setHeaderVisible(true)
     );
     assert.equal(await draft.inputValue(), 'retain custom state');
-    await page.evaluate(() =>
-      window.headerMenusFixture.frame.shell.setMode('desktop')
-    );
-    assert.equal(await draft.isVisible(), false);
-    assert.equal(await trailing.isVisible(), false);
-    await page.evaluate(() =>
-      window.headerMenusFixture.frame.shell.setMode('web')
-    );
-    assert.equal(await draft.inputValue(), 'retain custom state');
     assert.equal(
       await page.evaluate(
         () => window.headerMenusFixture.mounts['Leading draft']
@@ -160,7 +151,7 @@ const assert = require('node:assert/strict');
             .querySelector('.frame-web-app-mark')
             .getBoundingClientRect();
           const icon = document
-            .querySelector('.frame-shell-navigation .bar-icon-slot')
+            .querySelector('.frame-navigation .bar-icon-slot')
             .getBoundingClientRect();
           return (
             Math.abs(logo.x + logo.width / 2 - icon.x - icon.width / 2) < 0.6

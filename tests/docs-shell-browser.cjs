@@ -1,6 +1,10 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const {openLayout, chooseLayout} = require('./docs-layout-helpers.cjs');
+const {
+  openLayout,
+  chooseLayout,
+  loadShell,
+} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -69,44 +73,10 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       name: 'Filter guides',
       exact: true,
     });
-    await filter.fill('Frame');
-    await page.evaluate(() => {
-      window.docsRetainedFilter = document.querySelector(
-        'input[aria-label="Filter guides"]'
-      );
-      window.docsRetainedArticle = document.querySelector('.frame-guide-page');
-    });
-    for (let round = 0; round < 3; round++) {
-      await chooseLayout(page, 'shell-mode', 'web');
-      await nav.waitFor();
-      assert.equal(await filter.isVisible(), false);
-      assert.equal(
-        await page
-          .locator('[data-frame-panel-id="docs.navigation"]:visible')
-          .count(),
-        0
-      );
-      await chooseLayout(page, 'shell-mode', 'desktop');
-      await page.waitForFunction(
-        () => document.querySelector('.frame-root')?.dataset.shell === 'desktop'
-      );
-      assert.equal(await filter.isVisible(), true);
-    }
-    assert.equal(await filter.inputValue(), 'Frame');
-    assert.equal(
-      await page.evaluate(
-        () =>
-          window.docsRetainedFilter ===
-            document.querySelector('input[aria-label="Filter guides"]') &&
-          window.docsRetainedArticle ===
-            document.querySelector('.frame-guide-page')
-      ),
-      true
-    );
-    await chooseLayout(page, 'shell-mode', 'web');
+    await loadShell(page, 'web');
     const guides = nav.getByRole('button', {name: 'Guides', exact: true});
     const rootItems = nav.locator(
-      '.frame-shell-navigation-items > [data-menu-item]:not([data-menu-item^="frame-menu-slot-"])'
+      '.frame-navigation-items > [data-menu-item]:not([data-menu-item^="frame-menu-slot-"])'
     );
     const inlineCount = await rootItems.count();
     assert(inlineCount > 0 && inlineCount <= 5);
@@ -140,13 +110,13 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     });
     await gettingStarted.focus();
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/#/guide/getting-started');
+    await page.waitForURL((url) => url.hash === '#/guide/getting-started');
     await page.goBack();
     await page
       .getByRole('heading', {name: 'What is Frame?', exact: true})
       .waitFor();
     await page.goForward();
-    await page.waitForURL('**/#/guide/getting-started');
+    await page.waitForURL((url) => url.hash === '#/guide/getting-started');
     await guides.click();
     assert.equal(
       await page
@@ -282,7 +252,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await page
       .getByRole('menuitem', {name: 'What Is Frame?', exact: true})
       .click();
-    await page.waitForURL('**/#/guide/overview');
+    await page.waitForURL((url) => url.hash === '#/guide/overview');
     await page.goBack();
     await page
       .getByRole('heading', {
@@ -308,12 +278,11 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       );
       await page.keyboard.press('Escape');
     }
-    await chooseLayout(page, 'shell-mode', 'desktop');
-    assert.equal(await filter.inputValue(), 'Frame');
+    await loadShell(page, 'desktop');
     assert.equal(await nav.count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS Docs shell selector, retained page/catalog state, keyboard destinations, active route, side/header regions, narrow collapse, history and desktop'
+      'PASS Docs fixed shell construction, keyboard destinations, active route, side/header regions, narrow collapse, history and desktop'
     );
   } finally {
     await browser.close();

@@ -36,9 +36,9 @@ Transient notification toasts are Core feedback presentations. Optional notifica
 
 ## Shell navigation
 
-The web shell owns a navigation region containing a menu, configured by the developer in the header, on the left, or on the right. Side navigation belongs outside the body in the HTML, alongside it in the middle row between the full-width header and footer; movable layouts cannot occupy its outward edge. Header navigation coexists with other header content. Footer navigation is outside the current direction.
+The web shell owns a navigation region containing a menu, configured by the developer in the header, on the left, or on the right. Side navigation is a `<nav class="frame-navigation">` directly inside the root grid, alongside the body between the full-width header and footer; movable layouts cannot occupy its outward edge. Header navigation coexists with other header content. Footer navigation is outside the current direction.
 
-The middle row (`.frame-middle`) is a structural shell helper, not a movable layout. Header content uses the typed `header-leading`, `header-center` and `header-trailing` slots. Placement, optional regions and collapse are owned by `frame.shell`; they do not add content-layout leaves or automatic relocation/content-hiding policies.
+The header, body, footer and optional side navigation are direct children of the root grid. Desktop shells do not mount web navigation. Header content uses the typed `header-leading`, `header-center` and `header-trailing` slots. Placement, optional regions and collapse are owned by `frame.shell`; they do not add content-layout leaves or automatic relocation/content-hiding policies.
 
 ## Naming migration
 
@@ -78,6 +78,20 @@ Markup and maintained stylesheet selectors use canonical names. Applications ove
 | `data-view-id`, `data-unified-nav-item`         | `data-panel-item-id`, `data-menu-item`                                 |
 
 Prefer public theme tokens to internal selectors for presentation overrides. This rename preserves SCSS composition order and the original scoped/global ownership.
+
+Layout-renderer classes now use the Frame prefix as well:
+
+| Previous selector          | Replacement                                       |
+| -------------------------- | ------------------------------------------------- |
+| `.unified-layout-leaf`     | `.frame-layout-region`                            |
+| `.unified-can-drag`        | `.frame-draggable`                                |
+| `.unified-workspace`       | `.frame-workspace` on the allocated region itself |
+| Other `.unified-*` classes | `.frame-*`                                        |
+
+The workspace region contains workspace content directly. The measurement-only
+content-boundary element is removed; overlays measure the body and subtract the
+space occupied by header/footer attachment lanes. Applications can add region
+classes through `layout.regionClass`; see [layout configuration](../configuration/layout.md).
 
 ### Saved layouts, commands and intentional exceptions
 

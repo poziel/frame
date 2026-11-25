@@ -1,7 +1,7 @@
-// Shared contracts across unified panel, bar, navigation, and workspace owners.
-.unified-workspace,
+// Shared contracts across panel, bar, navigation, and workspace owners.
+.frame-workspace,
 .frame-panel,
-.unified-item-host {
+.frame-item-host {
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -9,11 +9,11 @@
 }
 
 .frame-panel,
-.unified-workspace {
+.frame-workspace {
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--frame-line);
-  border-radius: var(--unified-surface-radius);
+  border-radius: var(--_frame-layout-surface-radius);
   background: var(--frame-surface);
 }
 
@@ -22,7 +22,7 @@
   button:not(.frame-bar-item, .frame-menu-popup-row):not(
     :where(.frame-menu-custom *)
   ),
-.unified-section-toggle,
+.frame-section-toggle,
 .menu
   a:not(.frame-bar-item, .frame-menu-popup-row):not(
     :where(.frame-menu-custom *)
@@ -72,25 +72,25 @@
   cursor: default;
 }
 
-.unified-bar-top {
+.frame-bar-top {
   grid-area: 1 / 1 / 2 / 4;
 }
 
-.unified-bar-bottom {
+.frame-bar-bottom {
   grid-area: 3 / 1 / 4 / 4;
 }
 
-.unified-bar-left {
+.frame-bar-left {
   grid-area: 2 / 1;
   flex-direction: column;
 }
 
-.unified-bar-right {
+.frame-bar-right {
   grid-area: 2 / 3;
   flex-direction: column;
 }
 
-.unified-item-icon {
+.frame-item-icon {
   /* Size of shell navigation and panel selector icons. @token --frame-view-compact-icon-size */
   --_frame-default-view-compact-icon-size-unified: 18px;
   width: var(
@@ -288,7 +288,7 @@
   );
 }
 
-.menu[data-size='compact'] .unified-item-icon {
+.menu[data-size='compact'] .frame-item-icon {
   /* Size of shell navigation and panel selector icons. @token --frame-view-compact-icon-size */
   --_frame-default-view-compact-icon-size-unified: 18px;
   width: var(
@@ -303,9 +303,9 @@
   );
 }
 
-.unified-can-drag > .frame-panel .unified-item-header,
-.unified-can-drag > .unified-dock-content,
-.unified-can-drag > .menu {
+.frame-draggable > .frame-panel .frame-item-header,
+.frame-draggable > .frame-dock-content,
+.frame-draggable > .menu {
   cursor: grab;
   touch-action: none;
 }
@@ -316,16 +316,16 @@
 
 /* Horizontal bars align their item group; vertical bars align each full-width control. */
 .menu {
-  --_unified-navigation-justification: flex-start;
+  --_frame-navigation-justification: flex-start;
 }
 .menu[data-justification='center'] {
-  --_unified-navigation-justification: center;
+  --_frame-navigation-justification: center;
 }
 .menu[data-justification='right'] {
-  --_unified-navigation-justification: flex-end;
+  --_frame-navigation-justification: flex-end;
 }
 .menu-horizontal {
-  justify-content: var(--_unified-navigation-justification);
+  justify-content: var(--_frame-navigation-justification);
 }
 .menu-vertical > [data-menu-item] {
   width: 100%;
@@ -333,7 +333,7 @@
 .menu-vertical > [data-menu-item] > :is(button, a),
 .menu-vertical > button {
   width: 100%;
-  justify-content: var(--_unified-navigation-justification);
+  justify-content: var(--_frame-navigation-justification);
 }
 
 .menu > hr,

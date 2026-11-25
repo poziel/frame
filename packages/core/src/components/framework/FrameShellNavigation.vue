@@ -86,10 +86,10 @@ const collapseIconStyle = computed(() => ({
 <template>
   <nav
     ref="root"
-    class="frame-shell-navigation"
+    class="frame-navigation"
     :class="{
-      'frame-shell-navigation-side': side,
-      'frame-shell-navigation-collapsed':
+      'frame-navigation-side': side,
+      'frame-navigation-collapsed':
         frame.shell.effectiveNavigationCollapsed.value,
     }"
     :data-placement="frame.shell.navigationPlacement.value"
@@ -116,7 +116,7 @@ const collapseIconStyle = computed(() => ({
     </div>
     <MenuOverflow
       :id="itemsId"
-      class="frame-shell-navigation-items menu"
+      class="frame-navigation-items menu"
       :class="side ? 'menu-vertical' : 'menu-horizontal'"
       :data-display="frame.shell.effectiveNavigationDisplay.value"
       :data-justification="
@@ -171,7 +171,7 @@ const collapseIconStyle = computed(() => ({
     </MenuOverflow>
     <div
       v-if="side"
-      class="frame-shell-navigation-controls menu menu-horizontal"
+      class="frame-navigation-controls menu menu-horizontal"
       data-display="icons"
     >
       <FrameControlTooltip
@@ -204,7 +204,7 @@ const collapseIconStyle = computed(() => ({
 </template>
 
 <style scoped lang="scss">
-.frame-shell-navigation {
+.frame-navigation {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -213,7 +213,7 @@ const collapseIconStyle = computed(() => ({
   /* Shared space between shell navigation contributions. @token --frame-gap @context */
   gap: var(--frame-gap);
 }
-.frame-shell-navigation-items {
+.frame-navigation-items {
   flex: 1;
   box-sizing: border-box;
   width: 100%;
@@ -221,7 +221,7 @@ const collapseIconStyle = computed(() => ({
   min-height: 0;
   overflow: hidden;
 }
-.frame-shell-navigation-side .frame-shell-navigation-items {
+.frame-navigation-side .frame-navigation-items {
   overflow: auto;
 }
 .frame-navigation-brand {
@@ -237,48 +237,49 @@ const collapseIconStyle = computed(() => ({
   /* Application branding shares the shell's foreground. @token --frame-text @context */
   color: var(--frame-text);
 }
-.frame-shell-navigation-collapsed .frame-navigation-brand-item {
+.frame-navigation-collapsed .frame-navigation-brand-item {
   width: auto;
   justify-content: center;
 }
-.frame-shell-navigation-items
+.frame-navigation-items
   :deep(.frame-menu-category[aria-expanded='true']:not(.menu-item-active)) {
   /* Keep the parent highlighted while its submenu owns the pointer. @token --frame-menu-hover @context */
   background: var(--frame-menu-hover);
   /* Match the ordinary hover foreground. @token --frame-text @context */
   color: var(--frame-text);
 }
-.frame-shell-navigation-side {
+.frame-navigation-side {
   --_frame-menu-density: var(--_frame-web-density-factor, 1);
   flex-direction: column;
   align-items: stretch;
   height: 100%;
   max-width: 100%;
-  /* Expanded side navigation width, bounded by the middle row. @token --frame-shell-navigation-width */
+  /* Expanded side navigation width, bounded by the root grid. @token --frame-shell-navigation-width */
   --_frame-default-shell-navigation-width: 220px;
   width: var(
     --frame-shell-navigation-width,
     var(--_frame-default-shell-navigation-width)
   );
 }
-.frame-shell-navigation-controls {
+.frame-navigation-controls {
   flex: none;
   box-sizing: border-box;
   width: 100%;
   justify-content: flex-end;
 }
-.frame-shell-navigation-collapsed .frame-shell-navigation-controls {
+.frame-navigation-collapsed .frame-navigation-controls {
   justify-content: center;
 }
-.frame-shell-navigation-side :deep(.frame-shell-navigation-items) {
+.frame-navigation-side :deep(.frame-navigation-items),
+.frame-navigation-side :deep(.frame-navigation-brand) {
   /* The shell already supplies an outer inset. @token --frame-spacing-small @context */
   padding-inline: calc(var(--frame-spacing-small) / 2);
   gap: calc(var(--frame-spacing-small) * var(--_frame-menu-density));
 }
-.frame-shell-navigation-collapsed :deep(.menu) {
+.frame-navigation-collapsed :deep(.menu) {
   padding-inline: 0;
 }
-.frame-shell-navigation-collapsed {
+.frame-navigation-collapsed {
   /* Compact side strip; the item list remains scrollable and accessible. @token --frame-shell-navigation-collapsed-width */
   --_frame-default-shell-navigation-collapsed-width: calc(
     40px * var(--_frame-menu-density)

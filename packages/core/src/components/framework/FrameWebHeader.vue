@@ -9,6 +9,8 @@ const props = defineProps<{
   appName?: string;
   /** Measured navigation icon-column center in local CSS coordinates. */
   navigationIconCenter?: number;
+  /** Retains leading contributions while header navigation occupies their space. */
+  leadingHidden?: boolean;
 }>();
 
 defineSlots<{
@@ -45,6 +47,7 @@ defineSlots<{
         ><slot name="navigation" /><div
           v-if="$slots.leading"
           class="frame-web-header-contribution"
+          :hidden="leadingHidden"
           ><slot name="leading" /></div></div
     ></div>
     <div v-if="$slots.center" class="frame-web-header-center"

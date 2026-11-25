@@ -63,7 +63,6 @@ export function layoutMenuPresentation(
       ];
     });
   }
-  group('Shell', settings(['shell-mode']));
   const visibility = [
     'menuBarVisible',
     'commandCenterVisible',

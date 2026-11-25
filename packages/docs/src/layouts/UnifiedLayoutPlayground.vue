@@ -146,7 +146,7 @@ const layers = frame.panels.register({
 /** Fixed item regions are deliberately distinct from the shell Tools dock. */
 function fixedCaption(label: string) {
   return defineComponent({
-    setup: () => () => h('small', {class: 'unified-example-fixed'}, label),
+    setup: () => () => h('small', {class: 'frame-example-fixed'}, label),
   });
 }
 parameters.registerItem({
@@ -196,8 +196,8 @@ const activeTool = ref('Brush');
 const Tools = defineComponent({
   setup() {
     return () =>
-      h('div', {class: 'unified-example-tools'}, [
-        h('p', {class: 'unified-example-kind'}, 'Tools · Dock'),
+      h('div', {class: 'frame-example-tools'}, [
+        h('p', {class: 'frame-example-kind'}, 'Tools · Dock'),
         ...['Select', 'Brush', 'Eraser'].map((tool) =>
           h(
             FrameButton,
@@ -362,7 +362,7 @@ function restoreSnapshot() {
 onBeforeUnmount(() => frame.dispose());
 </script>
 <template>
-  <section class="unified-playground">
+  <section class="frame-playground">
     <div class="controls"
       ><FrameButton @click="frame.openLayoutCustomizer()"
         >Customize this example</FrameButton
@@ -406,7 +406,7 @@ onBeforeUnmount(() => frame.dispose());
       ></div
     >
     <p role="status">{{ feedback }}</p>
-    <div class="unified-example-legend" aria-label="Element types">
+    <div class="frame-example-legend" aria-label="Element types">
       <span>Nav bar: document actions across the top</span>
       <span>Dock: the Tools palette on the left</span>
       <span>Panels: Parameters and Layers with panel bars</span>
@@ -439,7 +439,7 @@ onBeforeUnmount(() => frame.dispose());
   flex-wrap: wrap;
   gap: var(--frame-spacing-small);
 }
-.unified-example-legend {
+.frame-example-legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--frame-spacing-normal);
@@ -447,17 +447,17 @@ onBeforeUnmount(() => frame.dispose());
   color: var(--frame-muted);
   font-size: var(--frame-view-compact-font-size);
 }
-.unified-playground :deep(.unified-example-tools) {
+.frame-playground :deep(.frame-example-tools) {
   display: flex;
   flex-direction: column;
   gap: var(--frame-spacing-small);
   padding: var(--frame-spacing-normal);
 }
-.unified-playground :deep(.unified-example-kind) {
+.frame-playground :deep(.frame-example-kind) {
   color: var(--frame-muted);
   font-size: var(--frame-view-compact-font-size);
 }
-.unified-playground :deep(.unified-example-tools [aria-pressed='true']) {
+.frame-playground :deep(.frame-example-tools [aria-pressed='true']) {
   background: var(--frame-menu-hover);
   outline: 1px solid var(--frame-line);
 }

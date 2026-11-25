@@ -72,7 +72,7 @@ const selectedItem = computed(() =>
         v-for="edge in edges"
         :key="edge"
         class="frame-panel-bars-edge"
-        :class="`unified-bar-${edge}`"
+        :class="`frame-bar-${edge}`"
       >
         <div
           v-for="bar in bars.filter(
@@ -101,7 +101,7 @@ const selectedItem = computed(() =>
       >
         <header
           v-if="selectedItem && selectedItem.showHeader !== false"
-          class="section-header unified-item-header"
+          class="section-header frame-item-header"
         >
           <h2 class="side-title" :style="{color: selectedItem.titleColor}">{{
             selectedItem.label
@@ -110,7 +110,7 @@ const selectedItem = computed(() =>
             :actions="selectedItem.actions"
             :feature="panel.featureId"
           />
-          <div class="unified-item-actions">
+          <div class="frame-item-actions">
             <FrameIconButton
               v-if="panel.canMaximize.value"
               :label="
@@ -159,18 +159,18 @@ const selectedItem = computed(() =>
   flex-direction: column;
 }
 
-.unified-item-header {
+.frame-item-header {
   flex: none;
 }
 
-.unified-item-header .side-title {
+.frame-item-header .side-title {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.unified-item-actions {
+.frame-item-actions {
   display: flex;
   align-items: center;
   margin-inline-start: auto;
@@ -210,8 +210,8 @@ const selectedItem = computed(() =>
   min-height: 0;
 }
 
-.frame-panel-bars-edge.unified-bar-top,
-.frame-panel-bars-edge.unified-bar-bottom {
+.frame-panel-bars-edge.frame-bar-top,
+.frame-panel-bars-edge.frame-bar-bottom {
   flex-direction: column;
 }
 
@@ -221,13 +221,13 @@ const selectedItem = computed(() =>
   min-height: 0;
 }
 
-.frame-panel-bars-edge.unified-bar-left .frame-panel-bar-frame,
-.frame-panel-bars-edge.unified-bar-right .frame-panel-bar-frame {
+.frame-panel-bars-edge.frame-bar-left .frame-panel-bar-frame,
+.frame-panel-bars-edge.frame-bar-right .frame-panel-bar-frame {
   height: 100%;
 }
 
-.frame-panel-bars-edge.unified-bar-top .frame-panel-bar-frame,
-.frame-panel-bars-edge.unified-bar-bottom .frame-panel-bar-frame {
+.frame-panel-bars-edge.frame-bar-top .frame-panel-bar-frame,
+.frame-panel-bars-edge.frame-bar-bottom .frame-panel-bar-frame {
   width: 100%;
 }
 </style>

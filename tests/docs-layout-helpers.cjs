@@ -35,4 +35,12 @@ async function chooseLayout(page, id, value) {
   await dialog.waitFor({state: 'hidden'});
 }
 
-module.exports = {openLayout, chooseLayout};
+// Mode is selected before construction; this intentionally creates a fresh app.
+async function loadShell(page, mode) {
+  const url = new URL(page.url());
+  url.searchParams.set('shell', mode);
+  await page.goto(url.href);
+  await page.locator(`.frame-root[data-shell="${mode}"]`).waitFor();
+}
+
+module.exports = {openLayout, chooseLayout, loadShell};

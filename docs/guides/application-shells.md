@@ -1,8 +1,8 @@
 # Desktop and web application shells
 
-The documentation website uses one Frame instance for both presentations. Use **Shell** in the lower-right corner to choose Desktop or Web, then open **Shell options** to try header, left or right navigation, an optional header and footer, and collapsed side navigation. The controls remain available when both regions are hidden. Switching preserves the current documentation page, playground values, workspace panes and registered contributions.
+The documentation website starts with a desktop shell. Open it with `?shell=web` to construct a separate web presentation. Changing this URL reloads the page and creates a new Frame; an existing instance never changes shell mode.
 
-In Web mode, the documentation navigation replaces the Docs catalog panel and its selector bar. Returning to Desktop restores that panel's previous selection, visibility and filter state. This is a Docs host policy; Core web shells can still contain panels.
+The web presentation uses protected documentation navigation instead of the Docs catalog panel. This is a Docs host policy; Core web shells can still contain panels.
 
 Desktop is the default. A web shell adds a protected navigation menu outside the movable body layout. Side navigation sits between the full-width header and footer, beside the body. Header navigation shares its row with application content. Panels, docks and movable menus remain inside the body; the workspace holds application views.
 
@@ -62,22 +62,14 @@ Header placement requires a visible header. Invalid changes return `false` witho
 
 Header slots retain component state when hidden or relocated. The header, body and footer describe structural regions; a menu describes the contribution inside navigation. See [configuration](../configuration/frame-options.md) for zone behavior and [shell naming](../shell/naming.md) for the complete vocabulary.
 
-## Opt into runtime switching
+## Configure a fixed presentation
 
 The Docs web header demonstrates a centered Command Center, a leading Help menu with side navigation, and a circular example account menu registered as a custom item in the trailing header menu. Header navigation replaces the leading Help menu when selected. The Command Center uses `header-center`; the account menu is shown only in the web shell. Core supplies the application icon through `FrameRoot`'s shared branding props. The example account menu does not authenticate or sign anyone out; its Settings action opens Frame settings, and other sample actions record demo feedback.
 
 In Web mode, open **Workspace → Customize Layout** to toggle **Command Center** or change how side navigation submenus open. Removing the center contribution lets both header menus use the available width.
 
-```ts
-const switchable = createFrame({shell: {
-  mode: 'desktop',
-  allowRuntimeSwitching: true,
-  navigation: {items: []},
-}});
-switchable.shell.setMode('web');
-switchable.shell.setMode('desktop');
-```
+Choose `shell.mode` when constructing Frame. `frame.shell.mode.value` is read-only for the instance's lifetime. There is no mode-switching command or Customize Layout selector. Navigation placement, collapse, header visibility and footer visibility remain configurable through their existing APIs and layout choices.
 
-Switching is disabled by default. Hosts provide their own selector; Frame adds none automatically. Read `frame.shell.mode.value` for the accepted mode and `canSetMode(mode)` to check a transition. The commands `frame.shell.web` and `frame.shell.desktop` use the same guarded path. Web requires explicit navigation configuration even when the initial mode is desktop.
+The root is a CSS grid. Its header, body, footer and optional side navigation are siblings; desktop shells do not mount web navigation or web header contributions. A web navigation region is a semantic `<nav class="frame-navigation">`; moving it into the header retains the same navigation component. Hidden headers use the native `hidden` attribute while retaining their content.
 
-Each mode retains its own header, menu and footer preferences. Switching preserves registered contributions and application content, while closing transient shell popups. Navigation placement and collapse remain web preferences. No layout snapshot can grant switching permission, and no storage is written automatically. Dispose registrations and the Frame instance when the host application unmounts.
+Dispose registrations and the Frame instance when the host application unmounts.

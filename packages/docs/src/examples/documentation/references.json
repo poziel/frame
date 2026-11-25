@@ -240,7 +240,7 @@
   "ShellHeaderMenusOptions": {
     "description": "Initial contributions for the two protected web header menu regions.",
     "usage": "Import ShellHeaderMenusOptions from @frame/core. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export interface ShellHeaderMenusOptions {\r\n\r\n  /** Actions shown with side navigation; retained while header navigation is active. */\r\n  leading?: readonly MenuItem[];\r\n\r\n  /** Actions and custom controls shown at the trailing edge in all web placements. */\r\n  trailing?: readonly MenuItem[];\r\n}",
+    "code": "export interface ShellHeaderMenusOptions {\n\n  /** Actions shown with side navigation; retained while header navigation is active. */\n  leading?: readonly MenuItem[];\n\n  /** Actions and custom controls shown at the trailing edge in all web placements. */\n  trailing?: readonly MenuItem[];\n}",
     "properties": [
       {
         "name": "leading",

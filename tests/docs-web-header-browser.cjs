@@ -1,6 +1,10 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const {chooseLayout, openLayout} = require('./docs-layout-helpers.cjs');
+const {
+  chooseLayout,
+  openLayout,
+  loadShell,
+} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -18,7 +22,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count(),
       0
     );
-    await chooseLayout(page, 'shell-mode', 'web');
+    await loadShell(page, 'web');
     const command = header.getByRole('button', {
       name: 'Open command center',
       exact: true,
@@ -91,7 +95,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await popup.waitFor();
     const popupBox = await popup.boundingBox();
     const bodyBox = await page
-      .locator('.frame-root > .frame-middle > .frame-body')
+      .locator('.frame-root > .frame-body')
       .boundingBox();
     assert(
       popupBox.x >= bodyBox.x &&
@@ -103,9 +107,13 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       layout
         .locator('.command-result.active')
         .getAttribute('data-quick-menu-item');
-    assert.equal(await highlighted(), 'shell-mode');
+    assert.equal(
+      await layout.locator('[data-quick-menu-item="shell-mode"]').count(),
+      0
+    );
+    const first = await highlighted();
     await page.keyboard.press('ArrowDown');
-    assert.notEqual(await highlighted(), 'shell-mode');
+    assert.notEqual(await highlighted(), first);
     const placement = layout.locator(
       '[data-quick-menu-item="shell-placement"]'
     );
@@ -126,14 +134,6 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await page.keyboard.press('ArrowUp');
     assert.equal(await highlighted(), previous);
     await page.keyboard.press('Escape');
-    await chooseLayout(page, 'shell-mode', 'desktop');
-    assert.equal(
-      await header
-        .getByRole('button', {name: 'Open example user menu', exact: true})
-        .count(),
-      0
-    );
-    await chooseLayout(page, 'shell-mode', 'web');
     const trailing = page.getByRole('group', {
       name: 'Trailing header menu',
       exact: true,

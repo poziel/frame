@@ -53,7 +53,7 @@ async function unifiedLayoutInteractions(page) {
   );
   const source = await page
     .getByRole('region', {name: 'Layers', exact: true})
-    .locator('.unified-item-header')
+    .locator('.frame-item-header')
     .boundingBox();
   const workspace = await page
     .getByRole('main', {name: 'Workspace', exact: true})

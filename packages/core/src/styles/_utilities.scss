@@ -1,0 +1,33 @@
+// Hidden state must override component display rules, including scoped layouts.
+.hidden,
+.-hidden,
+.frame-hidden,
+[hidden],
+[frame-hidden] {
+  display: none !important;
+}
+
+.invisible,
+.-invisible,
+.frame-invisible,
+[invisible],
+[frame-invisible] {
+  visibility: hidden;
+}
+
+.transparent,
+.-transparent,
+.frame-transparent,
+[transparent],
+[frame-transparent] {
+  opacity: 0;
+}
+
+.unselectable,
+.-unselectable,
+.frame-unselectable,
+[unselectable],
+[frame-unselectable] {
+  -webkit-user-select: none;
+  user-select: none;
+}

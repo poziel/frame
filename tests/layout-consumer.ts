@@ -1,13 +1,23 @@
 import {
   createFrame,
   type LayoutNode,
+  type LayoutRegion,
   type PlacementAnchor,
   type DockSurface,
 } from '@frame/core';
 
 const frame = createFrame({
-  layout: {user: {move: true}, interactions: {drag: false, contextMenu: true}},
+  layout: {
+    user: {move: true},
+    interactions: {drag: false, contextMenu: true},
+    regionClass: (region) =>
+      region.kind === 'workspace' ? ['app-workspace'] : undefined,
+  },
 });
+const region: LayoutRegion = {id: 'workspace', kind: 'workspace'};
+const regionClass: string | readonly string[] | undefined =
+  frame.placement.resolveRegionClass(region);
+void regionClass;
 frame.placement.configure({interactions: {drag: true}});
 const canMove: boolean = frame.placement.canInteract('contextMenu', 'move');
 void canMove;

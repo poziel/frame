@@ -1,6 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const {chooseLayout} = require('./docs-layout-helpers.cjs');
+const {chooseLayout, loadShell} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -38,7 +38,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
         .count(),
       0
     );
-    await chooseLayout(page, 'shell-mode', 'web');
+    await loadShell(page, 'web');
     const trailing = page.getByRole('group', {
       name: 'Trailing header menu',
       exact: true,
@@ -168,19 +168,6 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     await page.screenshot({
       path: '.ai-workspace/docs-header-examples-narrow.png',
     });
-    await chooseLayout(page, 'shell-mode', 'desktop');
-    assert.equal(await portrait.isVisible(), false);
-    await chooseLayout(page, 'shell-mode', 'web');
-    await page.waitForTimeout(150);
-    await (
-      await revealHeaderControl(page, trailing, 'Open example user menu')
-    ).click();
-    await portrait.waitFor();
-    assert.equal(
-      portraitRequests,
-      1,
-      'Root custom component is retained through overflow, placement and shell changes'
-    );
     assert.deepEqual(errors, []);
     console.log(
       'PASS Docs header action/link/group/custom examples, portrait fallback and retained account instance'

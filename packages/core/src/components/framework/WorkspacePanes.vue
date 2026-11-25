@@ -361,7 +361,7 @@ defineSlots<{
     <FrameDragPreview
       v-if="dragFeedback"
       :key="dragFeedback.key"
-      class="unified-drag-preview"
+      class="frame-drag-preview"
       :anchor="workspaceRoot"
       :x="dragFeedback.point.x"
       :y="dragFeedback.point.y"

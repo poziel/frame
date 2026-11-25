@@ -188,8 +188,3 @@
   );
   white-space: nowrap;
 }
-/* Opt-in helper for controls and labels that should not select text. */
-.frame-unselectable {
-  -webkit-user-select: none;
-  user-select: none;
-}

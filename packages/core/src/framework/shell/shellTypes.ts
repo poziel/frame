@@ -53,7 +53,7 @@ export interface ShellNavigationOptions {
   allowSubmenuCustomization?: boolean;
 }
 
-/** Menu/footer preferences bridged through the existing common layout owner. */
+/** Menu/footer defaults used by the common layout owner. */
 export interface ShellChromeState {
 
   /** Requested desktop menu visibility, excluding temporary Zen suppression. */
@@ -65,9 +65,6 @@ export interface ShellChromeState {
 
 /** Shared initial shell preferences, separate from content placement snapshots. */
 interface ShellPresentationOptions {
-
-  /** Explicit host authorization for runtime desktop/web switching; defaults false. */
-  allowRuntimeSwitching?: boolean;
 
   /** Initial footer visibility; desktop defaults true and web defaults false. */
   footer?: boolean;

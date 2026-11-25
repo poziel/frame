@@ -41,8 +41,10 @@ const custom = defineComponent({
 });
 const frame = createFrame({
   shell: {
-    mode: 'web',
-    allowRuntimeSwitching: true,
+    mode:
+      new URLSearchParams(location.search).get('shell') === 'desktop'
+        ? 'desktop'
+        : 'web',
     navigation: {
       placement: 'left',
       items: [

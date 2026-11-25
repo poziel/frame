@@ -198,7 +198,7 @@ async function panelCompleteness(page) {
   );
   await page.getByRole('button', {name: 'Maximize panel', exact: true}).click();
   assert(
-    (await page.locator('.unified-floating-resize').count()) === 0,
+    (await page.locator('.frame-floating-resize').count()) === 0,
     'Maximized floating panel still exposes resize handles'
   );
   await page.getByRole('button', {name: 'Restore panel', exact: true}).click();
@@ -238,7 +238,7 @@ async function panelCompleteness(page) {
     panel.open('headerless');
   });
   assert(
-    (await panel.locator('.unified-item-header').count()) === 0,
+    (await panel.locator('.frame-item-header').count()) === 0,
     'showHeader=false still renders the title row'
   );
   assert(

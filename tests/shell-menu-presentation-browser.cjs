@@ -79,7 +79,7 @@ const assert = require('node:assert/strict');
     await home.hover();
     selected = await home.evaluate(selection);
     assert.deepEqual(selected.actual, selected.expected);
-    const items = nav.locator('.frame-shell-navigation-items');
+    const items = nav.locator('.frame-navigation-items');
     const first = await home.boundingBox();
     const list = await items.boundingBox();
     assert(

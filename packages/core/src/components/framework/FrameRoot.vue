@@ -29,6 +29,7 @@ import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter
 import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
 import {provideOverlayBoundary} from '../overlays/overlays';
+import type {OverlayInsets} from '../overlays/overlays';
 import FrameHeader from './FrameHeader.vue';
 import FrameWebHeader from './FrameWebHeader.vue';
 import FrameShellNavigation from './FrameShellNavigation.vue';
@@ -127,17 +128,9 @@ watch(
   },
   {flush: 'sync'}
 );
-const headerParking = ref<HTMLElement>();
-const leadingHost = ref<HTMLElement>();
 const webLeadingContentHost = ref<HTMLElement>();
 const navigationContentHost = ref<HTMLElement>();
-const centerHost = ref<HTMLElement>();
-const trailingHost = ref<HTMLElement>();
-const webTrailingContentHost = ref<HTMLElement>();
 const headerNavigationHost = ref<HTMLElement>();
-const sideNavigationHost = ref<HTMLElement>();
-const leadingMenuHost = ref<HTMLElement>();
-const trailingMenuHost = ref<HTMLElement>();
 const navigationIconCenter = ref<number>();
 /** Convert the owned navigation glyph center to local header CSS coordinates. */
 function updateNavigationIconCenter(center: number | undefined): void {
@@ -146,13 +139,21 @@ function updateNavigationIconCenter(center: number | undefined): void {
       ? (center - root.value.getBoundingClientRect().x) / uiScale.value
       : undefined;
 }
-const navigationTarget = computed(
-  () =>
-    (frame.shell.navigationPlacement.value === 'header'
-      ? headerNavigationHost.value
-      : sideNavigationHost.value) ?? headerParking.value
+const leadingContentTarget = computed(() =>
+  frame.shell.navigationPlacement.value === 'header'
+    ? (navigationContentHost.value ?? webLeadingContentHost.value)
+    : (webLeadingContentHost.value ?? navigationContentHost.value)
 );
 const overlayBoundary = ref<HTMLElement>();
+const overlayInsets = ref<OverlayInsets>({top: 0, bottom: 0});
+/** Use the body directly while retaining space reserved by boundary attachments. */
+function updateOverlayBoundary(
+  element: HTMLElement | undefined,
+  insets: OverlayInsets
+): void {
+  overlayBoundary.value = element;
+  overlayInsets.value = insets;
+}
 const overlayHost = ref<HTMLElement>();
 const overlayId = `frame-overlays-${useId()}`;
 const workspaceId = `frame-workspace-${useId()}`;
@@ -164,20 +165,14 @@ watch(
   },
   {flush: 'sync'}
 );
-watch(
-  () => frame.shell.mode.value,
-  () => {
-    if (root.value) PointerDrag.cancelFor(root.value);
-    if (overlayHost.value) PointerDrag.cancelFor(overlayHost.value);
-    frame.closeQuickInput();
-    frame.closeLayoutCustomizer();
-  },
-  {flush: 'sync'}
-);
 const windowControls = useWindowControls(frame);
 const {bounds, style: overlayStyle} = provideOverlayBoundary(
   overlayBoundary,
-  overlayHost
+  overlayHost,
+  computed(() => ({
+    top: overlayInsets.value.top * uiScale.value,
+    bottom: overlayInsets.value.bottom * uiScale.value,
+  }))
 );
 const {quickInput, quickInputItems} = frame;
 const commandCenterX = ref<number>();
@@ -334,6 +329,11 @@ onBeforeUnmount(() => {
     class="frame-root frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
     :data-frame-density="frame.layout.density"
     :data-shell="frame.shell.mode.value"
+    :data-navigation-placement="
+      frame.shell.mode.value === 'web'
+        ? frame.shell.navigationPlacement.value
+        : undefined
+    "
     :data-header-visible="frame.shell.headerVisible.value"
     :style="{
       '--_frame-local-zoom': frame.layout.zoom,
@@ -346,7 +346,6 @@ onBeforeUnmount(() => {
     <a class="frame-skip-link" :href="`#${workspaceId}`">Skip to workspace</a>
     <FrameHeader
       v-if="frame.shell.mode.value === 'desktop'"
-      v-show="frame.shell.headerVisible.value"
       :zen-mode="frame.layout.zenMode"
       :maximized="windowControls.maximized.value"
       :app-icon="appIcon"
@@ -359,115 +358,68 @@ onBeforeUnmount(() => {
       @execute="frame.executeCommand"
     >
       <template v-if="$slots['header-leading']" #leading
-        ><div ref="leadingHost" class="frame-header-content-host"
+        ><slot name="header-leading"
       /></template>
       <template v-if="$slots['header-center']" #center
-        ><div ref="centerHost" class="frame-header-content-host"
+        ><slot name="header-center"
       /></template>
       <template v-if="$slots['header-trailing']" #trailing
-        ><div ref="trailingHost" class="frame-header-content-host"
+        ><slot name="header-trailing"
       /></template>
     </FrameHeader>
     <FrameWebHeader
       v-else
-      v-show="frame.shell.headerVisible.value"
+      :hidden="!frame.shell.headerVisible.value"
       :app-icon="appIcon"
       :app-name="appName"
       :navigation-icon-center="navigationIconCenter"
+      :leading-hidden="frame.shell.navigationPlacement.value === 'header'"
     >
       <template #navigation
         ><div
           ref="headerNavigationHost"
-          v-show="frame.shell.navigationPlacement.value === 'header'"
+          :hidden="frame.shell.navigationPlacement.value !== 'header'"
           class="frame-header-navigation-host"
       /></template>
-      <template
-        v-if="frame.shell.navigationPlacement.value !== 'header'"
-        #leading
-        ><div ref="leadingMenuHost" class="frame-header-menu-host"
-      /></template>
+      <template #leading>
+        <FrameShellMenu
+          :hidden="frame.shell.navigationPlacement.value === 'header'"
+          :controller="frame.shell.headerMenus.leading"
+          :shown="
+            frame.shell.headerVisible.value &&
+            frame.shell.navigationPlacement.value !== 'header'
+          "
+          label="Leading header menu"
+          :boundary="root"
+          :overlay-host="overlayHost"
+        >
+          <template v-if="$slots['header-leading']"
+            ><div ref="webLeadingContentHost" class="frame-header-content-host"
+          /></template>
+        </FrameShellMenu>
+      </template>
       <template v-if="hasHeaderCenter()" #center
-        ><div ref="centerHost" class="frame-header-content-host"
+        ><slot name="header-center"
       /></template>
-      <template #trailing
-        ><div ref="trailingMenuHost" class="frame-header-menu-host"
-      /></template>
+      <template #trailing>
+        <FrameShellMenu
+          :controller="frame.shell.headerMenus.trailing"
+          :shown="frame.shell.headerVisible.value"
+          label="Trailing header menu"
+          trailing
+          :boundary="root"
+          :overlay-host="overlayHost"
+        >
+          <template v-if="$slots['header-trailing']"
+            ><slot name="header-trailing"
+          /></template>
+        </FrameShellMenu>
+      </template>
     </FrameWebHeader>
-    <div class="frame-middle">
-      <div
-        ref="sideNavigationHost"
-        class="frame-side-navigation"
-        v-show="
-          frame.shell.mode.value === 'web' &&
-          frame.shell.navigationPlacement.value !== 'header'
-        "
-        :data-edge="frame.shell.navigationPlacement.value"
-        :data-density="frame.layout.density"
-      />
-      <FrameBody :frame="frame" @boundary-host="overlayBoundary = $event">
-        <template #workspace>
-          <section
-            v-if="frame.workspaceBanner.value"
-            v-show="frame.layout.bannerVisible"
-            class="workspace-banner"
-            :aria-label="frame.workspaceBanner.value.label"
-            ><component
-              :is="frame.workspaceBanner.value.component"
-              v-bind="frame.workspaceBanner.value.props"
-          /></section>
-          <WorkspacePanes :id="workspaceId">
-            <template v-if="$slots.default" #default="scope"
-              ><slot :pane="scope.pane"
-            /></template>
-            <template v-if="$slots['workspace-pane']" #pane="scope"
-              ><slot name="workspace-pane" :pane="scope.pane"
-            /></template>
-            <template v-if="$slots['workspace-tab']" #tab="scope"
-              ><slot name="workspace-tab" v-bind="scope"
-            /></template>
-            <template v-if="$slots['workspace-tab-empty']" #empty="scope"
-              ><slot name="workspace-tab-empty" v-bind="scope"
-            /></template>
-            <template v-if="$slots['workspace-tab-actions']" #actions="scope"
-              ><slot name="workspace-tab-actions" v-bind="scope"
-            /></template>
-          </WorkspacePanes>
-        </template>
-      </FrameBody>
-    </div>
-    <FrameFooter>
-      <template #leading><slot name="status-leading-actions" /></template>
-      <template #actions><slot name="status-actions" /></template>
-    </FrameFooter>
-    <div ref="headerParking" hidden class="frame-header-parking" />
     <Teleport
-      v-if="headerParking && $slots['header-leading']"
-      :to="
-        (frame.shell.mode.value === 'web'
-          ? frame.shell.navigationPlacement.value === 'header'
-            ? navigationContentHost
-            : webLeadingContentHost
-          : leadingHost) ?? headerParking
-      "
-      ><slot name="header-leading"
-    /></Teleport>
-    <Teleport
-      v-if="headerParking && $slots['header-center']"
-      :to="centerHost ?? headerParking"
-      ><slot name="header-center"
-    /></Teleport>
-    <Teleport
-      v-if="headerParking && $slots['header-trailing']"
-      :to="
-        (frame.shell.mode.value === 'web'
-          ? webTrailingContentHost
-          : trailingHost) ?? headerParking
-      "
-      ><slot name="header-trailing"
-    /></Teleport>
-    <Teleport
-      v-if="headerParking && navigationTarget"
-      :to="frame.shell.mode.value === 'web' ? navigationTarget : headerParking"
+      v-if="frame.shell.mode.value === 'web' && root && headerNavigationHost"
+      :to="headerNavigationHost"
+      :disabled="frame.shell.navigationPlacement.value !== 'header'"
     >
       <FrameShellNavigation
         :app-icon="appIcon"
@@ -476,56 +428,54 @@ onBeforeUnmount(() => {
         :overlay-host="overlayHost"
         @icon-center="updateNavigationIconCenter"
       >
-        <template
-          v-if="
-            frame.shell.mode.value === 'web' &&
-            frame.shell.navigationPlacement.value === 'header' &&
-            $slots['header-leading']
-          "
-          #headerContent
+        <template v-if="$slots['header-leading']" #headerContent
           ><div ref="navigationContentHost" class="frame-header-content-host"
         /></template>
       </FrameShellNavigation>
     </Teleport>
-    <Teleport v-if="headerParking" :to="leadingMenuHost ?? headerParking">
-      <FrameShellMenu
-        :controller="frame.shell.headerMenus.leading"
-        :shown="
-          frame.shell.mode.value === 'web' &&
-          frame.shell.headerVisible.value &&
-          frame.shell.navigationPlacement.value !== 'header'
-        "
-        label="Leading header menu"
-        :boundary="root"
-        :overlay-host="overlayHost"
-      >
-        <template
-          v-if="
-            frame.shell.mode.value === 'web' &&
-            frame.shell.navigationPlacement.value !== 'header' &&
-            $slots['header-leading']
-          "
-          ><div ref="webLeadingContentHost" class="frame-header-content-host"
-        /></template>
-      </FrameShellMenu>
-    </Teleport>
-    <Teleport v-if="headerParking" :to="trailingMenuHost ?? headerParking">
-      <FrameShellMenu
-        :controller="frame.shell.headerMenus.trailing"
-        :shown="
-          frame.shell.mode.value === 'web' && frame.shell.headerVisible.value
-        "
-        label="Trailing header menu"
-        trailing
-        :boundary="root"
-        :overlay-host="overlayHost"
-      >
-        <template
-          v-if="frame.shell.mode.value === 'web' && $slots['header-trailing']"
-          ><div ref="webTrailingContentHost" class="frame-header-content-host"
-        /></template>
-      </FrameShellMenu>
-    </Teleport>
+    <FrameBody :frame="frame" @boundary-host="updateOverlayBoundary">
+      <template #workspace>
+        <section
+          v-if="frame.workspaceBanner.value"
+          :hidden="!frame.layout.bannerVisible"
+          class="workspace-banner"
+          :aria-label="frame.workspaceBanner.value.label"
+          ><component
+            :is="frame.workspaceBanner.value.component"
+            v-bind="frame.workspaceBanner.value.props"
+        /></section>
+        <WorkspacePanes :id="workspaceId">
+          <template v-if="$slots.default" #default="scope"
+            ><slot :pane="scope.pane"
+          /></template>
+          <template v-if="$slots['workspace-pane']" #pane="scope"
+            ><slot name="workspace-pane" :pane="scope.pane"
+          /></template>
+          <template v-if="$slots['workspace-tab']" #tab="scope"
+            ><slot name="workspace-tab" v-bind="scope"
+          /></template>
+          <template v-if="$slots['workspace-tab-empty']" #empty="scope"
+            ><slot name="workspace-tab-empty" v-bind="scope"
+          /></template>
+          <template v-if="$slots['workspace-tab-actions']" #actions="scope"
+            ><slot name="workspace-tab-actions" v-bind="scope"
+          /></template>
+        </WorkspacePanes>
+      </template>
+    </FrameBody>
+    <FrameFooter>
+      <template #leading><slot name="status-leading-actions" /></template>
+      <template #actions><slot name="status-actions" /></template>
+    </FrameFooter>
+    <Teleport
+      v-if="
+        frame.shell.mode.value === 'web' &&
+        leadingContentTarget &&
+        $slots['header-leading']
+      "
+      :to="leadingContentTarget"
+      ><slot name="header-leading"
+    /></Teleport>
     <Teleport to="body"
       ><div
         :id="overlayId"
@@ -627,6 +577,8 @@ onBeforeUnmount(() => {
   --_frame-default-titlebar-height: calc(
     34px + (var(--_frame-density-factor, 1) - 1) * 16px
   );
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'header' 'body' 'footer';
   grid-template-rows:
     calc(
       var(--frame-titlebar-height, var(--_frame-default-titlebar-height)) *
@@ -645,7 +597,8 @@ onBeforeUnmount(() => {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .frame-root > .frame-header,
-.frame-root > .frame-middle,
+.frame-root > .frame-body,
+.frame-root > :deep(.frame-navigation),
 .frame-root > .frame-footer,
 .frame-root > .frame-skip-link {
   zoom: var(--_frame-local-zoom, 1);
@@ -654,27 +607,29 @@ onBeforeUnmount(() => {
   grid-template-rows: 0 minmax(0, 1fr) auto;
 }
 .frame-root > .frame-header {
-  grid-row: 1;
+  grid-area: header;
 }
-.frame-middle {
-  grid-row: 2;
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+.frame-root > .frame-body {
+  grid-area: body;
 }
 .frame-root > .frame-footer {
-  grid-row: 3;
+  grid-area: footer;
 }
-.frame-side-navigation {
-  flex: 0 0 auto;
+.frame-root[data-navigation-placement='left'] {
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  grid-template-areas: 'header header' 'navigation body' 'footer footer';
+}
+.frame-root[data-navigation-placement='right'] {
+  grid-template-columns: minmax(0, 1fr) fit-content(40%);
+  grid-template-areas: 'header header' 'body navigation' 'footer footer';
+}
+.frame-root > :deep(.frame-navigation) {
+  grid-area: navigation;
   box-sizing: border-box;
-  min-width: 0;
   min-height: 0;
-  max-width: 40%;
   /* Shared spacing fallback for the body inset. @token --frame-spacing-small */
   --_frame-default-navigation-spacing: 4px;
-  /* Match the body edge inset on the outside of protected side navigation. @token --frame-workbench-body-gap */
+  /* Match the body edge inset on the outside of protected navigation. @token --frame-workbench-body-gap */
   --_frame-default-navigation-body-gap: var(
     --frame-spacing-small,
     var(--_frame-default-navigation-spacing)
@@ -684,15 +639,14 @@ onBeforeUnmount(() => {
       var(--_frame-density-factor, 1)
   );
 }
-.frame-side-navigation[data-edge='left'] {
-  padding-left: var(--_frame-navigation-edge-gap);
+.frame-root > :deep(.frame-navigation[data-placement='left']) {
+  margin-left: var(--_frame-navigation-edge-gap);
 }
-.frame-side-navigation[data-edge='right'] {
-  order: 1;
-  padding-right: var(--_frame-navigation-edge-gap);
+.frame-root > :deep(.frame-navigation[data-placement='right']) {
+  margin-right: var(--_frame-navigation-edge-gap);
 }
-.frame-side-navigation[data-density='compact'] {
-  padding-inline: 0;
+.frame-root[data-frame-density='compact'] > :deep(.frame-navigation) {
+  margin-inline: 0;
 }
 .frame-header-content-host {
   display: contents;
@@ -707,10 +661,5 @@ onBeforeUnmount(() => {
       var(--frame-spacing-small) * 4
   );
   flex: 1;
-}
-.frame-header-menu-host {
-  display: flex;
-  flex: 1;
-  min-width: 0;
 }
 </style>

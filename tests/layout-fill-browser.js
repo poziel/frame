@@ -11,7 +11,7 @@ async function layoutFill(page) {
   const panel = page.getByRole('tabpanel', {name: 'Canvas', exact: true});
   const contentBox = await document.boundingBox();
   const allocated = await page
-    .locator('.docs-frame-preview .unified-workspace')
+    .locator('.docs-frame-preview .frame-workspace')
     .boundingBox();
   const strip = await page
     .locator('.docs-frame-preview .workspace-tab-bar')
@@ -56,7 +56,7 @@ async function layoutFill(page) {
     'Pixel-preferred layout leaves a right-edge gap'
   );
   const sash = page
-    .locator('.unified-layout-sash[aria-orientation="vertical"]')
+    .locator('.frame-layout-sash[aria-orientation="vertical"]')
     .last();
   const handle = await sash.boundingBox();
   await page.mouse.move(
@@ -101,7 +101,7 @@ async function layoutFill(page) {
   );
   const left = await region.boundingBox();
   const handles = await page
-    .locator('.unified-layout-sash[aria-orientation="vertical"]')
+    .locator('.frame-layout-sash[aria-orientation="vertical"]')
     .evaluateAll((elements) =>
       elements.map((element, index) => {
         const box = element.getBoundingClientRect();
@@ -113,7 +113,7 @@ async function layoutFill(page) {
       Math.abs(a.x - left.x - left.width) - Math.abs(b.x - left.x - left.width)
   )[0];
   const leftSash = await page
-    .locator('.unified-layout-sash[aria-orientation="vertical"]')
+    .locator('.frame-layout-sash[aria-orientation="vertical"]')
     .nth(nearest.index)
     .boundingBox();
   await page.mouse.move(

@@ -8,12 +8,11 @@ const assert = require('node:assert/strict');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(
-      `${process.env.FRAME_TEST_URL || 'http://127.0.0.1:15903'}/tests/fixtures/header-menus/`
+      `${process.env.FRAME_TEST_URL || 'http://127.0.0.1:15903'}/tests/fixtures/header-menus/?shell=desktop`
     );
     await page.waitForFunction(() => !!window.headerMenusFixture);
     await page.evaluate(() => {
       const {frame, custom} = window.headerMenusFixture;
-      frame.shell.setMode('desktop');
       const panels = {};
       for (const edge of ['left', 'right']) {
         const panel = frame.panels.register({
@@ -128,9 +127,10 @@ const assert = require('node:assert/strict');
       false
     );
     assert(await page.locator('header.frame-header').isVisible());
+    await page.goto(new URL('/tests/fixtures/header-menus/', page.url()).href);
+    await page.waitForFunction(() => !!window.headerMenusFixture);
     await page.evaluate(() => {
       const frame = window.headerMenusFixture.frame;
-      frame.shell.setMode('web');
       frame.shell.setNavigationPlacement('left');
       frame.shell.setHeaderVisible(false);
     });
@@ -154,11 +154,14 @@ const assert = require('node:assert/strict');
           .querySelector('.frame-navigation-brand .bar-icon-slot')
           .getBoundingClientRect();
         const item = element
-          .querySelector('.frame-shell-navigation-items .bar-icon-slot')
+          .querySelector('.frame-navigation-items .bar-icon-slot')
           .getBoundingClientRect();
         return [brand.x + brand.width / 2, item.x + item.width / 2];
       });
-      assert(Math.abs(centers[0] - centers[1]) < 0.6);
+      assert(
+        Math.abs(centers[0] - centers[1]) < 0.6,
+        `Navigation brand/item alignment: ${JSON.stringify({collapsed, centers})}`
+      );
     }
     await page.evaluate(() =>
       window.headerMenusFixture.frame.shell.setHeaderVisible(true)

@@ -1,4 +1,4 @@
-import type {LayoutNode, LayoutSurfaceRef} from './layoutTree';
+import type {LayoutNode, LayoutRegion, LayoutSurfaceRef} from './layoutTree';
 import type {LayoutSplitSide} from './layoutTreeMove';
 import type {LayoutDragSource, LayoutDragPreview} from './dragPreview';
 
@@ -181,6 +181,11 @@ export interface PlacementSurfaceState {
 
 /** Live policies are re-evaluated on every operation. */
 export interface PlacementPolicies {
+
+  /** Additional region classes; presentation only, never serialized into layouts. */
+  regionClass?: (
+    region: Readonly<LayoutRegion>
+  ) => string | readonly string[] | undefined;
 
   /** Custom pointer feedback; undefined uses defaults, false hides the card. */
   dragPreview?: (

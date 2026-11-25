@@ -42,9 +42,7 @@ const fs = require('node:fs');
         assert(
           await page.locator('.frame-root').evaluate((shell) => {
             const header = shell.querySelector(':scope > header');
-            const body = shell.querySelector(
-              ':scope > .frame-middle > .frame-body'
-            );
+            const body = shell.querySelector(':scope > .frame-body');
             const footer = shell.querySelector(':scope > footer');
             return !!header && !!body && !!footer && !body.contains(footer);
           })
@@ -85,6 +83,21 @@ const fs = require('node:fs');
               Math.abs(bounds.width - layout.width) < 1,
               'Lane width must equal layout width'
             );
+            const overlays = await page
+              .locator('.frame-overlays')
+              .boundingBox();
+            const contentTop =
+              target === 'titleBar' ? bounds.y + bounds.height : layout.y;
+            const contentBottom =
+              target === 'statusBar' ? bounds.y : layout.y + layout.height;
+            assert(
+              Math.abs(overlays.y - contentTop) < 1,
+              'Overlay bounds must exclude the header lane'
+            );
+            assert(
+              Math.abs(overlays.y + overlays.height - contentBottom) < 1,
+              'Overlay bounds must exclude the footer lane'
+            );
             assert(
               Math.abs(
                 target === 'titleBar'
@@ -94,8 +107,7 @@ const fs = require('node:fs');
               'Lane must meet inward shell boundary'
             );
             const workspace = await page
-              .locator('.unified-workspace')
-              .locator('..')
+              .locator('.frame-workspace')
               .boundingBox();
             assert(
               target === 'titleBar'
@@ -175,8 +187,8 @@ const fs = require('node:fs');
       layout.y + layout.height - 5,
       {steps: 15}
     );
-    await page.locator('.unified-drop-preview').waitFor();
-    const preview = await page.locator('.unified-drop-preview').boundingBox();
+    await page.locator('.frame-drop-preview').waitFor();
+    const preview = await page.locator('.frame-drop-preview').boundingBox();
     await page.mouse.up();
     await leaf(surfaces[0]).waitFor();
     await settle();
@@ -229,10 +241,7 @@ const fs = require('node:fs');
       Math.abs(panelLane.y + panelLane.height - navLane.y) < 1,
       'Lanes must stack inward in order'
     );
-    const inner = await page
-      .locator('.unified-workspace')
-      .locator('..')
-      .boundingBox();
+    const inner = await page.locator('.frame-workspace').boundingBox();
     assert(
       inner.y >= navLane.y + navLane.height - 1,
       'Content must reserve stacked lanes'

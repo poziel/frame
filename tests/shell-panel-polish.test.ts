@@ -1,7 +1,7 @@
 import {expect, test} from 'bun:test';
 import {createFrame} from '../packages/core/src/framework/frame';
 
-test('desktop header cannot be hidden by initial options, setters, reset or shell revisits', () => {
+test('desktop header cannot be hidden by initial options, setters, reset', () => {
   expect(() => createFrame({shell: {header: false}} as never)).toThrow(
     'Desktop shells require a visible header'
   );
@@ -10,7 +10,6 @@ test('desktop header cannot be hidden by initial options, setters, reset or shel
   ).toThrow();
   const frame = createFrame({
     shell: {
-      allowRuntimeSwitching: true,
       navigation: {placement: 'left', items: []},
     },
   });
@@ -19,13 +18,6 @@ test('desktop header cannot be hidden by initial options, setters, reset or shel
     expect(frame.shell.headerVisible.value).toBe(true);
     frame.resetLayout();
     expect(frame.shell.headerVisible.value).toBe(true);
-    frame.shell.setMode('web');
-    expect(frame.shell.setHeaderVisible(false)).toBe(true);
-    frame.shell.setMode('desktop');
-    expect(frame.shell.headerVisible.value).toBe(true);
-    expect(frame.shell.setHeaderVisible(false)).toBe(false);
-    frame.shell.setMode('web');
-    expect(frame.shell.headerVisible.value).toBe(false);
   } finally {
     frame.dispose();
   }

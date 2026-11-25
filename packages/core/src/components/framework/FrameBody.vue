@@ -10,6 +10,7 @@ import {
   watch,
 } from 'vue';
 import type {Frame} from '../../framework/frame';
+import type {OverlayInsets} from '../overlays/overlays';
 import type {
   LayoutNode,
   LayoutSurfaceRef,
@@ -40,7 +41,7 @@ import FramePanel from './FramePanel.vue';
 import FramePanelBar from './FramePanelBar.vue';
 import MenuItemsContent from './MenuItemsContent.vue';
 import PanelItemContent from './PanelItemContent.vue';
-import './styles/unified-layout.scss';
+import './styles/layout-regions.scss';
 import {
   projectCollapsedLayout,
   type CollapsedPanelBox,
@@ -60,16 +61,14 @@ const props = defineProps<{
   frame: Frame;
 }>();
 const emit = defineEmits<{
-  /** Shell portals use the content boundary above status chrome and its lanes. */
-  boundaryHost: [element: HTMLElement | undefined];
+  /** Body measurement and attachment exclusions, in logical CSS pixels. */
+  boundaryHost: [element: HTMLElement | undefined, insets: OverlayInsets];
 }>();
 defineSlots<{
   /** Workspace content stays mounted while shell geometry changes. */
   workspace(): unknown;
 }>();
 const root = ref<HTMLElement>();
-const boundary = ref<HTMLElement>();
-watch(boundary, (element) => emit('boundaryHost', element), {flush: 'post'});
 const parking = ref<HTMLElement>();
 const width = ref(0),
   height = ref(0);
@@ -139,6 +138,11 @@ const shellLanes = computed(() =>
   projectShellLanes(props.frame.placement.attachments.value)
 );
 const shellInsets = computed(() => shellLanes.value.insets);
+watch(
+  [root, shellInsets],
+  ([element, insets]) => emit('boundaryHost', element, insets),
+  {flush: 'post'}
+);
 
 const dockDropBehavior = ref<'split' | 'inside' | 'outside' | 'overlay'>(
   'split'
@@ -220,6 +224,15 @@ function nodeKey(node: LayoutNode): string {
   if (node.kind === 'panelBar')
     return JSON.stringify(['bar', node.panelId, node.barId]);
   return node.id;
+}
+/** Adds semantic and host classes directly to each allocated layout region. */
+function regionClasses(node: LayoutNode) {
+  return [
+    node.kind === 'workspace' ? 'frame-workspace' : undefined,
+    node.kind !== 'split'
+      ? props.frame.placement.resolveRegionClass(node)
+      : undefined,
+  ];
 }
 /** Projects registration state without removing intended tree membership. */
 function visible(node: LayoutNode): boolean {
@@ -1004,7 +1017,7 @@ function surfacePointer(event: PointerEvent, node: LayoutNode): void {
     )
   )
     return;
-  if (node.surface.kind === 'panel' && !target.closest('.unified-item-header'))
+  if (node.surface.kind === 'panel' && !target.closest('.frame-item-header'))
     return;
   startMove(event, node.id);
 }
@@ -1806,23 +1819,13 @@ watch(
     ref="root"
     class="frame-body frame-layout-area"
     :data-density="frame.layout.density"
-    :class="resizingAxis ? `unified-resizing-${resizingAxis}` : undefined"
+    :class="resizingAxis ? `frame-resizing-${resizingAxis}` : undefined"
   >
-    <div
-      ref="boundary"
-      class="unified-content-boundary"
-      aria-hidden="true"
-      :style="{
-        top: shellInsets.top + 'px',
-        height:
-          Math.max(0, height - shellInsets.top - shellInsets.bottom) + 'px',
-      }"
-    ></div>
     <div
       v-for="leaf in leaves"
       :key="nodeKey(leaf.node)"
       :ref="(element) => host(hosts, nodeKey(leaf.node), element)"
-      class="unified-layout-leaf"
+      class="frame-layout-region"
       :data-layout-node="leaf.node.id"
       :inert="
         frame.panels.maximizedPanelId.value &&
@@ -1848,17 +1851,21 @@ watch(
       @contextmenu="openMovementMenu($event, leaf.node.id)"
       @keydown="movementKey($event, leaf.node.id)"
       @pointerdown="surfacePointer($event, leaf.node)"
-      :class="{
-        'unified-floating': leaf.node.id.startsWith('floating:'),
-        'unified-attached': leaf.node.id.startsWith('attached:'),
-        'unified-maximized':
-          leaf.node.kind === 'surface' &&
-          leaf.node.surface.kind === 'panel' &&
-          leaf.node.surface.id === frame.panels.maximizedPanelId.value,
-        'unified-can-drag':
-          !frame.panels.maximizedPanelId.value &&
-          frame.placement.canInteract('drag', 'move', leaf.node.id),
-      }"
+      :class="[
+        regionClasses(leaf.node),
+        {
+          'frame-floating': leaf.node.id.startsWith('floating:'),
+          'frame-attached': leaf.node.id.startsWith('attached:'),
+          'frame-maximized':
+            leaf.node.kind === 'surface' &&
+            leaf.node.surface.kind === 'panel' &&
+            leaf.node.surface.id === frame.panels.maximizedPanelId.value,
+          'frame-draggable':
+            leaf.node.kind === 'surface' &&
+            !frame.panels.maximizedPanelId.value &&
+            frame.placement.canInteract('drag', 'move', leaf.node.id),
+        },
+      ]"
       :style="
         unifiedRectStyle(
           floatingPreview?.id === leaf.node.id
@@ -1878,7 +1885,7 @@ watch(
           frame.placement.can('resize')
         "
         type="button"
-        class="unified-floating-resize"
+        class="frame-floating-resize"
         aria-label="Resize floating region"
         @pointerdown="startFloating($event, leaf.node.id, true)"
         @keydown="floatingKey($event, leaf.node.id, true)"
@@ -1892,9 +1899,9 @@ watch(
         !presentation.lockedSashes.has(`${sash.nodeId}:${sash.index}`) &&
         frame.placement.can('resize', sash.nodeId)
       "
-      class="unified-layout-sash resize-handle has-grip"
+      class="frame-layout-sash resize-handle has-grip"
       :class="[
-        `unified-sash-${sash.axis}`,
+        `frame-sash-${sash.axis}`,
         sash.axis === 'x' ? 'vertical' : 'horizontal',
         {dragging: resizingBoundary === `${sash.nodeId}:${sash.index}`},
       ]"
@@ -1916,10 +1923,10 @@ watch(
         })
       "
     />
-    <div ref="parking" class="unified-parking" hidden></div>
+    <div ref="parking" class="frame-parking" hidden></div>
     <Teleport v-if="parking" :to="target('workspace')"
-      ><div class="unified-workspace"><slot name="workspace" /></div
-    ></Teleport>
+      ><slot name="workspace"
+    /></Teleport>
     <Teleport
       v-for="panel in frame.panels.items.value"
       v-if="parking"
@@ -1978,7 +1985,7 @@ watch(
               host(fixedHosts, JSON.stringify([id, edge]), element)
           "
         />
-        <p v-if="!panel.selectedItemId.value" class="unified-empty"
+        <p v-if="!panel.selectedItemId.value" class="frame-empty"
           >No item selected</p
         >
       </FramePanel>
@@ -2031,7 +2038,7 @@ watch(
       :to="target(key(dock.ref))"
       ><div
         :ref="(element) => dockHost(dock.id, element)"
-        class="unified-dock-content"
+        class="frame-dock-content"
         ><component :is="dock.component" v-bind="dock.props" /></div
     ></Teleport>
     <Teleport
@@ -2072,17 +2079,17 @@ watch(
     ></Teleport>
     <div
       v-if="preview"
-      class="unified-drop-preview"
+      class="frame-drop-preview"
       :style="unifiedRectStyle(preview.rect)"
     ></div>
     <div
       v-if="itemPreview"
-      class="unified-item-preview"
+      class="frame-item-preview"
       :style="unifiedRectStyle(itemPreview.rect)"
     ></div>
     <div
       v-if="navPreview"
-      class="unified-item-preview"
+      class="frame-item-preview"
       :style="unifiedRectStyle(navPreview.rect)"
     ></div>
     <UnifiedDragPreview
@@ -2107,7 +2114,7 @@ watch(
       @close="closeMovementMenu"
       @select="chooseMovement"
     />
-    <span class="unified-announcement" role="status">{{ message }}</span>
+    <span class="frame-announcement" role="status">{{ message }}</span>
   </div>
 </template>
 
@@ -2124,7 +2131,7 @@ watch(
   font-size: var(--frame-font-size-body);
 }
 
-.unified-layout-leaf {
+.frame-layout-region {
   position: absolute;
   min-width: 0;
   min-height: 0;
@@ -2132,43 +2139,43 @@ watch(
 }
 
 .frame-body {
-  --unified-surface-radius: var(--frame-panel-radius);
+  --_frame-layout-surface-radius: var(--frame-panel-radius);
 }
 
 .frame-body[data-density='compact'] {
-  --unified-surface-radius: 0px;
+  --_frame-layout-surface-radius: 0px;
 }
 
-.unified-workspace {
+.frame-workspace {
   display: flex;
   flex-direction: column;
 }
 
-.unified-empty {
+.frame-empty {
   padding: var(--frame-content-padding);
   color: var(--frame-muted);
 }
 
-.unified-layout-sash {
+.frame-layout-sash {
   position: absolute;
   z-index: 3;
   touch-action: none;
 }
 
-.unified-sash-x {
+.frame-sash-x {
   cursor: col-resize;
 }
 
-.unified-sash-y {
+.frame-sash-y {
   cursor: row-resize;
 }
 
-.unified-move-handle {
+.frame-move-handle {
   cursor: grab;
   touch-action: none;
 }
 
-.unified-drop-preview {
+.frame-drop-preview {
   position: absolute;
   z-index: 8;
   pointer-events: none;
@@ -2177,7 +2184,7 @@ watch(
   box-sizing: border-box;
 }
 
-.unified-announcement {
+.frame-announcement {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2185,29 +2192,18 @@ watch(
   clip-path: inset(50%);
 }
 
-.unified-parking {
-  display: none;
-}
-
-.unified-content-boundary {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
-.unified-floating {
+.frame-floating {
   z-index: 5;
   border: 1px solid var(--frame-line);
   box-shadow: var(--frame-overlay-shadow);
   background: var(--frame-bg);
 }
 
-.unified-attached {
+.frame-attached {
   z-index: 6;
 }
 
-.unified-floating-resize {
+.frame-floating-resize {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -2216,34 +2212,34 @@ watch(
   touch-action: none;
 }
 
-.unified-dock-content {
+.frame-dock-content {
   display: flow-root;
   min-width: 0;
 }
 
-.unified-item-preview {
+.frame-item-preview {
   position: absolute;
   z-index: 9;
   pointer-events: none;
   background: var(--frame-accent);
 }
 
-.frame-body.unified-resizing-x,
-.frame-body.unified-resizing-x * {
+.frame-body.frame-resizing-x,
+.frame-body.frame-resizing-x * {
   cursor: col-resize !important;
 }
 
-.frame-body.unified-resizing-y,
-.frame-body.unified-resizing-y * {
+.frame-body.frame-resizing-y,
+.frame-body.frame-resizing-y * {
   cursor: row-resize !important;
 }
 
-.unified-layout-leaf:focus-visible {
+.frame-layout-region:focus-visible {
   outline: 1px solid var(--frame-accent);
   outline-offset: -1px;
 }
 
-.unified-floating-resize {
+.frame-floating-resize {
   width: 16px;
   height: 16px;
   padding: 0;
@@ -2251,7 +2247,7 @@ watch(
   background: transparent;
 }
 
-.unified-layout-leaf.unified-maximized {
+.frame-layout-region.frame-maximized {
   z-index: 20;
 }
 </style>

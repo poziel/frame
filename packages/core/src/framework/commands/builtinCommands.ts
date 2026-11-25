@@ -237,17 +237,6 @@ export class BuiltinCommands {
         },
       });
     }
-    for (const mode of ['desktop', 'web'] as const)
-      builtins.push({
-        id: `frame.shell.${mode}`,
-        label: `Shell: Use ${mode}`,
-        feature: 'shell',
-        available: () => frame.shell.switchingAllowed.value,
-        enabled: () => frame.shell.canSetMode(mode),
-        run: () => {
-          frame.shell.setMode(mode);
-        },
-      });
     for (const value of ['top', 'center'] as const)
       builtins.push({
         id: `frame.layout.quick.${value}`,

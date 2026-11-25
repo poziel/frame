@@ -31,7 +31,7 @@ async function dragInteraction(page) {
   });
   const header = page
     .getByRole('region', {name: 'Parameters', exact: true})
-    .locator('.unified-item-header');
+    .locator('.frame-item-header');
   const box = await header.boundingBox();
   await page.mouse.move(box.x + 6, box.y + 10);
   await page.mouse.down();
@@ -133,7 +133,7 @@ async function dragInteraction(page) {
     steps: 15,
   });
   assert(
-    await page.locator('.unified-item-preview').isVisible(),
+    await page.locator('.frame-item-preview').isVisible(),
     'Shield blocked panel item drop-zone detection'
   );
   await page.mouse.up();
@@ -152,7 +152,7 @@ async function dragInteraction(page) {
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const nestedHeader = page
     .locator(
-      '.frame-panel[data-frame-panel-id="parameters"] .unified-item-header'
+      '.frame-panel[data-frame-panel-id="parameters"] .frame-item-header'
     )
     .first();
   const nestedBox = await nestedHeader.boundingBox();
@@ -173,7 +173,7 @@ async function dragInteraction(page) {
     'Dragging inside the example still hovers the outer sidebar'
   );
   assert(
-    await page.locator('.unified-drag-preview').isVisible(),
+    await page.locator('.frame-drag-preview').isVisible(),
     'Cross-shell isolation removed source preview'
   );
   await page.keyboard.press('Escape');

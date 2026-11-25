@@ -1,0 +1,75 @@
+{
+  "folders": [
+    {
+      "path": "."
+    },
+    {
+      "path": "../frame-server"
+    }
+  ],
+  "settings": {},
+  "extensions": {
+    "recommendations": ["vadimcn.vscode-lldb"]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Frame (docs)",
+        "type": "pwa-node",
+        "request": "launch",
+        "runtimeExecutable": "node",
+        "program": "${workspaceFolder:frame}/node_modules/vite/bin/vite.js",
+        "cwd": "${workspaceFolder:frame}/packages/docs",
+        "args": ["--host", "127.0.0.1"],
+        "env": {
+          "NO_COLOR": "1"
+        },
+        "console": "integratedTerminal",
+        "skipFiles": ["<node_internals>/**"],
+        "serverReadyAction": {
+          "pattern": "Local:\\s+(https?://\\S+)",
+          "uriFormat": "%s",
+          "action": "debugWithChrome",
+          "webRoot": "${workspaceFolder:frame}/packages/docs",
+          "killOnServerStop": true
+        }
+      },
+      {
+        "name": "Frame Server (agents)",
+        "type": "lldb",
+        "request": "launch",
+        "cargo": {
+          "args": [
+            "build",
+            "--manifest-path",
+            "${workspaceFolder:frame-server}/Cargo.toml",
+            "--package",
+            "frame-agent-connectors",
+            "--bin",
+            "frame-agent-server",
+            "--locked",
+            "--target-dir",
+            "${workspaceFolder:frame}/.ai-workspace/frame-server-target"
+          ],
+          "cwd": "${workspaceFolder:frame-server}",
+          "filter": {
+            "name": "frame-agent-server",
+            "kind": "bin"
+          }
+        },
+        "cwd": "${workspaceFolder:frame-server}",
+        "args": [],
+        "terminal": "integrated",
+        "sourceLanguages": ["rust"]
+      }
+    ],
+    "compounds": [
+      {
+        "name": "Frame + Frame Server",
+        "configurations": ["Frame (docs)", "Frame Server (agents)"],
+        "stopAll": true
+      }
+    ]
+  }
+}

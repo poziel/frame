@@ -1,6 +1,6 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const {chooseLayout} = require('./docs-layout-helpers.cjs');
+const {chooseLayout, loadShell} = require('./docs-layout-helpers.cjs');
 const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
 
 (async () => {
@@ -12,7 +12,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.FRAME_DOCS_URL || 'http://127.0.0.1:15904');
     await page.locator('header.frame-header').waitFor({timeout: 60000});
-    await chooseLayout(page, 'shell-mode', 'web');
+    await loadShell(page, 'web');
     const nav = page.getByRole('navigation', {
       name: 'Documentation navigation',
       exact: true,
@@ -104,12 +104,10 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
           await chooseLayout(page, 'shellCollapsed', compact);
           await page.waitForFunction((edge) => {
             const row = document
-              .querySelector(
-                '.frame-shell-navigation [data-menu-item="guides"]'
-              )
+              .querySelector('.frame-navigation [data-menu-item="guides"]')
               ?.getBoundingClientRect();
             const workspace = document
-              .querySelector('.frame-body .unified-workspace')
+              .querySelector('.frame-body .frame-workspace')
               ?.getBoundingClientRect();
             const root = document
               .querySelector('.frame-root')
@@ -128,7 +126,7 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             .getByRole('button', {name: 'Guides', exact: true})
             .boundingBox();
           const workspaceBox = await page
-            .locator('.frame-body .unified-workspace')
+            .locator('.frame-body .frame-workspace')
             .first()
             .boundingBox();
           const rootBox = await page.locator('.frame-root').boundingBox();
@@ -186,18 +184,16 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
             .hover();
           assert.equal(
             await page
-              .locator('.frame-shell-navigation [data-menu-item="components"]')
+              .locator('.frame-navigation [data-menu-item="components"]')
               .evaluate((element) => getComputedStyle(element).backgroundColor),
-            await page
-              .locator('.frame-shell-navigation')
-              .evaluate((element) => {
-                const probe = document.createElement('span');
-                probe.style.backgroundColor = 'var(--frame-menu-hover)';
-                element.append(probe);
-                const color = getComputedStyle(probe).backgroundColor;
-                probe.remove();
-                return color;
-              })
+            await page.locator('.frame-navigation').evaluate((element) => {
+              const probe = document.createElement('span');
+              probe.style.backgroundColor = 'var(--frame-menu-hover)';
+              element.append(probe);
+              const color = getComputedStyle(probe).backgroundColor;
+              probe.remove();
+              return color;
+            })
           );
           const box = await popup.boundingBox();
           assert.equal(

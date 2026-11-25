@@ -24,23 +24,23 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
   <section
     v-if="item.available !== false && item.visible !== false"
     class="frame-panel-item"
-    :class="{'unified-root-item': root}"
+    :class="{'frame-root-item': root}"
     :aria-label="root ? undefined : item.label"
   >
     <header
       v-if="!root && item.showHeader !== false"
-      class="section-header unified-item-section-header"
+      class="section-header frame-item-section-header"
     >
       <component
         :is="item.icon"
         v-if="item.icon"
-        class="unified-item-section-icon"
+        class="frame-item-section-icon"
         :style="{color: item.iconColor}"
       />
       <button
         v-if="item.children"
         type="button"
-        class="unified-section-toggle"
+        class="frame-section-toggle"
         :style="{color: item.titleColor}"
         :aria-expanded="!item.collapsed"
         @click="panel.setItemCollapsed(item.id, !item.collapsed)"
@@ -49,23 +49,23 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
       <h3 v-else :style="{color: item.titleColor}">{{ item.label }}</h3>
       <PanelActions :actions="item.actions" :feature="panel.featureId" />
     </header>
-    <div v-if="!item.children || !item.collapsed" class="unified-item-grid">
+    <div v-if="!item.children || !item.collapsed" class="frame-item-grid">
       <div
         v-for="edge in edges.filter((edge) => item.fixed?.[edge])"
         :key="edge"
         :ref="(element) => fixedHost(item.id, edge, element)"
-        class="unified-fixed-content"
+        class="frame-fixed-content"
         :class="[
-          `unified-fixed-${edge}`,
+          `frame-fixed-${edge}`,
           {
-            'unified-item-padded':
+            'frame-item-padded':
               item.fixed?.[edge]?.padding ?? item.padding !== false,
           },
         ]"
       />
       <div
-        class="unified-item-main"
-        :class="{'unified-item-padded': item.padding !== false}"
+        class="frame-item-main"
+        :class="{'frame-item-padded': item.padding !== false}"
       >
         <template v-if="item.children">
           <PanelItemContent
@@ -80,7 +80,7 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
         <div
           v-else
           :ref="(element) => host(item.id, element)"
-          class="unified-item-host"
+          class="frame-item-host"
         />
       </div>
     </div>
@@ -88,16 +88,16 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
 </template>
 
 <style lang="scss">
-.unified-item-section {
+.frame-item-section {
   min-height: 0;
 }
 
-.unified-section-toggle {
+.frame-section-toggle {
   width: 100%;
   text-align: left;
 }
 
-.unified-section-children {
+.frame-section-children {
   padding-left: var(--frame-spacing-small);
 }
 
@@ -108,11 +108,11 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
   flex-direction: column;
 }
 
-.frame-panel-item.unified-root-item {
+.frame-panel-item.frame-root-item {
   height: 100%;
 }
 
-.unified-item-grid {
+.frame-item-grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -122,36 +122,36 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
   overflow: hidden;
 }
 
-.unified-item-main {
+.frame-item-main {
   grid-area: 2 / 2;
   min-width: 0;
   min-height: 0;
   overflow: auto;
 }
 
-.unified-fixed-content {
+.frame-fixed-content {
   min-width: 0;
   min-height: 0;
   overflow: auto;
 }
 
-.unified-fixed-top {
+.frame-fixed-top {
   grid-area: 1 / 1 / 2 / 4;
 }
 
-.unified-fixed-bottom {
+.frame-fixed-bottom {
   grid-area: 3 / 1 / 4 / 4;
 }
 
-.unified-fixed-left {
+.frame-fixed-left {
   grid-area: 2 / 1;
 }
 
-.unified-fixed-right {
+.frame-fixed-right {
   grid-area: 2 / 3;
 }
 
-.unified-item-padded {
+.frame-item-padded {
   /* Inset around contributed panel content. @token --frame-content-padding */
   --_frame-default-content-padding-unified: var(--frame-spacing-normal);
   padding: var(
@@ -160,17 +160,17 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
   );
 }
 
-.unified-item-section-header {
+.frame-item-section-header {
   border-bottom: 1px solid var(--frame-line);
   flex: none;
 }
 
-.unified-item-section-header h3 {
+.frame-item-section-header h3 {
   margin: 0;
   font: inherit;
 }
 
-.unified-item-section-icon {
+.frame-item-section-icon {
   width: 16px;
   height: 16px;
   flex: none;

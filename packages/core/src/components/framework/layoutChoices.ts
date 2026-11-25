@@ -62,24 +62,6 @@ export function layoutChoices(frame: Frame, showSearch = true): QuickMenuItem[] 
   heading('Application');
   const shell = frame.shell;
   const web = shell.mode.value === 'web';
-  if (shell.switchingAllowed.value) {
-    const mode = choices(
-      'shell-mode',
-      'Shell type',
-      [
-        ['desktop', 'Desktop'],
-        ['web', 'Web'],
-      ],
-      shell.mode.value,
-      shell.setMode
-    );
-    for (const item of mode.items ?? []) {
-      item.disabled = !shell.canSetMode(
-        item.id === 'shell-mode:web' ? 'web' : 'desktop'
-      );
-    }
-    rows.push(mode);
-  }
   if (showSearch) {
     rows.push(
       action(

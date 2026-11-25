@@ -22,6 +22,16 @@ export interface OverlayBounds {
   height: number;
 }
 
+/** Vertical exclusions expressed in the same units as an overlay rectangle. */
+export interface OverlayInsets {
+
+  /** Space occupied by attachments below the header. */
+  top: number;
+
+  /** Space occupied by attachments above the footer. */
+  bottom: number;
+}
+
 interface OverlayBoundary {
 
   bounds: Ref<OverlayBounds>;
@@ -104,15 +114,27 @@ export function overlayLayerStyle(bounds: OverlayBounds) {
 /** Each shell owns a measured boundary and an external host, outside its inert background. */
 export function provideOverlayBoundary(
   body: Ref<HTMLElement | undefined>,
-  target: Ref<HTMLElement | undefined>
+  target: Ref<HTMLElement | undefined>,
+  insets?: Ref<OverlayInsets>
 ) {
   const bounds = shallowRef<OverlayBounds>(viewportBounds());
   provide(boundaryKey, {bounds, target});
   let observer: ResizeObserver | undefined;
   function measure() {
     if (!body.value) return;
+    const rect = body.value.getBoundingClientRect();
+    const top = Math.min(rect.height, Math.max(0, insets?.value.top ?? 0));
+    const bottom = Math.min(
+      rect.height - top,
+      Math.max(0, insets?.value.bottom ?? 0)
+    );
     const next = intersectOverlayBounds(
-      body.value.getBoundingClientRect(),
+      {
+        left: rect.left,
+        top: rect.top + top,
+        width: rect.width,
+        height: rect.height - top - bottom,
+      },
       viewportBounds()
     );
     if (
@@ -135,6 +157,7 @@ export function provideOverlayBoundary(
     window.addEventListener('scroll', measure, true);
   });
   watch(body, observe, {flush: 'post'});
+  if (insets) watch(insets, measure, {flush: 'post'});
   onBeforeUnmount(() => {
     observer?.disconnect();
     window.removeEventListener('resize', measure);
@@ -161,9 +184,11 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
     const host = origin?.closest<HTMLElement>('.frame-overlays');
     const shell = origin?.closest<HTMLElement>('.frame-root');
     const id = shell?.dataset.frameOverlayHost;
+    const overlayHost =
+      host ?? (id ? (document.getElementById(id) ?? undefined) : undefined);
     return {
-      area: shell?.querySelector<HTMLElement>('.frame-content') ?? host,
-      host: host ?? (id ? document.getElementById(id) : undefined),
+      area: overlayHost ?? shell?.querySelector<HTMLElement>('.frame-body'),
+      host: overlayHost,
     };
   }
   function resolveBounds() {

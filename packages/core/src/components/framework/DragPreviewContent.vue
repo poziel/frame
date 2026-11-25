@@ -30,7 +30,7 @@ const items = computed(() =>
       <component
         :is="preview.icon"
         v-if="preview.icon"
-        class="unified-item-icon"
+        class="frame-item-icon"
       />
       <span>{{ preview.label }}</span>
     </div>
@@ -40,7 +40,7 @@ const items = computed(() =>
         :key="item.id"
         class="drag-source-label"
       >
-        <component :is="item.icon" v-if="item.icon" class="unified-item-icon" />
+        <component :is="item.icon" v-if="item.icon" class="frame-item-icon" />
         <span>{{ item.label }}</span>
       </span>
       <span v-if="items.length > 3">+{{ items.length - 3 }}</span>

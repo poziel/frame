@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
-import {
-  computed,
-  h,
-  markRaw,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
+import {computed, h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
 import {
   createFrame,
   FrameRoot,
@@ -52,8 +44,10 @@ import {openDocumentation} from './markdown/navigation';
 // The host application owns its contributions; Frame only renders and routes them.
 const frame = createFrame({
   shell: {
-    mode: 'desktop',
-    allowRuntimeSwitching: true,
+    mode:
+      new URLSearchParams(location.search).get('shell') === 'web'
+        ? 'web'
+        : 'desktop',
     navigation: {
       allowSubmenuCustomization: true,
       label: 'Documentation navigation',
@@ -528,22 +522,7 @@ frame.manageMenuItems.value = [
   },
 ];
 navigationPanel.open(guidesViewId);
-let desktopNavigationPresentation = navigationPanel.presentationState();
-cleanups.push(
-  watch(
-    frame.shell.mode,
-    (mode) => {
-      if (mode === 'web') {
-        desktopNavigationPresentation = navigationPanel.presentationState();
-        navigationPanel.disable();
-      } else {
-        navigationPanel.enable();
-        navigationPanel.restorePresentation(desktopNavigationPresentation);
-      }
-    },
-    {flush: 'sync'}
-  )
-);
+if (frame.shell.mode.value === 'web') navigationPanel.disable();
 
 const navigationNode = frame.placement.nodeFor({
   kind: 'panel',

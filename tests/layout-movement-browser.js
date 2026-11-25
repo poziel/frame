@@ -6,7 +6,7 @@ async function layoutMovementMenus(page) {
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
   const layers = page.getByRole('region', {name: 'Layers', exact: true});
-  const header = layers.locator('.unified-item-header');
+  const header = layers.locator('.frame-item-header');
   assert(
     (await page
       .locator(

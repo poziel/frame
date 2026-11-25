@@ -384,7 +384,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
       'panel-bar-horizontal': horizontal,
       'panel-bar-compact': bar.size.value === 'compact',
       [`panel-bar-display-${bar.display.value}`]: true,
-      [`unified-bar-${bar.edge.value}`]: true,
+      [`frame-bar-${bar.edge.value}`]: true,
     }"
     :data-size="bar.size.value"
     :data-panel-bar-id="bar.id"
@@ -431,7 +431,7 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
             :label="item.label"
             :style="{
               color: item.titleColor,
-              '--unified-item-icon-color': item.iconColor,
+              '--_frame-item-icon-color': item.iconColor,
             }"
             :aria-pressed="
               contentVisible && bar.selectedItemId.value === item.id
@@ -557,19 +557,19 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
   height: auto;
 }
 
-.frame-panel-bar.unified-bar-left {
+.frame-panel-bar.frame-bar-left {
   border-right: 1px solid var(--frame-line);
 }
 
-.frame-panel-bar.unified-bar-right {
+.frame-panel-bar.frame-bar-right {
   border-left: 1px solid var(--frame-line);
 }
 
-.frame-panel-bar.unified-bar-top {
+.frame-panel-bar.frame-bar-top {
   border-bottom: 1px solid var(--frame-line);
 }
 
-.frame-panel-bar.unified-bar-bottom {
+.frame-panel-bar.frame-bar-bottom {
   border-top: 1px solid var(--frame-line);
 }
 
@@ -609,6 +609,6 @@ const overflowItems = computed<FrameMenuItem[]>(() =>
 }
 
 .frame-panel-bar .bar-icon-slot {
-  color: var(--unified-item-icon-color, inherit);
+  color: var(--_frame-item-icon-color, inherit);
 }
 </style>

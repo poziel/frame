@@ -6,8 +6,8 @@ async function dragFeedback(page) {
     'http://127.0.0.1:1489/tests/fixtures/unified-layout/index.html'
   );
   const panel = page.getByRole('region', {name: 'Parameters', exact: true});
-  const header = panel.locator('.unified-item-header');
-  const ghost = page.locator('.unified-drag-preview');
+  const header = panel.locator('.frame-item-header');
+  const ghost = page.locator('.frame-drag-preview');
   async function begin(locator, edge = false) {
     const box = await locator.boundingBox();
     const x = edge ? box.x + box.width - 8 : box.x + 6;
@@ -223,7 +223,7 @@ async function dragFeedback(page) {
   await page.goto('http://127.0.0.1:15897/#/layouts/unified-layout');
   const exampleHeader = page
     .locator(
-      '.frame-panel[data-frame-panel-id="parameters"] .unified-item-header'
+      '.frame-panel[data-frame-panel-id="parameters"] .frame-item-header'
     )
     .first();
   await begin(exampleHeader);

@@ -92,7 +92,7 @@ A web shell requires `shell.navigation` with an explicit `items` array. An empty
 
 `frame.shell.mode.value` is read-only. `frame.shell.navigation` belongs to the shell, not `frame.surfaces.menus` or the placement tree. It has no movable surface reference, so panel maximization, Zen Mode, content visibility commands and saved-layout restoration cannot remove it. Desktop menus and fallback menu buttons are not rendered in web mode. `frame.navigation` remains the independent Back/Forward history service.
 
-The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is independent of browser/native hosting and is not saved inside content-layout snapshots. Runtime desktop/web switching is disabled by default; navigation placement and optional regions are controlled independently below.
+The web footer starts hidden; use `shell.footer: true` or explicit status presentation to show it, subject to feature availability. Shell selection is fixed at construction, independent of browser/native hosting, and is not saved inside content-layout snapshots. Navigation placement and optional regions are controlled independently below.
 
 ## Host-routed destinations
 
@@ -129,7 +129,7 @@ With side navigation, both header menus are available. With header navigation, t
 
 The header automatically aligns its app-mark box with the left navigation's icon column and uses the resulting edge spacing at both ends. Override `--frame-web-header-padding-inline` to supply a shared explicit inset, and `--frame-web-header-brand-size` to size the app-mark box independently of the logo's intrinsic shape. Header navigation uses the shared default edge spacing.
 
-Existing `header-leading` and `header-trailing` slots remain supported as custom menu content. Leading slot content continues to coexist with header navigation; the configured leading menu is the part replaced by navigation. Root custom menu components retain their state through hiding, navigation placement changes and desktop/web switching. Nested custom content follows its dropdown's mount lifetime; durable state belongs to the host and can be supplied through component props.
+Existing `header-leading` and `header-trailing` slots remain supported as custom menu content. Leading slot content continues to coexist with header navigation; the configured leading menu is the part replaced by navigation. Root custom menu components retain their state through hiding and navigation placement changes. Nested custom content follows its dropdown's mount lifetime; durable state belongs to the host and can be supplied through component props.
 
 ```ts
 const frame = createFrame({shell: {
@@ -142,7 +142,7 @@ frame.shell.setNavigationCollapsed(true);
 frame.status.setBarVisible(false);
 ```
 
-Choose `header` (the default), `left` or `right`. Side navigation is a sibling of the body in the middle row, between the full-width header and footer. It never enters the movable layout tree. Header navigation shares its header with other contributions and does not create a side copy. A single retained renderer moves between these hosts; workspace, panel and application header components keep their identities.
+Choose `header` (the default), `left` or `right`. Side navigation is a sibling of the header, body and footer in the root grid, between the full-width header and footer. It never enters the movable layout tree. Header navigation shares its header with other contributions and does not create a side copy. A single retained renderer moves between the root grid and header; workspace, panel and application header components keep their identities.
 
 `header: false` omits header presentation when navigation is on a side. Header placement requires a visible header: invalid initial configuration throws before allocation, and `setHeaderVisible(false)` or `setNavigationPlacement('header')` returns false when it would strand navigation. Show the header first before moving navigation into it. Customize Layout enables its Header toggle for left-side web navigation and shows the header when moving navigation from the left to another position. Footer visibility continues through the existing status controller; no second footer store is introduced.
 
@@ -181,23 +181,10 @@ Command Center and Customize Layout share the header's horizontal center and cla
 </FrameRoot>
 ```
 
-The host chooses which controls fit its application. Web header regions and navigation remain scrollable instead of silently hiding controls. Side width uses `--frame-shell-navigation-width` (220px default), bounded to 40% of the middle row, and `--frame-shell-navigation-collapsed-width` (48px default). Navigation dropdowns use the shell collision region while keeping the same instance-owned themed portal host; body overlays retain their existing boundary.
+The host chooses which controls fit its application. Web header regions and navigation remain scrollable instead of silently hiding controls. Side width uses `--frame-shell-navigation-width` (220px default), bounded to 40% of the root grid, and `--frame-shell-navigation-collapsed-width` (48px default). Navigation dropdowns use the shell collision region while keeping the same instance-owned themed portal host; body overlays retain their existing boundary.
 
-## Opt-in runtime shell switching
+## Fixed shell identity
 
-```ts
-const frame = createFrame({shell: {
-  mode: 'desktop',
-  allowRuntimeSwitching: true,
-  navigation: {items: [{id: 'home', type: 'destination', label: 'Home', href: '/'}]},
-}});
-if (frame.shell.canSetMode('web')) frame.shell.setMode('web');
-```
+Choose `shell.mode` at construction. `frame.shell.mode.value` remains read-only for the lifetime of the instance. To present a different kind of application, construct a separate Frame instance; no alternate header or navigation tree is parked in the DOM.
 
-Switching is disabled unless the host opts in at construction. `switchingAllowed.value` exposes that authorization; there is no method or snapshot field that grants it later. `setMode` returns false without mutation for a disabled policy, unknown mode, missing explicit web navigation configuration, unavailable shell, invalid target header policy, disposal or reentrant request. An explicitly configured empty navigation array remains valid for lazy contributions. Same-mode requests are harmless when switching is authorized.
-
-The `frame.shell.desktop` and `frame.shell.web` commands and the Shell type choice in Customize Layout use that same behavior and are available only with opt-in. In web mode, Customize Layout also exposes header and footer visibility, navigation placement, and the display options for the current placement. Command Center uses the existing toolbar preference, which hosts can also read when rendering their own center control.
-
-The Frame, workspace, panel/dock/menu registrations, navigation collection, host current destination and application/header component instances are retained. Each shell remembers header, desktop-menu and footer preferences; web placement and collapse also remain retained. First visits use the usual desktop/web defaults, while explicit header/footer configuration initializes the selected starting mode. Density, zoom, body geometry and application data stay shared. Switching closes transient shell menus and cancels active layout drags without disposing their contributions.
-
-Zen Mode captures underlying preferences rather than its temporary hidden state. Switching in Zen keeps chrome hidden until Zen exits, then restores the target shell's preferences. `resetLayout()` resets only the current shell's presentation to its defaults and does not change mode, enable switching or reset another shell's remembered preferences. Feature restrictions remain authoritative when preferences are restored. Content-layout snapshots do not select a shell or grant switching authority; application persistence remains host-owned.
+In web mode, Customize Layout exposes header and footer visibility, navigation placement, and the display options for the current placement. Command Center uses the existing toolbar preference, which hosts can also read when rendering their own center control. `resetLayout()` restores this instance's configured presentation without changing shell mode. Content snapshots do not select a shell.

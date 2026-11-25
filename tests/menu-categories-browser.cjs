@@ -163,7 +163,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(
       () =>
         !document
-          .querySelector('.frame-shell-navigation .frame-menu-more')
+          .querySelector('.frame-navigation .frame-menu-more')
           ?.classList.contains('menu-item-active')
     );
     await more.click();

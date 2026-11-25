@@ -1,4 +1,4 @@
-import type {ShellMode, ShellChromeState} from '../shell/shellTypes';
+import type {ShellChromeState} from '../shell/shellTypes';
 import {reactive, shallowRef} from 'vue';
 import type {FrameOptions} from '../frame';
 import type {FeatureRegistry} from '../features/featureRegistry';
@@ -156,45 +156,12 @@ export class ShellLayout {
   }
 
   /** Restores configured chrome defaults independently of surface registrations. */
-  resetLayout(mode?: ShellMode): void {
+  resetLayout(): void {
     this.beforeZen = undefined;
     this.services.status.resetPresentation();
-    Object.assign(this.layout, this.defaults(mode));
+    Object.assign(this.layout, this.defaults());
     this.layoutCustomizerOpen.value = false;
     this.services.toolbar.reset();
-  }
-
-  /** Captures requested chrome without treating temporary Zen hiding as a preference. */
-  captureChrome(): ShellChromeState {
-    return {
-      menuBarVisible:
-        this.beforeZen?.menuBarVisible ?? this.layout.menuBarVisible,
-      statusBarVisible:
-        this.beforeZen?.statusBarVisible ?? this.layout.statusBarVisible,
-    };
-  }
-
-  /** Applies a shell profile through current feature guards, preserving Zen behavior. */
-  applyChrome(chrome: ShellChromeState): void {
-    if (this.layout.zenMode) {
-      this.beforeZen = {...this.beforeZen, ...chrome};
-    } else {
-      Object.assign(this.layout, chrome);
-    }
-  }
-
-  /** First-visit/reset defaults; explicit shell options apply to the initial mode. */
-  defaultChrome(mode: ShellMode): ShellChromeState {
-    const initialMode = this.services.options.shell?.mode ?? 'desktop';
-    return {
-      menuBarVisible: mode === 'desktop',
-      statusBarVisible:
-        (mode === initialMode
-          ? this.services.options.shell?.footer
-          : undefined) ??
-        this.services.options.status?.visible ??
-        mode === 'desktop',
-    };
   }
 
   /** Releases availability subscriptions. */
@@ -202,10 +169,20 @@ export class ShellLayout {
     this.stopFeatures();
   }
 
+  /** Configured chrome defaults for this instance's fixed shell mode. */
+  private defaultChrome(): ShellChromeState {
+    const mode = this.services.options.shell?.mode ?? 'desktop';
+    return {
+      menuBarVisible: mode === 'desktop',
+      statusBarVisible:
+        this.services.options.shell?.footer ??
+        this.services.options.status?.visible ??
+        mode === 'desktop',
+    };
+  }
+
   /** Produces fresh default preferences for construction and explicit reset. */
-  private defaults(
-    mode: ShellMode = this.services.options.shell?.mode ?? 'desktop'
-  ): ShellLayoutState {
+  private defaults(): ShellLayoutState {
     const density = this.services.options.layout?.density ?? 'default';
     const zoom = this.services.options.layout?.zoom ?? 1;
     if (!validAppearance(density, zoom))
@@ -214,7 +191,7 @@ export class ShellLayout {
       manageButtonPosition:
         this.services.options.manageButtonPosition ?? 'bottom',
       navigationVisible: true,
-      ...this.defaultChrome(mode),
+      ...this.defaultChrome(),
       bannerVisible: false,
       quickInputPosition: 'top',
       density,

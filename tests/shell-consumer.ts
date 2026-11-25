@@ -87,13 +87,11 @@ placed.status.setBarVisible(false);
 placed.shell.setNavigationPlacement('bottom');
 placed.dispose();
 
-const switchable = createFrame({
-  shell: {allowRuntimeSwitching: true, navigation: {items: []}},
-});
-const allowed: boolean = switchable.shell.switchingAllowed.value;
-const canSwitch: boolean = switchable.shell.canSetMode('web');
-switchable.shell.setMode('web');
-// @ts-expect-error shell identity stays read-only outside the guarded API.
-switchable.shell.mode.value = 'desktop';
-void [allowed, canSwitch];
-switchable.dispose();
+const fixed = createFrame({shell: {mode: 'web', navigation: {items: []}}});
+// @ts-expect-error shell identity is fixed for the lifetime of an instance.
+fixed.shell.mode.value = 'desktop';
+// @ts-expect-error runtime mode switching is not a shell operation.
+fixed.shell.setMode('desktop');
+// @ts-expect-error switching opt-in is no longer a construction option.
+createFrame({shell: {allowRuntimeSwitching: true}});
+fixed.dispose();

@@ -53,6 +53,7 @@ function content(id: string) {
 
 const frame = new Frame({
   layout: {
+    regionClass: (region) => `fixture-${region.kind}`,
     floating: true,
     user: {
       move: true,

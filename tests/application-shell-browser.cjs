@@ -42,14 +42,8 @@ const {revealHeaderControl} = require('./header-overflow-helpers.cjs');
       window.shellsFixture.web.shell.navigation.setBadgeVisible('run', false)
     );
     assert.equal(await badge.count(), 0);
-    assert.equal(
-      await web.locator('.frame-body .frame-shell-navigation').count(),
-      0
-    );
-    assert.equal(
-      await web.locator('header .frame-shell-navigation').count(),
-      1
-    );
+    assert.equal(await web.locator('.frame-body .frame-navigation').count(), 0);
+    assert.equal(await web.locator('header .frame-navigation').count(), 1);
     assert.equal(await web.locator('.frame-footer').isVisible(), false);
     assert.equal(await desktop.locator('.frame-footer').isVisible(), true);
     assert.equal(await web.getByRole('menubar').count(), 0);

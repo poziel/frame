@@ -22,9 +22,7 @@ async function dragConsistency(page) {
     'Workspace tabs bypass shared interaction blocking'
   );
   assert(
-    (await page.locator('.unified-drag-preview').textContent()).includes(
-      'Alpha'
-    ),
+    (await page.locator('.frame-drag-preview').textContent()).includes('Alpha'),
     'Workspace tabs bypass the shared source preview'
   );
   await page.mouse.up();
@@ -57,7 +55,7 @@ async function dragConsistency(page) {
     steps: 4,
   });
   assert(
-    (await page.locator('.unified-drag-preview').textContent()).includes(
+    (await page.locator('.frame-drag-preview').textContent()).includes(
       'Custom workspaceTab Alpha'
     ),
     'Workspace tab custom preview was not used'
@@ -179,7 +177,7 @@ async function dragConsistency(page) {
   });
   const panel = page.getByRole('region', {name: 'Parameters', exact: true});
   const sources = [
-    ['panel', panel.locator('.unified-item-header'), false],
+    ['panel', panel.locator('.frame-item-header'), false],
     ['dock', page.getByRole('group', {name: 'Tools', exact: true}), false],
     [
       'navigationBar',
@@ -205,7 +203,7 @@ async function dragConsistency(page) {
     await page.mouse.down();
     await page.mouse.move(x + 16, y + 16, {steps: 5});
     assert(
-      (await page.locator('.unified-drag-preview').textContent()).startsWith(
+      (await page.locator('.frame-drag-preview').textContent()).startsWith(
         `${kind}:`
       ),
       `${kind} bypassed custom preview policy`

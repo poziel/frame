@@ -23,7 +23,7 @@ async function panelPresentation(page) {
     'View items gained separate drag handles'
   );
   const sash = page
-    .locator('.unified-layout-sash[aria-orientation="vertical"]')
+    .locator('.frame-layout-sash[aria-orientation="vertical"]')
     .filter({visible: true})
     .last();
   const box = await sash.boundingBox();
@@ -155,7 +155,7 @@ async function panelPresentation(page) {
   const docsSash = page
     .locator('.frame-body')
     .first()
-    .locator(':scope > .unified-layout-sash[aria-orientation="vertical"]');
+    .locator(':scope > .frame-layout-sash[aria-orientation="vertical"]');
   const docsHandle = await docsSash.boundingBox();
   assert(
     docsBefore.x > 0,

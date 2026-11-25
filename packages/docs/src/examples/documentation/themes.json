@@ -6752,23 +6752,11 @@
         "description": ""
       },
       {
-        "name": ".frame-middle",
-        "description": ""
-      },
-      {
-        "name": ".frame-side-navigation",
-        "description": ""
-      },
-      {
         "name": ".frame-header-content-host",
         "description": ""
       },
       {
         "name": ".frame-header-navigation-host",
-        "description": ""
-      },
-      {
-        "name": ".frame-header-menu-host",
         "description": ""
       }
     ],
@@ -7043,14 +7031,14 @@
         "name": "--frame-spacing-small",
         "value": "4px",
         "description": "Shared spacing fallback for the body inset.",
-        "selector": ".frame-side-navigation",
+        "selector": ".frame-root > :deep(.frame-navigation)",
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
       {
         "name": "--frame-workbench-body-gap",
         "value": "var(\n    --frame-spacing-small,\n    4px\n  )",
-        "description": "Match the body edge inset on the outside of protected side navigation.",
-        "selector": ".frame-side-navigation",
+        "description": "Match the body edge inset on the outside of protected navigation.",
+        "selector": ".frame-root > :deep(.frame-navigation)",
         "source": "packages/core/src/components/framework/FrameRoot.vue"
       },
       {
@@ -7072,7 +7060,7 @@
   "packages/core/src/components/framework/WorkspacePanes.vue": {
     "classes": [
       {
-        "name": ".unified-drag-preview",
+        "name": ".frame-drag-preview",
         "description": ""
       },
       {
@@ -7109,49 +7097,49 @@
         "name": "--frame-menu-background",
         "value": "var(--frame-canvas)",
         "description": "Surface behind floating shell navigation and drag feedback.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-spacing-small",
         "value": "var(--frame-spacing-unit)",
         "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-text",
         "value": "#cccccc",
         "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-canvas",
         "value": "#101112",
         "description": "Content canvas background used by workspace panes and recessed content.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-line",
         "value": "#2b2b2b",
         "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-radius-medium",
         "value": "4px",
         "description": "Medium shared corner radius used by ordinary controls.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
         "name": "--frame-overlay-shadow",
         "value": "0 14px 50px #0006",
         "description": "Elevation shadow separating floating overlays from underlying content.",
-        "selector": ".unified-drag-preview",
+        "selector": ".frame-drag-preview",
         "source": "packages/core/src/components/framework/UnifiedDragPreview.vue"
       },
       {
@@ -7251,6 +7239,76 @@
         "description": "Corner radius for .workspace-panes .workspace-pane.multiple.",
         "selector": ".workspace-panes .workspace-pane.multiple",
         "source": "packages/core/src/components/framework/styles/workspace-tabs.scss"
+      },
+      {
+        "name": "--frame-reorder-preview-border",
+        "value": "var(--frame-border-color)",
+        "description": "Border for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-drag-preview-border",
+        "value": "var(\n    --frame-reorder-preview-border,\n    var(--frame-border-color)\n  )",
+        "description": "Border for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-radius",
+        "value": "4px",
+        "description": "Corner radius for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-bg",
+        "value": "#181818",
+        "description": "Background for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-reorder-preview-background",
+        "value": "var(\n    --frame-bg,\n    #181818\n  )",
+        "description": "Background for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-drag-preview-background",
+        "value": "var(\n    --frame-reorder-preview-background,\n    var(\n    --frame-bg,\n    #181818\n  )\n  )",
+        "description": "Background for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-reorder-preview-shadow",
+        "value": "0 4px 12px #0005",
+        "description": "Elevation shadow for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-drag-preview-shadow",
+        "value": "var(\n    --frame-reorder-preview-shadow,\n    0 4px 12px #0005\n  )",
+        "description": "Elevation shadow for .frame-drag-preview.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-border-color",
+        "value": "#303030",
+        "description": "Shared resting border color inherited by menus and form controls.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".frame-drag-preview",
+        "source": "packages/core/src/components/overlays/FrameDragPreview.vue"
       }
     ]
   },
