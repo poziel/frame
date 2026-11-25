@@ -2,10 +2,11 @@
 import '../styles/index.scss';
 import {computed, nextTick, ref, useId} from 'vue';
 import {
+  FrameAlertDialog,
   FrameButton,
   FrameContextMenu,
   FrameDialog,
-  FrameIcon,
+  FrameIconButton,
   FrameTextField,
   type FrameMenuItem,
 } from '../../../index';
@@ -16,12 +17,20 @@ import type {
   AIChatConversation,
 } from '../controllers/aiChatHistory';
 
+// Codicon's pinned silhouette, with a cutout for the unpinned state.
+const pinShape =
+  'M10.059 2.445a1.5 1.5 0 0 0-2.386.353l-2.02 3.79l-2.811.938a.5.5 0 0 0-.196.828L4.793 10.5l-2.647 2.646L2 14l.854-.146L5.5 11.207l2.146 2.147a.5.5 0 0 0 .828-.196l.937-2.811l3.779-2.023a1.5 1.5 0 0 0 .354-2.38z';
+const pinCutout =
+  'M8.555 3.269a.5.5 0 0 1 .796-.118l3.485 3.498a.5.5 0 0 1-.118.794L8.764 9.559a.5.5 0 0 0-.238.283l-.744 2.232L3.926 8.22l2.232-.745a.5.5 0 0 0 .283-.239z';
+
 const props = withDefaults(
   defineProps<{
     /** Caller-owned conversation store. Unmounting this list does not dispose it. */
     history: AIChatHistoryController;
     /** Includes the shared prompt for creating and sending a new conversation. */
     showPrompt?: boolean;
+    /** Enables pinned grouping and pin actions. */
+    allowPinning?: boolean;
     /** Prompt shown when the input is empty. */
     placeholder?: string;
     /** Adds row menu entries; selected host actions are emitted through action. */
@@ -33,7 +42,7 @@ const props = withDefaults(
     /** Shows the speech action; the host handles the emitted speech request. */
     speechEnabled?: boolean;
   }>(),
-  {showPrompt: true, placeholder: 'Start a conversation…'}
+  {showPrompt: true, allowPinning: true, placeholder: 'Start a conversation…'}
 );
 const emit = defineEmits<{
   /** Requests activation of the selected registered item ID. */
@@ -60,27 +69,54 @@ const renameOpen = ref(false),
   renameId = ref<string>();
 const renameInput = ref<{focus: () => void}>();
 const renameForm = useId();
+const deleteOpen = ref(false);
+const pendingDelete = ref<{id: string; title: string}>();
+const historyList = ref<HTMLElement>();
 let anchor: HTMLElement | undefined;
 const rows = computed(() =>
   showArchived.value
     ? props.history.archived.value
     : props.history.visible.value
 );
+const groups = computed(() => {
+  if (showArchived.value) return [{label: 'Archived', entries: rows.value}];
+  const recent = rows.value
+    .filter((row) => !row.ephemeral && (!props.allowPinning || !row.pinned))
+    .sort((a, b) => b.createdAt - a.createdAt);
+  const pinned = props.allowPinning
+    ? rows.value.filter((row) => row.pinned && !row.ephemeral)
+    : [];
+  return [
+    {label: 'Pinned', entries: pinned},
+    {label: 'Recent', entries: recent},
+    {label: 'Ephemeral', entries: rows.value.filter((row) => row.ephemeral)},
+  ];
+});
 function title(item: AIChatConversation) {
-  return item.title !== 'New conversation'
-    ? item.title
-    : item.chat.state.messages
-        .find((message) => message.role === 'user')
-        ?.parts.find((part) => part.type === 'message')?.text || item.title;
+  if (item.title !== 'New conversation') return item.title;
+  const first = item.chat.state.messages.find(
+    (message) => message.role === 'user'
+  );
+  const text = first?.parts.find((part) => part.type === 'message')?.text;
+  return text?.trim().replace(/\s+/g, ' ').slice(0, 80) || item.title;
 }
 function items(item: AIChatConversation): readonly FrameMenuItem[] {
   return [
     {id: 'ai-history.rename', label: 'Rename'},
-    {id: 'ai-history.pin', label: item.pinned ? 'Unpin' : 'Pin'},
-    {id: 'ai-history.archive', label: item.archived ? 'Restore' : 'Archive'},
+    ...(props.allowPinning && !item.ephemeral
+      ? [{id: 'ai-history.pin', label: item.pinned ? 'Unpin' : 'Pin'}]
+      : []),
+    ...(item.ephemeral
+      ? []
+      : [
+          {
+            id: 'ai-history.archive',
+            label: item.archived ? 'Restore' : 'Archive',
+          },
+        ]),
     ...(props.contextActions?.(item) ?? []),
     {id: 'ai-history.separator', type: 'separator'},
-    {id: 'ai-history.delete', label: 'Delete'},
+    {id: 'ai-history.delete', label: 'Delete', destructive: true},
   ];
 }
 async function action(item: FrameMenuItem, conversation: AIChatConversation) {
@@ -94,9 +130,13 @@ async function action(item: FrameMenuItem, conversation: AIChatConversation) {
     props.history.pin(conversation.id, !conversation.pinned);
   else if (item.id === 'ai-history.archive')
     props.history.archive(conversation.id, !conversation.archived);
-  else if (item.id === 'ai-history.delete')
-    props.history.remove(conversation.id);
-  else emit('action', item, conversation);
+  else if (item.id === 'ai-history.delete') {
+    pendingDelete.value = {id: conversation.id, title: title(conversation)};
+    deleteOpen.value = true;
+  } else emit('action', item, conversation);
+}
+function confirmDelete() {
+  if (pendingDelete.value) props.history.remove(pendingDelete.value.id);
 }
 function rename() {
   if (renameId.value && props.history.rename(renameId.value, renameTitle.value))
@@ -120,58 +160,114 @@ function send(value: {text: string; attachments: ChatAttachment[]}) {
   void conversation.chat.send();
 }
 defineSlots<{
+  /** Host actions such as creating a backend conversation. */ actions?(): unknown;
+  /** Additional actions beside the archive toggle. */ toolbar?(): unknown;
   /** Additional actions in the new-conversation composer. */ 'composer-actions'?(): unknown;
 }>();
 </script>
 <template>
   <section class="frame-ai-history" aria-label="AI history">
-    <nav class="frame-chat-history" aria-label="Conversation history">
-      <p v-if="!rows.length" class="frame-chat-history-empty">{{
-        showArchived
-          ? 'No archived conversations.'
-          : 'No conversations yet. Send a message to start one.'
-      }}</p>
-      <ul
-        ><li v-for="conversation in rows" :key="conversation.id">
-          <FrameContextMenu
-            :items="items(conversation)"
-            :label="`Actions for ${title(conversation)}`"
-            @select="action($event, conversation)"
-          >
-            <template #trigger
-              ><FrameButton
-                class="frame-chat-history-row"
-                :aria-current="
-                  history.activeId.value === conversation.id
-                    ? 'page'
-                    : undefined
-                "
-                @click="select(conversation.id)"
-                @focus="anchor = $event.currentTarget as HTMLElement"
-                @contextmenu="anchor = $event.currentTarget as HTMLElement"
-                ><FrameIcon
-                  v-if="conversation.pinned"
-                  name="pinned"
-                  :size="14"
-                /><span>{{ title(conversation) }}</span></FrameButton
-              ></template
-            >
-          </FrameContextMenu>
-        </li></ul
-      >
-    </nav>
-    <div
-      v-if="history.archived.value.length || showArchived"
-      class="frame-ai-history-footer"
-      ><FrameButton
-        class="frame-ai-history-archive"
-        :aria-pressed="showArchived"
-        @click="showArchived = !showArchived"
-        >{{
+    <div class="frame-ai-history-toolbar">
+      <FrameIconButton
+        :icon="showArchived ? 'history' : 'archive'"
+        :label="
           showArchived ? 'Back to conversations' : 'View archived conversations'
-        }}</FrameButton
-      ></div
+        "
+        :aria-pressed="showArchived"
+        :disabled="!showArchived && !history.archived.value.length"
+        variant="icon"
+        @click="showArchived = !showArchived"
+      />
+      <slot name="toolbar" />
+    </div>
+    <nav
+      ref="historyList"
+      class="frame-chat-history"
+      aria-label="Conversation history"
+      tabindex="-1"
     >
+      <slot name="actions" />
+      <div v-if="!rows.length" class="frame-chat-history-empty-state">
+        <p class="frame-chat-history-empty">{{
+          showArchived
+            ? 'No archived conversations.'
+            : showPrompt
+              ? 'No conversations yet. Send a message to start one.'
+              : 'No conversations yet.'
+        }}</p>
+      </div>
+      <template v-for="group in groups" :key="group.label">
+        <section v-if="group.entries.length" :aria-label="group.label">
+          <h2 class="frame-chat-history-heading">{{ group.label }}</h2>
+          <ul
+            ><li v-for="conversation in group.entries" :key="conversation.id">
+              <FrameContextMenu
+                :items="items(conversation)"
+                :label="`Actions for ${title(conversation)}`"
+                @select="action($event, conversation)"
+              >
+                <template #trigger
+                  ><FrameButton
+                    class="frame-chat-history-row"
+                    :aria-current="
+                      history.activeId.value === conversation.id
+                        ? 'page'
+                        : undefined
+                    "
+                    @click="select(conversation.id)"
+                    @focus="anchor = $event.currentTarget as HTMLElement"
+                    @contextmenu="anchor = $event.currentTarget as HTMLElement"
+                    ><span>{{ title(conversation) }}</span></FrameButton
+                  ></template
+                >
+              </FrameContextMenu>
+              <div class="frame-chat-history-quick">
+                <FrameIconButton
+                  v-if="
+                    allowPinning &&
+                    !conversation.archived &&
+                    !conversation.ephemeral
+                  "
+                  class="frame-chat-history-pin"
+                  variant="icon"
+                  :label="
+                    (conversation.pinned ? 'Unpin ' : 'Pin ') +
+                    title(conversation)
+                  "
+                  :aria-pressed="conversation.pinned"
+                  :size="24"
+                  @click="history.pin(conversation.id, !conversation.pinned)"
+                >
+                  <span class="frame-icon-button-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                      <path
+                        fill="currentColor"
+                        fill-rule="evenodd"
+                        :d="
+                          conversation.pinned ? pinShape : pinShape + pinCutout
+                        "
+                      />
+                    </svg>
+                  </span>
+                </FrameIconButton>
+                <FrameIconButton
+                  v-if="!conversation.ephemeral"
+                  variant="icon"
+                  :icon="conversation.archived ? 'history' : 'archive'"
+                  :label="
+                    (conversation.archived ? 'Restore ' : 'Archive ') +
+                    title(conversation)
+                  "
+                  :size="24"
+                  @click="
+                    history.archive(conversation.id, !conversation.archived)
+                  "
+                />
+              </div> </li
+          ></ul>
+        </section>
+      </template>
+    </nav>
     <div v-if="showPrompt" class="frame-ai-history-prompt"
       ><AIPrompt
         ref="prompt"
@@ -215,6 +311,25 @@ defineSlots<{
         ></template
       >
     </FrameDialog>
+    <FrameAlertDialog
+      v-model:open="deleteOpen"
+      title="Delete conversation?"
+      :description="
+        pendingDelete
+          ? `Delete “${pendingDelete.title}” from your chat history?`
+          : undefined
+      "
+      confirm-label="Delete conversation"
+      destructive
+      @confirm="confirmDelete"
+      @close-auto-focus="
+        $event.preventDefault();
+        pendingDelete = undefined;
+        (anchor?.isConnected ? anchor : historyList)?.focus();
+      "
+    >
+      <template #trigger><span hidden /></template>
+    </FrameAlertDialog>
   </section>
 </template>
 
@@ -238,9 +353,56 @@ defineSlots<{
 }
 
 .frame-chat-history li {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
+}
+
+.frame-chat-history-heading {
+  margin: var(--frame-gap) 0 0;
+  color: var(--frame-muted);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.frame-chat-history li:is(:hover, :focus-within) {
+  border-radius: var(--frame-radius-medium);
+  background: var(--frame-list-selection-background);
+}
+
+.frame-chat-history-quick {
+  position: absolute;
+  inset-inline-end: var(--frame-spacing-small);
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frame-chat-history li:is(:hover, :focus-within) .frame-chat-history-quick {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.frame-chat-history-quick
+  .frame-icon-button.frame-chat-history-pin[aria-pressed='true'] {
+  /* Foreground for the filled pin. @token --frame-text @context */
+  color: var(--frame-text);
+}
+
+.frame-chat-history li:is(:hover, :focus-within) .frame-chat-history-row {
+  padding-inline-end: 54px;
+}
+
+@media (hover: none) {
+  .frame-chat-history-quick {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .frame-chat-history li .frame-chat-history-row {
+    padding-inline-end: 54px;
+  }
 }
 
 .frame-chat-history li > .frame-button {
@@ -253,9 +415,22 @@ defineSlots<{
 }
 
 .frame-chat-history-empty {
+  margin: 0;
+  text-align: center;
   /* Color for .frame-chat-history-empty; muted. @token --frame-muted @context */
   color: var(--frame-muted);
   line-height: 1.6;
+}
+
+.frame-chat-history-empty-state {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.frame-chat-history:has(> .frame-chat-history-empty-state) {
+  display: flex;
+  flex-direction: column;
 }
 
 .frame-ai-history {
@@ -269,6 +444,7 @@ defineSlots<{
 .frame-ai-history > .frame-chat-history {
   flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
   min-height: 0;
 }
 
@@ -283,25 +459,19 @@ defineSlots<{
   );
 }
 
-.frame-ai-history-footer {
+.frame-ai-history-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--frame-spacing-small);
   flex: none;
-  /* Padding for .frame-ai-history-footer; ai history footer padding. @token --frame-ai-history-footer-padding */
+  /* Padding for the history toolbar. @token --frame-ai-history-footer-padding */
   --_frame-default-ai-history-footer-padding-75840b621c: 0 12px;
   padding: var(
     --frame-ai-history-footer-padding,
     var(--_frame-default-ai-history-footer-padding-75840b621c)
   );
-}
-
-.frame-ai-history-footer .frame-ai-history-archive {
-  /* Color for .frame-ai-history-footer .frame-ai-history-archive; muted. @token --frame-muted @context */
-  color: var(--frame-muted);
-  /* Font size for .frame-ai-history-footer .frame-ai-history-archive; ai history archive font size. @token --frame-ai-history-archive-font-size */
-  --_frame-default-ai-history-archive-font-size-0e574c2cde: 11px;
-  font-size: var(
-    --frame-ai-history-archive-font-size,
-    var(--_frame-default-ai-history-archive-font-size-0e574c2cde)
-  );
+  padding-block-start: var(--frame-gap);
 }
 
 .frame-chat-history li > .frame-general-anchor {

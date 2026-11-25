@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {inject} from 'vue';
 import {frameKey} from '../../framework/useFrame';
-import {computed, onBeforeUnmount, onMounted, ref, useId} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref, useId, watch} from 'vue';
 import {
   DropdownMenuRoot,
   DropdownMenuContent,
@@ -61,7 +61,11 @@ const parts = computed(() =>
       }
 );
 const owner = useId();
-const {target, layoutBounds: bounds} = useOverlayBoundary(() => props.anchor);
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => props.anchor);
 const content = ref<{$el: HTMLElement}>();
 const surface = computed(
   () =>
@@ -89,6 +93,12 @@ function close() {
     emit('close');
   }
 }
+watch(active, (value) => {
+  if (!value) {
+    restoreFocus = false;
+    close();
+  }
+});
 function select(item: FrameMenuItem) {
   close();
   emit('select', item);

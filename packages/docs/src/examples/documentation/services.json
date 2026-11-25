@@ -1207,11 +1207,11 @@
     "props": [
       {
         "name": "createChat",
-        "type": "() => AIChatController",
+        "type": "(() => AIChatController) | undefined",
         "default": {
-          "kind": "required"
+          "kind": "omitted"
         },
-        "description": "Creates a new owned controller only when create() is explicitly called.",
+        "description": "Creates a controller on create(). Omit when the host adopts pre-opened chats.",
         "control": "fixture",
         "references": [
           "AIChatController"
@@ -1299,7 +1299,7 @@
         "name": "create",
         "kind": "method",
         "parameters": "title: string, applicationId: string | undefined",
-        "returns": "ShallowReactive<{ id: string; title: string; applicationId: string | undefined; createdAt: number; pinned: boolean; archived: boolean; chat: Raw<AIChatController>; }>",
+        "returns": "AIChatConversation",
         "description": "Creates and owns a chat only on explicit request, then selects its conversation."
       },
       {

@@ -44,6 +44,7 @@ const rows = computed(() => {
   return frame.commands
     .list()
     .filter((command) => {
+      if (command.keybindable === false) return false;
       if (query.startsWith('key:'))
         return (
           !!command.shortcut &&

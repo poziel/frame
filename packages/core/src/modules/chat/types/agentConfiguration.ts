@@ -1,6 +1,12 @@
 import type {Settings} from '../../../framework/settings/settings';
-import type {AgentChatOptions, AgentProvider} from './agentTypes';
+import type {
+  AgentChatOptions,
+  AgentConnection,
+  AgentProvider,
+  AgentSession,
+} from './agentTypes';
 import type {ChatPermissionMode} from './chatPermissions';
+import type {ChatMessage} from './chatTypes';
 
 /** Values managed independently by an application's placement policy. */
 export type AgentConfigurationField =
@@ -62,6 +68,15 @@ export interface AgentConfigurationProvider {
   /** Host requires selection of an approved model. */
   modelRequired?: boolean;
 
+  /** Effective default model confirmed by the connector before a session starts. */
+  defaultModel?: string;
+
+  /** Whether the server accepts byte-preserving attachment uploads. */
+  fileUploads?: boolean;
+
+  /** Whether the host can open this provider without saving a session. */
+  ephemeralSessions?: boolean;
+
   /** When a model change can take effect. */
   modelChange: 'nextTurn' | 'newSession';
 
@@ -116,6 +131,84 @@ export interface AgentConfigurationPreset {
   label?: string;
 }
 
+/** Dimensions editable for one slider step. */
+export type AgentSliderStepField = 'model' | 'effort' | 'speed';
+
+/** Stored choice for explicitly clearing a preset's effort or speed. */
+export const agentSliderDefault = '@default';
+
+/** Stored choice for retaining the current speed at a preset step. */
+export const agentSliderKeepSpeed = '@keep';
+
+/** Whether a native conversation belongs to the app or the desktop environment. */
+export type AgentHistoryMode = 'private' | 'shared';
+
+/** A native continuation saved by the application. */
+export interface SavedAgentTimeline {
+
+  /** Provider handle used to resume this continuation after reopening. */
+  session: AgentSession;
+
+  /** Last confirmed configuration of the continuation. */
+  selection: AgentSelection;
+
+  /** Transcript for this continuation. */
+  messages: ChatMessage[];
+
+  /** Native reply boundaries keyed by local message ID. */
+  turnIds: [string, string][];
+
+  /** Version group and selected index at each branch point. */
+  versions: [string, number, number][];
+}
+
+/** One retained regular chat and all of its continuations. */
+export interface SavedAgentChat {
+
+  /** Stable identifier of the application history row. */
+  id: string;
+
+  /** Name shown in the history list. */
+  title: string;
+
+  /** Time the history row was created, in milliseconds since the Unix epoch. */
+  createdAt: number;
+
+  /** Whether the chat appears in pinned history. */
+  pinned: boolean;
+
+  /** Whether the chat appears in archived history. */
+  archived: boolean;
+
+  /** Environment used by the chat and its continuations. */
+  mode: AgentHistoryMode;
+
+  /** Last known capabilities for displaying the chat after a profile change. */
+  providerConfiguration?: AgentConfigurationProvider;
+
+  /** Index of the continuation displayed when the chat is opened. */
+  selected: number;
+
+  /** All retained continuations of this chat. */
+  timelines: SavedAgentTimeline[];
+
+  /** Each group lists the currently selected continuation for every version. */
+  versions: number[][];
+}
+
+/** Host-owned storage and environment routing for configured chats. */
+export interface AgentHistoryStorage {
+
+  /** Reads the app's stored chats. */
+  load(): Promise<readonly SavedAgentChat[]>;
+
+  /** Replaces the app's stored regular chats. */
+  save(chats: readonly SavedAgentChat[]): Promise<void>;
+
+  /** Connects to the environment that owns a chat's native continuation. */
+  connection(mode: AgentHistoryMode): AgentConnection;
+}
+
 /** Host inputs used to mount settings and create configured sessions. */
 export interface AgentConfigurationOptions extends Omit<
   AgentChatOptions,
@@ -128,11 +221,33 @@ export interface AgentConfigurationOptions extends Omit<
   | 'canSend'
 > {
 
+  /** Requests the provider catalogs that need a workspace connection before the first prompt. */
+  discoverModelsInWorkspace?: boolean;
+
+  /** Optional durable application history and native environment routing. */
+  historyStorage?: AgentHistoryStorage;
+
+  /** New-chat default and whether Settings lets users override it. */
+  desktopHistory?: {
+    defaultShared?: boolean;
+    userConfigurable?: boolean;
+    /** Lets the host disable mutations of desktop history while using desktop profiles. */
+    syncDesktopChanges?: boolean;
+    /** Host-enabled providers that require the shared environment. */
+    sharedOnlyProviders?: readonly AgentProvider[];
+  };
+
   /** Opt into a section of an existing Frame settings controller. */
   settings?: Settings;
 
+  /** Optional id of an existing settings section that will contain AI. */
+  settingsParentId?: string;
+
   /** Registration id and persistence namespace, defaulting to ai. */
   settingsId?: string;
+
+  /** Lets users pin conversations unless the host disables it. */
+  allowHistoryPinning?: boolean;
 
   /** Choose the visible surfaces per field. Omitted fields follow the enabled surfaces. */
   placement?: Partial<
@@ -168,7 +283,7 @@ export const agentConfigurationFields = [
 export const agentProviderLabels: Record<AgentProvider, string> = {
   codex: 'Codex',
   claude: 'Claude Code',
-  gemini: 'Gemini',
+  gemini: 'Antigravity',
   copilot: 'GitHub Copilot',
   opencode: 'OpenCode',
 };

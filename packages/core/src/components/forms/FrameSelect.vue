@@ -63,11 +63,16 @@ const trigger = ref<InstanceType<typeof SelectTrigger>>(),
 const insidePopover = computed(() =>
   Boolean(trigger.value?.$el.closest('.frame-advanced-popup'))
 );
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+  getBounds,
+  scale,
+} = useOverlayBoundary(() => trigger.value?.$el);
+const placement = ref(props.popupSide);
 const sidePopup = computed(
-  () => props.popupSide === 'left' || props.popupSide === 'right'
-);
-const {target, layoutBounds: bounds} = useOverlayBoundary(
-  () => trigger.value?.$el
+  () => placement.value === 'left' || placement.value === 'right'
 );
 const selected = computed(() =>
   props.options.find(
@@ -90,12 +95,34 @@ const boundary = computed(() =>
 watch(bounds, () => {
   open.value = false;
 });
+watch(active, (value) => {
+  if (!value) open.value = false;
+});
 watch(open, (value) => {
-  if (value)
+  if (value) {
+    placement.value = props.popupSide;
+    const anchor = trigger.value?.$el as HTMLElement | undefined;
+    if (sidePopup.value && anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const area = getBounds();
+      const left = rect.left - area.left;
+      const right = area.left + area.width - rect.right;
+      const preferred = placement.value === 'left' ? left : right;
+      const opposite = placement.value === 'left' ? right : left;
+      const menuSpace = 296 * scale.value;
+      if (preferred < menuSpace)
+        placement.value =
+          opposite >= menuSpace
+            ? placement.value === 'left'
+              ? 'right'
+              : 'left'
+            : 'bottom';
+    }
     description.value =
       selected.value && isSelectOption(selected.value)
         ? selected.value.description
         : undefined;
+  }
 });
 
 defineSlots<{
@@ -114,7 +141,8 @@ defineSlots<{
         ><SelectRoot
           name=""
           :required="required"
-          v-model:open="open"
+          :open="active && open"
+          @update:open="open = $event"
           :model-value="encodeChoiceValue(modelValue)"
           :disabled="disabled"
           @update:model-value="
@@ -142,18 +170,20 @@ defineSlots<{
             ><SelectContent
               as-child
               position="popper"
-              :side="popupSide"
+              :side="placement"
               :align="sidePopup ? 'start' : undefined"
               :side-offset="sidePopup ? 12 : undefined"
+              @close-auto-focus="!active && $event.preventDefault()"
               class="frame-select-popup frame-reka-select-popup frame-select-content frame-overlay-surface frame-overlay-interactive"
               :class="{
                 'frame-select-nested': insidePopover,
-                'frame-select-side': sidePopup,
+                'frame-select-side':
+                  popupSide === 'left' || popupSide === 'right',
               }"
               :collision-boundary="boundary"
               :collision-padding="8"
               :style="{
-                maxWidth: `${Math.max(0, bounds.width - 16)}px`,
+                '--_frame-select-max-width': `${Math.max(0, bounds.width - 16)}px`,
                 maxHeight: `min(${Math.max(0, bounds.height - 16)}px, calc(var(--reka-select-content-available-height) / var(--_frame-ui-zoom, 1)))`,
               }"
               ><div
@@ -239,7 +269,11 @@ defineSlots<{
 /* FrameSelect shares menu surface defaults and quick-action selection, with local overrides. */
 .frame-select-popup.frame-reka-select-popup.frame-select-content {
   width: var(--reka-select-trigger-width);
-  min-width: var(--reka-select-trigger-width);
+  min-width: min(
+    var(--reka-select-trigger-width),
+    var(--_frame-select-max-width)
+  );
+  max-width: var(--_frame-select-max-width);
   /* Surface behind the select option list. @token --frame-select-popup-background */
   --_frame-default-select-popup-background-100: var(--frame-menu-background);
   /* Surface behind floating menu containers, following the shared overlay background. @token --frame-menu-background @context */
@@ -287,8 +321,8 @@ defineSlots<{
 
 .frame-select-popup.frame-reka-select-popup.frame-select-side {
   width: max-content;
-  min-width: min(10rem, var(--reka-select-content-available-width));
-  max-inline-size: min(18rem, var(--reka-select-content-available-width));
+  min-width: min(10rem, var(--_frame-select-max-width));
+  max-width: min(18rem, var(--_frame-select-max-width));
 }
 
 .frame-select-content .frame-select-options {
@@ -392,6 +426,10 @@ defineSlots<{
 
 .frame-select-content .frame-select-description {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  max-block-size: 35%;
+  overflow: auto;
   /* Border color around floating menus, independently overridable from control borders. @token --frame-menu-border @context */
   border-color: var(--frame-menu-border);
 }

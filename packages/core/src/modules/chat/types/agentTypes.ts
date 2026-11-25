@@ -55,11 +55,20 @@ export interface AgentSession {
   /** Provider selected for the host agent session. */
   provider: AgentProvider;
 
+  /** Effective model confirmed by the connector at session creation. */
+  resolvedModel?: string;
+
   /** Capability flags reported for this session by the host. */
   capabilities: AgentCapabilities;
 
   /** Omit when the backend does not support session permission changes. */
   permissions?: AgentPermissionModes;
+
+  /** Confirms the session was opened without transcript persistence. */
+  ephemeral?: boolean;
+
+  /** Whether the host can fork this session through a completed turn. */
+  canFork?: boolean;
 }
 
 /** Explicit host parameters for creating or resuming an agent session. */
@@ -88,6 +97,12 @@ export interface AgentSessionOptions {
 
   /** Optional provider session identity to resume instead of starting fresh. */
   resumeId?: string;
+
+  /** Requires the provider and host to skip writing conversation history. */
+  ephemeral?: boolean;
+
+  /** Forks through a confirmed provider turn of an existing host session. */
+  fork?: {sessionId: string; throughTurnId: string};
 }
 
 /**
@@ -296,6 +311,9 @@ export interface AgentChatOptions extends AgentSessionOptions {
 
       /** Host-defined metadata payload, or host-prepared attachment content. */
       data: string;
+
+      /** Base64 marks original file bytes for a backend with upload support. */
+      encoding?: 'base64';
     }[]
   >;
 

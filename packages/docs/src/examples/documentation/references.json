@@ -1438,7 +1438,7 @@
   "AIChatHistoryController": {
     "description": "Structural history API used by existing components and host factories.",
     "usage": "Import AIChatHistoryController from @frame/core/modules/chat. The definition below is the source contract; optional fields may be omitted.",
-    "code": "export type AIChatHistoryController = Pick<\r\n  ChatHistoryController,\r\n  keyof ChatHistoryController\r\n>;",
+    "code": "export type AIChatHistoryController = Pick<\n  ChatHistoryController,\n  Exclude<\n    keyof ChatHistoryController,\n    'adopt' | 'replaceChat' | 'clearSelection'\n  >\n>;",
     "properties": [],
     "package": "@frame/core/modules/chat"
   }

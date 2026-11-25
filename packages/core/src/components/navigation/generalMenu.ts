@@ -20,6 +20,8 @@ export type FrameMenuItem =
       shortcut?: string;
       /** Whether user interaction with this entry is currently blocked. */
       disabled?: boolean;
+      /** Gives a destructive action a distinct treatment in a menu. */
+      destructive?: boolean;
       /** Current checked or visible state rendered by the menu row. */
       checked?: boolean;
       /** Uses a visibility indicator instead of an ordinary check mark. */

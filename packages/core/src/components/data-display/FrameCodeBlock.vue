@@ -67,14 +67,18 @@ watch(
   },
   {immediate: true}
 );
-async function copy() {
+/** Copies the current source and reports whether the clipboard write succeeded. */
+async function copy(): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(props.code);
     copied.value = 'Copied';
+    return true;
   } catch {
     copied.value = 'Select the code to copy it.';
+    return false;
   }
 }
+defineExpose({copy});
 </script>
 <template>
   <section

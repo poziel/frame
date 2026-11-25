@@ -31,6 +31,7 @@ import PanelActions from './PanelActions.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
 import {
   insetOverlayBounds,
+  provideOverlayActivity,
   intersectOverlayBounds,
   overlayLayerStyle,
   useOverlayBoundary,
@@ -106,6 +107,8 @@ const layerStyle = computed(() => ({
   zIndex: 60 + props.layer * 2,
 }));
 const maximized = ref(props.maximized ?? false);
+provideOverlayActivity(computed(() => props.active));
+
 const area = reactive<ModalRect>({x: 6, y: 40, width: 800, height: 600});
 const rect = reactive<ModalRect>({...area});
 const style = computed(() => {

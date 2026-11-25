@@ -1,12 +1,12 @@
 # Universal File Viewer
 
-Preview local images, SVG, PDF, video, code, and plain text inline or fullscreen.
+Preview local images, SVG, PDF, Office documents, spreadsheets, video, Markdown, code, and plain text inline or fullscreen.
 
 ## Features
 
 ### Try the file viewer
 
-Choose a local file or a built-in sample, then open it fullscreen. Escape closes the dialog and restores focus. SVG offers an XML source toggle. Files stay in your browser. Office documents are unsupported; media decoding depends on the browser. PDF pages are visual previews without text selection or search.
+Choose a local file or a built-in sample, then open it fullscreen. Escape closes the dialog and restores focus. SVG, CSV, and Markdown can switch between preview and highlighted source. PDF, DOCX, and PPTX scroll vertically with page fitting and two-page spreads. XLSX shows saved cell values across worksheets. Office previews are read-only and simplify formatting. Files stay in your browser. PDF pages are visual previews without text selection or search.
 
 <!-- frame:example id="universal-viewer.basic" -->
 
@@ -19,6 +19,35 @@ const open = ref(false);
 const file = ref<ViewerFile>(); // Set to { source: selectedFile } from a file input.
 // <UniversalViewerContent v-if="file" :file="file" style="height: 400px" />
 // <UniversalViewer v-model:open="open" :file="file" />
+```
+
+### Render Markdown in an application view
+
+Use `FrameMarkdown` directly for Markdown strings in your own Vue components. It renders in the browser and supports common embedded HTML such as headings, tables, centered paragraphs, and disclosure sections. It sanitizes the output and displays embedded raster images by default. Use `allow-external-images` to opt in to HTTP or HTTPS image URLs and `base-url` to resolve relative URLs against the document location.
+
+```vue
+<script setup lang="ts">
+import {FrameMarkdown} from '@frame/core';
+
+const markdown = '# Field notes\n\n<p align="center">Ready for review.</p>';
+</script>
+
+<template>
+  <FrameMarkdown :text="markdown" />
+</template>
+```
+
+The file viewer loads HTTP and HTTPS images by default and resolves relative image paths against the fetched document URL, including after redirects. In Playground, choose **Add Markdown folder** to open a local Markdown file with its relative image assets. A single local file only supplies the Markdown itself. Hosts can supply `ViewerFile.markdown.baseUrl` or `ViewerFile.markdown.resolveRelativeImage` for files backed by their own storage, and can disable network images with `ViewerFile.markdown.allowExternalImages: false`. Unresolved references display their alt text.
+
+To get the same sanitized HTML as a string, call `renderMarkdown` in the browser. Its options are optional.
+
+```ts
+import {renderMarkdown} from '@frame/core';
+
+const html = renderMarkdown('# Field notes', {
+  baseUrl: 'https://example.com/docs/README.md',
+  allowExternalImages: true,
+});
 ```
 
 ## APIs

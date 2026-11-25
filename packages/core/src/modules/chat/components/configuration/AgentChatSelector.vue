@@ -1,9 +1,21 @@
 <script setup lang="ts">
-import {computed, nextTick, ref, shallowRef, watch} from 'vue';
+import {
+  computed,
+  nextTick,
+  reactive,
+  ref,
+  shallowRef,
+  toRefs,
+  watch,
+} from 'vue';
 import {SliderRoot, SliderThumb, SliderTrack} from 'reka-ui';
 import {FrameButton, FrameIcon, FramePopover} from '../../../../index';
 import AgentConfigurationFields from './AgentConfigurationFields.vue';
 import AgentProviderIcon from './AgentProviderIcon.vue';
+import {
+  providerDefaultLabel,
+  useAgentConfigurationChoices,
+} from './useAgentConfigurationChoices';
 import type {AgentConfiguration} from '../../services/agents/agentConfiguration';
 import {
   agentProviderLabels,
@@ -20,11 +32,18 @@ const props = defineProps<{
   selection: AgentSelection;
   /** Modes confirmed by the current native session. */
   confirmedPermissions?: readonly ChatPermissionMode[];
+  /** Effective model confirmed for a session opened with provider defaults. */
+  resolvedModel?: string;
   /** Disables changes during an active turn or another session operation. */
   disabled?: boolean;
   /** Anchors the panel beside the plus button when its action is in that menu. */
   compact?: boolean;
+  /** Edits the selection locally before a native session exists. */
+  draft?: boolean;
+  /** Prevents choices that would replace a native session with messages. */
+  lockSession?: boolean;
 }>();
+const emit = defineEmits<{updateSelection: [selection: AgentSelection]}>();
 
 const open = defineModel<boolean>('open', {default: false});
 const advanced = defineModel<boolean>('advanced', {default: false});
@@ -38,7 +57,22 @@ const provider = computed(() =>
 const model = computed(() =>
   provider.value.models.find((item) => item.id === props.selection.model)
 );
-const presets = computed(() => props.configuration.presets(props.selection));
+const {locked, canSelect} = useAgentConfigurationChoices(
+  reactive({...toRefs(props), surface: 'chat' as const})
+);
+const lockedMessage =
+  'Settings are fixed for this conversation. Start a new chat to change them.';
+const allPresets = computed(() => props.configuration.presets(props.selection));
+const presets = computed(() =>
+  allPresets.value.filter(
+    (preset) =>
+      !props.lockSession ||
+      !props.configuration.requiresNewSession(
+        props.selection,
+        props.configuration.presetSelection(props.selection, preset)
+      )
+  )
+);
 const showSlider = computed(() => !advanced.value && presets.value.length > 1);
 const atMax = computed(
   () => showSlider.value && preview.value >= presets.value.length - 1
@@ -55,7 +89,10 @@ const showProvider = computed(
 const showModel = computed(
   () =>
     (provider.value.models.length > 1 ||
-      (!provider.value.modelRequired && provider.value.models.length === 1)) &&
+      (!provider.value.modelRequired &&
+        (provider.value.models.length === 1 ||
+          !!props.resolvedModel ||
+          !!provider.value.defaultModel))) &&
     (props.configuration.visible('model', 'chat') ||
       props.configuration.visible('model', 'settings'))
 );
@@ -98,7 +135,7 @@ const summaryModel = computed(() =>
 );
 const summaryModelLabel = computed(() => {
   const model = summaryModel.value;
-  if (!model) return 'Provider default';
+  if (!model) return providerDefaultLabel(provider.value, props.resolvedModel);
   return model.id.startsWith('opencode/')
     ? model.label.replace(/^OpenCode · /, '')
     : model.label;
@@ -156,7 +193,16 @@ function toggleAdvanced() {
 
 function selectField(field: AgentConfigurationField, value: string) {
   if (field === 'provider') advanced.value = true;
-  return props.configuration.select(field, value);
+  if (props.draft) {
+    const selection = props.configuration.resolveSelection(
+      props.selection,
+      field,
+      value
+    );
+    if (selection) emit('updateSelection', selection);
+    return;
+  }
+  if (canSelect(field, value)) return props.configuration.select(field, value);
 }
 
 async function applyPreset(index: number) {
@@ -168,7 +214,9 @@ async function applyPreset(index: number) {
     preset
   );
   try {
-    await props.configuration.selectPreset(index);
+    if (props.draft) emit('updateSelection', pendingPreset.value);
+    else
+      await props.configuration.selectPreset(allPresets.value.indexOf(preset));
     await nextTick();
   } finally {
     pendingPreset.value = undefined;
@@ -199,7 +247,9 @@ function commitKeyboard(values: number[]) {
 
 <template>
   <FramePopover
-    v-model:open="open"
+    :open="open && !locked"
+    dismiss-on-focus-outside
+    @update:open="open = $event && !locked"
     aria-label="AI configuration"
     class="agent-selector-popover"
     :content-props="{side: 'top', align: 'start'}"
@@ -212,6 +262,9 @@ function commitKeyboard(values: number[]) {
         :aria-hidden="compact || undefined"
         type="button"
         :aria-label="summaryLabel"
+        :disabled="locked"
+        :title="locked ? lockedMessage : undefined"
+        :aria-description="locked ? lockedMessage : undefined"
       >
         <span
           v-if="canChangeSpeed && summarySpeed?.accelerated"
@@ -246,8 +299,10 @@ function commitKeyboard(values: number[]) {
         v-if="!showSlider"
         :configuration="configuration"
         :selection="selection"
+        :resolved-model="resolvedModel"
         :confirmed-permissions="confirmedPermissions"
         :disabled="disabled"
+        :lock-session="lockSession"
         surface="chat"
         @select="selectField"
       />
@@ -277,10 +332,7 @@ function commitKeyboard(values: number[]) {
             "
             :disabled="disabled"
             @click="
-              configuration.select(
-                'speed',
-                speed?.accelerated ? normal.id : fast.id
-              )
+              selectField('speed', speed?.accelerated ? normal.id : fast.id)
             "
             ><span class="agent-selector-lightning" aria-hidden="true"
               >⚡︎</span
@@ -406,6 +458,11 @@ function commitKeyboard(values: number[]) {
   justify-content: center;
   min-inline-size: min(13rem, 100%);
   padding-inline: var(--frame-content-padding);
+}
+
+.agent-selector-trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .agent-selector-trigger.agent-selector-hidden-trigger {

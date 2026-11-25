@@ -10,7 +10,7 @@ no Frame. Importing this module does not fetch files or start PDF workers.
 | --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
 | `ViewerController`    | `controllers/viewerController.ts`    | One viewer's reactive content, active request, stale-result checks, and media cleanup |
 | `ViewerDocument`      | `services/viewerDocument.ts`         | One bounded load, abort signal, type sniffing, decoded source, and owned object URL   |
-| `ViewerPdfController` | `controllers/viewerPdfController.ts` | PDF page/zoom state, render cancellation, canvas sizing, and document replacement     |
+| `ViewerPdfController` | `controllers/viewerPdfController.ts` | PDF worker ownership, native page metadata, and document replacement                  |
 | `ViewerPdfDocument`   | `services/pdf/viewerPdfDocument.ts`  | One PDF.js loading task, document, and dedicated browser worker                       |
 
 Each class lives in its own file. Properties precede constructors and methods;
@@ -24,7 +24,7 @@ classes remain behind the lazy renderer import and are internal implementations.
 - `services/`: request-owned resources and pure file-detection helpers.
 - `services/pdf/`: worker-backed PDF document resources.
 - `types/`: portable source contracts and ambient worker declarations.
-- `styles/index.scss`: unchanged shared viewer presentation.
+- `styles/index.scss`: shared viewer presentation.
 
 `services/viewer.ts` keeps its existing type re-exports for internal consumers.
 Type detection, file-name resolution, and byte sniffing remain pure functions;
@@ -57,9 +57,10 @@ invoke it on unmount. Media is stopped before revoking the request's object URL;
 late request results and errors cannot replace current content. Public load,
 error, and disposal callbacks retain their receiver when passed independently.
 
-PDFs retain one-based page navigation, 25–300% zoom controls, render-generation
-checks, and the existing backing-pixel cap. Replacing or unmounting a PDF cancels
-rendering, destroys its loading task/document, and terminates its worker. Models,
-URLs, workers, and navigation state are independent between viewer instances.
-Browser-supported media formats and the current visual PDF-preview scope are
-unchanged; this refactor adds no codecs, PDF search, or document editing.
+Images and rendered SVGs open at 100%. Drag to pan and scroll to zoom toward the pointer. PDF, DOCX, and PPTX use a continuous vertical reader with zoom, Fit page, two-page spreads, and bottom page navigation. PDF canvases render near the viewport and release work when the preview closes.
+
+DOCX previews show readable text with approximate pagination. PPTX previews show slide text and supported embedded raster images. XLSX shows worksheets and saved cell values, and CSV offers either a grid or highlighted source. These are read-only previews. Legacy DOC, PPT, and XLS files, advanced Office formatting, and formula calculation are outside the current renderer’s scope.
+
+Markdown opens as a formatted document and can switch to highlighted source.
+Raw HTML is shown as text. Images embedded in the document can display in
+the preview, and other images show their alternative text.

@@ -19,7 +19,7 @@ export class AgentChatPermissions implements ChatPermissionController {
   private readonly request: AgentConnection['request'];
 
   /** Session handle scoped to the connection. */
-  private readonly sessionId: string;
+  private readonly session: AgentSession;
 
   /** Checks the session's lifetime and whether a turn is running. */
   private readonly canChange: () => boolean;
@@ -45,7 +45,7 @@ export class AgentChatPermissions implements ChatPermissionController {
       }),
     });
     this.request = connection.request.bind(connection);
-    this.sessionId = session.sessionId;
+    this.session = session;
     this.canChange = canChange;
     this.waitForTurn = waitForTurn;
   }
@@ -71,7 +71,7 @@ export class AgentChatPermissions implements ChatPermissionController {
       }
       const result = await this.request<{activeMode: string}>(
         'session/setPermissionMode',
-        {sessionId: this.sessionId, mode}
+        {sessionId: this.session.sessionId, mode}
       );
       if (result?.activeMode !== mode)
         throw new Error('The backend did not confirm the selected mode.');

@@ -2,7 +2,11 @@
 import {computed, inject, onBeforeUnmount, ref} from 'vue';
 import {DialogRoot, DialogContent, DialogTitle, VisuallyHidden} from 'reka-ui';
 import {frameKey} from '../../framework/useFrame';
-import {overlayLayerStyle, useOverlayBoundary} from '../overlays/overlays';
+import {
+  overlayLayerStyle,
+  provideOverlayActivity,
+  useOverlayBoundary,
+} from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 
 defineOptions({inheritAttrs: false});
@@ -17,7 +21,10 @@ const emit = defineEmits<{close: []}>();
 const frame = inject(frameKey, undefined);
 const origin = ref<HTMLElement>(),
   surface = ref<HTMLElement>();
-const {target, getBounds, scale} = useOverlayBoundary(() => origin.value);
+const {active, target, getBounds, scale} = useOverlayBoundary(
+  () => origin.value
+);
+provideOverlayActivity(computed(() => (props.inline ? active.value : true)));
 const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
 );

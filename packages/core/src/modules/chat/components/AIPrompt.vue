@@ -3,11 +3,14 @@ import '../styles/index.scss';
 import {computed, nextTick, onMounted, ref, watch} from 'vue';
 import {
   FrameDropdownMenu,
+  FrameFileDropZone,
   FrameIconButton,
+  FrameLoader,
   FrameTextArea,
   type FrameMenuItem,
 } from '../../../index';
 import type {ChatAttachment} from '../types/chatTypes';
+import ChatAttachmentTile from './ChatAttachmentTile.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -15,10 +18,14 @@ const props = withDefaults(
     modelValue?: string;
     /** Local files, folders, and context chips; never uploaded by the component. */
     attachments?: ChatAttachment[];
-    /** Shows Stop instead of Send while allowing the next draft to be edited. */
+    /** Shows progress and offers Stop on hover or keyboard focus. */
     busy?: boolean;
-    /** Prevents editing, attachment selection, submission, and Stop. */
+    /** Shows startup progress in place of Send while a session opens. */
+    opening?: boolean;
+    /** Locks editing and submission. A busy opening still allows cancellation. */
     disabled?: boolean;
+    /** Allows draft editing while withholding submission. */
+    submitDisabled?: boolean;
     /** Prompt shown when the input is empty. */
     placeholder?: string;
     /** Accessible name or visible label for the rendered control. */
@@ -59,13 +66,16 @@ const emit = defineEmits<{
   attachmentAction: [item: FrameMenuItem];
 }>();
 const input = ref<{element?: HTMLTextAreaElement; focus: () => void}>();
-const files = ref<HTMLInputElement>(),
+const composer = ref<HTMLFormElement>();
+const files = ref<{open: () => void}>(),
   folders = ref<HTMLInputElement>(),
   menuOpen = ref(false);
 const canSend = computed(
   () =>
     (!!props.modelValue.trim() || !!props.attachments.length) &&
     !props.busy &&
+    !props.opening &&
+    !props.submitDisabled &&
     !props.disabled
 );
 const menuItems = computed<readonly FrameMenuItem[]>(() => [
@@ -105,7 +115,7 @@ function key(event: KeyboardEvent) {
   if (event.key === 'Escape') emit('cancel');
 }
 function selectAttachment(item: FrameMenuItem) {
-  if (item.id === 'chat-files') files.value?.click();
+  if (item.id === 'chat-files') files.value?.open();
   else if (item.id === 'chat-folders') folders.value?.click();
   else emit('attachmentAction', item);
 }
@@ -130,18 +140,8 @@ function addFiles(selected: File[], kind: 'file' | 'folder') {
   emit('update:attachments', [...props.attachments, ...added]);
   focus();
 }
-function dragOver(event: DragEvent) {
-  if (
-    props.allowAttachments &&
-    !props.disabled &&
-    event.dataTransfer?.types.includes('Files')
-  )
-    event.preventDefault();
-}
-function dropFiles(event: DragEvent) {
-  if (!props.allowAttachments) return;
-  event.preventDefault();
-  addFiles(Array.from(event.dataTransfer?.files ?? []), 'file');
+function preventFileNavigation(event: DragEvent) {
+  if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
 }
 function pasteFiles(event: ClipboardEvent) {
   const selected = Array.from(event.clipboardData?.files ?? []);
@@ -150,10 +150,10 @@ function pasteFiles(event: ClipboardEvent) {
     addFiles(selected, 'file');
   }
 }
-function attach(event: Event, kind: 'file' | 'folder') {
+function attachFolder(event: Event) {
   const target = event.target as HTMLInputElement,
     selected = Array.from(target.files ?? []);
-  addFiles(selected, kind);
+  addFiles(selected, 'folder');
   target.value = '';
   focus();
 }
@@ -167,6 +167,8 @@ defineExpose({
   focus,
   /** Recalculates the draft input height after host content or layout changes. */
   measure,
+  /** The composer surface, for transitions between chat layouts. */
+  element: composer,
 });
 defineSlots<{
   /** Content before the draft input, such as context chips. */ 'before-input'?(): unknown;
@@ -175,97 +177,108 @@ defineSlots<{
 </script>
 <template>
   <form
+    ref="composer"
     class="frame-chat-composer frame-ai-prompt"
-    :class="{populated: modelValue.length > 0, busy}"
+    :class="{populated: modelValue.length > 0, busy: busy || opening}"
+    :aria-busy="busy || opening"
     @submit.prevent="submit"
-    @dragover="dragOver"
-    @drop="dropFiles"
+    @drop="preventFileNavigation"
     @paste="pasteFiles"
   >
-    <slot name="before-input" />
-    <div v-if="attachments.length" class="frame-chat-attachments"
-      ><span v-for="item in attachments" :key="item.id" class="frame-chat-chip"
-        >{{ item.name
-        }}<FrameIconButton
-          :label="`Remove ${item.name}`"
-          icon="close"
-          :size="20"
+    <FrameFileDropZone
+      ref="files"
+      class="frame-chat-drop-zone"
+      appearance="overlay"
+      message="Drop files to attach"
+      multiple
+      :disabled="!allowAttachments || disabled"
+      @accepted="addFiles($event, 'file')"
+    >
+      <slot name="before-input" />
+      <div v-if="attachments.length" class="frame-chat-attachments">
+        <ChatAttachmentTile
+          v-for="item in attachments"
+          :key="item.id"
+          :attachment="item"
+          removable
           :disabled="disabled"
-          @click="
+          @remove="
             emit(
               'update:attachments',
               attachments.filter((value) => value.id !== item.id)
             )
-          " /></span
-    ></div>
-    <FrameTextArea
-      ref="input"
-      :model-value="modelValue"
-      :disabled="disabled"
-      :rows="2"
-      :placeholder="placeholder"
-      :aria-label="label"
-      @update:model-value="emit('update:modelValue', $event)"
-      @keydown="key"
-    />
-    <div class="frame-chat-composer-actions">
-      <FrameDropdownMenu
-        v-if="menuItems.length"
-        v-model:open="menuOpen"
-        :items="menuItems"
-        label="Add context"
-        @select="selectAttachment"
-        ><template #trigger
-          ><FrameIconButton
-            :label="allowAttachments ? 'Add attachment' : 'Composer actions'"
-            icon="add"
-            :disabled="disabled"
-            :tooltip="false" /></template
-      ></FrameDropdownMenu>
-      <slot name="actions" /><span class="frame-chat-spacer" />
-      <FrameIconButton
-        :label="speechEnabled ? 'Voice input' : 'Voice input is not configured'"
-        icon="mic"
-        :disabled="!speechEnabled || busy || disabled"
-        @click="emit('speech')"
-      />
-      <FrameIconButton
-        v-if="busy"
-        label="Stop response"
-        icon="debug-stop"
+          "
+        />
+      </div>
+      <FrameTextArea
+        ref="input"
+        :model-value="modelValue"
         :disabled="disabled"
-        @click="emit('stop')"
+        :rows="2"
+        :placeholder="placeholder"
+        :aria-label="label"
+        @update:model-value="emit('update:modelValue', $event)"
+        @keydown="key"
       />
-      <FrameIconButton
-        v-else
-        class="frame-chat-send"
-        label="Send message"
-        icon="arrow-up"
-        :disabled="!canSend"
-        @click="submit"
+      <div class="frame-chat-composer-actions">
+        <FrameDropdownMenu
+          v-if="menuItems.length"
+          v-model:open="menuOpen"
+          :items="menuItems"
+          label="Add context"
+          @select="selectAttachment"
+          ><template #trigger
+            ><FrameIconButton
+              :label="allowAttachments ? 'Add attachment' : 'Composer actions'"
+              icon="add"
+              :disabled="disabled"
+              :tooltip="false" /></template
+        ></FrameDropdownMenu>
+        <slot name="actions" /><span class="frame-chat-spacer" />
+        <FrameIconButton
+          :label="
+            speechEnabled ? 'Voice input' : 'Voice input is not configured'
+          "
+          icon="mic"
+          :disabled="!speechEnabled || busy || disabled"
+          @click="emit('speech')"
+        />
+        <div v-if="opening || busy" class="frame-chat-working">
+          <FrameLoader
+            variant="ring"
+            :size="16"
+            :stroke="1.5"
+            :label="opening ? 'Opening AI chat' : 'Generating response'"
+          />
+          <FrameIconButton
+            v-if="busy"
+            label="Stop response"
+            icon="debug-stop"
+            :disabled="disabled && !opening"
+            @click="emit('stop')"
+          />
+        </div>
+        <FrameIconButton
+          v-else
+          class="frame-chat-send"
+          label="Send message"
+          icon="arrow-up"
+          :disabled="!canSend"
+          @click="submit"
+        />
+      </div>
+      <input
+        v-if="allowAttachments"
+        ref="folders"
+        class="frame-chat-file-input"
+        type="file"
+        webkitdirectory
+        multiple
+        tabindex="-1"
+        aria-label="Select folder"
+        @change="attachFolder"
       />
-    </div>
-    <input
-      v-if="allowAttachments"
-      ref="files"
-      class="frame-chat-file-input"
-      type="file"
-      multiple
-      tabindex="-1"
-      aria-label="Select files"
-      @change="attach($event, 'file')"
-    />
-    <input
-      v-if="allowAttachments"
-      ref="folders"
-      class="frame-chat-file-input"
-      type="file"
-      webkitdirectory
-      multiple
-      tabindex="-1"
-      aria-label="Select folder"
-      @change="attach($event, 'folder')"
-    />
+    </FrameFileDropZone>
   </form>
 </template>
 
@@ -315,12 +328,21 @@ defineSlots<{
   /* Background for .frame-chat-composer; surface. @token --frame-surface */
   --_frame-default-surface-7fcb70be5e: #181818;
   background: var(--frame-surface, var(--_frame-default-surface-7fcb70be5e));
-  /* Padding for .frame-chat-composer; chat composer padding. @token --frame-chat-composer-padding */
+}
+
+.frame-chat-composer > .frame-chat-drop-zone {
+  position: static;
+  border-radius: inherit;
+  /* Padding inside the composer drop target. @token --frame-chat-composer-padding */
   --_frame-default-chat-composer-padding-267cd2803f: 8px;
   padding: var(
     --frame-chat-composer-padding,
     var(--_frame-default-chat-composer-padding-267cd2803f)
   );
+}
+
+.frame-chat-drop-zone > .frame-file-overlay {
+  border-radius: inherit;
 }
 
 .frame-chat-composer.populated,
@@ -457,6 +479,48 @@ defineSlots<{
 
 .frame-chat-spacer {
   flex: 1;
+}
+
+.frame-chat-working {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > :has(> button) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.frame-chat-composer:hover .frame-chat-working,
+.frame-chat-working:has(button:focus-visible) {
+  &:has(button:enabled) > .frame-loader {
+    opacity: 0;
+  }
+
+  > :has(> button:enabled) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none) {
+  .frame-chat-composer:focus-within .frame-chat-working {
+    &:has(button:enabled) > .frame-loader {
+      opacity: 0;
+    }
+
+    > :has(> button:enabled) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
 }
 
 .frame-chat-send:not(:disabled) {

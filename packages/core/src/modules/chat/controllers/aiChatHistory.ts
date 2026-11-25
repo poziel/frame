@@ -23,6 +23,9 @@ export interface AIChatConversation {
   /** Whether the conversation is retained outside the normal visible list. */
   archived: boolean;
 
+  /** True when the provider confirms this conversation is memory-only. */
+  ephemeral?: boolean;
+
   /** Owned chat controller disposed when the conversation is removed. */
   chat: AIChatController;
 }
@@ -30,8 +33,8 @@ export interface AIChatConversation {
 /** Explicit chat factory and discovery scope for an initially empty history. */
 export interface AIChatHistoryOptions {
 
-  /** Creates a new owned controller only when create() is explicitly called. */
-  createChat: () => AIChatController;
+  /** Creates a controller on create(). Omit when the host adopts pre-opened chats. */
+  createChat?: () => AIChatController;
 
   /** Application scope identity, independent of the native provider session. */
   applicationId?: string;
@@ -119,18 +122,57 @@ export class ChatHistoryController {
     applicationId = this.options.applicationId
   ) {
     if (this.disposed) throw new Error('AI chat history is disposed');
+    const createChat = this.options.createChat;
+    if (!createChat)
+      throw new Error('AI history has no synchronous chat factory');
+    return this.adopt(
+      `conversation-${crypto.randomUUID()}`,
+      createChat(),
+      title,
+      applicationId
+    );
+  }
+
+  /** Registers a host-created chat and selects it after asynchronous setup succeeds. */
+  adopt(
+    id: string,
+    chat: AIChatController,
+    title = 'New conversation',
+    applicationId = this.options.applicationId,
+    ephemeral = false,
+    saved?: Pick<AIChatConversation, 'createdAt' | 'pinned' | 'archived'>
+  ): AIChatConversation {
+    if (this.disposed) throw new Error('AI chat history is disposed');
+    if (this.entries.some((entry) => entry.id === id))
+      throw new Error('Duplicate AI history conversation: ' + id);
     const conversation = shallowReactive({
-      id: `conversation-${crypto.randomUUID()}`,
+      id,
       title,
       applicationId,
-      createdAt: Date.now(),
-      pinned: false,
-      archived: false,
-      chat: markRaw(this.options.createChat()),
+      createdAt: saved?.createdAt ?? Date.now(),
+      pinned: saved?.pinned ?? false,
+      archived: saved?.archived ?? false,
+      ephemeral,
+      chat: markRaw(chat),
     });
     this.entries.unshift(conversation);
     this.selectedId.value = conversation.id;
     return conversation;
+  }
+
+  /** Replaces a retained chat; the caller can retain ownership of the previous controller. */
+  replaceChat(
+    id: string,
+    chat: AIChatController,
+    disposePrevious = true
+  ): boolean {
+    const item = this.entries.find((entry) => entry.id === id);
+    if (!item || this.disposed) return false;
+    if (item.chat !== chat) {
+      if (disposePrevious) item.chat.dispose();
+      item.chat = markRaw(chat);
+    }
+    return true;
   }
 
   /** Selects an existing in-scope conversation without replacing its controller. */
@@ -139,6 +181,11 @@ export class ChatHistoryController {
       return false;
     this.selectedId.value = id;
     return true;
+  }
+
+  /** Leaves the current conversation without removing it from history. */
+  clearSelection(): void {
+    this.selectedId.value = undefined;
   }
 
   /** Updates a conversation title after trimming and validating it. */
@@ -152,7 +199,7 @@ export class ChatHistoryController {
   /** Changes history ordering without replacing the conversation or chat. */
   pin(id: string, value = true) {
     const item = this.entries.find((item) => item.id === id);
-    if (!item || this.disposed) return false;
+    if (!item || item.ephemeral || this.disposed) return false;
     item.pinned = value;
     return true;
   }
@@ -160,7 +207,7 @@ export class ChatHistoryController {
   /** Changes archive status and clears selection when archiving the active conversation. */
   archive(id: string, value = true) {
     const item = this.entries.find((item) => item.id === id);
-    if (!item || this.disposed) return false;
+    if (!item || item.ephemeral || this.disposed) return false;
     item.archived = value;
     if (value && this.selectedId.value === id)
       this.selectedId.value = undefined;
@@ -198,7 +245,10 @@ export class ChatHistoryController {
 /** Structural history API used by existing components and host factories. */
 export type AIChatHistoryController = Pick<
   ChatHistoryController,
-  keyof ChatHistoryController
+  Exclude<
+    keyof ChatHistoryController,
+    'adopt' | 'replaceChat' | 'clearSelection'
+  >
 >;
 
 /** Creates a class-backed history store through the existing public factory. */

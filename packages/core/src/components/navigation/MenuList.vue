@@ -176,7 +176,9 @@ function surfaceRef(id: string, element: unknown) {
         :text-value="item.label"
         :model-value="item.checked"
         @select="(event: Event) => emit('select', item, event)"
-        ><FrameButton :disabled="item.disabled"
+        ><FrameButton
+          :disabled="item.disabled"
+          :data-destructive="item.destructive || undefined"
           ><slot name="item" :item="item"
             ><MenuItemContent :item="item" /></slot></FrameButton></component
       ><slot name="item-actions" :item="item"

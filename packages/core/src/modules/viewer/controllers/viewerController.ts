@@ -35,6 +35,9 @@ export class ViewerController {
   /** Current request-owned object URL. */
   readonly url = ref('');
 
+  /** Effective URL of a fetched document, used to resolve relative assets. */
+  readonly documentUrl = ref<string>();
+
   /** Inert source text for text, code, or SVG source mode. */
   readonly text = ref('');
 
@@ -73,6 +76,7 @@ export class ViewerController {
     this.busy.value = true;
     this.failure.value = '';
     this.url.value = '';
+    this.documentUrl.value = undefined;
     this.blob.value = undefined;
     this.text.value = '';
     this.type.value = undefined;
@@ -81,6 +85,7 @@ export class ViewerController {
       const result = await request.load();
       if (this.current !== request || !result) return;
       this.url.value = result.url;
+      this.documentUrl.value = result.documentUrl;
       this.blob.value = result.blob;
       this.type.value = result.type;
       this.text.value = result.text;

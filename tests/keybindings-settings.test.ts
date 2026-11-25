@@ -15,6 +15,28 @@ const key = (value: string, modifiers: Partial<KeyboardEvent> = {}) =>
     ...modifiers,
   }) as KeyboardEvent;
 
+test('settings field actions remain commands without dispatching shortcuts', async () => {
+  const frame = createFrame();
+  const id = 'frame.settings.field.example.reset';
+  const unregister = frame.settings.register({
+    id: 'example',
+    title: 'Example',
+    settings: [{id: 'example', label: 'Example', type: 'text', default: ''}],
+  });
+  frame.settings.get('example')!.set('changed');
+  frame.commands.replaceKeybindings({[id]: 'Ctrl+J'});
+  expect(frame.commands.get(id)?.keybindable).toBe(false);
+  expect(frame.commands.getShortcut(id)).toBeUndefined();
+  expect(() => frame.commands.setKeybinding(id, 'Ctrl+J')).toThrow();
+  expect(
+    frame.commands.resolveShortcut(key('j', {ctrlKey: true}))?.id
+  ).not.toBe(id);
+  await frame.commands.execute(id);
+  expect(frame.settings.get('example')?.value).toBe('');
+  unregister();
+  frame.dispose();
+});
+
 test('duplicate overrides retain both commands and dispatch only an active context', async () => {
   const f = createFrame(),
     other = createFrame();

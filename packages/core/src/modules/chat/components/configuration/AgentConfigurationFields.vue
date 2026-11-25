@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue';
 import {FrameButton, FrameSelect} from '../../../../index';
+import {useAgentConfigurationChoices} from './useAgentConfigurationChoices';
 import AgentProviderIcon from './AgentProviderIcon.vue';
 import type {AgentProvider} from '../../types/agentTypes';
 import type {AgentConfiguration} from '../../services/agents/agentConfiguration';
 import type {ChatPermissionMode} from '../../types/chatPermissions';
 import {
-  agentProviderLabels,
-  formatAgentEffort,
   type AgentConfigurationField,
   type AgentConfigurationSurface,
   type AgentSelection,
@@ -22,8 +20,12 @@ const props = defineProps<{
   surface: AgentConfigurationSurface;
   /** Blocks edits during an in-flight session operation. */
   disabled?: boolean;
+  /** Restricts choices that would require replacing a conversation with messages. */
+  lockSession?: boolean;
   /** Permission choices confirmed by this chat's native session. */
   confirmedPermissions?: readonly ChatPermissionMode[];
+  /** Effective model confirmed when the current default-model session started. */
+  resolvedModel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -31,88 +33,22 @@ const emit = defineEmits<{
   select: [field: AgentConfigurationField, value: string];
 }>();
 
-const provider = computed(() =>
-  props.configuration.provider(props.selection.provider)
-);
-const model = computed(() =>
-  provider.value.models.find((item) => item.id === props.selection.model)
-);
 const unavailable = [{value: '', label: 'Not available'}];
-const expanded = ref(false);
-watch(
-  () => props.selection.provider,
-  () => {
-    expanded.value = false;
-  }
-);
-
-const allModels = computed(() =>
-  provider.value.models.map(({id, label}) => ({
-    value: id,
-    label: id.startsWith('opencode/')
-      ? label.replace(/^OpenCode · /, '')
-      : label,
-  }))
-);
-const recommended = computed(() => {
-  const subset = props.configuration.recommended(
-    props.selection.provider,
-    props.surface
-  );
-  return subset
-    ? allModels.value.filter(
-        (item) =>
-          subset.includes(item.value) || item.value === props.selection.model
-      )
-    : allModels.value;
-});
-const modelChoices = computed(() => {
-  const models = expanded.value ? allModels.value : recommended.value;
-  return provider.value.modelRequired
-    ? models
-    : [{value: '', label: 'Provider default'}, ...models];
-});
-const efforts = computed(() => {
-  const choices =
-    model.value?.efforts?.map((value) => ({
-      value,
-      label: formatAgentEffort(value),
-    })) ?? [];
-  return model.value?.effortRequired || model.value?.defaultEffort
-    ? choices
-    : [{value: '', label: 'Model default'}, ...choices];
-});
-const speeds = computed(() =>
-  (model.value?.speeds ?? []).map(({id, label, description}) => ({
-    value: id,
-    label,
-    description,
-  }))
-);
-const modes = computed(() => {
-  const available =
-    props.surface === 'chat'
-      ? (props.confirmedPermissions ?? [])
-      : provider.value.permissions;
-  return available
-    .filter(({id}) => provider.value.permissions.some((mode) => mode.id === id))
-    .map(({id, label, description}) => ({
-      value: id,
-      label,
-      description:
-        provider.value.permissionChange === 'newSession'
-          ? [description, 'Applied when a chat starts.']
-              .filter(Boolean)
-              .join(' ')
-          : description,
-    }));
-});
-const providers = computed(() =>
-  props.configuration.providers.map(({id}) => ({
-    value: id,
-    label: agentProviderLabels[id],
-  }))
-);
+const {
+  provider,
+  model,
+  providers,
+  allModels,
+  recommended,
+  modelChoices,
+  efforts,
+  speeds,
+  modes,
+  expanded,
+  canChange,
+  canSelect,
+} = useAgentConfigurationChoices(props);
+const lockedMessage = 'Start a new conversation to change this setting.';
 </script>
 
 <template>
@@ -127,7 +63,16 @@ const providers = computed(() =>
         :popup-side="surface === 'chat' ? 'right' : undefined"
         :model-value="selection.provider"
         :options="providers"
-        :disabled="disabled || providers.length < 2"
+        :disabled="
+          disabled ||
+          providers.length < 2 ||
+          (lockSession && !canChange('provider'))
+        "
+        :tooltip="
+          lockSession && providers.length > 1 && !canChange('provider')
+            ? lockedMessage
+            : undefined
+        "
         @update:model-value="emit('select', 'provider', $event)"
       >
         <template #option-icon="{option}">
@@ -142,13 +87,32 @@ const providers = computed(() =>
         label="AI model"
         :popup-side="surface === 'chat' ? 'right' : undefined"
         :model-value="allModels.length ? (selection.model ?? '') : ''"
-        :options="allModels.length ? modelChoices : unavailable"
-        :disabled="disabled || !allModels.length"
+        :options="
+          allModels.length || resolvedModel || provider.defaultModel
+            ? modelChoices.filter(
+                ({value}) =>
+                  !lockSession ||
+                  value === (selection.model ?? '') ||
+                  canSelect('model', value)
+              )
+            : unavailable
+        "
+        :disabled="
+          disabled || !allModels.length || (lockSession && !canChange('model'))
+        "
+        :tooltip="
+          lockSession && allModels.length && !canChange('model')
+            ? lockedMessage
+            : undefined
+        "
         @update:model-value="emit('select', 'model', $event)"
       />
       <p v-else>Model selection is unavailable for this provider.</p>
       <FrameButton
-        v-if="recommended.length < allModels.length"
+        v-if="
+          recommended.length < allModels.length &&
+          (!lockSession || canChange('model'))
+        "
         :disabled="disabled"
         @click="expanded = !expanded"
         >{{
@@ -165,7 +129,16 @@ const providers = computed(() =>
         :model-value="model?.efforts?.length ? (selection.effort ?? '') : ''"
         :options="model?.efforts?.length ? efforts : unavailable"
         :default-value="model?.defaultEffort"
-        :disabled="disabled || !model?.efforts?.length"
+        :disabled="
+          disabled ||
+          !model?.efforts?.length ||
+          (lockSession && !canChange('effort'))
+        "
+        :tooltip="
+          lockSession && model?.efforts?.length && !canChange('effort')
+            ? lockedMessage
+            : undefined
+        "
         @update:model-value="emit('select', 'effort', $event)"
       />
       <p v-else>Effort selection is unavailable for the current model.</p>
@@ -198,8 +171,16 @@ const providers = computed(() =>
         :popup-side="surface === 'chat' ? 'right' : undefined"
         :model-value="modes.length ? (selection.permission ?? '') : ''"
         :options="modes.length ? modes : unavailable"
-        :tooltip="modes.length ? undefined : provider.permissionDescription"
-        :disabled="disabled || !modes.length"
+        :tooltip="
+          modes.length
+            ? lockSession && !canChange('permission')
+              ? lockedMessage
+              : undefined
+            : provider.permissionDescription
+        "
+        :disabled="
+          disabled || !modes.length || (lockSession && !canChange('permission'))
+        "
         @update:model-value="emit('select', 'permission', $event)"
       />
       <p v-else>{{

@@ -71,6 +71,7 @@ export class SettingsCommands {
             feature: 'settings',
             scope: 'frame',
             quickInput: false,
+            keybindable: false,
             enabled: () =>
               setting.active &&
               (action !== 'reset' || (!field.disabled && setting.modified)),

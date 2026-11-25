@@ -35,6 +35,9 @@ export interface CommandOptions {
   /** Default keyboard shortcut; host overrides remain separate. */
   shortcut?: string;
 
+  /** Whether this action can have a keyboard shortcut. Defaults to true. */
+  keybindable?: boolean;
+
   /** Human-readable origin for shortcut search and inspection. */
   source?: string;
 

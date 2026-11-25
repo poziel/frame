@@ -3,7 +3,7 @@
   lang="ts"
   generic="T extends FrameGeneralMenuItem | FrameMenuItem"
 >
-import {computed, ref, inject} from 'vue';
+import {computed, ref, inject, watch} from 'vue';
 import {frameKey} from '../../framework/useFrame';
 import {
   ContextMenuRoot,
@@ -125,9 +125,14 @@ function selected(item: FrameMenuItem, event?: Event) {
     event
   );
 }
-const {target, layoutBounds: bounds} = useOverlayBoundary(
-  () => triggerAnchor.value
-);
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => triggerAnchor.value);
+watch(active, (value) => {
+  if (!value && menuOpen.value) menuOpen.value = false;
+});
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );

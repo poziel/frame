@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, useId} from 'vue';
+import {computed, ref, useId, watch} from 'vue';
 import {
   MenubarMenu,
   MenubarTrigger,
@@ -44,14 +44,22 @@ const surface = computed(() => {
         element)
     : undefined;
 });
-const {target, layoutBounds: bounds} = useOverlayBoundary(() => anchor.value);
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => anchor.value);
+watch(active, (value) => {
+  if (!value && surface.value?.isConnected) emit('dismiss');
+});
 const boundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );
 const owner = useId();
 function restoreTrigger() {
   requestAnimationFrame(() => {
-    if (!surface.value?.isConnected) anchor.value?.focus({preventScroll: true});
+    if (active.value && !surface.value?.isConnected)
+      anchor.value?.focus({preventScroll: true});
   });
 }
 function dismiss() {

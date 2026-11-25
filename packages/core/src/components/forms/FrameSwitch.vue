@@ -76,6 +76,10 @@ defineSlots<{
   background: var(--frame-accent, var(--_frame-default-accent-1583861c13));
 }
 
+.frame-switch[data-state='checked']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--frame-accent, #0078d4) 90%, white);
+}
+
 .frame-switch-thumb {
   display: block;
   width: 12px;

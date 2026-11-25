@@ -54,6 +54,7 @@
     "@shikijs/langs": "^4.5.0",
     "@shikijs/themes": "^4.5.0",
     "confbox": "^0.3.1",
+    "dompurify": "3.4.15",
     "ldrs": "^1.1.9",
     "reka-ui": "^2.11.0",
     "shiki": "^4.5.0",
@@ -64,7 +65,8 @@
     "@xterm/xterm": "^6.0.0",
     "markdown-it": "^15.0.3",
     "monaco-editor": "^0.57.0",
-    "pdfjs-dist": "^6.4.299"
+    "pdfjs-dist": "^6.4.299",
+    "@zip.js/zip.js": "^2.25.0"
   },
   "scripts": {
     "tokens:generate": "bun scripts/generate-component-tokens.ts && bun scripts/generate-theme-css.ts",

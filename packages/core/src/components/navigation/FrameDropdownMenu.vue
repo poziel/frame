@@ -5,7 +5,7 @@
 >
 import {inject} from 'vue';
 import {frameKey} from '../../framework/useFrame';
-import {computed, ref} from 'vue';
+import {computed, ref, watch} from 'vue';
 import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
@@ -136,9 +136,14 @@ function selected(item: FrameMenuItem, event?: Event) {
     event
   );
 }
-const {target, layoutBounds: bounds} = useOverlayBoundary(
-  () => triggerAnchor.value
-);
+const {
+  active,
+  target,
+  layoutBounds: bounds,
+} = useOverlayBoundary(() => triggerAnchor.value);
+watch(active, (value) => {
+  if (!value && menuOpen.value) menuOpen.value = false;
+});
 const collisionBoundary = computed(() =>
   typeof target.value === 'string' ? undefined : target.value
 );

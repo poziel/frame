@@ -180,7 +180,9 @@ function preview(source: File) {
 
 `ViewerFile.source` accepts `File`, `Blob`, URL strings, or `URL` objects. Optional `name`, `mimeType`, and `language` provide metadata for extensionless URLs and blobs. URLs use browser fetch/CORS rules; the host can fetch authenticated resources itself and supply a Blob. Filesystem access stays with the host. Imports and closed dialogs load no files or PDF workers.
 
-Images and videos use the browser's supported formats and codecs. SVG opens as an image with a highlighted XML source toggle; SVG/HTML are never inserted into the DOM as executable markup. Programming files reuse Core's `FrameCodeBlock`. Plain text is selectable; unknown UTF-8 text gets a conservative fallback. Office formats and other binary files show an unsupported message. The `error` event reports loading and rendering failures.
+Images and videos use the browser's supported formats and codecs. SVG opens as an image with a highlighted XML source toggle; SVG/HTML are never inserted into the DOM as executable markup. Programming files reuse Core's `FrameCodeBlock`. Plain text is selectable; unknown UTF-8 text gets a conservative fallback. DOCX, PPTX, and XLSX have basic read-only previews. CSV switches between a grid and highlighted source. The `error` event reports loading and rendering failures.
+
+Images and SVG previews open centered at 100%. Drag to pan and scroll to zoom toward the pointer. PDF, Word, and PowerPoint previews scroll vertically with fit, zoom, and two-page options. Page navigation sits at the bottom. Source views offer Copy code next to Close.
 
 PDF.js loads lazily with a bundled inline worker (no CDN or external service). The reader provides previous/next page navigation and 25–300% zoom. This first pass renders PDF pages to canvas: text selection, search, annotations, password entry, and full screen-reader document text are not included. Encrypted PDFs report an error. Hosts with a strict CSP must allow blob workers. Specialized PDFs requiring external CMaps, standard font assets, or WASM decoders may need additional asset integration.
 

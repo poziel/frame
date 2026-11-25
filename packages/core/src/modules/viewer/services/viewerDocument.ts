@@ -10,10 +10,13 @@ export interface ViewerDocumentData {
   /** Browser object URL revoked when the request is disposed. */
   url: string;
 
+  /** Effective response URL after redirects, when available. */
+  documentUrl?: string;
+
   /** Conservative classification used to select the renderer. */
   type: ViewerType;
 
-  /** Decoded content only for text, code, or explicit SVG source. */
+  /** Decoded content for text, code, and formats with a source view. */
   text: string;
 }
 
@@ -49,6 +52,7 @@ export class ViewerDocument {
   /** Reads a bounded source and returns no result after cancellation. */
   async load(): Promise<ViewerDocumentData | undefined> {
     let data: Blob;
+    let documentUrl: string | undefined;
     if (this.file.source instanceof Blob) data = this.file.source;
     else {
       const response = await fetch(String(this.file.source), {
@@ -56,6 +60,7 @@ export class ViewerDocument {
       });
       if (!response.ok)
         throw new Error(`Unable to load file (${response.status}).`);
+      documentUrl = response.url || undefined;
       if (Number(response.headers.get('content-length')) > this.limit)
         throw new Error('File exceeds the viewer size limit.');
       // Bound downloads even when content-length is absent or incorrect.
@@ -99,9 +104,16 @@ export class ViewerDocument {
         : '';
     if (!this.active) return;
     // Explicit SVG MIME also allows extension-only SVG blobs to render correctly.
-    if (detected.hasSource) data = new Blob([data], {type: 'image/svg+xml'});
+    if (detected.kind === 'image' && detected.hasSource)
+      data = new Blob([data], {type: 'image/svg+xml'});
     this.ownedUrl = URL.createObjectURL(data);
-    return {blob: data, url: this.ownedUrl, type: detected, text: sourceText};
+    return {
+      blob: data,
+      url: this.ownedUrl,
+      documentUrl,
+      type: detected,
+      text: sourceText,
+    };
   }
 
   /** Cancels the request and revokes its URL once without altering the host source. */

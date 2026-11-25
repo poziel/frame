@@ -152,7 +152,15 @@
         "description": ""
       },
       {
+        "name": ".frame-viewer-control-surface",
+        "description": ""
+      },
+      {
         "name": ".frame-viewer-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-surface",
         "description": ""
       },
       {
@@ -168,11 +176,23 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-title",
+        "name": ".frame-viewer-navigation",
         "description": ""
       },
       {
-        "name": ".frame-viewer-close",
+        "name": ".frame-viewer-identity",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-actions",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-icon-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-title",
         "description": ""
       }
     ],
@@ -187,43 +207,43 @@
       {
         "name": "--frame-surface",
         "value": "#181818",
-        "description": "Background for .frame-viewer-button; surface.",
-        "selector": ".frame-viewer-button",
+        "description": "Background for .frame-viewer-control-surface; surface.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-line",
         "value": "#333",
-        "description": "Border for .frame-viewer-button; line.",
-        "selector": ".frame-viewer-button",
+        "description": "Border for .frame-viewer-control-surface; line.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-radius",
         "value": "3px",
-        "description": "Border radius for .frame-viewer-button; control radius.",
-        "selector": ".frame-viewer-button",
+        "description": "Border radius for .frame-viewer-control-surface; control radius.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-y",
         "value": "5px",
-        "description": "_frame default control padding x a7f84e125c for .frame-viewer-button; control padding y.",
-        "selector": ".frame-viewer-button",
+        "description": "_frame default control padding x a7f84e125c for .frame-viewer-control-surface; control padding y.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-x",
         "value": "10px",
-        "description": "Padding for .frame-viewer-button; control padding x.",
-        "selector": ".frame-viewer-button",
+        "description": "Padding for .frame-viewer-control-surface; control padding x.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-text",
         "value": "",
-        "description": "Color for .frame-viewer-button; text.",
-        "selector": ".frame-viewer-button",
+        "description": "Color for .frame-viewer-control-surface; text.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
@@ -232,6 +252,13 @@
         "description": "Outline for .frame-viewer-button:focus-visible,\n  .frame-viewer-content :focus-visible; accent.",
         "selector": ".frame-viewer-button:focus-visible,\n.frame-viewer-content :focus-visible",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
+      },
+      {
+        "name": "--frame-overlay-backdrop-filter",
+        "value": "",
+        "description": "Blur and saturation treatment behind shared translucent floating surfaces.",
+        "selector": ".frame-overlay-surface",
+        "source": "packages/core/src/styles/_overlay-surfaces.scss"
       },
       {
         "name": "--frame-viewer-z-index",
@@ -295,6 +322,27 @@
         "description": "Margin bottom for .frame-viewer-header; gap.",
         "selector": ".frame-viewer-header",
         "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-gap",
+        "value": "6px",
+        "description": "Standard space between related content items and control children.",
+        "selector": ".frame-viewer-actions",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-background",
+        "value": "var(\n    --frame-overlay-background,\n    rgb(31 31 31 / 83%)\n  )",
+        "description": "Translucent fill behind floating viewer labels and controls.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-control-surface",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-surface",
+        "value": "#1f1f1f",
+        "description": "Blend the floating surface with the theme's opaque fill on hover or keyboard focus.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-button:enabled:is(:hover, :focus-visible)",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
       }
     ]
   },
@@ -309,7 +357,11 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-control-row",
+        "name": ".frame-viewer-toolbar",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-control-surface",
         "description": ""
       },
       {
@@ -317,7 +369,15 @@
         "description": ""
       },
       {
-        "name": ".frame-viewer-media",
+        "name": ".frame-viewer-icon-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-control-row",
+        "description": ""
+      },
+      {
+        "name": ".frame-viewer-video",
         "description": ""
       },
       {
@@ -338,6 +398,20 @@
         "source": "packages/core/src/modules/chat/components/conversation/ChatArtifact.vue"
       },
       {
+        "name": "--frame-overlay-background",
+        "value": "var(\n    --frame-overlay-background,\n    rgb(31 31 31 / 83%)\n  )",
+        "description": "Translucent fill behind floating viewer labels and controls.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-control-surface",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
+        "name": "--frame-overlay-surface",
+        "value": "#1f1f1f",
+        "description": "Blend the floating surface with the theme's opaque fill on hover or keyboard focus.",
+        "selector": ".frame-viewer-dialog .frame-viewer-header .frame-viewer-button:enabled:is(:hover, :focus-visible)",
+        "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue"
+      },
+      {
         "name": "--frame-gap",
         "value": "6px",
         "description": "Gap for .frame-viewer-control-row; gap.",
@@ -347,43 +421,43 @@
       {
         "name": "--frame-surface",
         "value": "#181818",
-        "description": "Background for .frame-viewer-button; surface.",
-        "selector": ".frame-viewer-button",
+        "description": "Background for .frame-viewer-control-surface; surface.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-line",
         "value": "#333",
-        "description": "Border for .frame-viewer-button; line.",
-        "selector": ".frame-viewer-button",
+        "description": "Border for .frame-viewer-control-surface; line.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-radius",
         "value": "3px",
-        "description": "Border radius for .frame-viewer-button; control radius.",
-        "selector": ".frame-viewer-button",
+        "description": "Border radius for .frame-viewer-control-surface; control radius.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-y",
         "value": "5px",
-        "description": "_frame default control padding x a7f84e125c for .frame-viewer-button; control padding y.",
-        "selector": ".frame-viewer-button",
+        "description": "_frame default control padding x a7f84e125c for .frame-viewer-control-surface; control padding y.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-control-padding-x",
         "value": "10px",
-        "description": "Padding for .frame-viewer-button; control padding x.",
-        "selector": ".frame-viewer-button",
+        "description": "Padding for .frame-viewer-control-surface; control padding x.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {
         "name": "--frame-text",
         "value": "",
-        "description": "Color for .frame-viewer-button; text.",
-        "selector": ".frame-viewer-button",
+        "description": "Color for .frame-viewer-control-surface; text.",
+        "selector": ".frame-viewer-control-surface",
         "source": "packages/core/src/modules/viewer/styles/_viewer-controls.scss"
       },
       {

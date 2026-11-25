@@ -24,7 +24,10 @@ import {useWindowControls} from '../../framework/configuration/useWindowControls
 import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter';
 import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
-import {provideOverlayBoundary} from '../overlays/overlays';
+import {
+  provideOverlayActivity,
+  provideOverlayBoundary,
+} from '../overlays/overlays';
 import TitleBar from './TitleBar.vue';
 import StatusBar from './StatusBar.vue';
 import UnifiedLayout from './UnifiedLayout.vue';
@@ -93,6 +96,9 @@ defineSlots<{
   ): unknown;
 }>();
 provide(frameKey, frame);
+provideOverlayActivity(
+  computed(() => frame.modals.length === 0 && !frame.quickInput.value)
+);
 const root = ref<HTMLElement>();
 watch(
   () => frame.modals.length,
