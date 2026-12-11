@@ -38,17 +38,17 @@
   outline-offset: 2px;
 }
 .frame-general-backdrop {
-  position: fixed;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
   /* Background for .frame-general-backdrop. @token --frame-dialog-backdrop */
   --_frame-default-dialog-backdrop-cb3a3c1849: #0006;
   background: var(
     --frame-dialog-backdrop,
     var(--_frame-default-dialog-backdrop-cb3a3c1849)
   );
-  z-index: 1100;
 }
 .frame-general-layer {
-  position: fixed;
   z-index: 1101;
   display: grid;
   place-items: center;
@@ -121,16 +121,154 @@
 .frame-general-dialog {
   width: min(460px, 100%);
   max-height: 100%;
-  overflow: auto;
-  padding: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.frame-general-drawer-layer {
+  padding: 0;
+}
+
+.frame-general-drawer-layer[data-drawer-side='top'] {
+  align-items: start;
+}
+
+.frame-general-drawer-layer[data-drawer-side='bottom'] {
+  align-items: end;
+}
+
+.frame-general-drawer-layer[data-drawer-side='left'] {
+  justify-items: left;
+}
+
+.frame-general-drawer-layer[data-drawer-side='right'] {
+  justify-items: right;
+}
+
+:is([data-drawer-side='left'], [data-drawer-side='right'])
+  > .frame-general-drawer {
+  width: var(--_frame-drawer-size);
+  height: 100%;
+}
+
+:is([data-drawer-side='top'], [data-drawer-side='bottom'])
+  > .frame-general-drawer {
+  width: 100%;
+  height: var(--_frame-drawer-size);
+}
+
+.frame-dialog-header {
+  display: flex;
+  align-items: center;
+  /* Space between children for .frame-modal-header. @token --frame-modal-header-gap */
+  --_frame-default-modal-header-gap-6eb82ae436: 8px;
+  gap: var(
+    --frame-modal-header-gap,
+    var(--_frame-default-modal-header-gap-6eb82ae436)
+  );
+  /* Internal spacing for .frame-modal-header. @token --frame-modal-header-padding */
+  --_frame-default-modal-header-padding-109034d7d7: 0 8px 0 12px;
+  padding: var(
+    --frame-modal-header-padding,
+    var(--_frame-default-modal-header-padding-109034d7d7)
+  );
+  /* Minimum height for .frame-modal-header. @token --frame-modal-header-min-height */
+  --_frame-default-modal-header-min-height-bcf30a0afa: 34px;
+  min-height: var(
+    --frame-modal-header-min-height,
+    var(--_frame-default-modal-header-min-height-bcf30a0afa)
+  );
+  flex-shrink: 0;
+  /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
+  border-bottom: 1px solid var(--frame-line);
+  /* Corner radius for .frame-modal-header. @token --frame-modal-header-border-radius */
+  --_frame-default-modal-header-border-radius-7cf8ffdbc3: var(
+      --frame-radius-large
+    )
+    var(--frame-radius-large) 0 0;
+  /* Large shared corner radius used by panel and menu containers. @token --frame-radius-large @context */
+  border-radius: var(
+    --frame-modal-header-border-radius,
+    var(--_frame-default-modal-header-border-radius-7cf8ffdbc3)
+  );
+  /* Neutral raised surface behind grouped content and control compositions. @token --frame-surface @context */
+  background: var(--frame-surface);
+  user-select: none;
+}
+
+.frame-dialog-heading {
+  font: inherit;
+  /* Outer spacing for .frame-modal-header h2. @token --frame-modal-header-h2-margin */
+  --_frame-default-modal-header-h2-margin-92b160e847: 0;
+  margin: var(
+    --frame-modal-header-h2-margin,
+    var(--_frame-default-modal-header-h2-margin-92b160e847)
+  );
+  /* Text weight for .frame-modal-header h2. @token --frame-modal-header-h2-font-weight */
+  --_frame-default-modal-header-h2-font-weight-d752cfcdce: 500;
+  font-weight: var(
+    --frame-modal-header-h2-font-weight,
+    var(--_frame-default-modal-header-h2-font-weight-d752cfcdce)
+  );
+  flex: 1;
+  /* Minimum width for .frame-modal-header h2. @token --frame-modal-header-h2-min-width */
+  --_frame-default-modal-header-h2-min-width-9953e1b293: 0;
+  min-width: var(
+    --frame-modal-header-h2-min-width,
+    var(--_frame-default-modal-header-h2-min-width-9953e1b293)
+  );
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  /* Space between children for .frame-modal-footer. @token --frame-modal-footer-gap */
+  --_frame-default-modal-footer-gap-d7720fc4a6: 8px;
+  gap: var(
+    --frame-modal-footer-gap,
+    var(--_frame-default-modal-footer-gap-d7720fc4a6)
+  );
+  /* Internal spacing for .frame-modal-footer. @token --frame-modal-footer-padding */
+  --_frame-default-modal-footer-padding-e917be8127: 8px 12px;
+  padding: var(
+    --frame-modal-footer-padding,
+    var(--_frame-default-modal-footer-padding-e917be8127)
+  );
+  /* Minimum height for .frame-modal-footer. @token --frame-modal-header-min-height */
+  --_frame-default-modal-header-min-height-bcf30a0afa: 34px;
+  min-height: var(
+    --frame-modal-header-min-height,
+    var(--_frame-default-modal-header-min-height-bcf30a0afa)
+  );
+  flex-shrink: 0;
+  /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
+  border-top: 1px solid var(--frame-line);
+  /* Large shared corner radius used by panel and menu containers. @token --frame-radius-large @context */
+  border-radius: 0 0 var(--frame-radius-large) var(--frame-radius-large);
+  /* Neutral raised surface behind grouped content and control compositions. @token --frame-surface @context */
+  background: var(--frame-surface);
+}
+.frame-dialog-footer[data-align='left'] {
+  justify-content: left;
+}
+
+.frame-dialog-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
 }
-.frame-general-title {
-  font-size: inherit;
-  font-weight: 600;
-  margin: 0;
+
+.frame-overlay-outlet {
+  display: contents;
 }
 .frame-general-description {
   font-size: inherit;
@@ -143,12 +281,6 @@
   );
   margin: 0;
   line-height: 1.5;
-}
-.frame-general-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
 }
 .frame-general-popup {
   padding: 12px;

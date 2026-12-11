@@ -7,15 +7,32 @@ const extract = createComponentExtractor(root);
 
 describe('compiler-backed component contracts', () => {
   test('reads literal defaults, documented slots and unwrapped exposed refs', () => {
-    const contract = extract(
-      'packages/core/src/components/actions/FrameButton.vue'
-    );
+    const contract = extract('packages/core/src/components/actions/Button.vue');
     expect(
       contract.props.find((prop) => prop.name === 'variant')?.default
     ).toEqual({kind: 'literal', value: '"ghost"'});
     expect(
       contract.props.find((prop) => prop.name === 'label')?.description
     ).toContain('fallback');
+    expect(
+      contract.props.find((prop) => prop.name === 'visible')?.default
+    ).toEqual({kind: 'literal', value: 'true'});
+    for (const name of [
+      'id',
+      'tooltip',
+      'tooltipPlacement',
+      'icon',
+      'iconPosition',
+    ]) {
+      expect(
+        contract.props.find((prop) => prop.name === name)?.description
+      ).toBeTruthy();
+    }
+    expect(contract.props.map((prop) => prop.name)).not.toContain('iconName');
+    expect(contract.props.map((prop) => prop.name)).not.toContain('iconAttrs');
+    expect(contract.props.map((prop) => prop.name)).not.toContain(
+      'tooltipText'
+    );
     expect(
       contract.slots.find((slot) => slot.name === 'default')?.description
     ).toContain('label');

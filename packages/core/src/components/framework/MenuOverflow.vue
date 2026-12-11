@@ -13,18 +13,14 @@ import {
   watchEffect,
   watch,
 } from 'vue';
-import {
-  DropdownMenuRoot,
-  DropdownMenuTrigger,
-  DropdownMenuPortal,
-} from 'reka-ui';
+import {DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal} from 'reka-ui';
 import type {MenuItem, MenuCustomItem} from '../../framework/views/menuItems';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import {useOverlayBoundary} from '../overlays/overlays';
 import {MenuCustomPool} from './menuCustomPool';
 import MenuItemsContent from './MenuItemsContent.vue';
 import MenuDropdownContent from './MenuDropdownContent.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
 
 const props = defineProps<{
@@ -253,8 +249,7 @@ onBeforeUnmount(() => {
   <div
     ref="root"
     class="frame-menu-overflow"
-    :class="{'frame-menu-overflow-enabled': overflowEnabled}"
-  >
+    :class="{'frame-menu-overflow-enabled': overflowEnabled}">
     <MenuItemsContent
       :inline-submenus="inlineSubmenus"
       :hover-submenus="hoverSubmenus"
@@ -268,13 +263,11 @@ onBeforeUnmount(() => {
       :boundary="boundary"
       :dropdown-side="dropdownSide"
       :dropdown-rail="dropdownRail"
-      :custom-pool="pool"
-    />
+      :custom-pool="pool" />
     <DropdownMenuRoot v-model:open="open">
       <FrameControlTooltip
         :tooltip="overflowItems.length ? label : false"
-        v-slot="{describedby}"
-      >
+        v-slot="{describedby}">
         <DropdownMenuTrigger as-child
           ><button
             v-show="overflowItems.length"
@@ -287,11 +280,8 @@ onBeforeUnmount(() => {
               'menu-item-active': overflowItems.some((item) =>
                 activeState?.(item.id)
               ),
-            }"
-          >
-            <span class="bar-icon-slot"
-              ><FrameIcon name="ellipsis"
-            /></span> </button
+            }">
+            <span class="bar-icon-slot"><Icon name="ellipsis" /></span> </button
         ></DropdownMenuTrigger>
       </FrameControlTooltip>
       <DropdownMenuPortal :to="target"
@@ -306,8 +296,7 @@ onBeforeUnmount(() => {
             :active-state="activeState"
             :boundary="boundary"
             :custom-pool="pool"
-            menu
-          /> </MenuDropdownContent
+            menu /> </MenuDropdownContent
       ></DropdownMenuPortal>
     </DropdownMenuRoot>
     <div class="frame-menu-measurement-clip"
@@ -316,8 +305,7 @@ onBeforeUnmount(() => {
         class="frame-menu-measurement menu"
         :data-display="display"
         aria-hidden="true"
-        inert
-      >
+        inert>
         <MenuItemsContent
           :items="allItems"
           :visible="visible"
@@ -325,22 +313,20 @@ onBeforeUnmount(() => {
           :activate="() => {}"
           :display="display"
           :badge="badge"
-          :measure-widths="widths"
-        />
+          :measure-widths="widths" />
         <button
           ref="moreMeasurement"
           type="button"
           class="frame-bar-item frame-menu-more"
           tabindex="-1"
-          ><span class="bar-icon-slot"><FrameIcon name="ellipsis" /></span
+          ><span class="bar-icon-slot"><Icon name="ellipsis" /></span
         ></button> </div
     ></div>
     <div ref="parking" hidden />
     <template v-for="item in customItems" :key="item.id">
       <Teleport
         v-if="parking && pool.initialized.has(item.id)"
-        :to="pool.targets.get(item.id) ?? parking"
-      >
+        :to="pool.targets.get(item.id) ?? parking">
         <div :ref="customRef(item.id)" class="frame-menu-custom-instance"
           ><slot v-if="item.id === legacyId" /><component
             v-else

@@ -1,21 +1,14 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
 import {useId} from 'vue';
 import {ContextMenuCommands} from '../../framework/commands/contextMenuCommands';
-import {
-  computed,
-  nextTick,
-  ref,
-  shallowRef,
-  watch,
-  onMounted,
-  onBeforeUnmount,
-} from 'vue';
+import {computed, nextTick, ref, shallowRef, watch, onMounted, onBeforeUnmount} from 'vue';
 import {TabsRoot, TabsList, TabsTrigger} from 'reka-ui';
 import {useFrame} from '../../framework/useFrame';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import type {WorkspaceTab} from '../../framework/workspace/workspaceTypes';
 import {WorkspaceTabMenu} from '../../framework/workspace/workspaceTabMenu';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
@@ -325,8 +318,7 @@ defineSlots<{
       (value) => {
         if (value) w.activateTab(String(value), 'button');
       }
-    "
-  >
+    ">
     <div
       class="workspace-tab-bar"
       tabindex="-1"
@@ -342,8 +334,7 @@ defineSlots<{
             dropBefore = undefined;
         }
       "
-      @drop="drop($event)"
-    >
+      @drop="drop($event)">
       <div ref="strip" class="workspace-tab-scroll"
         ><TabsList class="workspace-tab-list" aria-label="Workspace tabs">
           <div
@@ -388,8 +379,7 @@ defineSlots<{
                   void w.closeTabs([tab.id], 'middle-click');
                 }
               }
-            "
-          >
+            ">
             <TabsTrigger
               :value="tab.id"
               :aria-label="tab.title"
@@ -398,17 +388,13 @@ defineSlots<{
               :id="`${w.dragMime}-${tab.id}-trigger`"
               :aria-controls="`${w.dragMime}-${tab.id}-panel`"
               class="workspace-tab-trigger"
-              @keydown="navigation($event, tab.id)"
-            >
+              @keydown="navigation($event, tab.id)">
               <slot name="tab" :tab="tab" :active="active === tab.id"
                 ><template v-if="iconVisible(tab)"
-                  ><FrameIcon
-                    v-if="!tab.icon || typeof tab.icon === 'string'"
-                    :name="
-                      typeof tab.icon === 'string' ? tab.icon : 'file'
-                    " /><component
-                    v-else
-                    :is="tab.icon"
+                  ><ComponentSourceRenderer
+                    :component="Icon"
+                    shorthand="name"
+                    :source="tab.icon ?? 'file'"
                     class="workspace-tab-icon" /></template
                 ><span v-if="titleVisible(tab)" class="workspace-tab-title">{{
                   tab.title
@@ -451,8 +437,7 @@ defineSlots<{
           <span
             v-if="(pointerBefore ?? dropBefore) === ''"
             class="workspace-tab-drop-end"
-            aria-hidden="true"
-          />
+            aria-hidden="true" />
         </TabsList>
         <button
           v-if="hidden.length"
@@ -465,7 +450,7 @@ defineSlots<{
               ? undefined
               : ($event.currentTarget as HTMLElement)
           "
-          ><FrameIcon name="ellipsis"
+          ><Icon name="ellipsis"
         /></button>
       </div>
       <div class="workspace-tab-actions" data-workspace-actions
@@ -476,8 +461,7 @@ defineSlots<{
       ref="measureRoot"
       class="workspace-tab-measure"
       aria-hidden="true"
-      inert
-    >
+      inert>
       <div
         v-for="tab in local"
         :key="tab.id"
@@ -487,13 +471,10 @@ defineSlots<{
         ><span class="workspace-tab-trigger"
           ><slot name="tab" :tab="tab" :active="active === tab.id"
             ><template v-if="iconVisible(tab)"
-              ><FrameIcon
-                v-if="!tab.icon || typeof tab.icon === 'string'"
-                :name="
-                  typeof tab.icon === 'string' ? tab.icon : 'file'
-                " /><component
-                v-else
-                :is="tab.icon"
+              ><ComponentSourceRenderer
+                :component="Icon"
+                shorthand="name"
+                :source="tab.icon ?? 'file'"
                 class="workspace-tab-icon" /></template
             ><span v-if="titleVisible(tab)" class="workspace-tab-title">{{
               tab.title
@@ -508,12 +489,11 @@ defineSlots<{
               tab.closable !== false)
           "
           class="workspace-tab-action"
-          ><FrameIcon name="close" /></span
+          ><Icon name="close" /></span
       ></div>
       <span
         ref="overflowMeasure"
-        class="workspace-tab-overflow workspace-tab-action"
-      />
+        class="workspace-tab-overflow workspace-tab-action" />
     </div>
   </TabsRoot>
   <FrameDropdownMenu
@@ -542,6 +522,5 @@ defineSlots<{
     :items="items"
     label="Workspace tab"
     @select="select"
-    @close="anchor = undefined"
-  />
+    @close="anchor = undefined" />
 </template>

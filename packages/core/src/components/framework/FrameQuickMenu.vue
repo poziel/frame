@@ -1,19 +1,12 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
 import {computed, nextTick, onMounted, ref, watch} from 'vue';
-import {
-  ComboboxRoot,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxItem,
-  ListboxRoot,
-  ListboxContent,
-  ListboxItem,
-} from 'reka-ui';
+import {ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxItem, ListboxRoot, ListboxContent, ListboxItem} from 'reka-ui';
 import type {QuickMenuItem, QuickMenuAction} from './quickPick';
 import QuickMenuActionButton from './QuickMenuAction.vue';
 import FrameTextField from '../forms/FrameTextField.vue';
 import QuickPickText from './QuickPickText.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import QuickOverlay from './QuickOverlay.vue';
 import QuickSurfaceHeader from './QuickSurfaceHeader.vue';
 
@@ -339,8 +332,7 @@ defineSlots<{
     :panel="!searchEnabled"
     @keydown.capture="compositionKey"
     @mousedown="focusOnClick"
-    @close="emit('close')"
-  >
+    @close="emit('close')">
     <template v-if="!searchEnabled || (navigate && path.length > 0)" #header>
       <QuickSurfaceHeader
         :title="location.title"
@@ -364,8 +356,7 @@ defineSlots<{
       :reset-search-term-on-select="false"
       :model-value="null"
       @update:model-value="accept"
-      @highlight="recordHighlight($event?.value)"
-    >
+      @highlight="recordHighlight($event?.value)">
       <div
         class="quick-input-content"
         style="
@@ -373,8 +364,7 @@ defineSlots<{
           flex-direction: column;
           min-height: 0;
           flex: 1 1 auto;
-        "
-      >
+        ">
         <div v-if="searchEnabled" class="palette-input">
           <span
             v-if="mode !== 'pick' && operator && !path.length"
@@ -397,19 +387,16 @@ defineSlots<{
           :data-quick-autofocus="!searchEnabled ? '' : undefined"
           class="palette-results"
           :aria-label="location.title"
-          @escape-key-down="escape"
-        >
+          @escape-key-down="escape">
           <template v-for="item in results" :key="item.id">
             <div
               v-if="item.separatorBefore"
               role="separator"
-              class="quick-menu-separator"
-            />
+              class="quick-menu-separator" />
             <div
               v-if="item.type === 'separator' || item.type === 'heading'"
               :role="item.type === 'separator' ? 'separator' : 'presentation'"
-              class="picker-heading"
-            >
+              class="picker-heading">
               {{ item.label }}
             </div>
             <component
@@ -422,19 +409,18 @@ defineSlots<{
               :aria-disabled="item.disabled || undefined"
               class="command-result"
               :class="{active: selectedId === item.id, disabled: item.disabled}"
-              @mousedown.prevent
-            >
+              @mousedown.prevent>
               <slot name="item" :item="item" :active="selectedId === item.id">
                 <span
                   v-if="item.icon"
                   class="quick-input-icon"
-                  aria-hidden="true"
-                >
-                  <FrameIcon
-                    v-if="typeof item.icon === 'string'"
-                    :name="item.icon"
-                    :size="14"
-                  /><component v-else-if="item.icon" :is="item.icon" />
+                  aria-hidden="true">
+                  <ComponentSourceRenderer
+                    :component="Icon"
+                    shorthand="name"
+                    v-if="item.icon"
+                    :source="item.icon"
+                    :defaults="{size: 14}" />
                 </span>
                 <span class="quick-menu-label-area"
                   ><span class="command-label"
@@ -457,24 +443,21 @@ defineSlots<{
                     item.sectionLabel ||
                     item.items
                   "
-                  class="quick-menu-trailing"
-                >
+                  class="quick-menu-trailing">
                   <QuickMenuActionButton
                     v-for="action in item.actions"
                     :key="action.id"
                     :action="action"
-                    :disabled="item.disabled"
-                  />
+                    :disabled="item.disabled" />
                   <kbd v-if="item.shortcut">{{ item.shortcut }}</kbd>
                   <small v-if="item.sectionLabel" class="picker-section">{{
                     item.sectionLabel
                   }}</small>
-                  <FrameIcon
+                  <Icon
                     v-if="item.items"
                     name="chevron-right"
                     :size="14"
-                    aria-hidden="true"
-                  />
+                    aria-hidden="true" />
                 </span>
               </slot>
             </component>

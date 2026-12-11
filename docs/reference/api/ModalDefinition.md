@@ -40,7 +40,7 @@ export interface ModalDefinition extends ModalOptions {
   props?: Record<string, unknown>;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Actions offered by the owning surface. */
   actions?: readonly PanelAction[];
@@ -62,19 +62,19 @@ export interface ModalDefinition extends ModalOptions {
 }
 ```
 
-| Name          | Type                      | Description                                                               |
-| ------------- | ------------------------- | ------------------------------------------------------------------------- |
-| `id`          | `string`                  | Stable identity used to address this contribution.                        |
-| `title`       | `string`                  | Heading displayed by the owning presentation.                             |
-| `component`   | `Component`               | Host-supplied Vue component rendered for this contribution.               |
-| `props`       | `Record<string, unknown>` | Properties forwarded to the host-supplied component.                      |
-| `icon`        | `Component`               | Optional icon rendered beside the contribution.                           |
-| `actions`     | `readonly PanelAction[]`  | Actions offered by the owning surface.                                    |
-| `width`       | `number`                  | Requested presentation width in pixels, constrained by the shell bounds.  |
-| `height`      | `number`                  | Requested presentation height in pixels, constrained by the shell bounds. |
-| `maximized`   | `boolean`                 | Initial maximized presentation for this modal.                            |
-| `footer`      | `Component`               | Optional host-owned footer component.                                     |
-| `footerProps` | `Record<string, unknown>` | Properties forwarded to the footer component.                             |
+| Name          | Type                         | Description                                                               |
+| ------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| `id`          | `string`                     | Stable identity used to address this contribution.                        |
+| `title`       | `string`                     | Heading displayed by the owning presentation.                             |
+| `component`   | `Component`                  | Host-supplied Vue component rendered for this contribution.               |
+| `props`       | `Record<string, unknown>`    | Properties forwarded to the host-supplied component.                      |
+| `icon`        | `ComponentSource<IconProps>` | Optional icon rendered beside the contribution.                           |
+| `actions`     | `readonly PanelAction[]`     | Actions offered by the owning surface.                                    |
+| `width`       | `number`                     | Requested presentation width in pixels, constrained by the shell bounds.  |
+| `height`      | `number`                     | Requested presentation height in pixels, constrained by the shell bounds. |
+| `maximized`   | `boolean`                    | Initial maximized presentation for this modal.                            |
+| `footer`      | `Component`                  | Optional host-owned footer component.                                     |
+| `footerProps` | `Record<string, unknown>`    | Properties forwarded to the footer component.                             |
 
 <!-- /frame:generated -->
 

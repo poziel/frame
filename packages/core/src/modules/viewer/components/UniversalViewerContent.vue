@@ -1,15 +1,8 @@
 <script setup lang="ts">
 import '../styles/index.scss';
-import {
-  computed,
-  defineAsyncComponent,
-  inject,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'vue';
+import {computed, defineAsyncComponent, inject, onBeforeUnmount, ref, watch} from 'vue';
 import FrameCodeBlock from '../../../components/data-display/FrameCodeBlock.vue';
-import FrameIcon from '../../../components/data-display/FrameIcon.vue';
+import Icon from '../../../components/data-display/Icon.vue';
 import ViewerGrid from './renderers/ViewerGrid.vue';
 import {readCsv} from '../services/viewerTable';
 import {viewerFileName} from '../services/viewer';
@@ -126,7 +119,7 @@ onBeforeUnmount(viewer.dispose);
             :aria-label="modeLabel"
             :title="modeLabel"
             @click="sourceMode = !sourceMode"
-            ><FrameIcon :name="modeIcon" :size="14"
+            ><Icon :name="modeIcon" :size="14"
           /></button>
         </div>
       </Teleport>
@@ -146,7 +139,7 @@ onBeforeUnmount(viewer.dispose);
             aria-label="Copy code"
             title="Copy code"
             @click="copyCode"
-            ><FrameIcon name="copy" :size="14"
+            ><Icon name="copy" :size="14"
           /></button>
         </div>
       </Teleport>
@@ -158,8 +151,7 @@ onBeforeUnmount(viewer.dispose);
         :language="type.language"
         :label="name"
         line-numbers
-        class="frame-viewer-code"
-      />
+        class="frame-viewer-code" />
       <pre
         v-else-if="type.kind === 'text'"
         class="frame-viewer-text"
@@ -168,21 +160,18 @@ onBeforeUnmount(viewer.dispose);
       <MarkdownViewer
         v-else-if="type.kind === 'markdown'"
         :text="text"
-        :options="markdownOptions"
-      />
+        :options="markdownOptions" />
       <ViewerCanvas
         v-else-if="type.kind === 'image'"
         :key="url"
-        label="Image preview"
-      >
+        label="Image preview">
         <img
           class="frame-viewer-image"
           :src="url"
           :alt="name"
           draggable="false"
           @load="sizeImage"
-          @error="imageFailed"
-        />
+          @error="imageFailed" />
       </ViewerCanvas>
       <video
         v-else-if="type.kind === 'video'"
@@ -199,20 +188,17 @@ onBeforeUnmount(viewer.dispose);
               'This video format is unsupported or the file is damaged.'
             )
           )
-        "
-      />
+        " />
       <PdfViewer
         v-else-if="type.kind === 'pdf' && blob"
         :blob="blob"
-        @error="fail"
-      />
+        @error="fail" />
       <ViewerGrid v-else-if="type.kind === 'csv'" :sheets="csv" />
       <OfficeViewer
         v-else-if="officeKind && blob"
         :kind="officeKind"
         :blob="blob"
-        @error="fail"
-      />
+        @error="fail" />
       <p v-else role="status">Preview is unavailable for this file type.</p>
     </template>
   </section>

@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import '../../styles/index.scss';
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
-import {
-  FrameButton,
-  FrameDialog,
-  FrameIcon,
-  FrameIconButton,
-} from '../../../../index';
+import {FrameButton, FrameDialog, Icon, FrameIconButton} from '../../../../index';
 import type {ChatArtifactPart} from '../../types/chatTypes';
 import ViewerContent from '../../../viewer/components/UniversalViewerContent.vue';
 
@@ -161,13 +156,11 @@ async function download() {
         :src="url"
         :alt="part.text || part.name"
         loading="lazy"
-        @error="imageFailed = true"
-      />
-      <FrameIcon
+        @error="imageFailed = true" />
+      <Icon
         v-else
         :name="part.kind === 'image' ? 'file-media' : 'file-text'"
-        :size="22"
-      />
+        :size="22" />
     </div>
     <div class="frame-chat-artifact-info">
       <strong :title="part.name">{{ part.name }}</strong
@@ -180,8 +173,7 @@ async function download() {
         v-model:open="open"
         :title="part.name"
         :description="description"
-        class="frame-chat-artifact-dialog"
-      >
+        class="frame-chat-artifact-dialog">
         <template #trigger
           ><FrameButton
             variant="secondary"
@@ -196,8 +188,7 @@ async function download() {
         icon="desktop-download"
         :label="`${downloading ? 'Downloading' : 'Download'} ${part.name}`"
         :disabled="!url || downloading"
-        @click="download"
-      />
+        @click="download" />
     </div>
   </div>
 </template>

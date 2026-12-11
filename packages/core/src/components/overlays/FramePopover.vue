@@ -14,7 +14,7 @@ import {
   type PopoverContentProps,
   type PopoverContentEmits,
 } from 'reka-ui';
-import {useOverlayBoundary} from './overlays';
+import {containsOverlayFocus, provideOverlayActivity, provideOverlayOutlet, useOverlayBoundary} from './overlays';
 import './styles/surfaces.scss';
 
 defineOptions({inheritAttrs: false});
@@ -32,7 +32,7 @@ interface Props extends PopoverRootProps {
   contentProps?: PopoverContentProps;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {open: undefined});
 const emit = defineEmits<PopoverRootEmits & PopoverContentEmits>();
 const contentEvents = useEmitAsProps(emit);
 const rootProps = computed(() => {
@@ -50,10 +50,13 @@ const content = ref<InstanceType<typeof PopoverContent>>();
 const {
   active,
   target,
+  floatingTarget,
   layoutBounds: bounds,
 } = useOverlayBoundary(() => anchor.value);
+provideOverlayOutlet();
 const localOpen = ref(props.defaultOpen ?? false);
 const open = computed(() => props.open ?? localOpen.value);
+provideOverlayActivity(computed(() => active.value && open.value));
 let focusLeft = false;
 function updateOpen(value: boolean) {
   localOpen.value = value;
@@ -75,20 +78,12 @@ watch(
       const destination = event.target;
       const surface = content.value?.$el;
       if (
-        !(destination instanceof Element) ||
+        !(destination instanceof HTMLElement) ||
         !(surface instanceof HTMLElement) ||
-        surface.contains(destination) ||
+        containsOverlayFocus(surface, destination) ||
         anchor.value?.contains(destination)
       )
         return;
-      const nested = [...surface.querySelectorAll('[aria-controls]')].some(
-        (trigger) =>
-          trigger
-            .getAttribute('aria-controls')
-            ?.split(/\s+/)
-            .some((id) => document.getElementById(id)?.contains(destination))
-      );
-      if (nested) return;
       focusLeft = true;
       updateOpen(false);
     }
@@ -118,7 +113,7 @@ defineSlots<{
           }}</button></slot
         ></PopoverTrigger
       ></span
-    ><PopoverPortal :to="target"
+    ><PopoverPortal :to="floatingTarget"
       ><PopoverContent
         ref="content"
         v-bind="{
@@ -128,6 +123,7 @@ defineSlots<{
           onCloseAutoFocus,
         }"
         class="frame-general-popup frame-advanced-popup frame-general-surface frame-overlay-surface"
+        data-frame-overlay-owner
         :collision-boundary="collisionBoundary"
         :collision-padding="8"
         :side-offset="6"
@@ -135,9 +131,26 @@ defineSlots<{
           maxWidth: Math.max(0, bounds.width - 16) + 'px',
           maxHeight: Math.max(0, bounds.height - 16) + 'px',
         }"
-        ><slot /><PopoverClose class="frame-general-button"
-          ><slot name="close">Close</slot></PopoverClose
+        ><div ref="outlet" class="frame-overlay-outlet" /><div
+          class="frame-general-popup-content"
+          ><slot /><PopoverClose class="frame-general-button"
+            ><slot name="close">Close</slot></PopoverClose
+          ></div
         ><PopoverArrow
           class="frame-general-arrow" /></PopoverContent></PopoverPortal
   ></PopoverRoot>
 </template>
+
+<style lang="scss">
+.frame-general-popup[data-frame-overlay-owner] {
+  overflow: visible;
+}
+
+.frame-general-popup-content {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  overflow: auto;
+}
+</style>

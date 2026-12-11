@@ -12,7 +12,7 @@ import {
 } from 'reka-ui';
 import type {StepperRootProps, StepperRootEmits} from 'reka-ui';
 import type {FrameStepItem} from './stepperTypes';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import './styles/navigation.scss';
 
 const props = defineProps<
@@ -64,10 +64,10 @@ defineSlots<{
         v-slot="{state: stepState}"
         ><StepperTrigger class="frame-stepper-trigger frame-navigation-focus"
           ><StepperIndicator class="frame-stepper-indicator"
-            ><FrameIcon
-              v-if="stepState === 'completed'"
-              name="check"
-            /><template v-else>{{ item.step }}</template></StepperIndicator
+            ><Icon v-if="stepState === 'completed'" name="check" /><template
+              v-else
+              >{{ item.step }}</template
+            ></StepperIndicator
           ><span
             ><StepperTitle class="frame-stepper-title">{{
               item.label

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import type {PanelItemDefinition} from '../../framework/views/panelTypes';
 import type {PanelContainer} from '../../framework/views/panelContainer';
 import PanelActions from './PanelActions.vue';
@@ -25,18 +27,17 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
     v-if="item.available !== false && item.visible !== false"
     class="frame-panel-item"
     :class="{'frame-root-item': root}"
-    :aria-label="root ? undefined : item.label"
-  >
+    :aria-label="root ? undefined : item.label">
     <header
       v-if="!root && item.showHeader !== false"
-      class="section-header frame-item-section-header"
-    >
-      <component
-        :is="item.icon"
+      class="section-header frame-item-section-header">
+      <ComponentSourceRenderer
+        :component="Icon"
+        shorthand="name"
+        :source="item.icon"
         v-if="item.icon"
         class="frame-item-section-icon"
-        :style="{color: item.iconColor}"
-      />
+        :style="{color: item.iconColor}" />
       <button
         v-if="item.children"
         type="button"
@@ -61,12 +62,10 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
             'frame-item-padded':
               item.fixed?.[edge]?.padding ?? item.padding !== false,
           },
-        ]"
-      />
+        ]" />
       <div
         class="frame-item-main"
-        :class="{'frame-item-padded': item.padding !== false}"
-      >
+        :class="{'frame-item-padded': item.padding !== false}">
         <template v-if="item.children">
           <PanelItemContent
             v-for="child in item.children"
@@ -74,14 +73,12 @@ const edges = ['top', 'bottom', 'left', 'right'] as const;
             :item="child"
             :panel="panel"
             :host="host"
-            :fixed-host="fixedHost"
-          />
+            :fixed-host="fixedHost" />
         </template>
         <div
           v-else
           :ref="(element) => host(item.id, element)"
-          class="frame-item-host"
-        />
+          class="frame-item-host" />
       </div>
     </div>
   </section>

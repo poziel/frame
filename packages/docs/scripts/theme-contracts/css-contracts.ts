@@ -1,5 +1,9 @@
 import postcss, {type Declaration, type Rule} from 'postcss';
 import valueParser from 'postcss-value-parser';
+import {
+  isPrivateCssDefault,
+  isPublicCssToken,
+} from '../../../core/scripts/css-token-names';
 import {expandCssDefaults} from './expand-css-defaults';
 
 /** A public styling variable and the CSS context that owns its default. */
@@ -101,7 +105,7 @@ export function extractCssContracts(
     const defaults = new Map<string, string>();
     const contextual = new Map<string, string>();
     for (const node of rule.nodes) {
-      if (node.type === 'decl' && node.prop.startsWith('--_frame-default-'))
+      if (node.type === 'decl' && isPrivateCssDefault(node.prop))
         defaults.set(node.prop, node.value);
       if (node.type === 'comment' && /@context\b/.test(node.text)) {
         const name = node.text.match(/@token\s+(--frame-[\w-]+)/)?.[1];
@@ -115,9 +119,7 @@ export function extractCssContracts(
         return;
       const name =
         annotation(declaration) ??
-        (declaration.prop.startsWith('--frame-')
-          ? declaration.prop
-          : undefined);
+        (isPublicCssToken(declaration.prop) ? declaration.prop : undefined);
       if (!name) return;
       declared.add(name);
       const key = cssTokenContextKey({name, selector, source});
@@ -138,12 +140,12 @@ export function extractCssContracts(
     });
     rule.walkDecls((declaration) => {
       if (declaration.parent !== rule) return;
-      const isDefault = declaration.prop.startsWith('--_frame-default-');
+      const isDefault = isPrivateCssDefault(declaration.prop);
       if (declaration.prop.startsWith('--') && !isDefault) return;
       valueParser(declaration.value).walk((node) => {
         if (node.type !== 'function' || node.value !== 'var') return;
         const name = node.nodes[0]?.value;
-        if (!name?.startsWith('--frame-') || declared.has(name)) return;
+        if (!name || !isPublicCssToken(name) || declared.has(name)) return;
         const advertised = annotation(declaration);
         const local =
           contextual.get(name) ||

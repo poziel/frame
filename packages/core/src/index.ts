@@ -49,7 +49,20 @@ export type {
   QuickPickOptions,
 } from './components/framework/quickPick';
 export {default as FrameRoot} from './components/framework/FrameRoot.vue';
-export {default as FrameTooltip} from './components/overlays/FrameTooltip.vue';
+export {default as Tooltip} from './components/overlays/Tooltip.vue';
+/** @deprecated Use Tooltip. */
+export {default as FrameTooltip} from './components/overlays/Tooltip.vue';
+export type {
+  TooltipFormat,
+  TooltipProps,
+} from './components/overlays/tooltipProps';
+export {
+  TooltipPlugin,
+  vTooltip,
+  type TooltipDirectiveOptions,
+  type TooltipDirectiveValue,
+  type TooltipTrigger,
+} from './components/overlays/tooltipDirective';
 export {default as FrameQuickMenu} from './components/framework/FrameQuickMenu.vue';
 export {default as FrameQuickPanel} from './components/framework/FrameQuickPanel.vue';
 /** @deprecated Use FrameDropdownMenu; retained for existing anchored-menu consumers. */
@@ -79,7 +92,12 @@ export {default as FrameModal} from './components/framework/FrameModal.vue';
 export type {BannerDefinition} from './framework/workspace/workspaceBanner';
 export type {ModalDefinition} from './components/framework/modal';
 
-export {default as FrameIcon} from './components/data-display/FrameIcon.vue';
+export {default as Icon} from './components/data-display/Icon.vue';
+export type {IconProps} from './components/data-display/Icon.vue';
+export {
+  ComponentSourceRenderer,
+  type ComponentSource,
+} from './components/shared/componentSource';
 export {addIcon, addCollection} from '@iconify/vue';
 
 export {default as FrameSettings} from './components/framework/FrameSettings.vue';
@@ -101,7 +119,11 @@ export type {FrameOptions} from './framework/frame';
 export {default as FrameIconButton} from './components/actions/FrameIconButton.vue';
 export {default as ResizablePane} from './components/layout/ResizablePane.vue';
 
-export {default as FrameButton} from './components/actions/FrameButton.vue';
+export {default as Button} from './components/actions/Button.vue';
+/** @deprecated Use Button. */
+export {default as FrameButton} from './components/actions/Button.vue';
+export {default as ButtonGroup} from './components/actions/ButtonGroup.vue';
+export {default as FrameBadge} from './components/data-display/FrameBadge.vue';
 export {default as FrameTextField} from './components/forms/FrameTextField.vue';
 export {default as FrameCheckbox} from './components/forms/FrameCheckbox.vue';
 export {default as FrameSelect} from './components/forms/FrameSelect.vue';
@@ -288,6 +310,7 @@ export type {FeatureController} from './framework/features/feature';
 export type {PresentationController} from './framework/views/shellPresentation';
 
 export type {ModalOptions} from './components/framework/modal';
+export type {DrawerSide} from './components/overlays/drawer';
 
 export {default as FrameFileUpload} from './components/forms/FrameFileUpload.vue';
 export {default as FrameFileDropZone} from './components/forms/FrameFileDropZone.vue';
@@ -328,7 +351,10 @@ export {
 export {default as FrameDragPreview} from './components/overlays/FrameDragPreview.vue';
 
 export {default as FrameControlTooltip} from './components/overlays/FrameControlTooltip.vue';
-export type {ControlTooltipProps} from './components/forms/shared/tooltip';
+export type {
+  ControlTooltipProps,
+  ControlTooltipSource,
+} from './components/overlays/FrameControlTooltip.vue';
 
 export {
   Permission,

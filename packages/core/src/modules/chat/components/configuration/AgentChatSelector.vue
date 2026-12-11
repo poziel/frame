@@ -1,28 +1,12 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  reactive,
-  ref,
-  shallowRef,
-  toRefs,
-  watch,
-} from 'vue';
+import {computed, nextTick, reactive, ref, shallowRef, toRefs, watch} from 'vue';
 import {SliderRoot, SliderThumb, SliderTrack} from 'reka-ui';
-import {FrameButton, FrameIcon, FramePopover} from '../../../../index';
+import {FrameButton, Icon, FramePopover} from '../../../../index';
 import AgentConfigurationFields from './AgentConfigurationFields.vue';
 import AgentProviderIcon from './AgentProviderIcon.vue';
-import {
-  providerDefaultLabel,
-  useAgentConfigurationChoices,
-} from './useAgentConfigurationChoices';
+import {providerDefaultLabel, useAgentConfigurationChoices} from './useAgentConfigurationChoices';
 import type {AgentConfiguration} from '../../services/agents/agentConfiguration';
-import {
-  agentProviderLabels,
-  formatAgentEffort,
-  type AgentConfigurationField,
-  type AgentSelection,
-} from '../../types/agentConfiguration';
+import {agentProviderLabels, formatAgentEffort, type AgentConfigurationField, type AgentSelection} from '../../types/agentConfiguration';
 import type {ChatPermissionMode} from '../../types/chatPermissions';
 
 const props = defineProps<{
@@ -252,8 +236,7 @@ function commitKeyboard(values: number[]) {
     @update:open="open = $event && !locked"
     aria-label="AI configuration"
     class="agent-selector-popover"
-    :content-props="{side: 'top', align: 'start'}"
-  >
+    :content-props="{side: 'top', align: 'start'}">
     <template #trigger>
       <button
         class="frame-general-button agent-selector-trigger"
@@ -264,8 +247,7 @@ function commitKeyboard(values: number[]) {
         :aria-label="summaryLabel"
         :disabled="locked"
         :title="locked ? lockedMessage : undefined"
-        :aria-description="locked ? lockedMessage : undefined"
-      >
+        :aria-description="locked ? lockedMessage : undefined">
         <span
           v-if="canChangeSpeed && summarySpeed?.accelerated"
           class="agent-selector-lightning"
@@ -282,7 +264,7 @@ function commitKeyboard(values: number[]) {
         <span v-if="!showProvider && !showModel && !summary.effort"
           >AI configuration</span
         >
-        <FrameIcon :name="open ? 'chevron-up' : 'chevron-down'" :size="14" />
+        <Icon :name="open ? 'chevron-up' : 'chevron-down'" :size="14" />
       </button>
     </template>
     <div
@@ -293,8 +275,7 @@ function commitKeyboard(values: number[]) {
         'agent-selector-at-max': atMax,
         'agent-selector-at-min': preview === 0,
       }"
-      :style="{'--selector-progress': fraction}"
-    >
+      :style="{'--selector-progress': fraction}">
       <AgentConfigurationFields
         v-if="!showSlider"
         :configuration="configuration"
@@ -304,21 +285,18 @@ function commitKeyboard(values: number[]) {
         :disabled="disabled"
         :lock-session="lockSession"
         surface="chat"
-        @select="selectField"
-      />
+        @select="selectField" />
       <div v-if="presets.length > 1" class="agent-selector-header">
         <div class="agent-selector-header-actions">
           <button
             class="frame-general-button agent-selector-toggle"
             type="button"
             :aria-expanded="advanced"
-            @click="toggleAdvanced"
-          >
+            @click="toggleAdvanced">
             Advanced
-            <FrameIcon
+            <Icon
               :name="advanced ? 'chevron-up' : 'chevron-right'"
-              :size="14"
-            />
+              :size="14" />
           </button>
           <FrameButton
             v-if="showSlider && canChangeSpeed && fast && normal"
@@ -342,8 +320,7 @@ function commitKeyboard(values: number[]) {
         <div
           v-if="showSlider"
           class="agent-selector-endpoints"
-          aria-hidden="true"
-        >
+          aria-hidden="true">
           <span>Faster</span>
           <span>Smarter</span>
         </div>
@@ -360,15 +337,13 @@ function commitKeyboard(values: number[]) {
           @value-commit="commitKeyboard"
           @pointerdown="startDrag"
           @pointerup="finishDrag"
-          @pointercancel="cancelDrag"
-        >
+          @pointercancel="cancelDrag">
           <SliderTrack class="agent-selector-track">
             <span class="agent-selector-progress">
               <span
                 v-if="preview > 0"
                 class="agent-selector-sparkles"
-                aria-hidden="true"
-              >
+                aria-hidden="true">
                 <span v-for="spark in 4" :key="spark" />
               </span>
             </span>
@@ -376,16 +351,14 @@ function commitKeyboard(values: number[]) {
               <span
                 v-for="(_, index) in presets"
                 :key="index"
-                :data-reached="index <= preview"
-              />
+                :data-reached="index <= preview" />
             </span>
           </SliderTrack>
           <SliderThumb
             class="agent-selector-thumb"
             aria-label="Faster to smarter preset"
             :aria-valuetext="previewText"
-            @keydown.enter.prevent="applyPreset(previewIndex)"
-          />
+            @keydown.enter.prevent="applyPreset(previewIndex)" />
         </SliderRoot>
       </div>
     </div>

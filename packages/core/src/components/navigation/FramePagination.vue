@@ -12,7 +12,7 @@ import {
   type PaginationRootProps,
   type PaginationRootEmits,
 } from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import '../layout/styles/disclosure-and-layout.scss';
 
 const props = defineProps<PaginationRootProps>();
@@ -37,12 +37,12 @@ defineSlots<{
         ><PaginationFirst
           class="frame-pagination-button frame-layout-focus frame-layout-disabled"
           aria-label="First page"
-          ><FrameIcon name="chevron-left" /><FrameIcon
+          ><Icon name="chevron-left" /><Icon
             name="chevron-left" /></PaginationFirst
         ><PaginationPrev
           class="frame-pagination-button frame-layout-focus frame-layout-disabled"
           aria-label="Previous page"
-          ><FrameIcon name="chevron-left" /></PaginationPrev
+          ><Icon name="chevron-left" /></PaginationPrev
         ><template v-for="(item, index) in items" :key="index"
           ><PaginationListItem
             v-if="item.type === 'page'"
@@ -55,11 +55,11 @@ defineSlots<{
         ><PaginationNext
           class="frame-pagination-button frame-layout-focus frame-layout-disabled"
           aria-label="Next page"
-          ><FrameIcon name="chevron-right" /></PaginationNext
+          ><Icon name="chevron-right" /></PaginationNext
         ><PaginationLast
           class="frame-pagination-button frame-layout-focus frame-layout-disabled"
           aria-label="Last page"
-          ><FrameIcon name="chevron-right" /><FrameIcon
+          ><Icon name="chevron-right" /><Icon
             name="chevron-right" /></PaginationLast></PaginationList></slot
   ></PaginationRoot>
 </template>

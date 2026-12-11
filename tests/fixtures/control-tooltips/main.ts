@@ -5,7 +5,7 @@ import {
   FrameTextArea,
   FrameNumberField,
   FrameSelect,
-  FrameIcon,
+  Icon,
   FrameIconButton,
   FrameField,
   FrameCheckbox,
@@ -49,7 +49,7 @@ createApp(
             {label: 'Icon action', icon: 'add', id: 'icon-button'},
             {tooltip: () => h('strong', 'Rich icon description')}
           ),
-          h(FrameIcon, {name: 'info', tooltip: 'Icon description', id: 'icon'}),
+          h(Icon, {name: 'info', tooltip: 'Icon description', id: 'icon'}),
           h(FrameTextField, {
             modelValue: text.value,
             tooltip: 'Input description',

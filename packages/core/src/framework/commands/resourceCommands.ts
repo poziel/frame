@@ -1,4 +1,6 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
 import type {Workspace} from '../workspace/workspace';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {FrameThemeController} from '../../themes/runtime/frameThemeController';
 import type {CommandRegistry} from './commandRegistry';
 import type {CommandOptions as Command} from './command';
@@ -91,7 +93,7 @@ export class ResourceCommands {
         }
         const presentations = new Map<
           string,
-          {label: string; icon?: import('vue').Component}
+          {label: string; icon?: ComponentSource<IconProps>}
         >();
         for (const view of this.services.panels.allItems.value) {
           const panel = this.services.panels.getItemPanel(view.id);

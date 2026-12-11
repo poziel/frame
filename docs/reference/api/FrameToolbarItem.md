@@ -43,7 +43,7 @@ export interface FrameToolbarItem {
   label: string;
 
   /** Optional icon displayed before a non-separator label. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 
   /** Prevents activation and renders a button instead of an active link. */
   disabled?: boolean;
@@ -56,14 +56,14 @@ export interface FrameToolbarItem {
 }
 ```
 
-| Name        | Type      | Description                                                           |
-| ----------- | --------- | --------------------------------------------------------------------- |
-| `id`        | `string`  | Stable rendering identity within the toolbar.                         |
-| `label`     | `string`  | Visible text for a button or link; unused when rendering a separator. |
-| `icon`      | `string`  | Optional icon displayed before a non-separator label.                 |
-| `disabled`  | `boolean` | Prevents activation and renders a button instead of an active link.   |
-| `href`      | `string`  | Link destination used when the item is enabled and not a separator.   |
-| `separator` | `boolean` | Renders a structural separator instead of a button or link.           |
+| Name        | Type                         | Description                                                           |
+| ----------- | ---------------------------- | --------------------------------------------------------------------- |
+| `id`        | `string`                     | Stable rendering identity within the toolbar.                         |
+| `label`     | `string`                     | Visible text for a button or link; unused when rendering a separator. |
+| `icon`      | `ComponentSource<IconProps>` | Optional icon displayed before a non-separator label.                 |
+| `disabled`  | `boolean`                    | Prevents activation and renders a button instead of an active link.   |
+| `href`      | `string`                     | Link destination used when the item is enabled and not a separator.   |
+| `separator` | `boolean`                    | Renders a structural separator instead of a button or link.           |
 
 <!-- /frame:generated -->
 

@@ -1,63 +1,364 @@
 # Buttons
 
-One button family for quiet actions, outlined actions, and primary actions.
+Use `Button` for native actions with text, icons, or custom content.
 
 ## Features
 
-### Emphasize the next step
+### Usage
 
-A primary action gives the next step in a form or workflow clear visual emphasis.
+```ts
+import {Button} from '@frame/core';
+```
 
-<!-- frame:example id="buttons.primary-action" -->
+### Basic
+
+Put visible text in the default slot, or supply `label`. In a Vue single-file component, `<template>` contains the markup Vue renders. Buttons default to `type="button"`. Use `type="submit"` for a form’s submit action.
+
+<!-- frame:example id="buttons.basic" -->
 
 ```vue
 <script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameButton } from '@frame/core';
-
+import {Button} from '@frame/core';
 </script>
+
 <template>
-<FrameButton :variant="&quot;primary&quot;" :icon="&quot;check&quot;">
-  <template #default><span v-text="&quot;Create project&quot;" /></template>
-</FrameButton>
+  <Button variant="filled">Save changes</Button>
+  <Button variant="outlined" tone="secondary" label="Cancel" />
+  <Button variant="filled" disabled>Unavailable</Button>
 </template>
 ```
 
-### Offer a secondary action
+### Icons
 
-Keep an alternative action available without giving it the same emphasis as the primary step.
+Pass an icon name, an `IconProps` object, or reusable Vue content to `icon`. Use `icon-position` to place the glyph around the label. Standard attributes such as `id` and `aria-describedby` apply to the button.
 
-<!-- frame:example id="buttons.secondary-action" -->
+Pass text, tooltip options, or Vue content to `tooltip`. A `#tooltip` slot supplies custom content, and `:tooltip="false"` disables the tooltip. Set `:visible="false"` to hide the button while keeping it mounted. Try **Hide search** to see it in action.
+
+<!-- frame:example id="buttons.icons" -->
 
 ```vue
 <script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameButton } from '@frame/core';
+import {h, ref} from 'vue';
+import {Button, Icon} from '@frame/core';
 
+const showSearch = ref(true);
+const OpenIcon = () =>
+  h('svg', {viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor'}, [
+    h('path', {d: 'M9.5 2.5h4v4m0-4-6 6m-2-4h-3v9h9v-3'}),
+  ]);
 </script>
+
 <template>
-<FrameButton :variant="&quot;secondary&quot;">
-  <template #default><span v-text="&quot;Save draft&quot;" /></template>
-</FrameButton>
+  <Button variant="outlined">
+    <Icon name="folder-opened" /> Browse
+  </Button>
+  <Button variant="outlined" @click="showSearch = !showSearch">
+    {{ showSearch ? 'Hide search' : 'Show search' }}
+  </Button>
+  <Button
+    id="button-example-search"
+    variant="outlined"
+    :visible="showSearch"
+    :icon="{name: 'search', size: 16}"
+    :tooltip="{text: 'Search this workspace', placement: 'top'}"
+  >
+    Search
+  </Button>
+  <Button variant="outlined" icon="arrow-right" icon-position="right">Right</Button>
+  <Button variant="outlined" icon="arrow-up" icon-position="top">Top</Button>
+  <Button variant="outlined" icon="arrow-down" icon-position="bottom">Bottom</Button>
+  <Button variant="outlined" icon-only aria-label="Open folder">
+    <Icon name="folder-opened" />
+  </Button>
+  <Button variant="outlined" :icon="OpenIcon" aria-label="Open in new tab" tooltip="Open in new tab" />
 </template>
 ```
 
-### Keep a utility action quiet
+### Loading
 
-A ghost button fits frequent utility actions inside toolbars and content views.
+Click any example to see its busy state. `loading` disables activation and displays a spinner. Icon-only buttons keep their accessible name. A labeled button can set `loading-label`, and `#loading` can supply the entire busy content for a custom slot.
 
-<!-- frame:example id="buttons.quiet-action" -->
+<!-- frame:example id="buttons.loading" -->
 
 ```vue
 <script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameButton } from '@frame/core';
+import {onBeforeUnmount, ref} from 'vue';
+import {Button, Icon} from '@frame/core';
 
+const loading = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function save() {
+  loading.value = true;
+  timer = setTimeout(() => {
+    loading.value = false;
+  }, 1600);
+}
+
+onBeforeUnmount(() => clearTimeout(timer));
 </script>
+
 <template>
-<FrameButton :variant="&quot;ghost&quot;" :icon="&quot;refresh&quot;">
-  <template #default><span v-text="&quot;Refresh preview&quot;" /></template>
-</FrameButton>
+  <Button variant="filled" icon="save" :loading="loading" loading-label="Saving…" @click="save">Save</Button>
+  <Button variant="outlined" icon="refresh" aria-label="Sync" :loading="loading" @click="save" />
+  <Button variant="outlined" :loading="loading" @click="save">
+    <Icon name="cloud-upload" /> Upload
+    <template #loading><Icon name="clock" /> Uploading…</template>
+  </Button>
+</template>
+```
+
+### Semantic colors
+
+Use `primary` for the main action, `secondary` for an alternative, `success` for positive outcomes, `info` for neutral information, `warning` for caution, `danger` for errors or destructive actions, and `help` for guidance. `contrast` uses the active theme’s foreground as the fill and its canvas color for text.
+
+<!-- frame:example id="buttons.tones" -->
+
+```vue
+<script setup lang="ts">
+import {Button} from '@frame/core';
+</script>
+
+<template>
+  <Button variant="filled" tone="primary">Primary</Button>
+  <Button variant="filled" tone="secondary">Secondary</Button>
+  <Button variant="filled" tone="success">Success</Button>
+  <Button variant="filled" tone="info">Info</Button>
+  <Button variant="filled" tone="warning">Warning</Button>
+  <Button variant="filled" tone="danger">Danger</Button>
+  <Button variant="filled" tone="help">Help</Button>
+  <Button variant="filled" tone="contrast">Contrast</Button>
+</template>
+```
+
+### Variants
+
+`filled` adds a solid surface. `outlined` adds a border. `text` adds a subtle background on hover. `plain` underlines the label or icon and shifts its color on hover, with a transparent background. Use `tone` to give any variant semantic color.
+
+<!-- frame:example id="buttons.variants" -->
+
+```vue
+<script setup lang="ts">
+import {Button} from '@frame/core';
+</script>
+
+<template>
+  <Button variant="filled">Filled</Button>
+  <Button variant="outlined" tone="primary">Outlined</Button>
+  <Button variant="text" tone="primary">Text</Button>
+  <Button variant="plain" tone="primary">Plain</Button>
+</template>
+```
+
+### Rounded
+
+Add `rounded` to give a labeled button a pill shape or an icon-only button a circular shape.
+
+<!-- frame:example id="buttons.rounded" -->
+
+```vue
+<script setup lang="ts">
+import {Button} from '@frame/core';
+</script>
+
+<template>
+  <Button variant="filled" tone="primary" rounded>Primary</Button>
+  <Button variant="filled" tone="secondary" rounded>Secondary</Button>
+  <Button variant="filled" tone="success" rounded>Success</Button>
+  <Button variant="filled" tone="info" rounded>Info</Button>
+  <Button variant="filled" tone="warning" rounded>Warning</Button>
+  <Button variant="filled" tone="danger" rounded>Danger</Button>
+  <Button variant="filled" tone="help" rounded>Help</Button>
+  <Button variant="filled" tone="contrast" rounded>Contrast</Button>
+</template>
+```
+
+### Icon only
+
+Passing `icon` without a label or default slot centers the icon on a square hit area. Use `icon-only` for a custom slot icon. Give each icon-only action an accessible name with `aria-label`.
+
+<!-- frame:example id="buttons.icon-only" -->
+
+```vue
+<script setup lang="ts">
+import {Button} from '@frame/core';
+
+const tones = [
+  {tone: 'primary', label: 'Primary', icon: 'check'},
+  {tone: 'secondary', label: 'Secondary', icon: 'bookmark'},
+  {tone: 'success', label: 'Success', icon: 'pass'},
+  {tone: 'info', label: 'Info', icon: 'info'},
+  {tone: 'warning', label: 'Warning', icon: 'warning'},
+  {tone: 'danger', label: 'Danger', icon: 'trash'},
+  {tone: 'help', label: 'Help', icon: 'question'},
+  {tone: 'contrast', label: 'Contrast', icon: 'star-empty'},
+] as const;
+
+const surfaces = [
+  {variant: 'filled', label: 'Filled'},
+  {variant: 'filled', label: 'Rounded', rounded: true},
+  {variant: 'outlined', label: 'Outlined'},
+  {variant: 'text', label: 'Text'},
+  {variant: 'plain', label: 'Plain'},
+] as const;
+</script>
+
+<template>
+  <!-- The same tones work across all variants and sizes. -->
+  <div v-for="surface in surfaces" :key="surface.label" role="group" :aria-label="surface.label">
+    <Button
+      v-for="item in tones"
+      :key="item.tone"
+      :variant="surface.variant"
+      :rounded="'rounded' in surface"
+      :tone="item.tone"
+      :icon="item.icon"
+      :aria-label="item.label"
+      :tooltip="item.label"
+    />
+  </div>
+</template>
+```
+
+### Badges
+
+Place a `FrameBadge` in the button’s default slot to show a count or short identifier. For a notification dot, place a badge next to the button inside a positioned wrapper. Use `overlay` to center the dot on the top-end corner or `overlay="circle"` to center it on the upper arc of a circular button. Include the notification state in the button’s accessible name.
+
+<!-- frame:example id="buttons.badges" -->
+
+```vue
+<script setup lang="ts">
+import {Button, FrameBadge} from '@frame/core';
+</script>
+
+<template>
+  <Button variant="outlined" icon="mail" aria-label="Inbox, 3 unread">
+    Inbox <FrameBadge :value="3" />
+  </Button>
+  <span class="notification-button">
+    <Button variant="outlined" icon="bell" aria-label="Notifications, unread items" />
+    <FrameBadge overlay />
+  </span>
+  <span class="notification-button">
+    <Button variant="outlined" icon="bell" rounded aria-label="Alerts, unread items" />
+    <FrameBadge overlay="circle" />
+  </span>
+</template>
+
+<style scoped>
+.notification-button {
+  position: relative;
+  display: inline-flex;
+}
+</style>
+```
+
+### Button group
+
+`ButtonGroup` joins adjacent buttons into one visual group. Each button keeps its own tab stop and click handler. Label the group with `aria-label` or `aria-labelledby`.
+
+<!-- frame:example id="buttons.group" -->
+
+```vue
+<script setup lang="ts">
+import {Button, ButtonGroup} from '@frame/core';
+</script>
+
+<template>
+  <ButtonGroup aria-label="Document actions">
+    <Button variant="outlined" icon="copy">Copy</Button>
+    <Button variant="outlined" icon="edit">Rename</Button>
+    <Button variant="outlined" icon="trash" tone="danger">Delete</Button>
+  </ButtonGroup>
+</template>
+```
+
+### Sizes
+
+`small`, `normal`, and `large` change padding and the minimum hit area. Button text inherits the host’s typography at every size. A square icon-only button matches the height of a single-line labeled button at the same size and typography.
+
+<!-- frame:example id="buttons.sizes" -->
+
+```vue
+<script setup lang="ts">
+import {Button} from '@frame/core';
+
+const sizes = [
+  {size: 'small', label: 'Small'},
+  {size: 'normal', label: 'Normal'},
+  {size: 'large', label: 'Large'},
+] as const;
+</script>
+
+<template>
+  <div v-for="{size, label} in sizes" :key="size" role="group" :aria-label="label">
+    <Button variant="outlined" :size="size">{{ label }}</Button>
+    <Button variant="outlined" :size="size" icon="check" :aria-label="`Confirm (${label.toLowerCase()})`" />
+  </div>
+</template>
+```
+
+### Dropdown menu
+
+Use `Button` in `FrameDropdownMenu`’s `#trigger` slot. The menu provides keyboard navigation and focus management. Handle `select` to act on the selected item.
+
+<!-- frame:example id="buttons.dropdown" -->
+
+```vue
+<script setup lang="ts">
+import {ref} from 'vue';
+import {Button, FrameDropdownMenu} from '@frame/core';
+
+const formats = [
+  {id: 'png', label: 'PNG image'},
+  {id: 'svg', label: 'SVG vector'},
+];
+const selected = ref('');
+</script>
+
+<template>
+  <FrameDropdownMenu :items="formats" label="Export formats" @select="(item) => selected = item.label">
+    <template #trigger>
+      <Button variant="outlined" icon="chevron-down" icon-position="right">Export</Button>
+    </template>
+  </FrameDropdownMenu>
+  <output v-if="selected">{{ selected }} selected</output>
+</template>
+```
+
+### Split button
+
+Put a primary action and a `FrameDropdownMenu` in a `ButtonGroup` to give them a shared outline. The text button runs the default action, and the chevron opens alternative actions. Give the chevron its own accessible name and use the same variant and size for both controls.
+
+<!-- frame:example id="buttons.split-button" -->
+
+```vue
+<script setup lang="ts">
+import {ref} from 'vue';
+import {Button, ButtonGroup, FrameDropdownMenu} from '@frame/core';
+
+const formats = [
+  {id: 'png', label: 'PNG image'},
+  {id: 'svg', label: 'SVG vector'},
+];
+const selected = ref('');
+</script>
+
+<template>
+  <ButtonGroup aria-label="Export actions">
+    <Button variant="filled" @click="selected = formats[0].label">Export PNG</Button>
+    <FrameDropdownMenu
+      :items="formats"
+      label="Export formats"
+      :content-props="{align: 'end'}"
+      @select="(item) => selected = item.label"
+    >
+      <template #trigger>
+        <Button variant="filled" icon="chevron-down" aria-label="More export options" />
+      </template>
+    </FrameDropdownMenu>
+  </ButtonGroup>
+  <output v-if="selected">{{ selected }} exported</output>
 </template>
 ```
 
@@ -65,21 +366,30 @@ import { FrameButton } from '@frame/core';
 
 <!-- frame:generated api="buttons" -->
 
-### FrameButton
+### Button
 
-Source: `packages/core/src/components/actions/FrameButton.vue`
+Source: `packages/core/src/components/actions/Button.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default  | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted  | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted  | Preferred tooltip side; positioning falls back when space is limited.              |
-| `variant`          | `"ghost" \| "primary" \| "secondary" \| undefined`    | "ghost"  | Visual treatment applied to the button.                                            |
-| `label`            | `string \| undefined`                                 | Omitted  | Text used as fallback content when the default slot is omitted.                    |
-| `icon`             | `string \| undefined`                                 | Omitted  | Icon displayed before button content.                                              |
-| `disabled`         | `boolean \| undefined`                                | false    | Disables native button activation.                                                 |
-| `type`             | `"button" \| "submit" \| "reset" \| undefined`        | "button" | Native button behavior within a form.                                              |
+| Name               | Type                                                                                              | Default    | Description                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `variant`          | `"text" \| "ghost" \| "filled" \| "outlined" \| "plain" \| "primary" \| "secondary" \| undefined` | "ghost"    | Button surface. Ghost, primary and secondary also support existing callers.             |
+| `tone`             | `ButtonTone \| undefined`                                                                         | Omitted    | Semantic color for the surface, border or foreground.                                   |
+| `label`            | `string \| undefined`                                                                             | Omitted    | Text used as fallback content when the default slot is omitted.                         |
+| `icon`             | `ComponentSource<IconProps> \| undefined`                                                         | Omitted    | Icon name, Icon props, or Vue content.                                                  |
+| `iconPosition`     | `"left" \| "top" \| "bottom" \| "right" \| undefined`                                             | "left"     | Placement of the icon relative to the content.                                          |
+| `iconOnly`         | `boolean \| undefined`                                                                            | Omitted    | Uses a square hit area for a custom icon supplied in the default slot.                  |
+| `loading`          | `boolean \| undefined`                                                                            | Omitted    | Shows progress and disables native activation while work is pending.                    |
+| `loadingLabel`     | `string \| undefined`                                                                             | "Loading…" | Text displayed while loading on buttons with a visible label.                           |
+| `rounded`          | `boolean \| undefined`                                                                            | Omitted    | Rounds the button into a pill or a circle.                                              |
+| `size`             | `"small" \| "normal" \| "large" \| undefined`                                                     | "normal"   | Adjusts padding and the minimum hit area. Typography is inherited.                      |
+| `disabled`         | `boolean \| undefined`                                                                            | Omitted    | Disables native button activation.                                                      |
+| `type`             | `"button" \| "submit" \| "reset" \| undefined`                                                    | "button"   | Native button behavior within a form.                                                   |
+| `id`               | `string \| undefined`                                                                             | Omitted    | DOM ID applied to the component's designated element.                                   |
+| `visible`          | `boolean \| undefined`                                                                            | true       | Shows the component while retaining its mounted state. defaultValue: true               |
+| `tooltip`          | `ControlTooltipSource \| undefined`                                                               | Omitted    | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined`                                             | Omitted    | Preferred side when the tooltip options do not specify a placement.                     |
 
 #### Events
 
@@ -91,7 +401,8 @@ Source: `packages/core/src/components/actions/FrameButton.vue`
 
 | Name      | Parameters | Return type  | Description                                                                   |
 | --------- | ---------- | ------------ | ----------------------------------------------------------------------------- |
-| `default` | `None`     | `VNodeChild` | Button content; replaces the label fallback while retaining the leading icon. |
+| `default` | `None`     | `VNodeChild` | Button content; replaces the label fallback and can include an icon or badge. |
+| `loading` | `None`     | `VNodeChild` | Replaces the entire busy presentation, including the built-in spinner.        |
 | `tooltip` | `None`     | `VNodeChild` | Custom tooltip content; replaces the tooltip text.                            |
 
 #### Exposed API
@@ -101,11 +412,56 @@ Source: `packages/core/src/components/actions/FrameButton.vue`
 | `element` | `None`     | `HTMLButtonElement \| undefined` | Native button element, undefined before mounting; refs unwrap on the public instance. |
 | `focus`   | `None`     | `void`                           | Focuses the native button when mounted.                                               |
 
+### ButtonGroup
+
+Source: `packages/core/src/components/actions/ButtonGroup.vue`
+
+#### Properties
+
+No declared entries.
+
+#### Events
+
+No declared entries.
+
+#### Slots
+
+| Name      | Parameters | Return type  | Description                                                            |
+| --------- | ---------- | ------------ | ---------------------------------------------------------------------- |
+| `default` | `None`     | `VNodeChild` | Adjacent buttons and dropdown menu triggers in their normal tab order. |
+
+#### Exposed API
+
+No declared entries.
+
+### FrameBadge
+
+Source: `packages/core/src/components/data-display/FrameBadge.vue`
+
+#### Properties
+
+| Name      | Type                               | Default | Description                                                                          |
+| --------- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `value`   | `string \| number \| undefined`    | Omitted | Text or count shown in the badge. Omit this value to display a dot.                  |
+| `overlay` | `boolean \| "circle" \| undefined` | false   | Centers the badge on the top-end corner, or on the top-end arc of a circular target. |
+
+#### Events
+
+No declared entries.
+
+#### Slots
+
+No declared entries.
+
+#### Exposed API
+
+No declared entries.
+
 <!-- /frame:generated -->
 
 ## Styling
 
-Use the shared theme variables in application content. Component-specific declarations and their defaults are listed below.
+The default surface is quiet, with a subtle hover background. Filled primary uses the theme accent, and secondary uses the control’s secondary surface. The `--frame-success`, `--frame-info`, `--frame-warning`, `--frame-danger`, and `--frame-help` tokens supply semantic colors. Their `-foreground` counterparts style text and icons on a filled surface.
 
 <!-- frame:generated styles="buttons" -->
 
@@ -197,11 +553,11 @@ Use the shared theme variables in application content. Component-specific declar
 | `--frame-text`                                                                      | `frame.text`                                                                      | `#cccccc`                                                                                                                                                                                | Primary foreground for readable text and icons across shell and application content.                                                                                                                                                                                                     | `.agent-configuration-compact :deep(.frame-button:not(:disabled):hover)`                                                                                                                                                                                       |
 | `--frame-button-frame-button-gap`                                                   | `frame.button.frame.button.gap`                                                   | `7px`                                                                                                                                                                                    | Space between the button icon and label.                                                                                                                                                                                                                                                 | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-button-frame-button-min-height`                                            | `frame.button.frame.button.min.height`                                            | `calc(     28px * var(--_frame-density-factor, 1)   )`                                                                                                                                   | Minimum height of an ordinary button.                                                                                                                                                                                                                                                    | `button.frame-button`                                                                                                                                                                                                                                          |
+| `--frame-control-padding-y`                                                         | `frame.control.padding.y`                                                         | No declared default; supplied by context.                                                                                                                                                | Vertical inset inside ordinary controls and text-entry surfaces.                                                                                                                                                                                                                         | `button.frame-button`                                                                                                                                                                                                                                          |
+| `--frame-control-padding-x`                                                         | `frame.control.padding.x`                                                         | No declared default; supplied by context.                                                                                                                                                | Horizontal inset inside ordinary controls and text-entry surfaces.                                                                                                                                                                                                                       | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-button-frame-button-border`                                                | `frame.button.frame.button.border`                                                | `1px solid transparent`                                                                                                                                                                  | Resting button border, including its width and style.                                                                                                                                                                                                                                    | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-button-frame-button-color`                                                 | `frame.button.frame.button.color`                                                 | `#d4d4d4`                                                                                                                                                                                | Foreground of a button without an explicit variant override.                                                                                                                                                                                                                             | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-button-frame-button-background`                                            | `frame.button.frame.button.background`                                            | `transparent`                                                                                                                                                                            | Resting surface of a button without a variant fill.                                                                                                                                                                                                                                      | `button.frame-button`                                                                                                                                                                                                                                          |
-| `--frame-control-padding-y`                                                         | `frame.control.padding.y`                                                         | No declared default; supplied by context.                                                                                                                                                | Vertical inset inside ordinary controls and text-entry surfaces.                                                                                                                                                                                                                         | `button.frame-button`                                                                                                                                                                                                                                          |
-| `--frame-control-padding-x`                                                         | `frame.control.padding.x`                                                         | No declared default; supplied by context.                                                                                                                                                | Horizontal inset inside ordinary controls and text-entry surfaces.                                                                                                                                                                                                                       | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-control-radius`                                                            | `frame.control.radius`                                                            | No declared default; supplied by context.                                                                                                                                                | Shared corner radius of buttons and ordinary controls; text-entry surfaces may use the input radius instead.                                                                                                                                                                             | `button.frame-button`                                                                                                                                                                                                                                          |
 | `--frame-button-frame-button-ghost-hover-not-disabled-background`                   | `frame.button.frame.button.ghost.hover.not.disabled.background`                   | `#ffffff0d`                                                                                                                                                                              | Hover surface of an enabled ghost button.                                                                                                                                                                                                                                                | `button.frame-button.ghost:hover:not(:disabled)`                                                                                                                                                                                                               |
 | `--frame-button-frame-button-secondary-background`                                  | `frame.button.frame.button.secondary.background`                                  | `#25292c`                                                                                                                                                                                | Resting fill of the secondary button variant.                                                                                                                                                                                                                                            | `button.frame-button.secondary`                                                                                                                                                                                                                                |
@@ -218,6 +574,13 @@ Use the shared theme variables in application content. Component-specific declar
 | `--frame-button-frame-button-frame-icon-button-border`                              | `frame.button.frame.button.frame.icon.button.border`                              | `0`                                                                                                                                                                                      | Border of the icon button specialization.                                                                                                                                                                                                                                                | `button.frame-button.frame-icon-button`                                                                                                                                                                                                                        |
 | `--frame-button-frame-button-frame-icon-button-gap`                                 | `frame.button.frame.button.frame.icon.button.gap`                                 | `0`                                                                                                                                                                                      | Gap between content in the icon button specialization.                                                                                                                                                                                                                                   | `button.frame-button.frame-icon-button`                                                                                                                                                                                                                        |
 | `--frame-button-frame-button-frame-icon-button-no-hover-highlight-hover-background` | `frame.button.frame.button.frame.icon.button.no.hover.highlight.hover.background` | `transparent`                                                                                                                                                                            | Hover surface when the icon button suppresses highlighting.                                                                                                                                                                                                                              | `button.frame-button.frame-icon-button.no-hover-highlight:hover`                                                                                                                                                                                               |
+| `--frame-muted`                                                                     | `frame.muted`                                                                     | `#8e9496`                                                                                                                                                                                | Secondary foreground for descriptions, hints, and visually subordinate content.                                                                                                                                                                                                          | `button.frame-button.frame-button-outlined`                                                                                                                                                                                                                    |
+| `--frame-canvas`                                                                    | `frame.canvas`                                                                    | `#101112`                                                                                                                                                                                | Content canvas background used by workspace panes and recessed content.                                                                                                                                                                                                                  | `button.frame-button.frame-button-plain:is(:not([data-tone]), [data-tone=contrast]):hover:not(:disabled)`                                                                                                                                                      |
+| `--frame-accent`                                                                    | `frame.accent`                                                                    | `#0078d4`                                                                                                                                                                                | Shared interaction color for keyboard focus, active actions, and accent-filled controls.                                                                                                                                                                                                 | `button.frame-button:focus-visible`                                                                                                                                                                                                                            |
+| `--frame-spacing-small`                                                             | `frame.spacing.small`                                                             | `var(--frame-spacing-unit)`                                                                                                                                                              | Compact shared spacing step used by menu insets, view rails, and dense content groups.                                                                                                                                                                                                   | `.frame-badge`                                                                                                                                                                                                                                                 |
+| `--frame-text`                                                                      | `frame.text`                                                                      | `#cccccc`                                                                                                                                                                                | Primary foreground for readable text and icons across shell and application content.                                                                                                                                                                                                     | `.frame-badge`                                                                                                                                                                                                                                                 |
+| `--frame-canvas`                                                                    | `frame.canvas`                                                                    | `#101112`                                                                                                                                                                                | Content canvas background used by workspace panes and recessed content.                                                                                                                                                                                                                  | `.frame-badge`                                                                                                                                                                                                                                                 |
+| `--frame-font-size-xs`                                                              | `frame.font.size.xs`                                                              | No declared default; supplied by context.                                                                                                                                                | Small text scale for counts and identifiers.                                                                                                                                                                                                                                             | `.frame-badge`                                                                                                                                                                                                                                                 |
 
 Expressions are preserved as written; their computed values depend on the active theme and component state.
 

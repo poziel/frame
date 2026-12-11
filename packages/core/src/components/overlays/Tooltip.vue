@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, useId, useSlots, watch} from 'vue';
+import {computed, ref, useId, useSlots, watch, watchEffect} from 'vue';
 import {
   TooltipProvider,
   TooltipRoot,
@@ -11,36 +11,15 @@ import {
 } from 'reka-ui';
 import TooltipAnchor from './TooltipAnchor.vue';
 import {useOverlayBoundary} from './overlays';
-
-interface Props extends TooltipRootProps {
-
-  /** Hover delay before opening this Frame tooltip. @defaultValue 400 */
-  delayDuration?: TooltipRootProps['delayDuration'];
-
-  /** Ignores focus that did not originate from keyboard navigation. @defaultValue true */
-  ignoreNonKeyboardFocus?: TooltipRootProps['ignoreNonKeyboardFocus'];
-
-  /** Tooltip text used when no content slot is supplied; empty content suppresses opening. */
-  text?: string;
-
-  /** Uses the supplied trigger element without adding the normal trigger wrapper. */
-
-  asChild?: boolean;
-
-  /** Keyboard shortcut hint displayed beside tooltip content. */
-
-  shortcut?: string;
-
-  /** Preferred physical side for the overlay, subject to available space. */
-
-  placement?: 'top' | 'bottom' | 'left' | 'right';
-}
+import {resolveTooltipContent} from './tooltipContent';
+import type {TooltipProps} from './tooltipProps';
 
 defineOptions({inheritAttrs: false});
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TooltipProps>(), {
   text: '',
+  format: 'auto',
   asChild: false,
-  placement: 'bottom',
+  placement: 'top',
   open: undefined,
   delayDuration: 400,
   ignoreNonKeyboardFocus: true,
@@ -51,26 +30,45 @@ const child = ref<{$el: HTMLElement | Text | Comment}>();
 const id = useId(),
   visible = ref(props.open ?? props.defaultOpen ?? false),
   anchor = ref<HTMLElement>();
+const content = computed(() => resolveTooltipContent(props.text, props.format));
+const hasContent = computed(() => !!(content.value.text || slots.content));
+const describedby = computed(() => (rootProps.value.open ? id : undefined));
 const {
   active,
   target,
+  floatingTarget,
   layoutBounds: bounds,
 } = useOverlayBoundary(() => {
+  if (props.reference) return props.reference;
   const node = props.asChild ? child.value?.$el : anchor.value;
   return node instanceof HTMLElement
     ? node
     : (node?.nextElementSibling as HTMLElement | undefined);
 });
 const rootProps = computed(() => {
-  const {text, shortcut, placement, asChild, ...root} = props;
-  const disabled = !active.value || props.disabled || (!text && !slots.content);
+  const {text, format, shortcut, placement, asChild, reference, ...root} =
+    props;
+  const disabled = !active.value || props.disabled || !hasContent.value;
   return {
     ...root,
     open: disabled ? false : (root.open ?? visible.value),
     disabled,
-  };
+  } satisfies TooltipRootProps;
 });
 const forwarded = useForwardPropsEmits(rootProps, emit);
+watchEffect((onCleanup) => {
+  const reference = props.reference;
+  if (!reference || !rootProps.value.open) return;
+  const ids = () =>
+    reference.getAttribute('aria-describedby')?.match(/\S+/g) ?? [];
+  reference.setAttribute('aria-describedby', [...ids(), id].join(' '));
+  onCleanup(() => {
+    const remaining = ids().filter((value) => value !== id);
+    if (remaining.length)
+      reference.setAttribute('aria-describedby', remaining.join(' '));
+    else reference.removeAttribute('aria-describedby');
+  });
+});
 watch(active, (value) => {
   if (!value) visible.value = false;
 });
@@ -90,10 +88,9 @@ watch(
   }
 );
 watch(
-  () => [props.disabled, props.text],
+  () => [props.disabled, hasContent.value],
   () => {
-    if (props.disabled || (!props.text && !slots.content))
-      visible.value = false;
+    if (props.disabled || !hasContent.value) visible.value = false;
   }
 );
 defineSlots<{
@@ -111,37 +108,47 @@ defineSlots<{
       v-bind="forwarded"
       :open="rootProps.open"
       :disabled="rootProps.disabled"
-      @update:open="visible = $event"
-    >
-      <TooltipAnchor v-if="asChild" ref="child" v-bind="$attrs" :content-id="id"
-        ><slot
-          :describedby="
-            visible && !disabled && (text || $slots.content) ? id : undefined
-          "
+      @update:open="visible = $event">
+      <TooltipAnchor v-if="reference" :reference="reference" :content-id="id"
+        ><span hidden
+      /></TooltipAnchor>
+      <TooltipAnchor
+        v-else-if="asChild"
+        ref="child"
+        v-bind="$attrs"
+        :content-id="id"
+        ><slot :describedby="describedby"
       /></TooltipAnchor>
       <span v-else ref="anchor" v-bind="$attrs" class="tooltip-trigger">
         <TooltipAnchor :content-id="id"
-          ><slot
-            :describedby="
-              visible && !disabled && (text || $slots.content) ? id : undefined
-            "
+          ><slot :describedby="describedby"
         /></TooltipAnchor>
       </span>
-      <TooltipPortal :to="target"
+      <TooltipPortal :to="floatingTarget"
         ><TooltipContent
           class="frame-tooltip frame-overlay-surface frame-box-scope frame-shell-text"
           :data-noninteractive="disableHoverableContent || undefined"
-          :aria-label="shortcut ? text + ' ' + shortcut : text"
+          :aria-label="[content.text, shortcut].filter(Boolean).join(' ')"
           :side="placement"
           :side-offset="6"
           :collision-boundary="collisionBoundary"
           :collision-padding="8"
           :style="limits"
           ><slot name="content"
-            ><span>{{ text }}</span></slot
+            ><div
+              v-if="content.html"
+              class="tooltip-rich-content"
+              v-html="content.html"></div>
+            <span v-else>{{ content.text }}</span></slot
           ><kbd v-if="shortcut">{{ shortcut }}</kbd></TooltipContent
         ></TooltipPortal
       >
     </TooltipRoot>
   </TooltipProvider>
 </template>
+
+<style scoped lang="scss">
+.tooltip-rich-content :deep(p) {
+  margin: 0;
+}
+</style>

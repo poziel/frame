@@ -59,7 +59,7 @@ Source: `packages/core/src/framework/views/panelTypes.ts`
 | `collapsed`   | `boolean`                                                                           | Omitted  | Retained expansion preference for grouped section content.                |
 | `badge`       | `ItemBadge`                                                                         | Omitted  | Optional selector badge.                                                  |
 | `props`       | `Record<string, unknown>`                                                           | Omitted  | Properties passed to the application component.                           |
-| `icon`        | `Component`                                                                         | Omitted  | Optional selector icon.                                                   |
+| `icon`        | `ComponentSource<IconProps>`                                                        | Omitted  | Optional selector icon.                                                   |
 | `visible`     | `boolean`                                                                           | Omitted  | Initial content visibility, independent of selector preferences.          |
 | `available`   | `boolean`                                                                           | Omitted  | Initial feature availability.                                             |
 | `movable`     | `boolean`                                                                           | Omitted  | Restricts user transfers without blocking trusted host APIs.              |

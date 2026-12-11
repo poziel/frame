@@ -11,13 +11,13 @@ import {type SelectItem} from '../../../core/src/components/forms/shared/selectI
 import FrameSlider from '../../../core/src/components/forms/FrameSlider.vue';
 import FrameColorPicker from '../../../core/src/components/forms/colors/FrameColorPicker.vue';
 import FrameTextArea from '../../../core/src/components/forms/FrameTextArea.vue';
-import FrameButton from '../../../core/src/components/actions/FrameButton.vue';
+import FrameButton from '../../../core/src/components/actions/Button.vue';
 import FrameIconButton from '../../../core/src/components/actions/FrameIconButton.vue';
 import FrameTextField from '../../../core/src/components/forms/FrameTextField.vue';
 import FrameCheckbox from '../../../core/src/components/forms/FrameCheckbox.vue';
 import FrameSelect from '../../../core/src/components/forms/FrameSelect.vue';
-import FrameIcon from '../../../core/src/components/data-display/FrameIcon.vue';
-import FrameTooltip from '../../../core/src/components/overlays/FrameTooltip.vue';
+import Icon from '../../../core/src/components/data-display/Icon.vue';
+import Tooltip from '../../../core/src/components/overlays/Tooltip.vue';
 import FrameDropdownMenu from '../../../core/src/components/navigation/FrameDropdownMenu.vue';
 import ContextMenu from '../../../core/src/components/navigation/ContextMenu.vue';
 import SettingControl from '../../../core/src/components/framework/SettingControl.vue';
@@ -28,6 +28,7 @@ import LoaderExample from './LoaderExample.vue';
 import CodeBlockExample from './CodeBlockExample.vue';
 import CodeEditorExample from './CodeEditorExample.vue';
 import LoadingExample from './LoadingExample.vue';
+import ButtonExamples from './ButtonExamples.vue';
 import AIChatFeatureDemo from './AIChatFeatureDemo.vue';
 import type {AIChatFeatureKind} from './aiFeatureKinds';
 import TerminalExample from './TerminalExample.vue';
@@ -142,7 +143,7 @@ function modal() {
     id: `showcase-modal-${instance}`,
     title: 'Component example',
     component: ShowcaseModalContent,
-    icon: () => h(FrameIcon, {name: 'window'}),
+    icon: () => h(Icon, {name: 'window'}),
     width: 620,
     height: 360,
     contentPadding: 16,
@@ -216,7 +217,7 @@ function addAction() {
             type: 'action',
             id: `showcase-action-${instance}`,
             label: 'Example action',
-            icon: () => h(FrameIcon, {name: 'zap'}),
+            icon: () => h(Icon, {name: 'zap'}),
             run: () => click('Navigation action'),
           },
         ],
@@ -235,8 +236,7 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
     <FileUploadExample
       v-if="id === 'file-upload' || id === 'file-drop-zone'"
       :id="id"
-      :variant="variant"
-    />
+      :variant="variant" />
     <template v-else-if="formExamples.some((item) => item.id === id)"
       ><FormExamples :id="id" @feedback="report" /></template
     ><template v-else-if="id === 'loader'"><LoaderExample /></template>
@@ -253,31 +253,16 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         ].includes(id)
       "
       :kind="id as AIChatFeatureKind"
-      preview
-    />
+      preview />
     <template v-else-if="id === 'terminal'"><TerminalExample /></template>
     <template v-else-if="id === 'universal-viewer'"
       ><UniversalViewerExample
     /></template>
     <template v-else-if="id === 'loading'"><LoadingExample /></template>
-    <template v-else-if="id === 'buttons'"
-      ><div class="showcase-row"
-        ><FrameButton :disabled="disabled" @click="click('Ghost')"
-          >Quiet action</FrameButton
-        ><FrameButton
-          variant="secondary"
-          :disabled="disabled"
-          @click="click('Secondary')"
-          >Secondary action</FrameButton
-        ><FrameButton
-          variant="primary"
-          icon="check"
-          :disabled="disabled"
-          @click="click('Primary')"
-          >Primary action</FrameButton
-        ></div
-      ><FrameCheckbox v-model="disabled" label="Disable the buttons"
-    /></template>
+    <ButtonExamples
+      v-else-if="id === 'buttons'"
+      :example="variant"
+      @feedback="report" />
     <template v-else-if="id === 'icon-buttons'"
       ><div class="showcase-row"
         ><FrameIconButton
@@ -319,10 +304,9 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         v-model="text"
         :disabled="disabled"
         placeholder="Name your workspace"
-        @update:model-value="report($event)"
-      /><FrameCheckbox v-model="disabled" label="Disable input" /><p
-        >Current value: {{ text }}</p
-      ></template
+        @update:model-value="report($event)" /><FrameCheckbox
+        v-model="disabled"
+        label="Disable input" /><p>Current value: {{ text }}</p></template
     >
     <template v-else-if="id === 'checkbox'"
       ><FrameCheckbox
@@ -330,8 +314,7 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         label="Enable autosave"
         @update:model-value="
           report(`Autosave: ${$event ? 'enabled' : 'disabled'}`)
-        "
-      /><FrameCheckbox label="Unavailable preference" disabled /><p
+        " /><FrameCheckbox label="Unavailable preference" disabled /><p
         >Checked: {{ checked }}</p
       ></template
     >
@@ -342,10 +325,9 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         :options="options"
         default-value="manual"
         :disabled="disabled"
-        @update:model-value="report(`Save mode: ${$event}`)"
-      /><FrameCheckbox v-model="disabled" label="Disable select" /><p
-        >Selected value: {{ choice }}</p
-      ></template
+        @update:model-value="report(`Save mode: ${$event}`)" /><FrameCheckbox
+        v-model="disabled"
+        label="Disable select" /><p>Selected value: {{ choice }}</p></template
     >
     <template v-else-if="id === 'setting-controls'"
       ><SettingControl
@@ -382,9 +364,9 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
     /></template>
     <template v-else-if="id === 'icons'"
       ><div class="showcase-row"
-        ><FrameIcon name="home" :size="24" /><FrameIcon
+        ><Icon name="home" :size="24" /><Icon
           name="settings-gear"
-          :size="24" /><FrameIcon name="symbol-class" :size="24" /></div
+          :size="24" /><Icon name="symbol-class" :size="24" /></div
     ></template>
     <template v-else-if="id === 'slider'"
       ><label for="slider-example">Volume: {{ volume }}</label
@@ -400,8 +382,9 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
       ><FrameColorPicker
         id="color-example"
         v-model="color"
-        @update:model-value="report($event)"
-      /><code>{{ color }}</code></template
+        @update:model-value="report($event)" /><code>{{
+        color
+      }}</code></template
     >
     <template v-else-if="id === 'text-area'"
       ><label for="notes-example">Notes</label
@@ -411,9 +394,34 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
         placeholder="Write a note…"
         @update:model-value="report($event)"
     /></template>
+    <div
+      v-else-if="id === 'tooltips' && variant === 'data'"
+      class="showcase-row">
+      <span
+        data-tooltip="The archive was first published in 2024"
+        data-tooltip-trigger="hover">
+        Hover the span
+      </span>
+      <button
+        type="button"
+        class="frame-button frame-button-outlined"
+        data-tooltip="Save the **current** draft"
+        data-tooltip-placement="bottom"
+        data-tooltip-trigger="both">
+        Hover or focus the button
+      </button>
+      <input
+        type="text"
+        class="frame-input-surface frame-form-input"
+        data-tooltip="<strong>Enter your username</strong>"
+        data-tooltip-placement="left"
+        data-tooltip-trigger="focus"
+        placeholder="Focus the input"
+        aria-label="Username" />
+    </div>
     <template v-else-if="id === 'tooltips'"
       ><div class="showcase-row"
-        ><FrameTooltip
+        ><Tooltip
           v-for="placement in ['top', 'bottom', 'left', 'right'] as const"
           :key="placement"
           :text="`Tooltip on the ${placement}`"
@@ -421,7 +429,7 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
           v-slot="{describedby}"
           ><FrameButton variant="secondary" :aria-describedby="describedby">{{
             placement
-          }}</FrameButton></FrameTooltip
+          }}</FrameButton></Tooltip
         ></div
       ></template
     >
@@ -451,8 +459,8 @@ onBeforeUnmount(() => disposers.reverse().forEach((dispose) => dispose()));
           {value: 'x', label: 'Side by side'},
           {value: 'y', label: 'Stacked'},
         ]"
-        @update:model-value="axis = $event as 'x' | 'y'"
-      /><div class="showcase-split"
+        @update:model-value="axis = $event as 'x' | 'y'" /><div
+        class="showcase-split"
         ><ResizablePane
           v-model="width"
           :axis="axis"

@@ -1,3 +1,5 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {Component} from 'vue';
 import type {FrameMenuItem} from '../../components/navigation/generalMenu';
 
@@ -85,7 +87,7 @@ export interface WorkspaceTabDefinition {
   title: string;
 
   /** Optional icon name or component retained independently of tab movement. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Application-owned content component whose identity survives pane movement. */
   component?: Component;

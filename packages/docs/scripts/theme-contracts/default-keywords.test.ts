@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 import {extractCssContracts} from './css-contracts';
+import {isPrivateCssDefault} from '../../../core/scripts/css-token-names';
 import {productionCssSources} from './production-css-sources';
 import {compileStyleSource} from '../../../core/scripts/compile-style-source';
 
@@ -19,7 +20,7 @@ test('CSS-wide fallback keywords never become private default declarations', () 
   const violations: string[] = [];
   for (const [file, css] of productionCssSources(root)) {
     postcss.parse(css).walkDecls((declaration) => {
-      if (!declaration.prop.startsWith('--_frame-default-')) return;
+      if (!isPrivateCssDefault(declaration.prop)) return;
       if (keywords.has(declaration.value.trim().toLowerCase()))
         violations.push(`${file}: ${declaration.prop}`);
       valueParser(declaration.value).walk((node) => {

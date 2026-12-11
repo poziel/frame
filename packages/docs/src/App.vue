@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import {editorModule} from '@frame/core/modules/editor';
 import {computed, h, markRaw, onBeforeUnmount, onMounted, ref} from 'vue';
-import {
-  createFrame,
-  FrameRoot,
-  FrameIcon,
-  type FrameMenuItem,
-} from '@frame/core';
+import {createFrame, FrameRoot, Icon, type FrameMenuItem} from '@frame/core';
 import DocsCommandCenter from './shell/DocsCommandCenter.vue';
 import DocsUserMenu from './shell/DocsUserMenu.vue';
 import {documentationNavigation} from './shell/navigation';
@@ -18,10 +13,7 @@ import {
   vscodeHighContrastBlack,
   vscodeHighContrastWhite,
 } from '@frame/themes';
-import {
-  createNotificationHistory,
-  NotificationPanel,
-} from '@frame/core/modules/notifications';
+import {createNotificationHistory, NotificationPanel} from '@frame/core/modules/notifications';
 import AccentPalette from './examples/AccentPalette.vue';
 import ApiCatalog from './examples/ApiCatalog.vue';
 import {apiViewId, openApiReference} from './examples/apiNavigation';
@@ -110,7 +102,7 @@ const desktopMenuItems = computed<FrameMenuItem[]>(() => [
       {
         id: 'docs.examples',
         label: 'Examples',
-        icon: () => h(FrameIcon, {name: 'layout'}),
+        icon: () => h(Icon, {name: 'layout'}),
         children: [
           {
             id: 'docs.examples.docks',
@@ -147,7 +139,7 @@ cleanups.push(
     id: 'docs.help',
     type: 'dropdown',
     label: 'Help',
-    icon: () => h(FrameIcon, {name: 'question'}),
+    icon: () => h(Icon, {name: 'question'}),
     items: [
       {id: 'docs.help.title', type: 'title', label: 'Documentation'},
       {
@@ -168,13 +160,13 @@ cleanups.push(
     id: 'docs.workspace',
     type: 'dropdown',
     label: 'Workspace',
-    icon: () => h(FrameIcon, {name: 'layout'}),
+    icon: () => h(Icon, {name: 'layout'}),
     items: [
       {
         id: 'docs.workspace.layout',
         type: 'action',
         label: 'Customize Layout',
-        icon: () => h(FrameIcon, {name: 'layout'}),
+        icon: () => h(Icon, {name: 'layout'}),
         run: frame.openLayoutCustomizer,
       },
       {id: 'docs.workspace.title', type: 'title', label: 'Example workspace'},
@@ -188,7 +180,7 @@ cleanups.push(
         id: 'docs.workspace.team',
         type: 'dropdown',
         label: 'Team',
-        icon: () => h(FrameIcon, {name: 'organization'}),
+        icon: () => h(Icon, {name: 'organization'}),
         items: [
           {
             id: 'docs.workspace.invite',
@@ -217,7 +209,7 @@ cleanups.push(
     id: 'docs.create',
     type: 'action',
     label: 'Create',
-    icon: () => h(FrameIcon, {name: 'add'}),
+    icon: () => h(Icon, {name: 'add'}),
     run: () => frame.record('Demo: Create item'),
   }),
   frame.shell.headerMenus.trailing.register({
@@ -225,7 +217,7 @@ cleanups.push(
     type: 'link',
     label: 'Guide',
     href: '#/guide/overview',
-    icon: () => h(FrameIcon, {name: 'book'}),
+    icon: () => h(Icon, {name: 'book'}),
   }),
   frame.shell.headerMenus.trailing.register({
     id: 'docs.account.separator',
@@ -302,7 +294,7 @@ cleanups.push(
     padding: false,
     id: guidesViewId,
     label: 'Guides',
-    icon: () => h(FrameIcon, {name: 'book', size: 20}),
+    icon: () => h(Icon, {name: 'book', size: 20}),
     component: GuideCatalog,
   })
 );
@@ -311,7 +303,7 @@ cleanups.push(
     padding: false,
     id: 'demo.layouts',
     label: 'Layouts',
-    icon: () => h(FrameIcon, {name: 'layout', size: 20}),
+    icon: () => h(Icon, {name: 'layout', size: 20}),
     component: LayoutCatalog,
   })
 );
@@ -320,7 +312,7 @@ cleanups.push(
     padding: false,
     id: 'demo.components',
     label: 'Components',
-    icon: () => h(FrameIcon, {name: 'symbol-class', size: 20}),
+    icon: () => h(Icon, {name: 'symbol-class', size: 20}),
     component: ComponentCatalog,
   })
 );
@@ -329,7 +321,7 @@ cleanups.push(
     padding: false,
     id: apiViewId,
     label: 'API',
-    icon: () => h(FrameIcon, {name: 'references', size: 20}),
+    icon: () => h(Icon, {name: 'references', size: 20}),
     component: ApiCatalog,
   })
 );
@@ -338,7 +330,7 @@ cleanups.push(
     padding: false,
     id: 'demo.accent-palette',
     label: 'Theming',
-    icon: () => h(FrameIcon, {name: 'symbol-color', size: 20}),
+    icon: () => h(Icon, {name: 'symbol-color', size: 20}),
     component: AccentPalette,
   })
 );
@@ -347,7 +339,7 @@ cleanups.push(
     padding: false,
     id: 'demo.features',
     label: 'Modules',
-    icon: () => h(FrameIcon, {name: 'package', size: 20}),
+    icon: () => h(Icon, {name: 'package', size: 20}),
     component: ComponentCatalog,
     props: {features: true},
   })
@@ -604,8 +596,7 @@ onBeforeUnmount(() => {
     :frame="frame"
     :title-text="titleText"
     :show-search="showSearch"
-    :menu-items="desktopMenuItems"
-  >
+    :menu-items="desktopMenuItems">
     <template #header-center
       ><DocsCommandCenter
         v-if="showSearch && frame.toolbar.isVisible('commandCenter')"

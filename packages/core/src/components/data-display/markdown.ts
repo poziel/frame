@@ -4,6 +4,33 @@ import MarkdownIt from 'markdown-it';
 const markdown = new MarkdownIt({html: true});
 const embeddedImage = /^data:image\/(?:gif|png|jpe?g|webp);base64,/i;
 
+/** Detects HTML or Markdown syntax without treating an ordinary paragraph as markup. */
+export function detectMarkup(text: string): 'html' | 'markdown' | 'text' {
+  const tokens = markdown
+    .parse(text, {})
+    .flatMap((token) => [token, ...(token.children ?? [])]);
+  if (
+    tokens.some(
+      (token) =>
+        ![
+          'paragraph_open',
+          'paragraph_close',
+          'inline',
+          'text',
+          'softbreak',
+          'html_inline',
+          'html_block',
+        ].includes(token.type)
+    )
+  )
+    return 'markdown';
+  return tokens.some(
+    (token) => token.type === 'html_inline' || token.type === 'html_block'
+  )
+    ? 'html'
+    : 'text';
+}
+
 /** Controls image resolution in a sanitized Markdown rendering. */
 export interface MarkdownRenderOptions {
 

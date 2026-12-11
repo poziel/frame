@@ -5,7 +5,7 @@ import {
   FrameButton,
   FrameSelect,
   FrameMenu,
-  FrameTooltip,
+  Tooltip,
   ContextMenu,
 } from '@frame/core';
 
@@ -54,10 +54,8 @@ const ModalContent = defineComponent({
             'display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:12px;box-sizing:border-box',
         },
         [
-          h(
-            FrameTooltip,
-            {text: 'Modal header tooltip', placement: 'top'},
-            () => h(FrameButton, {}, () => 'Modal tooltip')
+          h(Tooltip, {text: 'Modal header tooltip', placement: 'top'}, () =>
+            h(FrameButton, {}, () => 'Modal tooltip')
           ),
           h(FrameSelect, {
             modelValue: choice.value,
@@ -154,7 +152,7 @@ const Content = defineComponent({
               },
               () => 'Notify'
             ),
-            h(FrameTooltip, {text: 'Top edge tooltip', placement: 'top'}, () =>
+            h(Tooltip, {text: 'Top edge tooltip', placement: 'top'}, () =>
               h(FrameButton, {}, () => 'Top tooltip')
             ),
             h(FrameSelect, {
@@ -184,10 +182,8 @@ const Content = defineComponent({
               },
               () => 'Tall menu'
             ),
-            h(
-              FrameTooltip,
-              {text: 'Bottom edge tooltip', placement: 'bottom'},
-              () => h(FrameButton, {}, () => 'Bottom tooltip')
+            h(Tooltip, {text: 'Bottom edge tooltip', placement: 'bottom'}, () =>
+              h(FrameButton, {}, () => 'Bottom tooltip')
             ),
             h(FrameSelect, {
               modelValue: choice.value,

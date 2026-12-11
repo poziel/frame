@@ -1,6 +1,6 @@
 import {defineComponent, h, markRaw, shallowRef} from 'vue';
 import {
-  FrameIcon,
+  Icon,
   type Frame,
   type PanelAction,
   type PanelItemDefinition,
@@ -54,7 +54,7 @@ export function createTerminalView(
     return {
       id: `${options.id}.${id}`,
       label,
-      icon: markRaw(() => h(FrameIcon, {name: icon})),
+      icon: markRaw(() => h(Icon, {name: icon})),
       run: (event?: MouseEvent) => {
         // Frame forwards the native click; capture its anchor before async dispatch clears currentTarget.
         const anchor =
@@ -71,7 +71,7 @@ export function createTerminalView(
     id: options.id,
     label: options.label ?? 'Terminal',
     padding: false,
-    icon: markRaw(() => h(FrameIcon, {name: 'terminal'})),
+    icon: markRaw(() => h(Icon, {name: 'terminal'})),
     component: markRaw(
       defineComponent({
         name: 'FrameTerminalView',

@@ -160,14 +160,15 @@
       },
       {
         "name": "icon",
-        "type": "Component",
+        "type": "ComponentSource<IconProps>",
         "default": {
           "kind": "omitted"
         },
         "description": "Optional icon rendered beside the contribution.",
         "control": "fixture",
         "references": [
-          "Component"
+          "ComponentSource",
+          "IconProps"
         ]
       },
       {
@@ -237,6 +238,52 @@
         ]
       },
       {
+        "name": "presentation",
+        "type": "'modal' | 'drawer'",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Displays the surface at the center or attaches it to an edge.",
+        "options": [
+          "modal",
+          "drawer"
+        ],
+        "control": "text",
+        "references": []
+      },
+      {
+        "name": "drawerSide",
+        "type": "DrawerSide",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Edge used for drawer presentation.",
+        "options": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "control": "text",
+        "references": [
+          "DrawerSide"
+        ]
+      },
+      {
+        "name": "footerAlign",
+        "type": "'left' | 'right'",
+        "default": {
+          "kind": "omitted"
+        },
+        "description": "Aligns custom footer actions.",
+        "options": [
+          "left",
+          "right"
+        ],
+        "control": "text",
+        "references": []
+      },
+      {
         "name": "showCloseButton",
         "type": "boolean",
         "default": {
@@ -282,7 +329,7 @@
         "default": {
           "kind": "omitted"
         },
-        "description": "Whether the user can resize this modal.",
+        "description": "Enables resizing. Defaults to true for centered modals and false for drawers.",
         "control": "boolean",
         "references": []
       },
@@ -592,7 +639,7 @@
       },
       {
         "name": "fixed",
-        "type": "Partial<\r\n    Record<'top' | 'bottom' | 'left' | 'right', PanelItemContent>\r\n  >",
+        "type": "Partial<\n    Record<'top' | 'bottom' | 'left' | 'right', PanelItemContent>\n  >",
         "default": {
           "kind": "omitted"
         },
@@ -660,14 +707,15 @@
       },
       {
         "name": "icon",
-        "type": "Component",
+        "type": "ComponentSource<IconProps>",
         "default": {
           "kind": "omitted"
         },
         "description": "Optional selector icon.",
         "control": "fixture",
         "references": [
-          "Component"
+          "ComponentSource",
+          "IconProps"
         ]
       },
       {

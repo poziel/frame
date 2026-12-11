@@ -1,4 +1,5 @@
-import type {Component} from 'vue';
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
 
 /** A shell menu action or structural separator, with optional nested command entries. */
 export type FrameMenuItem =
@@ -17,7 +18,7 @@ export type FrameMenuItem =
       /** Human-readable name displayed by the owning surface. */
       label: string;
       /** Optional icon in the popup's reserved leading column. */
-      icon?: Component;
+      icon?: ComponentSource<IconProps>;
       /** Registered command whose state and execution are shared with this row. */
       command?: string;
       /** Shortcut text displayed with this menu action. */
@@ -41,7 +42,7 @@ export interface FrameGeneralMenuItem {
   label: string;
 
   /** Optional icon in the popup's reserved leading column. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   disabled?: boolean;
 

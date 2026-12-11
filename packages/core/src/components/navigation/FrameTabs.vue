@@ -1,15 +1,10 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import {computed} from 'vue';
-import {
-  TabsRoot,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-  useForwardPropsEmits,
-} from 'reka-ui';
+import {TabsRoot, TabsList, TabsTrigger, TabsContent, useForwardPropsEmits} from 'reka-ui';
 import type {TabsRootProps, TabsRootEmits} from 'reka-ui';
 import type {FrameTabItem} from './tabsTypes';
-import FrameIcon from '../data-display/FrameIcon.vue';
 import './styles/navigation.scss';
 
 const props = defineProps<
@@ -58,9 +53,11 @@ defineSlots<{
           :disabled="item.disabled"
           class="frame-tabs-trigger"
           ><slot name="trigger" :item="item"
-            ><FrameIcon v-if="item.icon" :name="item.icon" />{{
-              item.label
-            }}</slot
+            ><ComponentSourceRenderer
+              :component="Icon"
+              shorthand="name"
+              v-if="item.icon"
+              :source="item.icon" />{{ item.label }}</slot
           ></TabsTrigger
         ></TabsList
       ><TabsContent

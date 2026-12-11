@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import '../styles/index.scss';
 import {provide, ref, watch} from 'vue';
-import FrameIcon from '../../../components/data-display/FrameIcon.vue';
+import Icon from '../../../components/data-display/Icon.vue';
 import {viewerChromeKey} from './viewerChrome';
-import {
-  DialogRoot,
-  DialogPortal,
-  DialogOverlay,
-  DialogContent,
-  DialogTitle,
-  DialogClose,
-} from 'reka-ui';
+import {DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogClose} from 'reka-ui';
 import UniversalViewerContent from './UniversalViewerContent.vue';
 import {viewerFileName, type ViewerFile} from '../services/viewer';
 
@@ -83,12 +76,10 @@ watch(
         @pointerdown="handlePointerActivity"
         @pointerleave="handlePointerLeave"
         @wheel="showControls(true)"
-        @keydown="showControls()"
-      >
+        @keydown="showControls()">
         <header
           class="frame-viewer-header"
-          :data-idle="controlsIdle || undefined"
-        >
+          :data-idle="controlsIdle || undefined">
           <div class="frame-viewer-identity frame-viewer-control-row">
             <DialogTitle
               class="frame-viewer-title frame-viewer-control-surface frame-overlay-surface"
@@ -103,7 +94,7 @@ watch(
             <DialogClose
               class="frame-viewer-button frame-viewer-control-surface frame-viewer-icon-button frame-overlay-surface"
               aria-label="Close document viewer"
-              ><FrameIcon name="close" :size="14"
+              ><Icon name="close" :size="14"
             /></DialogClose>
           </div>
           <div ref="navigation" class="frame-viewer-navigation"></div>
@@ -111,8 +102,7 @@ watch(
         <UniversalViewerContent
           v-if="file"
           :file="file"
-          @error="emit('error', $event)"
-        />
+          @error="emit('error', $event)" />
         <p v-else role="status">No document selected.</p>
       </DialogContent>
     </DialogPortal>

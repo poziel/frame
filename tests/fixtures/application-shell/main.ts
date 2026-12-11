@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h, ref, onBeforeUnmount} from 'vue';
-import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
+import {createFrame, FrameRoot, Icon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const calls = ref(0);
@@ -25,7 +25,7 @@ const web = createFrame({
           id: 'home',
           type: 'destination',
           label: 'Home',
-          icon: () => h(FrameIcon, {name: 'home'}),
+          icon: () => h(Icon, {name: 'home'}),
           href: '?page=home',
           active: () => route.value === 'home',
         },
@@ -33,7 +33,7 @@ const web = createFrame({
           id: 'reports',
           type: 'destination',
           label: 'Reports',
-          icon: () => h(FrameIcon, {name: 'graph'}),
+          icon: () => h(Icon, {name: 'graph'}),
           href: '?page=reports',
           active: () => route.value === 'reports',
         },
@@ -60,13 +60,13 @@ const web = createFrame({
           id: 'tools',
           type: 'dropdown',
           label: 'Tools',
-          icon: () => h(FrameIcon, {name: 'tools'}),
+          icon: () => h(Icon, {name: 'tools'}),
           items: [
             {
               id: 'settings',
               type: 'destination',
               label: 'Settings page',
-              icon: () => h(FrameIcon, {name: 'settings-gear'}),
+              icon: () => h(Icon, {name: 'settings-gear'}),
               href: '?page=settings',
               active: () => route.value === 'settings',
             },
@@ -129,7 +129,7 @@ createApp({
               frame: web,
               appName: 'Fixture app',
               appIcon: () =>
-                h(FrameIcon, {name: 'beaker', 'data-fixture-app-icon': 'true'}),
+                h(Icon, {name: 'beaker', 'data-fixture-app-icon': 'true'}),
               menuItems: [{id: 'desktop-only', label: 'Desktop only'}],
             },
             {

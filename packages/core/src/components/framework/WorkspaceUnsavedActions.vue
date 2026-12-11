@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 
 defineProps<{
   /** Resolves the pending close request; false preserves the documents. */
@@ -12,8 +12,7 @@ defineProps<{
   <FrameButton
     label="Close without saving"
     variant="primary"
-    @click="respond(true)"
-  />
+    @click="respond(true)" />
 </template>
 
 <style lang="scss">

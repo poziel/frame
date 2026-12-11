@@ -27,6 +27,42 @@ modal.close();
 
 Required fields: `id`, `title`, and `component`. Optional fields: `props`, `icon` (Vue component), `actions` (view header actions), `width`, `height`, and `maximized`. Opening an existing ID brings its current definition forward; it does not replace its props/component. Use `closeModal(id)` to close a named modal or `closeModal()` for the topmost one. These are shell-local presentations, not native windows.
 
+### Drawers
+
+Use `presentation: 'drawer'` in `frame.openModal()` to attach the same presentation to a shell edge. Set `drawerSide` to `'left'`, `'right'`, `'top'`, or `'bottom'`. The default is right. Left and right drawers fill the available height and take their opening size from `width`. Top and bottom drawers fill the available width and take their opening size from `height`. Set `resizable: true` to add a handle. Drag the handle or focus it and use the arrow keys along the opening axis. Home and End select the minimum and maximum size.
+
+```ts
+frame.openModal({
+  id: 'myapp.properties',
+  title: 'Properties',
+  component: PropertiesView,
+  presentation: 'drawer',
+  drawerSide: 'right',
+  width: 420,
+  resizable: true,
+  footer: PropertiesActions,
+  footerAlign: 'left',
+});
+```
+
+Header actions come from `actions`. Supply `footer` and optional `footerProps` to render a footer. Footer actions align right by default and can align left with `footerAlign: 'left'`.
+
+In a Vue view, `FrameDialog` also accepts `presentation="drawer"`, `drawer-side`, `drawer-size`, and `resizable`. Use `FrameDrawer` for the Reka drawer with swipe dismissal. It takes `side`, `size`, and `resizable`, and continues to accept `swipe-direction`. Both components and `FrameAlertDialog` support a `header-actions` slot, an `actions` footer slot, and `footer-align="left"`.
+
+For a text-entry prompt, place the form in the dialog body and supply its submit and cancel controls in the footer. `FrameQuickPanel` also accepts an optional `footer` slot and `footer-align="left"` for host-owned prompts.
+
+## Tooltips on HTML elements
+
+Inside a `FrameRoot` workspace or overlay, add `data-tooltip` to any native HTML element. The content can be plain text, HTML, or Markdown.
+
+```html
+<button type="button" data-tooltip="Download a copy" data-tooltip-placement="top">
+  Download
+</button>
+```
+
+Use `data-tooltip-trigger` to choose hover, focus, or both. The [tooltip guide](../components/tooltips.md#data-tooltips) covers defaults, reactive bindings, and custom content slots.
+
 ## Settings
 
 See [application settings](settings.md) for JSON persistence, the optional editor,

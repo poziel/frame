@@ -186,19 +186,19 @@ Source: `packages/core/src/components/forms/FrameNumberField.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default   | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | --------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted   | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted   | Preferred tooltip side; positioning falls back when space is limited.              |
-| `modelValue`       | `number`                                              | Required  | Controlled numeric value of the input.                                             |
-| `id`               | `string \| undefined`                                 | Omitted   | Id applied to the editable input.                                                  |
-| `min`              | `number \| undefined`                                 | Omitted   | Smallest value accepted by the numeric control.                                    |
-| `max`              | `number \| undefined`                                 | Omitted   | Largest value accepted by the numeric control.                                     |
-| `step`             | `number \| undefined`                                 | Omitted   | Increment used for keyboard, pointer, and stepper changes.                         |
-| `disabled`         | `boolean \| undefined`                                | false     | Prevents user interaction with the control.                                        |
-| `label`            | `string \| undefined`                                 | Omitted   | Accessible name of the control.                                                    |
-| `controls`         | `"none" \| "buttons" \| "stacked" \| undefined`       | "buttons" | Chooses button steppers, a native input without buttons, or stacked steppers.      |
-| `size`             | `"default" \| "compact" \| undefined`                 | "default" | Selects the default or compact number-field presentation.                          |
+| Name               | Type                                                  | Default   | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted   | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted   | Preferred side when the tooltip options do not specify a placement.                     |
+| `modelValue`       | `number`                                              | Required  | Controlled numeric value of the input.                                                  |
+| `id`               | `string \| undefined`                                 | Omitted   | Id applied to the editable input.                                                       |
+| `min`              | `number \| undefined`                                 | Omitted   | Smallest value accepted by the numeric control.                                         |
+| `max`              | `number \| undefined`                                 | Omitted   | Largest value accepted by the numeric control.                                          |
+| `step`             | `number \| undefined`                                 | Omitted   | Increment used for keyboard, pointer, and stepper changes.                              |
+| `disabled`         | `boolean \| undefined`                                | false     | Prevents user interaction with the control.                                             |
+| `label`            | `string \| undefined`                                 | Omitted   | Accessible name of the control.                                                         |
+| `controls`         | `"none" \| "buttons" \| "stacked" \| undefined`       | "buttons" | Chooses button steppers, a native input without buttons, or stacked steppers.           |
+| `size`             | `"default" \| "compact" \| undefined`                 | "default" | Selects the default or compact number-field presentation.                               |
 
 #### Events
 

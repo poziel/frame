@@ -1,7 +1,8 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {BarSeparator} from '../layout/barSeparators';
 import type {ComputedRef, ShallowReactive, ShallowRef} from 'vue';
 import {computed, markRaw, shallowReactive, shallowRef} from 'vue';
-import type {Component} from 'vue';
 import type {FrameMenuItem} from '../../components/navigation/generalMenu';
 import {BarSeparators, type BarSeparatorOptions} from '../layout/barSeparators';
 
@@ -61,7 +62,7 @@ interface StatusItemBase {
   text?: string;
 
   /** Optional icon displayed with the contribution. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Optional accessible hover description. */
   tooltip?: string;
@@ -132,7 +133,7 @@ export interface StatusItemUpdate {
   tooltip?: string;
 
   /** Optional icon displayed with the contribution. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Optional badge supplied by the host contribution. */
   badge?: string | number;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref, toRef, useId, watch, onBeforeUnmount} from 'vue';
 import {provideOverlayBoundary} from '../overlays/overlays';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
 import FrameLogo from './FrameLogo.vue';
 import BarItemContent from './BarItemContent.vue';
@@ -93,8 +93,7 @@ const collapseIconStyle = computed(() => ({
         frame.shell.effectiveNavigationCollapsed.value,
     }"
     :data-placement="frame.shell.navigationPlacement.value"
-    :aria-label="frame.shell.navigationLabel"
-  >
+    :aria-label="frame.shell.navigationLabel">
     <div
       v-if="
         frame.shell.mode.value === 'web' &&
@@ -102,8 +101,7 @@ const collapseIconStyle = computed(() => ({
         !frame.shell.headerVisible.value
       "
       class="frame-navigation-brand menu menu-vertical"
-      :data-display="frame.shell.effectiveNavigationDisplay.value"
-    >
+      :data-display="frame.shell.effectiveNavigationDisplay.value">
       <div
         class="frame-bar-item frame-navigation-brand-item"
         role="img"
@@ -163,8 +161,7 @@ const collapseIconStyle = computed(() => ({
         !side &&
         frame.shell.mode.value === 'web' &&
         frame.shell.headerVisible.value
-      "
-    >
+      ">
       <template v-if="$slots.headerContent" #default
         ><slot name="headerContent"
       /></template>
@@ -172,8 +169,7 @@ const collapseIconStyle = computed(() => ({
     <div
       v-if="side"
       class="frame-navigation-controls menu menu-horizontal"
-      data-display="icons"
-    >
+      data-display="icons">
       <FrameControlTooltip
         :tooltip="
           frame.shell.effectiveNavigationCollapsed.value
@@ -181,8 +177,7 @@ const collapseIconStyle = computed(() => ({
             : 'Collapse navigation'
         "
         tooltip-placement="top"
-        v-slot="{describedby}"
-      >
+        v-slot="{describedby}">
         <button
           :aria-describedby="describedby"
           type="button"
@@ -196,7 +191,7 @@ const collapseIconStyle = computed(() => ({
           :aria-controls="itemsId"
           @click="frame.shell.toggleNavigationCollapsed()"
           ><span class="bar-icon-slot"
-            ><FrameIcon :name="collapseIcon" :style="collapseIconStyle" /></span
+            ><Icon :name="collapseIcon" :style="collapseIconStyle" /></span
         ></button>
       </FrameControlTooltip>
     </div>

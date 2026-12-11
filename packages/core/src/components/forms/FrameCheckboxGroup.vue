@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import {
-  CheckboxGroupRoot,
-  CheckboxRoot,
-  CheckboxIndicator,
-  Label,
-} from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import {CheckboxGroupRoot, CheckboxRoot, CheckboxIndicator, Label} from 'reka-ui';
+import Icon from '../data-display/Icon.vue';
 import type {SelectItem} from './shared/selectItem';
 import {isSelectOption} from './shared/select';
 import './styles/controls.scss';
@@ -43,9 +38,7 @@ const emit = defineEmits<{
           :value="option.value"
           :disabled="disabled || option.disabled"
           ><CheckboxIndicator class="frame-check-indicator"
-            ><FrameIcon
-              name="check"
-              :size="14" /></CheckboxIndicator></CheckboxRoot
+            ><Icon name="check" :size="14" /></CheckboxIndicator></CheckboxRoot
         ><span>{{ option.label }}</span></Label
       ><div v-else role="separator" class="frame-select-separator" /></template
   ></CheckboxGroupRoot>

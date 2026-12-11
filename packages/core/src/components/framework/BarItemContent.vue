@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import type {Component} from 'vue';
+import {ComponentSourceRenderer, type ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
 import type {BarDisplay, ItemBadge} from '../../framework/layout/barTypes';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 
 defineProps<{
   label: string;
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
   badge?: ItemBadge;
   display: BarDisplay;
 }>();
 </script>
 <template>
   <span v-if="display !== 'text'" class="bar-icon-slot"
-    ><component v-if="icon" :is="icon" /><FrameIcon
-      v-else
-      name="window" /></span
+    ><ComponentSourceRenderer
+      :component="Icon"
+      shorthand="name"
+      v-if="icon"
+      :source="icon" /><Icon v-else name="window" /></span
   ><span v-if="display !== 'icons'" class="bar-item-label">{{ label }}</span
   ><span
     v-if="badge !== undefined && badge !== ''"

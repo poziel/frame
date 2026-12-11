@@ -1,4 +1,5 @@
-import type {Component} from 'vue';
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {FrameMenuItem} from '../../components/navigation/generalMenu';
 
 /** Action displayed by a item or shell surface, optionally opening a nested menu. */
@@ -11,7 +12,7 @@ export interface PanelAction {
   label: string;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Application callback invoked when the action is activated. */
   run: () => void;

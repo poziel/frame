@@ -1,3 +1,6 @@
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from './Icon.vue';
+
 /** Recursive tree data accepted by FrameTree and its custom item slot. */
 export interface FrameTreeItem {
 
@@ -8,7 +11,7 @@ export interface FrameTreeItem {
   label: string;
 
   /** Optional row icon, independent of the expansion indicator. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 
   /** Disables interaction with this item through the underlying tree primitive. */
   disabled?: boolean;

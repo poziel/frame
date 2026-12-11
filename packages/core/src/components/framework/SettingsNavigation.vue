@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {reactive} from 'vue';
 import type {SettingsSection} from '../../framework/settings/settings';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 
 defineProps<{sections: readonly SettingsSection[]; selected: string}>();
 const emit = defineEmits<{select: [id: string]}>();
@@ -22,10 +22,11 @@ const expanded = reactive<Record<string, boolean>>({});
           section.children?.length &&
             (expanded[section.id] = !expanded[section.id]);
         "
-        ><FrameIcon
+        ><Icon
           v-if="section.children?.length"
-          :name="expanded[section.id] ? 'chevron-down' : 'chevron-right'"
-        /><span v-else class="settings-disclosure-spacer" /><span>{{
+          :name="
+            expanded[section.id] ? 'chevron-down' : 'chevron-right'
+          " /><span v-else class="settings-disclosure-spacer" /><span>{{
           section.title
         }}</span></button
       ><SettingsNavigation

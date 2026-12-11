@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, inject, ref} from 'vue';
-import FrameIcon from '../../../components/data-display/FrameIcon.vue';
+import Icon from '../../../components/data-display/Icon.vue';
 import {viewerChromeKey} from './viewerChrome';
 
 defineProps<{label: string}>();
@@ -118,8 +118,7 @@ function handleKey(event: KeyboardEvent) {
       <div
         class="frame-viewer-toolbar frame-viewer-control-row"
         role="group"
-        aria-label="Document controls"
-      >
+        aria-label="Document controls">
         <button
           type="button"
           class="frame-viewer-button frame-viewer-control-surface frame-viewer-icon-button"
@@ -127,7 +126,7 @@ function handleKey(event: KeyboardEvent) {
           aria-label="Zoom out"
           :disabled="zoom <= minZoom"
           @click="setZoom(zoom - zoomStep)"
-          ><FrameIcon name="remove" :size="14"
+          ><Icon name="remove" :size="14"
         /></button>
         <button
           type="button"
@@ -146,7 +145,7 @@ function handleKey(event: KeyboardEvent) {
           aria-label="Zoom in"
           :disabled="zoom >= maxZoom"
           @click="setZoom(zoom + zoomStep)"
-          ><FrameIcon name="add" :size="14"
+          ><Icon name="add" :size="14"
         /></button>
       </div>
     </Teleport>
@@ -163,8 +162,7 @@ function handleKey(event: KeyboardEvent) {
       @pointermove="movePan"
       @pointerup="endPan"
       @pointercancel="endPan"
-      @lostpointercapture="endPan"
-    >
+      @lostpointercapture="endPan">
       <div class="frame-viewer-artwork" :style="{transform}">
         <slot />
       </div>

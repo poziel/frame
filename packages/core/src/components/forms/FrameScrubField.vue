@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import {computed, nextTick, ref, onBeforeUnmount} from 'vue';
-import {
-  NumberFieldRoot,
-  NumberFieldInput,
-  NumberFieldIncrement,
-  NumberFieldDecrement,
-} from 'reka-ui';
+import {NumberFieldRoot, NumberFieldInput, NumberFieldIncrement, NumberFieldDecrement} from 'reka-ui';
 import FrameTextField from './FrameTextField.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import {scrubValue, scrubPosition} from './shared/scrub';
 import './styles/controls.scss';
 
@@ -201,14 +196,12 @@ async function finish(cancelled = false, focus = true) {
     :step-snapping="false"
     @update:model-value="update"
     @wheel="wheel"
-    v-slot="{textValue}"
-  >
+    v-slot="{textValue}">
     <NumberFieldInput
       class="frame-scrub-backing"
       hidden
       aria-hidden="true"
-      tabindex="-1"
-    />
+      tabindex="-1" />
     <FrameTextField
       v-if="editing"
       ref="entry"
@@ -221,8 +214,7 @@ async function finish(cancelled = false, focus = true) {
       @update:model-value="draft = String($event)"
       @keydown.enter.prevent="finish()"
       @keydown.esc.prevent="finish(true)"
-      @blur="finish(false, false)"
-    />
+      @blur="finish(false, false)" />
     <button
       v-else
       ref="display"
@@ -241,13 +233,11 @@ async function finish(cancelled = false, focus = true) {
       @pointerup="up"
       @pointercancel="cancel"
       @lostpointercapture="cancel"
-      @keydown="key"
-    >
+      @keydown="key">
       <span
         class="frame-scrub-fill"
         :style="{width: fill + '%'}"
-        aria-hidden="true"
-      />
+        aria-hidden="true" />
       <span class="frame-scrub-text"
         >{{ label }}: {{ textValue }}{{ suffix }}</span
       >
@@ -256,11 +246,11 @@ async function finish(cancelled = false, focus = true) {
       ><NumberFieldIncrement
         class="frame-control-button frame-control-surface frame-control-action frame-control-focus frame-control-disabled"
         aria-label="Increase"
-        ><FrameIcon name="chevron-up" :size="12" /></NumberFieldIncrement
+        ><Icon name="chevron-up" :size="12" /></NumberFieldIncrement
       ><NumberFieldDecrement
         class="frame-control-button frame-control-surface frame-control-action frame-control-focus frame-control-disabled"
         aria-label="Decrease"
-        ><FrameIcon name="chevron-down" :size="12" /></NumberFieldDecrement
+        ><Icon name="chevron-down" :size="12" /></NumberFieldDecrement
     ></span>
   </NumberFieldRoot>
 </template>

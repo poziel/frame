@@ -1,14 +1,8 @@
 # Frame theme tokens
 
-Frame owns the `--frame-*` namespace. Every Frame CSS variable is also a **token**, available in JSON, JSONC, JSON5, YAML, TOML and INI theme files. These are tokens, regardless of their serialization format. Applications can use `--app-*` (or a product prefix) for additional variables. Shared default values live in `packages/core/src/themes/generated/default.css`, exported as `@frame/core/tokens.css` and included in Core's normal stylesheet. Component defaults are documented declarations in their owning stylesheets. Tailwind is optional; the same variables work in ordinary CSS.
+Frame owns the `--frame-*` namespace. Public Frame CSS variables are **tokens**, available in JSON, JSONC, JSON5, YAML, TOML and INI theme files. Applications can use `--app-*` (or a product prefix) for additional variables. Shared default values live in `packages/core/src/themes/generated/default.css`, exported as `@frame/core/tokens.css` and included in Core's normal stylesheet. Component defaults are documented declarations in their owning stylesheets. Tailwind is optional, and the same variables work in ordinary CSS.
 
-Contextual component defaults use private `--_frame-default-*` declarations at
-the consuming selector. Public `--frame-*` overrides retain precedence through
-`var(--frame-token, var(--_frame-default-token))`. This keeps defaults dependent
-on the active element's theme, including instance scopes and portals. Private
-default names are implementation details, not theme-file keys. CSS-wide values
-such as `inherit` remain at the consuming property because custom-property
-declarations give those keywords different cascade semantics.
+Contextual component defaults use private declarations at the consuming selector. Public overrides retain precedence through `var(--frame-token, var(--frame-internal-default-token))`. This keeps defaults dependent on the active element's theme, including instance scopes and portals. Names under `--frame-internal-*`, including component defaults, are reserved for implementation. Older stylesheets use `--_frame-default-*` for the same kind of fallback. CSS-wide values such as `inherit` remain at the consuming property because custom-property declarations give those keywords different cascade semantics.
 
 Component Styling tabs are generated from the declaration comments, expressions,
 and selector contexts. Expressions are not computed literals; inherited shared
@@ -200,6 +194,10 @@ The documentation application includes an **Accent palette** primary-sidebar vie
 
 The title-bar logo uses `--frame-logo-accent` (defaults to `--frame-accent`) and `--frame-logo-highlight` (defaults to an accent/white mix). Override these only to give the logo its own colors.
 
+## Semantic colors
+
+The `--frame-success`, `--frame-info`, `--frame-warning`, `--frame-danger`, and `--frame-help` theme colors can also be used in application content. Set the corresponding `-foreground` token for text and icons on a filled semantic surface. The danger foreground follows `--frame-canvas` by default.
+
 ## Shared corner radii
 
 Override `--frame-radius-small`, `--frame-radius-medium`, and `--frame-radius-large` on the document root to change the shared corner scale. Existing control, panel, and component-specific radius overrides remain supported. Square joined edges and circular controls retain their geometry.
@@ -212,7 +210,7 @@ Panel bars use 28px icons and 14px labels by default; compact mode uses 18px ico
 
 ## Icon button geometry
 
-FrameIconButton preserves source SVG viewBoxes inside a square CSS icon slot. Icon-only buttons are square; `showLabel` displays the accessible label alongside the icon and permits a wider button. `--frame-icon-button-label-end-padding` defaults to `2px`. View labels inherit it through `--frame-view-label-end-padding`; set either to `0px` to remove the optical adjustment. Standalone FrameIcon dimensions are unchanged. No JavaScript measurement of SVG artwork is used.
+FrameIconButton preserves source SVG viewBoxes inside a square CSS icon slot. Icon-only buttons are square; `showLabel` displays the accessible label alongside the icon and permits a wider button. `--frame-icon-button-label-end-padding` defaults to `2px`. View labels inherit it through `--frame-view-label-end-padding`; set either to `0px` to remove the optical adjustment. Standalone Icon dimensions are unchanged. No JavaScript measurement of SVG artwork is used.
 
 Panel bars use 28px/18px icon sizes, except horizontal icon-and-text bars at default size use 22px icons. The labeled-icon tokens remain available as explicit overrides. Item gaps remain at small spacing in both sizes; icon-to-label gaps also default to small spacing.
 

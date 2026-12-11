@@ -195,6 +195,15 @@
   --frame-control-text: #d4d4d4;
   --frame-accent-foreground: #ffffff;
   --frame-danger: #f48771;
+  --frame-danger-foreground: var(--frame-canvas);
+  --frame-success: #50cc8e;
+  --frame-success-foreground: #10271c;
+  --frame-info: #6cbcf3;
+  --frame-info-foreground: #102635;
+  --frame-warning: #f4bf58;
+  --frame-warning-foreground: #32250e;
+  --frame-help: #bda1f5;
+  --frame-help-foreground: #291c42;
   --frame-duration: 150ms;
   --frame-ease: ease-out;
   --frame-ease-in: ease-in;

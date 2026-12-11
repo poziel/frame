@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import {defineComponent, h, onBeforeUnmount, ref} from 'vue';
-import {
-  createFrame,
-  FrameRoot,
-  FrameButton,
-  FrameTextField,
-  FrameIcon,
-  useFrame,
-} from '@frame/core';
+import {createFrame, FrameRoot, FrameButton, FrameTextField, Icon, useFrame} from '@frame/core';
 import '@frame/core/style.css';
 
 const frame = createFrame({settings: true, notifications: true});
@@ -113,12 +106,11 @@ onBeforeUnmount(() => frame.dispose());
       <FrameButton
         label="Increment"
         variant="primary"
-        @click="frame.executeCommand('consumer.increment')"
-      />
+        @click="frame.executeCommand('consumer.increment')" />
       <FrameButton label="Notify" @click="notify" />
       <FrameButton label="Open host dialog" @click="openModal" />
       <FrameButton label="Open host settings" @click="frame.openSettings" />
-      <FrameIcon name="check" />
+      <Icon name="check" />
       <p data-testid="native-result">{{ nativeResult }}</p>
     </main>
   </FrameRoot>

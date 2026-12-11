@@ -3,20 +3,17 @@ import {onMounted, onBeforeUnmount, useId, nextTick, onUpdated} from 'vue';
 import {ContextMenuCommands} from '../../framework/commands/contextMenuCommands';
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
 import ManageButton from './ManageButton.vue';
-import type {
-  ToolbarControl,
-  ToolbarItemId,
-} from '../../framework/views/toolbar';
+import type {ToolbarControl, ToolbarItemId} from '../../framework/views/toolbar';
 import type {FrameMenuItem} from '../navigation/generalMenu';
 import type {Component} from 'vue';
 import {computed, ref, shallowRef} from 'vue';
 import {useFrame} from '../../framework/useFrame';
 import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
 import FrameLogo from './FrameLogo.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
-import FrameButton from '../actions/FrameButton.vue';
-import FrameTooltip from '../overlays/FrameTooltip.vue';
+import FrameButton from '../actions/Button.vue';
+import Tooltip from '../overlays/Tooltip.vue';
 import FrameMenubar from '../navigation/FrameMenubar.vue';
 
 const slots = defineSlots<{
@@ -318,8 +315,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     ref="titlebar"
     class="frame-header"
     @contextmenu="openToolbarMenu"
-    @dblclick="doubleClickBackground"
-  >
+    @dblclick="doubleClickBackground">
     <div class="header-leading">
       <span v-if="!zenMode" class="app-mark" :aria-label="appName ?? 'Frame'"
         ><component :is="appIcon ?? FrameLogo"
@@ -330,8 +326,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         :available-width="menuWidth"
         v-if="menuBarVisible && !zenMode"
         :menus="menuItems"
-        @execute="emit('execute', $event)"
-      />
+        @execute="emit('execute', $event)" />
       <nav
         v-if="
           !commandCenterVisible &&
@@ -339,24 +334,21 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           frame.layout.navigationVisible
         "
         class="header-navigation"
-        aria-label="Navigation history"
-      >
+        aria-label="Navigation history">
         <FrameIconButton
           class="header-button"
           label="Back"
           icon="arrow-left"
           :icon-size="16"
           :disabled="!frame.navigation.canGoBack"
-          @click="frame.commands.execute('frame.navigation.back')"
-        />
+          @click="frame.commands.execute('frame.navigation.back')" />
         <FrameIconButton
           class="header-button"
           label="Forward"
           icon="arrow-right"
           :icon-size="16"
           :disabled="!frame.navigation.canGoForward"
-          @click="frame.commands.execute('frame.navigation.forward')"
-        />
+          @click="frame.commands.execute('frame.navigation.forward')" />
       </nav>
       <slot name="leading" />
     </div>
@@ -367,14 +359,12 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           ? 'app-region: drag; -webkit-app-region: drag'
           : undefined
       "
-      @mousedown.left="startDragging"
-    />
+      @mousedown.left="startDragging" />
     <div
       class="header-center"
       :style="{
         width: 'min(var(--frame-palette-width, 600px), ' + centerWidth + 'px)',
-      }"
-    >
+      }">
       <slot name="center">
         <nav
           v-if="
@@ -383,42 +373,37 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
             frame.layout.navigationVisible
           "
           class="header-navigation"
-          aria-label="Navigation history"
-        >
+          aria-label="Navigation history">
           <FrameIconButton
             class="header-button"
             label="Back"
             icon="arrow-left"
             :icon-size="16"
             :disabled="!frame.navigation.canGoBack"
-            @click="frame.commands.execute('frame.navigation.back')"
-          />
+            @click="frame.commands.execute('frame.navigation.back')" />
           <FrameIconButton
             class="header-button"
             label="Forward"
             icon="arrow-right"
             :icon-size="16"
             :disabled="!frame.navigation.canGoForward"
-            @click="frame.commands.execute('frame.navigation.forward')"
-          />
+            @click="frame.commands.execute('frame.navigation.forward')" />
         </nav>
-        <FrameTooltip
+        <Tooltip
           v-if="commandCenterVisible"
           text="Quick actions"
           shortcut="Ctrl+P"
           class="command-tooltip"
-          v-slot="{describedby}"
-        >
+          v-slot="{describedby}">
           <FrameButton
             class="workspace-command"
             aria-label="Open quick actions"
             :aria-describedby="describedby"
-            @click="emit('commands')"
-          >
+            @click="emit('commands')">
             <span>{{ titleText }}</span
-            ><FrameIcon name="chevron-down" :size="12" />
+            ><Icon name="chevron-down" :size="12" />
           </FrameButton>
-        </FrameTooltip>
+        </Tooltip>
         <div
           v-if="!commandCenterVisible"
           class="header-text"
@@ -439,15 +424,13 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           ? 'app-region: drag; -webkit-app-region: drag'
           : undefined
       "
-      @mousedown.left="startDragging"
-    />
+      @mousedown.left="startDragging" />
     <div
       v-if="
         frame.toolbar.isVisible('layoutControls') ||
         (frame.layout.manageButtonPosition === 'top' && frame.features.settings)
       "
-      class="header-layout"
-    >
+      class="header-layout">
       <ManageButton v-if="frame.layout.manageButtonPosition === 'top'" />
       <template v-if="frame.toolbar.isVisible('layoutControls')">
         <FrameIconButton
@@ -461,8 +444,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           label="Customize layout"
           icon="layout"
           :icon-size="16"
-          @click="emit('execute', 'frame.layout.customize')"
-        />
+          @click="emit('execute', 'frame.layout.customize')" />
         <FrameIconButton
           v-for="action in activeToolbarActions.filter((item) => item.visible)"
           :key="action.id"
@@ -473,8 +455,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           :show-label="!action.icon"
           :icon-size="16"
           :disabled="action.disabled"
-          @click="action.run"
-        />
+          @click="action.run" />
         <FrameIconButton
           v-if="overflowMenu.length"
           class="header-button"
@@ -483,8 +464,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
           :icon-size="16"
           aria-haspopup="menu"
           :aria-expanded="!!overflowAnchor"
-          @click="openOverflow"
-        />
+          @click="openOverflow" />
       </template>
     </div>
     <div v-if="slots.trailing" class="header-trailing"
@@ -493,14 +473,12 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
     <div
       v-if="hasWindowControls"
       class="window-controls"
-      aria-label="Window controls"
-    >
+      aria-label="Window controls">
       <FrameIconButton
         v-if="frame.host.window.supports('minimize')"
         class="window-control"
         label="Minimize window"
-        @click="emit('execute', 'frame.window.minimize')"
-      >
+        @click="emit('execute', 'frame.window.minimize')">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M1 6.5h10" stroke="currentColor" />
         </svg>
@@ -509,16 +487,14 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         v-if="frame.host.window.supports('maximize')"
         class="window-control"
         :label="maximized ? 'Restore window' : 'Maximize window'"
-        @click="emit('execute', 'frame.window.maximize')"
-      >
+        @click="emit('execute', 'frame.window.maximize')">
         <svg
           width="12"
           height="12"
           viewBox="0 0 12 12"
           fill="none"
           stroke="currentColor"
-          aria-hidden="true"
-        >
+          aria-hidden="true">
           <path v-if="maximized" d="M3.5 3.5v-2h7v7h-2 M1.5 3.5h7v7h-7z" />
           <path v-else d="M1.5 1.5h9v9h-9z" />
         </svg>
@@ -527,8 +503,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
         v-if="frame.host.window.supports('close')"
         class="window-control window-close"
         label="Close window"
-        @click="emit('execute', 'frame.window.close')"
-      >
+        @click="emit('execute', 'frame.window.close')">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="m1.5 1.5 9 9m-9 0 9-9" stroke="currentColor" />
         </svg>
@@ -540,8 +515,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       :items="overflowMenu"
       label="More Actions"
       @select="chooseOverflow"
-      @close="overflowAnchor = undefined"
-    />
+      @close="overflowAnchor = undefined" />
     <component
       :is="menuPoint ? FrameContextMenu : FrameDropdownMenu"
       v-if="menuAnchor"
@@ -550,8 +524,7 @@ const emit = defineEmits<{commands: []; execute: [id: string]}>();
       :items="toolbarMenu"
       label="Title bar actions"
       @select="chooseToolbar"
-      @close="menuAnchor = undefined"
-    />
+      @close="menuAnchor = undefined" />
   </header>
 </template>
 <style lang="scss">

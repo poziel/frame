@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import {CheckboxRoot, CheckboxIndicator, Label} from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import './styles/controls.scss';
 
 defineOptions({inheritAttrs: false});
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 const props = withDefaults(
   defineProps<
@@ -47,7 +46,7 @@ defineSlots<{
           :disabled="disabled"
           @update:model-value="emit('update:modelValue', $event === true)"
           ><CheckboxIndicator class="frame-check-indicator"
-            ><FrameIcon
+            ><Icon
               name="check"
               :size="14" /></CheckboxIndicator></CheckboxRoot></template
       ><template v-if="$slots.tooltip" #tooltip

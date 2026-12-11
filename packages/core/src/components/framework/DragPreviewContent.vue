@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import {computed} from 'vue';
-import type {
-  LayoutDragSource,
-  LayoutDragPreview,
-} from '../../framework/layout/dragPreview';
+import type {LayoutDragSource, LayoutDragPreview} from '../../framework/layout/dragPreview';
 
 const props = defineProps<{
   /** Captured source shared with the configured custom preview. */
@@ -23,24 +22,28 @@ const items = computed(() =>
     v-if="preview.component"
     :is="preview.component"
     v-bind="preview.props"
-    :source="source"
-  />
+    :source="source" />
   <template v-else>
     <div class="drag-source-label">
-      <component
-        :is="preview.icon"
+      <ComponentSourceRenderer
+        :component="Icon"
+        shorthand="name"
+        :source="preview.icon"
         v-if="preview.icon"
-        class="frame-item-icon"
-      />
+        class="frame-item-icon" />
       <span>{{ preview.label }}</span>
     </div>
     <div v-if="items.length" class="drag-source-items">
       <span
         v-for="item in items.slice(0, 3)"
         :key="item.id"
-        class="drag-source-label"
-      >
-        <component :is="item.icon" v-if="item.icon" class="frame-item-icon" />
+        class="drag-source-label">
+        <ComponentSourceRenderer
+          :component="Icon"
+          shorthand="name"
+          :source="item.icon"
+          v-if="item.icon"
+          class="frame-item-icon" />
         <span>{{ item.label }}</span>
       </span>
       <span v-if="items.length > 3">+{{ items.length - 3 }}</span>

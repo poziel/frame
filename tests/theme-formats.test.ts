@@ -7,6 +7,7 @@ import {
 } from '../packages/core/src/themes/theme';
 import {themeTokens} from '../packages/core/src/themes/tokens/tokenCatalog';
 import {compileStyleSource} from '../packages/core/scripts/compile-style-source';
+import {isPublicCssToken} from '../packages/core/scripts/css-token-names';
 
 const metadata = {
   version: 1 as const,
@@ -179,8 +180,9 @@ test('component image functions cannot load external resources through quoted ca
     ).toThrow('unsupported CSS');
 });
 
-test('every authored or emitted Frame CSS variable in Core has a token', () => {
+test('Core theme inventory includes public CSS tokens and excludes private values', () => {
   const missing = new Set<string>();
+  const exposed = new Set<string>();
   for (const root of ['packages/core/src']) {
     for (const file of readdirSync(root, {recursive: true})
       .map(String)
@@ -189,10 +191,16 @@ test('every authored or emitted Frame CSS variable in Core has a token', () => {
       const css = /\.(scss|vue)$/.test(file)
         ? compileStyleSource(`${root}/${file}`)
         : '';
-      for (const match of (source + '\n' + css).matchAll(/--frame-[\w-]+/g)) {
-        if (!Object.hasOwn(themeTokens, match[0])) missing.add(match[0]);
+      for (const [name] of (source + '\n' + css).matchAll(/--frame-[\w-]+/g)) {
+        const registered = Object.hasOwn(themeTokens, name);
+        if (isPublicCssToken(name)) {
+          if (!registered) missing.add(name);
+        } else if (registered) {
+          exposed.add(name);
+        }
       }
     }
   }
   expect([...missing].sort()).toEqual([]);
+  expect([...exposed].sort()).toEqual([]);
 });

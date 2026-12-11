@@ -24,7 +24,7 @@ export interface PanelAction {
   label: string;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Application callback invoked when the action is activated. */
   run: () => void;
@@ -44,7 +44,7 @@ export interface PanelAction {
 | ---------- | ------------------------------- | -------------------------------------------------------------- |
 | `id`       | `string`                        | Stable identity used to address this contribution.             |
 | `label`    | `string`                        | Human-readable name displayed by the owning surface.           |
-| `icon`     | `Component`                     | Optional icon rendered beside the contribution.                |
+| `icon`     | `ComponentSource<IconProps>`    | Optional icon rendered beside the contribution.                |
 | `run`      | `() => void`                    | Application callback invoked when the action is activated.     |
 | `disabled` | `boolean`                       | Whether user interaction with this entry is currently blocked. |
 | `menu`     | `readonly FrameMenuItem[]`      | Optional nested menu displayed by this action.                 |

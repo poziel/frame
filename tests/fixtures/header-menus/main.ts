@@ -1,5 +1,5 @@
 import {createApp, defineComponent, h, ref, onBeforeUnmount} from 'vue';
-import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
+import {createFrame, FrameRoot, Icon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 import './style.css';
 
@@ -52,14 +52,14 @@ const frame = createFrame({
           id: 'home',
           type: 'action',
           label: 'Home',
-          icon: () => h(FrameIcon, {name: 'home'}),
+          icon: () => h(Icon, {name: 'home'}),
           run() {},
         },
         {
           id: 'pages',
           type: 'dropdown',
           label: 'Pages',
-          icon: () => h(FrameIcon, {name: 'book'}),
+          icon: () => h(Icon, {name: 'book'}),
           items: [
             {id: 'overview', type: 'action', label: 'Overview', run() {}},
           ],

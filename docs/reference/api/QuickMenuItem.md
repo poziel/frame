@@ -63,7 +63,7 @@ export interface QuickMenuItem {
   id: string;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Human-readable name displayed by the owning surface. */
   label: string;
@@ -94,7 +94,7 @@ export interface QuickMenuItem {
 | `closeOnAccept`       | `boolean`                                          | Runs the action without dismissing the picker when false. Defaults to true. |
 | `actions`             | `readonly QuickMenuAction[]`                       | Independently accessible row actions.                                       |
 | `id`                  | `string`                                           | Stable identity used to address this contribution.                          |
-| `icon`                | `string \| Component`                              | Optional icon rendered beside the contribution.                             |
+| `icon`                | `ComponentSource<IconProps>`                       | Optional icon rendered beside the contribution.                             |
 | `label`               | `string`                                           | Human-readable name displayed by the owning surface.                        |
 | `detail`              | `string`                                           | Optional secondary text retained with this entry.                           |
 | `shortcut`            | `string`                                           | Shortcut text displayed with this choice.                                   |

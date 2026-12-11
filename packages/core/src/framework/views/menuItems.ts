@@ -1,3 +1,5 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {ComputedRef, ShallowReactive, ShallowRef} from 'vue';
 import {computed, markRaw, shallowReactive, shallowRef} from 'vue';
 import type {Component} from 'vue';
@@ -26,7 +28,7 @@ interface NamedMenuItem extends MenuItemBase {
   label: string;
 
   /** Optional icon displayed with the contribution. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Optional badge supplied by the host contribution. */
   badge?: ItemBadge;
@@ -384,7 +386,11 @@ export class MenuItems {
       visiting.add(item);
       const definition = {...item} as MenuItem;
       pending.set(item.id, {item: definition, parent});
-      if ('icon' in definition && definition.icon)
+      if (
+        'icon' in definition &&
+        definition.icon &&
+        typeof definition.icon !== 'string'
+      )
         definition.icon = markRaw(definition.icon);
       if (definition.type === 'custom')
         definition.component = markRaw(definition.component);

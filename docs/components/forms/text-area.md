@@ -119,14 +119,14 @@ Source: `packages/core/src/components/forms/FrameTextArea.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted | Preferred tooltip side; positioning falls back when space is limited.              |
-| `modelValue`       | `string \| undefined`                                 | ""      | Controlled textarea text.                                                          |
-| `disabled`         | `boolean \| undefined`                                | false   | Prevents user interaction with the control.                                        |
-| `placeholder`      | `string \| undefined`                                 | Omitted | Hint displayed while the editable value is empty.                                  |
-| `rows`             | `number \| undefined`                                 | 4       | Initial visible row count of the textarea.                                         |
+| Name               | Type                                                  | Default | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted | Preferred side when the tooltip options do not specify a placement.                     |
+| `modelValue`       | `string \| undefined`                                 | ""      | Controlled textarea text.                                                               |
+| `disabled`         | `boolean \| undefined`                                | false   | Prevents user interaction with the control.                                             |
+| `placeholder`      | `string \| undefined`                                 | Omitted | Hint displayed while the editable value is empty.                                       |
+| `rows`             | `number \| undefined`                                 | 4       | Initial visible row count of the textarea.                                              |
 
 #### Events
 

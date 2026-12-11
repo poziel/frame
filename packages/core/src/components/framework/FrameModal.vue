@@ -1,37 +1,24 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer, type ComponentSource} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
+import type {IconProps} from '../data-display/Icon.vue';
+import '../overlays/styles/surfaces.scss';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 import FrameDragPreview from '../overlays/FrameDragPreview.vue';
+import DrawerResizeHandle from '../overlays/DrawerResizeHandle.vue';
+import {useDrawerSize, type DrawerSide} from '../overlays/drawer';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
-import {
-  computed,
-  defineComponent,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue';
-import {
-  DialogRoot,
-  DialogContent,
-  DialogTitle,
-  injectDialogRootContext,
-} from 'reka-ui';
-import type {Component} from 'vue';
+import {computed, defineComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
+import {DialogRoot, DialogContent, DialogTitle, injectDialogRootContext} from 'reka-ui';
 import type {PanelAction} from '../../framework/views/panelAction';
-import {
-  fitModal,
-  initialModal,
-  resizeModal,
-  type ModalEdge,
-  type ModalRect,
-} from './modal';
+import {fitModal, initialModal, resizeModal, type ModalEdge, type ModalRect} from './modal';
 import PanelActions from './PanelActions.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
 import {
   insetOverlayBounds,
+  containsOverlayFocus,
   provideOverlayActivity,
+  provideOverlayOutlet,
   intersectOverlayBounds,
   overlayLayerStyle,
   useOverlayBoundary,
@@ -43,7 +30,7 @@ const props = withDefaults(
     /** Visible heading and accessible name for this presentation. */
     title: string;
     /** Vue icon component shown beside the presentation title. */
-    icon?: Component;
+    icon?: ComponentSource<IconProps>;
     /** Header action definitions; available actions overflow when the header cannot fit them. */
     actions?: readonly PanelAction[];
     /** Optional element constraining modal geometry in addition to the owning overlay boundary. */
@@ -54,6 +41,12 @@ const props = withDefaults(
     width?: number;
     /** Initial modal height in pixels, fitted to the available bounds. */
     height?: number;
+    /** Places the surface at the center or attaches it to an edge. */
+    presentation?: 'modal' | 'drawer';
+    /** Physical edge for drawer presentation. */
+    drawerSide?: DrawerSide;
+    /** Alignment of the custom footer actions. */
+    footerAlign?: 'left' | 'right';
     /** Minimum modal height in pixels, subject to the available bounds. */
     minHeight?: number;
     /** Initial maximized presentation state. */
@@ -62,7 +55,7 @@ const props = withDefaults(
     contentPadding?: number | string;
     /** Allows moving the modal with pointer and keyboard controls; defaults to true. */
     draggable?: boolean;
-    /** Allows changing modal size with pointer and keyboard controls; defaults to true. */
+    /** Allows resizing by pointer and keyboard; only centered modals enable it by default. */
     resizable?: boolean;
     /** Offers modal maximize and restore interaction; defaults to true. */
     maximizable?: boolean;
@@ -75,7 +68,9 @@ const props = withDefaults(
     active: true,
     layer: 0,
     draggable: true,
-    resizable: true,
+    resizable: undefined,
+    presentation: 'modal',
+    drawerSide: 'right',
     maximizable: true,
     showCloseButton: true,
   }
@@ -95,6 +90,7 @@ const FrameFocusOwner = defineComponent({
   },
 });
 const dialog = ref<HTMLElement>();
+provideOverlayOutlet();
 const {
   bounds: boundary,
   target,
@@ -109,10 +105,37 @@ const layerStyle = computed(() => ({
 const maximized = ref(props.maximized ?? false);
 provideOverlayActivity(computed(() => props.active));
 
+const drawer = computed(() => props.presentation === 'drawer');
+const canDrag = computed(() => !drawer.value && props.draggable);
+const canMaximize = computed(() => !drawer.value && props.maximizable);
+const canResize = computed(() => props.resizable ?? !drawer.value);
 const area = reactive<ModalRect>({x: 6, y: 40, width: 800, height: 600});
 const rect = reactive<ModalRect>({...area});
+const {
+  size: drawerSize,
+  horizontal,
+  available,
+  minimum,
+} = useDrawerSize(
+  () => props.drawerSide,
+  () => area,
+  () => (horizontal.value ? props.width : props.height)
+);
 const style = computed(() => {
-  const box = maximized.value ? area : rect;
+  const box = drawer.value
+    ? {
+        x:
+          area.x +
+          (props.drawerSide === 'right' ? area.width - drawerSize.value : 0),
+        y:
+          area.y +
+          (props.drawerSide === 'bottom' ? area.height - drawerSize.value : 0),
+        width: horizontal.value ? drawerSize.value : area.width,
+        height: horizontal.value ? area.height : drawerSize.value,
+      }
+    : maximized.value
+      ? area
+      : rect;
   return {
     left: `${box.x}px`,
     top: `${box.y}px`,
@@ -131,12 +154,15 @@ function measure() {
     ? intersectOverlayBounds(getBounds(), requested)
     : getBounds();
   const physical = layerBounds.value;
-  const bounds = insetOverlayBounds({
-    left: physical.left / scale.value,
-    top: physical.top / scale.value,
-    width: physical.width / scale.value,
-    height: physical.height / scale.value,
-  });
+  const bounds = insetOverlayBounds(
+    {
+      left: physical.left / scale.value,
+      top: physical.top / scale.value,
+      width: physical.width / scale.value,
+      height: physical.height / scale.value,
+    },
+    drawer.value ? 0 : undefined
+  );
   Object.assign(area, {
     x: bounds.left,
     y: bounds.top,
@@ -191,21 +217,22 @@ function focusGuard(event: FocusEvent) {
   const target = event.target as HTMLElement;
   if (
     props.active &&
-    !dialog.value?.contains(target) &&
+    dialog.value &&
+    !containsOverlayFocus(dialog.value, target) &&
     !target.closest('.frame-menu, .palette-backdrop') &&
     !ownsPopup(target)
   )
     focusInitial();
 }
 function toggleMaximize() {
-  if (!props.maximizable) return;
+  if (!canMaximize.value) return;
   stopGesture?.();
   maximized.value = !maximized.value;
 }
 function begin(event: PointerEvent, edge?: ModalEdge) {
   if (
     !props.active ||
-    (edge ? !props.resizable : !props.draggable) ||
+    (edge ? !canResize.value : !canDrag.value) ||
     maximized.value ||
     event.button !== 0
   )
@@ -259,13 +286,14 @@ function begin(event: PointerEvent, edge?: ModalEdge) {
   stopGesture = gesture.cancel;
 }
 watch(
-  () => [props.active, props.draggable, props.resizable],
+  () => [props.active, canDrag.value, canResize.value],
   () => stopGesture?.()
 );
 function headerKey(event: KeyboardEvent) {
   if (
     !props.active ||
-    (event.shiftKey ? !props.resizable : !props.draggable) ||
+    drawer.value ||
+    (event.shiftKey ? !canResize.value : !canDrag.value) ||
     !event.altKey ||
     maximized.value ||
     !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
@@ -307,6 +335,7 @@ watch(
 );
 if (boundary) watch(boundary, measure);
 watch(scale, measure);
+watch(drawer, measure);
 watch(
   () => props.active,
   async (active) => {
@@ -357,34 +386,41 @@ defineSlots<{
             :aria-modal="active ? true : undefined"
             tabindex="-1"
             class="frame-modal frame-overlay-surface frame-scroll-scope"
-            :class="{maximized, 'no-drag': !draggable}"
-            :style="style"
-          >
+            data-frame-overlay-owner
+            :class="{maximized: !drawer && maximized, 'no-drag': !canDrag}"
+            :data-drawer-side="drawer ? drawerSide : undefined"
+            :style="style">
+            <div ref="outlet" class="frame-overlay-outlet" />
             <header
-              class="frame-modal-header"
+              class="frame-modal-header frame-dialog-header"
               tabindex="0"
               :aria-label="
-                draggable || resizable ? 'Move or resize modal' : title
+                canDrag || (!drawer && canResize)
+                  ? 'Move or resize modal'
+                  : title
               "
               @pointerdown="begin($event)"
               @dblclick.self="toggleMaximize"
               @keydown="headerKey"
-              ><component
+              ><ComponentSourceRenderer
+                :component="Icon"
+                shorthand="name"
                 v-if="icon"
-                :is="icon"
+                :source="icon"
                 class="modal-icon" /><DialogTitle
                 as="h2"
+                class="frame-dialog-heading"
                 @dblclick="toggleMaximize"
                 >{{ title }}</DialogTitle
               ><PanelActions :actions="actions" /><slot
                 name="header-actions" /><span
                 v-if="
-                  maximizable && (actions?.length || $slots['header-actions'])
+                  canMaximize && (actions?.length || $slots['header-actions'])
                 "
                 class="frame-modal-header-separator"
                 role="separator"
                 aria-orientation="vertical" /><FrameIconButton
-                v-if="maximizable"
+                v-if="canMaximize"
                 :label="maximized ? 'Restore modal' : 'Maximize modal'"
                 :icon="maximized ? 'screen-normal' : 'screen-full'"
                 tooltip-placement="bottom"
@@ -403,10 +439,19 @@ defineSlots<{
                     : contentPadding,
               }"
               ><slot /></div
-            ><footer v-if="$slots.footer" class="frame-modal-footer"
+            ><footer
+              v-if="$slots.footer"
+              class="frame-modal-footer frame-dialog-footer"
+              :data-align="footerAlign"
               ><slot name="footer"
             /></footer>
-            <template v-if="resizable && !maximized"
+            <DrawerResizeHandle
+              v-if="drawer && active && canResize"
+              v-model="drawerSize"
+              :side="drawerSide"
+              :minimum="minimum"
+              :maximum="available" />
+            <template v-else-if="!drawer && canResize && !maximized"
               ><div
                 v-for="edge in [
                   'n',
@@ -496,73 +541,6 @@ defineSlots<{
     --frame-modal-outline,
     var(--_frame-default-modal-outline-e6ed6df6b7)
   );
-}
-
-.frame-modal-header {
-  display: flex;
-  align-items: center;
-  /* Space between children for .frame-modal-header. @token --frame-modal-header-gap */
-  --_frame-default-modal-header-gap-6eb82ae436: 8px;
-  gap: var(
-    --frame-modal-header-gap,
-    var(--_frame-default-modal-header-gap-6eb82ae436)
-  );
-  /* Internal spacing for .frame-modal-header. @token --frame-modal-header-padding */
-  --_frame-default-modal-header-padding-109034d7d7: 0 8px 0 12px;
-  padding: var(
-    --frame-modal-header-padding,
-    var(--_frame-default-modal-header-padding-109034d7d7)
-  );
-  /* Minimum height for .frame-modal-header. @token --frame-modal-header-min-height */
-  --_frame-default-modal-header-min-height-bcf30a0afa: 34px;
-  min-height: var(
-    --frame-modal-header-min-height,
-    var(--_frame-default-modal-header-min-height-bcf30a0afa)
-  );
-  flex-shrink: 0;
-  /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
-  border-bottom: 1px solid var(--frame-line);
-  /* Corner radius for .frame-modal-header. @token --frame-modal-header-border-radius */
-  --_frame-default-modal-header-border-radius-7cf8ffdbc3: var(
-      --frame-radius-large
-    )
-    var(--frame-radius-large) 0 0;
-  /* Large shared corner radius used by panel and menu containers. @token --frame-radius-large @context */
-  border-radius: var(
-    --frame-modal-header-border-radius,
-    var(--_frame-default-modal-header-border-radius-7cf8ffdbc3)
-  );
-  /* Neutral raised surface behind grouped content and control compositions. @token --frame-surface @context */
-  background: var(--frame-surface);
-  cursor: move;
-  touch-action: none;
-  user-select: none;
-}
-
-.frame-modal-header h2 {
-  font: inherit;
-  /* Outer spacing for .frame-modal-header h2. @token --frame-modal-header-h2-margin */
-  --_frame-default-modal-header-h2-margin-92b160e847: 0;
-  margin: var(
-    --frame-modal-header-h2-margin,
-    var(--_frame-default-modal-header-h2-margin-92b160e847)
-  );
-  /* Text weight for .frame-modal-header h2. @token --frame-modal-header-h2-font-weight */
-  --_frame-default-modal-header-h2-font-weight-d752cfcdce: 500;
-  font-weight: var(
-    --frame-modal-header-h2-font-weight,
-    var(--_frame-default-modal-header-h2-font-weight-d752cfcdce)
-  );
-  flex: 1;
-  /* Minimum width for .frame-modal-header h2. @token --frame-modal-header-h2-min-width */
-  --_frame-default-modal-header-h2-min-width-9953e1b293: 0;
-  min-width: var(
-    --frame-modal-header-h2-min-width,
-    var(--_frame-default-modal-header-h2-min-width-9953e1b293)
-  );
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .modal-icon {
@@ -695,40 +673,9 @@ defineSlots<{
   );
 }
 
-.frame-modal.no-drag .frame-modal-header {
-  cursor: default;
-  touch-action: auto;
-}
-
-.frame-modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  /* Space between children for .frame-modal-footer. @token --frame-modal-footer-gap */
-  --_frame-default-modal-footer-gap-d7720fc4a6: 8px;
-  gap: var(
-    --frame-modal-footer-gap,
-    var(--_frame-default-modal-footer-gap-d7720fc4a6)
-  );
-  /* Internal spacing for .frame-modal-footer. @token --frame-modal-footer-padding */
-  --_frame-default-modal-footer-padding-e917be8127: 8px 12px;
-  padding: var(
-    --frame-modal-footer-padding,
-    var(--_frame-default-modal-footer-padding-e917be8127)
-  );
-  /* Minimum height for .frame-modal-footer. @token --frame-modal-header-min-height */
-  --_frame-default-modal-header-min-height-bcf30a0afa: 34px;
-  min-height: var(
-    --frame-modal-header-min-height,
-    var(--_frame-default-modal-header-min-height-bcf30a0afa)
-  );
-  flex-shrink: 0;
-  /* Neutral divider color for content boundaries, tracks, and structural separators. @token --frame-line @context */
-  border-top: 1px solid var(--frame-line);
-  /* Large shared corner radius used by panel and menu containers. @token --frame-radius-large @context */
-  border-radius: 0 0 var(--frame-radius-large) var(--frame-radius-large);
-  /* Neutral raised surface behind grouped content and control compositions. @token --frame-surface @context */
-  background: var(--frame-surface);
+.frame-modal:not(.no-drag) .frame-modal-header {
+  cursor: move;
+  touch-action: none;
 }
 
 .frame-modal-header-separator {

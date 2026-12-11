@@ -1,4 +1,5 @@
-import type {Component} from 'vue';
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
 
 /** Accessible secondary action independent of the containing menu row. */
 export interface QuickMenuAction {
@@ -10,7 +11,7 @@ export interface QuickMenuAction {
   label: string;
 
   /** Optional glyph; omission displays the label. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 
   /** Independent action availability, narrowed by the row's disabled state. */
   disabled?: boolean;
@@ -68,7 +69,7 @@ export interface QuickMenuItem {
   id: string;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Human-readable name displayed by the owning surface. */
   label: string;

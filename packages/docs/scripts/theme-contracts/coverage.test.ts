@@ -3,6 +3,10 @@ import {resolve} from 'node:path';
 import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 import {extractCssContracts} from './css-contracts';
+import {
+  isPrivateCssDefault,
+  isPublicCssToken,
+} from '../../../core/scripts/css-token-names';
 import {themeContractCoverage} from './coverage';
 import {productionCssSources} from './production-css-sources';
 import {readThemeTokenDescriptions} from './theme-token-descriptions';
@@ -13,7 +17,7 @@ test('production private defaults own real comments and public token annotations
   const violations: string[] = [];
   for (const [source, css] of productionCssSources(root)) {
     postcss.parse(css).walkDecls((declaration) => {
-      if (!declaration.prop.startsWith('--_frame-default-')) return;
+      if (!isPrivateCssDefault(declaration.prop)) return;
       const previous = declaration.prev();
       const comment = previous?.type === 'comment' ? previous.text : '';
       if (
@@ -41,7 +45,7 @@ test('production public fallbacks follow the declaration convention', () => {
         if (
           node.type !== 'function' ||
           node.value !== 'var' ||
-          !node.nodes[0]?.value.startsWith('--frame-')
+          !isPublicCssToken(node.nodes[0]?.value ?? '')
         )
           return;
         const comma = node.nodes.findIndex(
@@ -51,9 +55,9 @@ test('production public fallbacks follow the declaration convention', () => {
         const fallback = valueParser
           .stringify(node.nodes.slice(comma + 1))
           .trim();
-        const isPrivateDefault = /^var\(\s*--_frame-default-[\w-]+\s*\)$/.test(
-          fallback
-        );
+        const defaultName = fallback.match(/^var\(\s*(--[\w-]+)\s*\)$/)?.[1];
+        const isPrivateDefault =
+          !!defaultName && isPrivateCssDefault(defaultName);
         const isKeywordAtUse =
           !declaration.prop.startsWith('--') &&
           keywords.has(fallback.toLowerCase());

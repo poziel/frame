@@ -1,6 +1,6 @@
 import {createShellFixture} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameRoot, FrameIcon} from '@frame/core';
+import {FrameRoot, Icon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
@@ -18,7 +18,7 @@ const content = defineComponent({
 });
 const blank = {render: () => h('p', 'Sidebar content')};
 const icon = defineComponent({
-  setup: () => () => h(FrameIcon, {name: 'terminal', size: 16}),
+  setup: () => () => h(Icon, {name: 'terminal', size: 16}),
 });
 primary.registerItem({id: 'primary', label: 'Primary', component: blank});
 secondary.registerItem({id: 'secondary', label: 'Secondary', component: blank});

@@ -46,17 +46,17 @@ export interface FrameTabItem {
   content?: string;
 
   /** Optional icon displayed before the default trigger label. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 }
 ```
 
-| Name       | Type               | Description                                                               |
-| ---------- | ------------------ | ------------------------------------------------------------------------- |
-| `value`    | `string \| number` | Stable selection value shared by the trigger and corresponding panel.     |
-| `label`    | `string`           | Visible text in the default tab trigger.                                  |
-| `disabled` | `boolean`          | Prevents activation of this trigger while retaining its panel definition. |
-| `content`  | `string`           | Fallback panel text when the content slot is not supplied.                |
-| `icon`     | `string`           | Optional icon displayed before the default trigger label.                 |
+| Name       | Type                         | Description                                                               |
+| ---------- | ---------------------------- | ------------------------------------------------------------------------- |
+| `value`    | `string \| number`           | Stable selection value shared by the trigger and corresponding panel.     |
+| `label`    | `string`                     | Visible text in the default tab trigger.                                  |
+| `disabled` | `boolean`                    | Prevents activation of this trigger while retaining its panel definition. |
+| `content`  | `string`                     | Fallback panel text when the content slot is not supplied.                |
+| `icon`     | `ComponentSource<IconProps>` | Optional icon displayed before the default trigger label.                 |
 
 <!-- /frame:generated -->
 

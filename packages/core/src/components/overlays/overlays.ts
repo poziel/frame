@@ -5,6 +5,7 @@ import {
   onMounted,
   provide,
   shallowRef,
+  useTemplateRef,
   watch,
   type InjectionKey,
   type Ref,
@@ -45,6 +46,38 @@ const boundaryKey: InjectionKey<OverlayBoundary> = Symbol(
 const overlayActivityKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol(
   'frame-overlay-activity'
 );
+const overlayOutletKey: InjectionKey<Readonly<Ref<HTMLElement | null>>> =
+  Symbol('frame-overlay-outlet');
+const overlayOpeners = new WeakMap<HTMLElement, HTMLElement>();
+
+/** Connects a portaled dialog layer to the surface that launched it. */
+export function linkOverlayOpener(layer: HTMLElement, opener: HTMLElement) {
+  overlayOpeners.set(layer, opener);
+  return () => overlayOpeners.delete(layer);
+}
+
+/** Tests whether focus in a detached dialog belongs to this surface. */
+export function containsOverlayFocus(surface: HTMLElement, target: HTMLElement) {
+  let element: HTMLElement | undefined = target;
+  while (element) {
+    if (surface.contains(element)) return true;
+    const layer: HTMLElement | null = element.closest('.frame-general-layer');
+    element = layer ? overlayOpeners.get(layer) : undefined;
+  }
+  return false;
+}
+
+/** Keeps floating descendants inside the owner's stacking and focus scope. */
+export function provideOverlayOutlet() {
+  provide(overlayOutletKey, useTemplateRef<HTMLElement>('outlet'));
+}
+
+/** Finds the nearest surface outlet for anchors discovered through the DOM. */
+function findOverlayOutlet(anchor?: HTMLElement) {
+  return anchor
+    ?.closest('[data-frame-overlay-owner]')
+    ?.querySelector<HTMLElement>(':scope > .frame-overlay-outlet');
+}
 
 /** Scopes transient controls to the active workspace or modal. */
 export function provideOverlayActivity(active: Readonly<Ref<boolean>>) {
@@ -189,6 +222,7 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
     computed(() => 1)
   );
   const boundary = inject(boundaryKey, undefined);
+  const outlet = inject(overlayOutletKey, undefined);
   const fallback = shallowRef(viewportBounds());
   let observer: ResizeObserver | undefined;
   function owner() {
@@ -244,6 +278,10 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
     void fallback.value;
     return resolveBounds();
   }
+  const target = computed(() => {
+    void fallback.value;
+    return boundary?.target.value ?? owner().host ?? 'body';
+  });
   return {
     active,
     scale,
@@ -258,10 +296,10 @@ export function useOverlayBoundary(anchor?: () => HTMLElement | undefined) {
       };
     }),
     bounds: boundary?.bounds ?? fallback,
-    target: computed(() => {
-      void fallback.value;
-      return boundary?.target.value ?? owner().host ?? 'body';
-    }),
+    target,
+    floatingTarget: computed(
+      () => findOverlayOutlet(anchor?.()) ?? outlet?.value ?? target.value
+    ),
     getBounds,
   };
 }

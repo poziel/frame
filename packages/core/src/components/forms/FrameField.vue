@@ -1,15 +1,7 @@
 <script setup lang="ts">
-import {
-  FieldRoot,
-  FieldLabel,
-  FieldControl,
-  FieldDescription,
-  FieldError,
-  useForwardProps,
-} from 'reka-ui';
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
+import {FieldRoot, FieldLabel, FieldControl, FieldDescription, FieldError, useForwardProps} from 'reka-ui';
 import {computed} from 'vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 import type {FieldRootProps} from 'reka-ui';
 import './styles/advanced.scss';
 

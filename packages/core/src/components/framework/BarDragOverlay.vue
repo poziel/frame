@@ -1,19 +1,17 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer, type ComponentSource} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
+import type {IconProps} from '../data-display/Icon.vue';
 import {computed, ref} from 'vue';
-import type {Component} from 'vue';
 import type {DropMarker} from '../../framework/layout/dropInsertion';
-import {
-  fitOverlay,
-  intersectOverlayBounds,
-  useOverlayBoundary,
-} from '../overlays/overlays';
+import {fitOverlay, intersectOverlayBounds, useOverlayBoundary} from '../overlays/overlays';
 
 const props = defineProps<{
   active: boolean;
   x: number;
   y: number;
   label?: string;
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
   marker?: DropMarker | null;
   anchor?: HTMLElement;
 }>();
@@ -62,10 +60,13 @@ const markerStyle = computed(() => {
         :style="previewStyle"
         aria-hidden="true"
         inert
-        ><component v-if="icon" :is="icon" /><span
-          v-else
-          class="drag-view-icon"
-          >{{ label.slice(0, 1) }}</span
+        ><ComponentSourceRenderer
+          :component="Icon"
+          shorthand="name"
+          v-if="icon"
+          :source="icon" /><span v-else class="drag-view-icon">{{
+          label.slice(0, 1)
+        }}</span
         ><span>{{ label }}</span></div
       ><div
         v-if="marker"

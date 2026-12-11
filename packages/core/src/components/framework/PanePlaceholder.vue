@@ -2,7 +2,7 @@
 import {computed} from 'vue';
 import logo from '../../../../../assets/frame.svg';
 import {useFrame} from '../../framework/useFrame';
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 
 defineProps<{active: boolean}>();
 const frame = useFrame();
@@ -19,8 +19,9 @@ const actions = computed(() =>
       :src="logo"
       alt="Frame"
       draggable="false"
-      style="user-select: none; -webkit-user-drag: none"
-    /><div v-if="actions.length" class="pane-welcome-actions"
+      style="user-select: none; -webkit-user-drag: none" /><div
+      v-if="actions.length"
+      class="pane-welcome-actions"
       ><FrameButton
         v-for="command in actions"
         :key="command.id"

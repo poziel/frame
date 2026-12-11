@@ -66,6 +66,28 @@ describe('CSS declaration contracts', () => {
       result.tokens.filter(({name}) => name === '--frame-control-gap')
     ).toEqual([]);
   });
+
+  test('expands descriptively named component defaults and omits internal keys', () => {
+    const result = extractCssContracts(
+      `.control {
+        /* Icon spacing. @token --frame-control-gap */
+        --frame-internal-default-control-gap: 4px;
+        --frame-internal-control-spacing: var(--frame-control-gap, var(--frame-internal-default-control-gap));
+        gap: var(--frame-internal-control-spacing);
+      }`,
+      'control.css',
+      ['control']
+    );
+    expect(result.tokens).toEqual([
+      {
+        name: '--frame-control-gap',
+        value: '4px',
+        description: 'Icon spacing.',
+        selector: '.control',
+        source: 'control.css',
+      },
+    ]);
+  });
 });
 
 test('preserves distinct defaults for the same token in orientation contexts', () => {

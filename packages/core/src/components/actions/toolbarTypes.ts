@@ -1,3 +1,6 @@
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
+
 /**
  * One button, link, or separator rendered by FrameToolbar.
  * Activating a non-separator emits this item through the component's action
@@ -12,7 +15,7 @@ export interface FrameToolbarItem {
   label: string;
 
   /** Optional icon displayed before a non-separator label. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 
   /** Prevents activation and renders a button instead of an active link. */
   disabled?: boolean;

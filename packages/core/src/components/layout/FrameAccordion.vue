@@ -33,7 +33,7 @@ import {
   useForwardPropsEmits,
   type AccordionRootEmits,
 } from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import './styles/disclosure-and-layout.scss';
 
 const props = defineProps<FrameAccordionProps>();
@@ -72,7 +72,7 @@ defineSlots<{
           ><AccordionTrigger
             class="frame-accordion-trigger frame-disclosure-trigger frame-layout-focus frame-layout-disabled"
             ><slot name="trigger" :item="item">{{ item.title }}</slot
-            ><FrameIcon
+            ><Icon
               name="chevron-down"
               class="frame-accordion-chevron" /></AccordionTrigger></AccordionHeader
         ><AccordionContent class="frame-accordion-content"

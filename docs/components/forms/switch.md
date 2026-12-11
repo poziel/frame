@@ -98,13 +98,13 @@ Source: `packages/core/src/components/forms/FrameSwitch.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted | Preferred tooltip side; positioning falls back when space is limited.              |
-| `modelValue`       | `boolean \| undefined`                                | false   | Controlled checked state; updates are emitted to the application.                  |
-| `disabled`         | `boolean \| undefined`                                | false   | Prevents changing the checked state through interaction.                           |
-| `label`            | `string \| undefined`                                 | Omitted | Label fallback rendered beside the switch.                                         |
+| Name               | Type                                                  | Default | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted | Preferred side when the tooltip options do not specify a placement.                     |
+| `modelValue`       | `boolean \| undefined`                                | false   | Controlled checked state; updates are emitted to the application.                       |
+| `disabled`         | `boolean \| undefined`                                | false   | Prevents changing the checked state through interaction.                                |
+| `label`            | `string \| undefined`                                 | Omitted | Label fallback rendered beside the switch.                                              |
 
 #### Events
 

@@ -11,7 +11,7 @@ FrameSelect
 ├─ SelectRoot (state provider; no wrapper element)
 │  ├─ SelectTrigger (button.frame-select; role="combobox")
 │  │  ├─ span containing Frame's selected label or fixed fallback
-│  │  └─ FrameIcon (chevron-down)
+│  │  └─ Icon (chevron-down)
 │  └─ SelectPortal (Frame overlay target)
 │     ├─ SelectContent (asChild, position="popper")
 │     │  └─ div.frame-select-content
@@ -260,19 +260,19 @@ Source: `packages/core/src/components/forms/FrameSelect.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default            | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted            | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted            | Preferred tooltip side; positioning falls back when space is limited.              |
-| `modelValue`       | `string`                                              | Required           | Controlled selected option value.                                                  |
-| `name`             | `string \| undefined`                                 | Omitted            | Name of the hidden input included in native form submission.                       |
-| `form`             | `string \| undefined`                                 | Omitted            | Identifier of the native form associated with the submitted input.                 |
-| `required`         | `boolean \| undefined`                                | false              | Requires a value when the associated form is validated.                            |
-| `options`          | `readonly SelectItem[]`                               | Required           | Ordered selectable options and separators rendered by this control.                |
-| `label`            | `string \| undefined`                                 | "Select an option" | Accessible name of the select trigger.                                             |
-| `disabled`         | `boolean \| undefined`                                | false              | Prevents user interaction with the control.                                        |
-| `defaultValue`     | `string \| undefined`                                 | Omitted            | Option value marked with a visible default badge; does not change selection.       |
-| `popupSide`        | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted            | Preferred side for the option list; it can flip to fit the available space.        |
+| Name               | Type                                                  | Default            | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted            | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted            | Preferred side when the tooltip options do not specify a placement.                     |
+| `modelValue`       | `string`                                              | Required           | Controlled selected option value.                                                       |
+| `name`             | `string \| undefined`                                 | Omitted            | Name of the hidden input included in native form submission.                            |
+| `form`             | `string \| undefined`                                 | Omitted            | Identifier of the native form associated with the submitted input.                      |
+| `required`         | `boolean \| undefined`                                | false              | Requires a value when the associated form is validated.                                 |
+| `options`          | `readonly SelectItem[]`                               | Required           | Ordered selectable options and separators rendered by this control.                     |
+| `label`            | `string \| undefined`                                 | "Select an option" | Accessible name of the select trigger.                                                  |
+| `disabled`         | `boolean \| undefined`                                | false              | Prevents user interaction with the control.                                             |
+| `defaultValue`     | `string \| undefined`                                 | Omitted            | Option value marked with a visible default badge; does not change selection.            |
+| `popupSide`        | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted            | Preferred side for the option list; it can flip to fit the available space.             |
 
 #### Events
 
@@ -594,7 +594,7 @@ No component-defined emits on this part. Native listeners are separate from comp
 
 #### Omitted parts
 
-Frame replaces SelectValue with its own label span and SelectIcon with FrameIcon. SelectGroup, SelectLabel, SelectItemIndicator, SelectArrow, and SelectScrollUpButton/SelectScrollDownButton are not composed. Their composition props, scoped slots, and presence options are not Frame APIs. Separators do not create named groups. See the [upstream comparison](../../reference/reka-coverage.md#select-parts-and-api-inventory).
+Frame replaces SelectValue with its own label span and SelectIcon with Icon. SelectGroup, SelectLabel, SelectItemIndicator, SelectArrow, and SelectScrollUpButton/SelectScrollDownButton are not composed. Their composition props, scoped slots, and presence options are not Frame APIs. Separators do not create named groups. See the [upstream comparison](../../reference/reka-coverage.md#select-parts-and-api-inventory).
 
 #### Frame additions
 

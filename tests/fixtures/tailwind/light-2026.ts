@@ -4,7 +4,7 @@ import {
   createFrame,
   FrameRoot,
   FrameButton,
-  FrameIcon,
+  Icon,
   FrameTextField,
   FrameSelect,
   FramePopover,
@@ -75,7 +75,7 @@ const Explorer = {
             },
           },
           [
-            h(FrameIcon, {
+            h(Icon, {
               name: file.endsWith('/') ? 'folder' : 'file',
               size: 16,
             }),
@@ -142,7 +142,7 @@ const Editor = {
             },
           },
           [
-            h(FrameIcon, {name: 'json', size: 16}),
+            h(Icon, {name: 'json', size: 16}),
             h('span', {}, 'theme.json'),
             h('span', {style: {marginLeft: 'auto'}}, [
               h(FrameSelect, {
@@ -251,7 +251,7 @@ const Editor = {
 primary.registerItem({
   id: 'preset.explorer',
   label: 'Explorer',
-  icon: () => h(FrameIcon, {name: 'files', size: 20}),
+  icon: () => h(Icon, {name: 'files', size: 20}),
   component: Explorer,
 });
 primary.open('preset.explorer');

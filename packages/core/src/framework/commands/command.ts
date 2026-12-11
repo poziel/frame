@@ -1,5 +1,5 @@
-import type {Component} from 'vue';
-
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {CommandRegistry} from './commandRegistry';
 import type {
   NotificationCallback,
@@ -24,7 +24,7 @@ export interface CommandOptions {
   id: string;
 
   /** Icon displayed beside this command. */
-  icon?: string | Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Human-readable action name. */
   label: string;

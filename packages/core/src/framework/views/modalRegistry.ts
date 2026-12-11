@@ -55,7 +55,10 @@ export class ModalRegistry {
         ...modal,
         footer: modal.footer ? markRaw(modal.footer) : undefined,
         component: markRaw(modal.component),
-        icon: modal.icon ? markRaw(modal.icon) : undefined,
+        icon:
+          modal.icon && typeof modal.icon !== 'string'
+            ? markRaw(modal.icon)
+            : modal.icon,
       };
       this.modals.push(definition);
     }

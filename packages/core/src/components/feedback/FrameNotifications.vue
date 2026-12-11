@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import {useFrame} from '../../framework/useFrame';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import FrameIconButton from '../actions/FrameIconButton.vue';
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 import {useOverlayBoundary, viewportBounds} from '../overlays/overlays';
 
 const frame = useFrame();
@@ -53,7 +53,7 @@ function focusOut(id: string, event: FocusEvent) {
       @mouseleave="frame.notifications.resume(item.id, 'pointer')"
       @focusin="frame.notifications.pause(item.id, 'focus')"
       @focusout="focusOut(item.id, $event)"
-      ><FrameIcon
+      ><Icon
         :name="icons[item.severity]"
         class="frame-notification-severity" /><div
         class="frame-notification-content"

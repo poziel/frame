@@ -16,7 +16,10 @@ import {
   type DrawerContentProps,
   type DrawerContentEmits,
 } from 'reka-ui';
-import {useOverlayBoundary, overlayLayerStyle} from './overlays';
+import {useOverlayBoundary, provideOverlayOutlet} from './overlays';
+import DrawerResizeHandle from './DrawerResizeHandle.vue';
+import {drawerSide, drawerSwipe, useDrawerSize, type DrawerSide} from './drawer';
+import DialogLayer from './DialogLayer.vue';
 import './styles/surfaces.scss';
 
 defineOptions({inheritAttrs: false});
@@ -32,6 +35,15 @@ interface Props extends DrawerRootProps {
   /** Visible heading and accessible title of the overlay. */
   title: string;
 
+  /** Edge occupied by the drawer. If omitted, uses the edge of swipeDirection. */
+  side?: DrawerSide;
+
+  /** Preferred opening-axis size in CSS pixels, constrained to available space. */
+  size?: number;
+
+  /** Shows a pointer- and keyboard-operable resize handle. @defaultValue false */
+  resizable?: boolean;
+
   /** Supporting text associated with the overlay title. */
 
   description?: string;
@@ -39,6 +51,9 @@ interface Props extends DrawerRootProps {
   /** Text for the built-in trigger when no trigger slot is supplied. */
 
   triggerLabel?: string;
+
+  /** Aligns footer actions to the left or right. @defaultValue 'right' */
+  footerAlign?: 'left' | 'right';
 
   /** Properties forwarded to the overlay content primitive, separate from root state. */
 
@@ -71,12 +86,20 @@ const emit = defineEmits<
     }
 >();
 const contentEvents = useEmitAsProps(emit);
+const side = computed(
+  () => props.side ?? drawerSide[props.swipeDirection ?? 'down']
+);
 const rootProps = computed(() => {
   const {
     title,
     description,
     triggerLabel,
     contentProps,
+    footerAlign,
+    side: placement,
+    size,
+    resizable,
+    swipeDirection,
     confirmLabel,
     ...root
   } = props;
@@ -91,16 +114,28 @@ const rootBindings = computed(() =>
   )
 );
 const anchor = ref<HTMLElement>();
-const {target, bounds} = useOverlayBoundary(() => anchor.value);
-const layer = computed(() => overlayLayerStyle(bounds.value));
+const {active, target, bounds, layoutBounds} = useOverlayBoundary(
+  () => anchor.value
+);
+provideOverlayOutlet();
+const {size, available, minimum} = useDrawerSize(
+  () => side.value,
+  () => layoutBounds.value,
+  () => props.size
+);
 defineSlots<{
   /** Element that opens this overlay; defaults to the built-in trigger button. */ trigger?(): unknown;
   /** Body content below the title and optional description. */ default?(): unknown;
+  /** Additional controls at the trailing end of the dialog header. */
+  'header-actions'?(): unknown;
   /** Replaces the built-in footer actions. */ actions?(): unknown;
 }>();
 </script>
 <template>
-  <DrawerRoot v-bind="rootBindings">
+  <DrawerRoot
+    v-slot="{open}"
+    v-bind="rootBindings"
+    :swipe-direction="swipeDirection ?? drawerSwipe[side]">
     <span ref="anchor" class="frame-general-anchor"
       ><DrawerTrigger as-child
         ><slot name="trigger"
@@ -110,66 +145,47 @@ defineSlots<{
         ></DrawerTrigger
       ></span
     >
-    <DrawerPortal :to="target">
-      <DrawerOverlay class="frame-general-backdrop" :style="layer" />
-      <div
-        class="frame-general-layer frame-general-drawer-layer"
-        :data-direction="swipeDirection ?? 'down'"
-        :style="layer"
-      >
+    <DrawerPortal v-if="active" :to="target">
+      <DialogLayer :open="open" :bounds="bounds" :opener="anchor" :side="side">
+        <DrawerOverlay class="frame-general-backdrop" />
         <DrawerContent
           v-bind="{...contentEvents, ...contentProps, ...$attrs}"
-          class="frame-general-dialog frame-advanced-popup frame-general-drawer frame-general-surface frame-overlay-surface"
-        >
-          <DrawerTitle class="frame-general-title">{{ title }}</DrawerTitle>
-          <DrawerDescription
-            v-if="description"
-            class="frame-general-description"
-            >{{ description }}</DrawerDescription
-          >
-          <slot />
-          <footer class="frame-general-actions"
+          class="frame-general-dialog frame-general-drawer frame-general-surface frame-overlay-surface"
+          data-frame-overlay-owner
+          :style="{'--_frame-drawer-size': size + 'px'}">
+          <div
+            ref="outlet"
+            class="frame-overlay-outlet"
+            data-reka-swipe-ignore />
+          <header class="frame-dialog-header">
+            <DrawerTitle as="h2" class="frame-dialog-heading">{{
+              title
+            }}</DrawerTitle>
+            <slot name="header-actions" />
+          </header>
+          <div class="frame-dialog-body">
+            <DrawerDescription
+              v-if="description"
+              class="frame-general-description"
+              >{{ description }}</DrawerDescription
+            >
+            <slot />
+          </div>
+          <footer class="frame-dialog-footer" :data-align="footerAlign"
             ><slot name="actions"
               ><DrawerClose class="frame-general-button"
                 >Close</DrawerClose
               ></slot
             ></footer
           >
+          <DrawerResizeHandle
+            v-if="resizable"
+            v-model="size"
+            :side="side"
+            :minimum="minimum"
+            :maximum="available" />
         </DrawerContent>
-      </div>
+      </DialogLayer>
     </DrawerPortal>
   </DrawerRoot>
 </template>
-
-<style lang="scss">
-.frame-general-drawer {
-  align-self: end;
-  width: min(640px, 100%);
-}
-
-.frame-general-drawer-layer[data-direction='up'] {
-  align-items: start;
-}
-
-.frame-general-drawer-layer[data-direction='down'] {
-  align-items: end;
-}
-
-.frame-general-drawer-layer[data-direction='left'] {
-  justify-items: start;
-}
-
-.frame-general-drawer-layer[data-direction='right'] {
-  justify-items: end;
-}
-
-.frame-general-drawer-layer[data-direction='up'] .frame-general-drawer {
-  align-self: start;
-}
-
-.frame-general-drawer-layer[data-direction='left'] .frame-general-drawer,
-.frame-general-drawer-layer[data-direction='right'] .frame-general-drawer {
-  align-self: stretch;
-  max-width: 380px;
-}
-</style>

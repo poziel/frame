@@ -2946,33 +2946,99 @@
   "buttons": {
     "features": [
       {
-        "id": "primary-action",
-        "title": "Emphasize the next step",
-        "description": "A primary action gives the next step in a form or workflow clear visual emphasis.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameButton } from '@frame/core';\n\n</script>\n<template>\n<FrameButton :variant=\"&quot;primary&quot;\" :icon=\"&quot;check&quot;\">\n  <template #default><span v-text=\"&quot;Create project&quot;\" /></template>\n</FrameButton>\n</template>",
-        "variant": "primary-action",
-        "values": {"variant": "primary", "icon": "check"},
-        "slots": {"default": "Create project"},
+        "id": "basic",
+        "title": "Basic",
+        "description": "Put visible text in the default slot, or supply `label`. In a Vue single-file component, `<template>` contains the markup Vue renders. Buttons default to `type=\"button\"`. Use `type=\"submit\"` for a form’s submit action.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n</script>\n\n<template>\n  <Button variant=\"filled\">Save changes</Button>\n  <Button variant=\"outlined\" tone=\"secondary\" label=\"Cancel\" />\n  <Button variant=\"filled\" disabled>Unavailable</Button>\n</template>",
+        "variant": "basic",
         "preview": true
       },
       {
-        "id": "secondary-action",
-        "title": "Offer a secondary action",
-        "description": "Keep an alternative action available without giving it the same emphasis as the primary step.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameButton } from '@frame/core';\n\n</script>\n<template>\n<FrameButton :variant=\"&quot;secondary&quot;\">\n  <template #default><span v-text=\"&quot;Save draft&quot;\" /></template>\n</FrameButton>\n</template>",
-        "variant": "secondary-action",
-        "values": {"variant": "secondary"},
-        "slots": {"default": "Save draft"},
+        "id": "icons",
+        "title": "Icons",
+        "description": "Pass an icon name, an `IconProps` object, or reusable Vue content to `icon`. Use `icon-position` to place the glyph around the label. Standard attributes such as `id` and `aria-describedby` apply to the button.",
+        "code": "<script setup lang=\"ts\">\nimport {h, ref} from 'vue';\nimport {Button, Icon} from '@frame/core';\n\nconst showSearch = ref(true);\nconst OpenIcon = () =>\n  h('svg', {viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor'}, [\n    h('path', {d: 'M9.5 2.5h4v4m0-4-6 6m-2-4h-3v9h9v-3'}),\n  ]);\n</script>\n\n<template>\n  <Button variant=\"outlined\">\n    <Icon name=\"folder-opened\" /> Browse\n  </Button>\n  <Button variant=\"outlined\" @click=\"showSearch = !showSearch\">\n    {{ showSearch ? 'Hide search' : 'Show search' }}\n  </Button>\n  <Button\n    id=\"button-example-search\"\n    variant=\"outlined\"\n    :visible=\"showSearch\"\n    :icon=\"{name: 'search', size: 16}\"\n    :tooltip=\"{text: 'Search this workspace', placement: 'top'}\"\n  >\n    Search\n  </Button>\n  <Button variant=\"outlined\" icon=\"arrow-right\" icon-position=\"right\">Right</Button>\n  <Button variant=\"outlined\" icon=\"arrow-up\" icon-position=\"top\">Top</Button>\n  <Button variant=\"outlined\" icon=\"arrow-down\" icon-position=\"bottom\">Bottom</Button>\n  <Button variant=\"outlined\" icon-only aria-label=\"Open folder\">\n    <Icon name=\"folder-opened\" />\n  </Button>\n  <Button variant=\"outlined\" :icon=\"OpenIcon\" aria-label=\"Open in new tab\" tooltip=\"Open in new tab\" />\n</template>",
+        "variant": "icons",
         "preview": true
       },
       {
-        "id": "quiet-action",
-        "title": "Keep a utility action quiet",
-        "description": "A ghost button fits frequent utility actions inside toolbars and content views.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameButton } from '@frame/core';\n\n</script>\n<template>\n<FrameButton :variant=\"&quot;ghost&quot;\" :icon=\"&quot;refresh&quot;\">\n  <template #default><span v-text=\"&quot;Refresh preview&quot;\" /></template>\n</FrameButton>\n</template>",
-        "variant": "quiet-action",
-        "values": {"variant": "ghost", "icon": "refresh"},
-        "slots": {"default": "Refresh preview"},
+        "id": "loading",
+        "title": "Loading",
+        "description": "Click any example to see its busy state. `loading` disables activation and displays a spinner. Icon-only buttons keep their accessible name. A labeled button can set `loading-label`, and `#loading` can supply the entire busy content for a custom slot.",
+        "code": "<script setup lang=\"ts\">\nimport {onBeforeUnmount, ref} from 'vue';\nimport {Button, Icon} from '@frame/core';\n\nconst loading = ref(false);\nlet timer: ReturnType<typeof setTimeout> | undefined;\n\nfunction save() {\n  loading.value = true;\n  timer = setTimeout(() => {\n    loading.value = false;\n  }, 1600);\n}\n\nonBeforeUnmount(() => clearTimeout(timer));\n</script>\n\n<template>\n  <Button variant=\"filled\" icon=\"save\" :loading=\"loading\" loading-label=\"Saving…\" @click=\"save\">Save</Button>\n  <Button variant=\"outlined\" icon=\"refresh\" aria-label=\"Sync\" :loading=\"loading\" @click=\"save\" />\n  <Button variant=\"outlined\" :loading=\"loading\" @click=\"save\">\n    <Icon name=\"cloud-upload\" /> Upload\n    <template #loading><Icon name=\"clock\" /> Uploading…</template>\n  </Button>\n</template>",
+        "variant": "loading",
+        "preview": true
+      },
+      {
+        "id": "tones",
+        "title": "Semantic colors",
+        "description": "Use `primary` for the main action, `secondary` for an alternative, `success` for positive outcomes, `info` for neutral information, `warning` for caution, `danger` for errors or destructive actions, and `help` for guidance. `contrast` uses the active theme’s foreground as the fill and its canvas color for text.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n</script>\n\n<template>\n  <Button variant=\"filled\" tone=\"primary\">Primary</Button>\n  <Button variant=\"filled\" tone=\"secondary\">Secondary</Button>\n  <Button variant=\"filled\" tone=\"success\">Success</Button>\n  <Button variant=\"filled\" tone=\"info\">Info</Button>\n  <Button variant=\"filled\" tone=\"warning\">Warning</Button>\n  <Button variant=\"filled\" tone=\"danger\">Danger</Button>\n  <Button variant=\"filled\" tone=\"help\">Help</Button>\n  <Button variant=\"filled\" tone=\"contrast\">Contrast</Button>\n</template>",
+        "variant": "tones",
+        "preview": true
+      },
+      {
+        "id": "variants",
+        "title": "Variants",
+        "description": "`filled` adds a solid surface. `outlined` adds a border. `text` adds a subtle background on hover. `plain` underlines the label or icon and shifts its color on hover, with a transparent background. Use `tone` to give any variant semantic color.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n</script>\n\n<template>\n  <Button variant=\"filled\">Filled</Button>\n  <Button variant=\"outlined\" tone=\"primary\">Outlined</Button>\n  <Button variant=\"text\" tone=\"primary\">Text</Button>\n  <Button variant=\"plain\" tone=\"primary\">Plain</Button>\n</template>",
+        "variant": "variants",
+        "preview": true
+      },
+      {
+        "id": "rounded",
+        "title": "Rounded",
+        "description": "Add `rounded` to give a labeled button a pill shape or an icon-only button a circular shape.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n</script>\n\n<template>\n  <Button variant=\"filled\" tone=\"primary\" rounded>Primary</Button>\n  <Button variant=\"filled\" tone=\"secondary\" rounded>Secondary</Button>\n  <Button variant=\"filled\" tone=\"success\" rounded>Success</Button>\n  <Button variant=\"filled\" tone=\"info\" rounded>Info</Button>\n  <Button variant=\"filled\" tone=\"warning\" rounded>Warning</Button>\n  <Button variant=\"filled\" tone=\"danger\" rounded>Danger</Button>\n  <Button variant=\"filled\" tone=\"help\" rounded>Help</Button>\n  <Button variant=\"filled\" tone=\"contrast\" rounded>Contrast</Button>\n</template>",
+        "variant": "rounded",
+        "preview": true
+      },
+      {
+        "id": "icon-only",
+        "title": "Icon only",
+        "description": "Passing `icon` without a label or default slot centers the icon on a square hit area. Use `icon-only` for a custom slot icon. Give each icon-only action an accessible name with `aria-label`.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n\nconst tones = [\n  {tone: 'primary', label: 'Primary', icon: 'check'},\n  {tone: 'secondary', label: 'Secondary', icon: 'bookmark'},\n  {tone: 'success', label: 'Success', icon: 'pass'},\n  {tone: 'info', label: 'Info', icon: 'info'},\n  {tone: 'warning', label: 'Warning', icon: 'warning'},\n  {tone: 'danger', label: 'Danger', icon: 'trash'},\n  {tone: 'help', label: 'Help', icon: 'question'},\n  {tone: 'contrast', label: 'Contrast', icon: 'star-empty'},\n] as const;\n\nconst surfaces = [\n  {variant: 'filled', label: 'Filled'},\n  {variant: 'filled', label: 'Rounded', rounded: true},\n  {variant: 'outlined', label: 'Outlined'},\n  {variant: 'text', label: 'Text'},\n  {variant: 'plain', label: 'Plain'},\n] as const;\n</script>\n\n<template>\n  <!-- The same tones work across all variants and sizes. -->\n  <div v-for=\"surface in surfaces\" :key=\"surface.label\" role=\"group\" :aria-label=\"surface.label\">\n    <Button\n      v-for=\"item in tones\"\n      :key=\"item.tone\"\n      :variant=\"surface.variant\"\n      :rounded=\"'rounded' in surface\"\n      :tone=\"item.tone\"\n      :icon=\"item.icon\"\n      :aria-label=\"item.label\"\n      :tooltip=\"item.label\"\n    />\n  </div>\n</template>",
+        "variant": "icon-only",
+        "preview": true
+      },
+      {
+        "id": "badges",
+        "title": "Badges",
+        "description": "Place a `FrameBadge` in the button’s default slot to show a count or short identifier. For a notification dot, place a badge next to the button inside a positioned wrapper. Use `overlay` to center the dot on the top-end corner or `overlay=\"circle\"` to center it on the upper arc of a circular button. Include the notification state in the button’s accessible name.",
+        "code": "<script setup lang=\"ts\">\nimport {Button, FrameBadge} from '@frame/core';\n</script>\n\n<template>\n  <Button variant=\"outlined\" icon=\"mail\" aria-label=\"Inbox, 3 unread\">\n    Inbox <FrameBadge :value=\"3\" />\n  </Button>\n  <span class=\"notification-button\">\n    <Button variant=\"outlined\" icon=\"bell\" aria-label=\"Notifications, unread items\" />\n    <FrameBadge overlay />\n  </span>\n  <span class=\"notification-button\">\n    <Button variant=\"outlined\" icon=\"bell\" rounded aria-label=\"Alerts, unread items\" />\n    <FrameBadge overlay=\"circle\" />\n  </span>\n</template>\n\n<style scoped>\n.notification-button {\n  position: relative;\n  display: inline-flex;\n}\n</style>",
+        "variant": "badges",
+        "preview": true
+      },
+      {
+        "id": "group",
+        "title": "Button group",
+        "description": "`ButtonGroup` joins adjacent buttons into one visual group. Each button keeps its own tab stop and click handler. Label the group with `aria-label` or `aria-labelledby`.",
+        "code": "<script setup lang=\"ts\">\nimport {Button, ButtonGroup} from '@frame/core';\n</script>\n\n<template>\n  <ButtonGroup aria-label=\"Document actions\">\n    <Button variant=\"outlined\" icon=\"copy\">Copy</Button>\n    <Button variant=\"outlined\" icon=\"edit\">Rename</Button>\n    <Button variant=\"outlined\" icon=\"trash\" tone=\"danger\">Delete</Button>\n  </ButtonGroup>\n</template>",
+        "variant": "group",
+        "preview": true
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "description": "`small`, `normal`, and `large` change padding and the minimum hit area. Button text inherits the host’s typography at every size. A square icon-only button matches the height of a single-line labeled button at the same size and typography.",
+        "code": "<script setup lang=\"ts\">\nimport {Button} from '@frame/core';\n\nconst sizes = [\n  {size: 'small', label: 'Small'},\n  {size: 'normal', label: 'Normal'},\n  {size: 'large', label: 'Large'},\n] as const;\n</script>\n\n<template>\n  <div v-for=\"{size, label} in sizes\" :key=\"size\" role=\"group\" :aria-label=\"label\">\n    <Button variant=\"outlined\" :size=\"size\">{{ label }}</Button>\n    <Button variant=\"outlined\" :size=\"size\" icon=\"check\" :aria-label=\"`Confirm (${label.toLowerCase()})`\" />\n  </div>\n</template>",
+        "variant": "sizes",
+        "preview": true
+      },
+      {
+        "id": "dropdown",
+        "title": "Dropdown menu",
+        "description": "Use `Button` in `FrameDropdownMenu`’s `#trigger` slot. The menu provides keyboard navigation and focus management. Handle `select` to act on the selected item.",
+        "code": "<script setup lang=\"ts\">\nimport {ref} from 'vue';\nimport {Button, FrameDropdownMenu} from '@frame/core';\n\nconst formats = [\n  {id: 'png', label: 'PNG image'},\n  {id: 'svg', label: 'SVG vector'},\n];\nconst selected = ref('');\n</script>\n\n<template>\n  <FrameDropdownMenu :items=\"formats\" label=\"Export formats\" @select=\"(item) => selected = item.label\">\n    <template #trigger>\n      <Button variant=\"outlined\" icon=\"chevron-down\" icon-position=\"right\">Export</Button>\n    </template>\n  </FrameDropdownMenu>\n  <output v-if=\"selected\">{{ selected }} selected</output>\n</template>",
+        "variant": "dropdown",
+        "preview": true
+      },
+      {
+        "id": "split-button",
+        "title": "Split button",
+        "description": "Put a primary action and a `FrameDropdownMenu` in a `ButtonGroup` to give them a shared outline. The text button runs the default action, and the chevron opens alternative actions. Give the chevron its own accessible name and use the same variant and size for both controls.",
+        "code": "<script setup lang=\"ts\">\nimport {ref} from 'vue';\nimport {Button, ButtonGroup, FrameDropdownMenu} from '@frame/core';\n\nconst formats = [\n  {id: 'png', label: 'PNG image'},\n  {id: 'svg', label: 'SVG vector'},\n];\nconst selected = ref('');\n</script>\n\n<template>\n  <ButtonGroup aria-label=\"Export actions\">\n    <Button variant=\"filled\" @click=\"selected = formats[0].label\">Export PNG</Button>\n    <FrameDropdownMenu\n      :items=\"formats\"\n      label=\"Export formats\"\n      :content-props=\"{align: 'end'}\"\n      @select=\"(item) => selected = item.label\"\n    >\n      <template #trigger>\n        <Button variant=\"filled\" icon=\"chevron-down\" aria-label=\"More export options\" />\n      </template>\n    </FrameDropdownMenu>\n  </ButtonGroup>\n  <output v-if=\"selected\">{{ selected }} exported</output>\n</template>",
+        "variant": "split-button",
         "preview": true
       }
     ]
@@ -3377,7 +3443,7 @@
         "id": "file-icon",
         "title": "Identify a source file",
         "description": "Use a bundled icon beside content without loading a separate icon library in the host.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameIcon } from '@frame/core';\nconst demoSize = 20;\n</script>\n<template>\n<FrameIcon :name=\"&quot;file-code&quot;\" :size=\"demoSize\" />\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { Icon } from '@frame/core';\nconst demoSize = 20;\n</script>\n<template>\n<Icon :name=\"&quot;file-code&quot;\" :size=\"demoSize\" />\n</template>",
         "variant": "file-icon",
         "values": {"name": "file-code", "size": 20},
         "slots": {},
@@ -3387,7 +3453,7 @@
         "id": "action-icon",
         "title": "Mark an application action",
         "description": "A small action icon aligns with compact toolbar content. Supply the surrounding action’s accessible name separately.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameIcon } from '@frame/core';\nconst demoSize = 16;\n</script>\n<template>\n<FrameIcon :name=\"&quot;refresh&quot;\" :size=\"demoSize\" />\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { Icon } from '@frame/core';\nconst demoSize = 16;\n</script>\n<template>\n<Icon :name=\"&quot;refresh&quot;\" :size=\"demoSize\" />\n</template>",
         "variant": "action-icon",
         "values": {"name": "refresh", "size": 16},
         "slots": {},
@@ -3397,7 +3463,7 @@
         "id": "explicit-pack",
         "title": "Choose an icon collection explicitly",
         "description": "An explicit collection prefix keeps icon selection deliberate when several collections share a name.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameIcon } from '@frame/core';\nconst demoSize = 24;\n</script>\n<template>\n<FrameIcon :name=\"&quot;home&quot;\" :pack=\"&quot;codicon&quot;\" :size=\"demoSize\" />\n</template>",
+        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { Icon } from '@frame/core';\nconst demoSize = 24;\n</script>\n<template>\n<Icon :name=\"&quot;home&quot;\" :pack=\"&quot;codicon&quot;\" :size=\"demoSize\" />\n</template>",
         "variant": "explicit-pack",
         "values": {"name": "home", "pack": "codicon", "size": 24},
         "slots": {},
@@ -3408,10 +3474,18 @@
   "tooltips": {
     "features": [
       {
+        "id": "data",
+        "title": "Data tooltips",
+        "description": "Add `data-tooltip` to a native HTML element inside `FrameRoot` or one of its overlays. It accepts plain text, HTML, and Markdown. Frame detects the format and sanitizes rich content to allow noninteractive formatting.",
+        "code": "<span data-tooltip=\"The archive was first published in 2024\" data-tooltip-trigger=\"hover\">\n  Hover the span\n</span>\n<button\n  type=\"button\"\n  data-tooltip=\"Save the **current** draft\"\n  data-tooltip-placement=\"bottom\"\n  data-tooltip-trigger=\"both\"\n>\n  Hover or focus the button\n</button>\n<input\n  data-tooltip=\"<strong>Enter your username</strong>\"\n  data-tooltip-placement=\"left\"\n  data-tooltip-trigger=\"focus\"\n  placeholder=\"Focus the input\"\n  aria-label=\"Username\"\n>",
+        "variant": "data",
+        "preview": true
+      },
+      {
         "id": "basic",
         "title": "Basic usage",
-        "description": "Tooltips appear after a hover delay or on keyboard focus. They disappear on pointer-down, Escape, scroll, or resize. Choose any side; placement falls back when space is limited.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameTooltip >\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameRoot>\n</template>",
+        "description": "The `Tooltip` component opens after a hover delay or on keyboard focus. It carries the trigger's accessible description and closes on dismissal. Import `TooltipProps` to type a wrapper component or a props object.",
+        "code": "<script setup lang=\"ts\">\nimport {Tooltip} from '@frame/core';\n</script>\n\n<template>\n  <Tooltip text=\"Save the current draft\" shortcut=\"Ctrl+S\" as-child>\n    <button type=\"button\">Save</button>\n  </Tooltip>\n</template>",
         "variant": "default",
         "values": {},
         "preview": true
@@ -3419,8 +3493,8 @@
       {
         "id": "configured",
         "title": "Disabled state",
-        "description": "Set disabled explicitly to override its default. The interactive demo exposes every public property.",
-        "code": "<script setup lang=\"ts\">\nimport { h, ref, shallowRef, onBeforeUnmount } from 'vue';\nimport { FrameTooltip, FrameRoot } from '@frame/core';\nimport { createFrame } from '@frame/core';\nconst frame = createFrame();\nconst demoDisabled = true;\nonBeforeUnmount(() => { frame.dispose(); });\n</script>\n<template>\n<FrameRoot :frame=\"frame\">\n<FrameTooltip :disabled=\"demoDisabled\">\n  <template #default><span v-text=\"&quot;Example content&quot;\" /></template>\n</FrameTooltip>\n</FrameRoot>\n</template>",
+        "description": "Set `disabled` to suppress the tooltip while keeping the trigger available.",
+        "code": "<script setup lang=\"ts\">\nimport {Tooltip} from '@frame/core';\n</script>\n\n<template>\n  <Tooltip text=\"Save the current draft\" as-child disabled>\n    <button type=\"button\">Save</button>\n  </Tooltip>\n</template>",
         "variant": "configured",
         "values": {"disabled": true},
         "preview": true

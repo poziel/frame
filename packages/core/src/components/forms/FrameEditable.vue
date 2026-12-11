@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import {onBeforeUnmount, ref} from 'vue';
 import FrameTextField from './FrameTextField.vue';
-import {
-  EditableRoot,
-  EditableArea,
-  EditableInput,
-  EditablePreview,
-} from 'reka-ui';
+import {EditableRoot, EditableArea, EditableInput, EditablePreview} from 'reka-ui';
 import './styles/controls.scss';
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 defineOptions({inheritAttrs: false});
 const props = withDefaults(
@@ -96,14 +90,12 @@ defineSlots<{
         :select-on-focus="selectOnFocus"
         @update:model-value="emit('update:modelValue', $event ?? '')"
         @submit="emit('submit', $event ?? '')"
-        @update:state="state"
-      >
+        @update:state="state">
         <EditableArea>
           <EditablePreview
             class="frame-form-input frame-control-surface frame-control-focus frame-input-surface frame-input-focus-within"
             :aria-label="label"
-            :aria-describedby="describedBy(describedby)"
-          />
+            :aria-describedby="describedBy(describedby)" />
           <EditableInput as-child
             ><FrameTextField
               class="frame-editable-input frame-input-surface frame-input-focus-within"

@@ -3,7 +3,7 @@ import {computed, ref, watch} from 'vue';
 import {useFrame} from '../../framework/useFrame';
 import BarSeparators from './BarSeparators.vue';
 import StatusBarItem from './StatusBarItem.vue';
-import FrameTooltip from '../overlays/FrameTooltip.vue';
+import Tooltip from '../overlays/Tooltip.vue';
 import StatusItemMenu from './StatusItemMenu.vue';
 
 const frame = useFrame();
@@ -38,8 +38,7 @@ function context(event: MouseEvent, id?: string) {
     v-show="frame.layout.statusBarVisible"
     class="frame-footer frame-unselectable"
     aria-label="Status bar"
-    @contextmenu="context"
-  >
+    @contextmenu="context">
     <div
       data-bar-axis="x"
       class="bar-drop-list status-section status-left"
@@ -61,12 +60,11 @@ function context(event: MouseEvent, id?: string) {
         :can-move="frame.status.allowMove.value"
         @context="context"
     /></div>
-    <FrameTooltip
+    <Tooltip
       class="status-message-tooltip"
       :text="frame.status.message.value.text"
       placement="top"
-      v-slot="{describedby}"
-    >
+      v-slot="{describedby}">
       <div
         class="status-message"
         role="status"
@@ -76,7 +74,7 @@ function context(event: MouseEvent, id?: string) {
         :class="`status-message-${frame.status.message.value.severity}`"
         >{{ frame.status.message.value.text }}</div
       >
-    </FrameTooltip>
+    </Tooltip>
     <div
       data-bar-axis="x"
       class="bar-drop-list status-section status-right"
@@ -98,8 +96,7 @@ function context(event: MouseEvent, id?: string) {
       :anchor="root"
       :point="point"
       :target-id="targetId"
-      @close="point = undefined"
-    />
+      @close="point = undefined" />
   </footer>
 </template>
 

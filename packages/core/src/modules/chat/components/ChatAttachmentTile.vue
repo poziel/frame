@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, defineAsyncComponent, nextTick, ref} from 'vue';
-import {FrameIcon} from '../../../index';
+import {Icon} from '../../../index';
 import FileThumbnail from '../../viewer/components/FileThumbnail.vue';
 import type {ChatAttachment} from '../types/chatTypes';
 
@@ -42,8 +42,7 @@ const format = computed(() => {
       type="button"
       :aria-label="`Open ${attachment.name}`"
       :title="attachment.name"
-      @click="open = true"
-    >
+      @click="open = true">
       <FileThumbnail :file="file">
         <span class="frame-chat-attachment-details">
           <span class="frame-chat-attachment-format">{{ format }}</span>
@@ -61,9 +60,8 @@ const format = computed(() => {
       type="button"
       :aria-label="`Remove ${attachment.name}`"
       :disabled="disabled"
-      @click="emit('remove')"
-    >
-      <FrameIcon name="close" :size="12" aria-hidden="true" />
+      @click="emit('remove')">
+      <Icon name="close" :size="12" aria-hidden="true" />
     </button>
     <UniversalViewer
       v-if="open && file"
@@ -74,8 +72,7 @@ const format = computed(() => {
           open = value;
           if (!value) nextTick(() => preview?.focus());
         }
-      "
-    />
+      " />
   </div>
 </template>
 

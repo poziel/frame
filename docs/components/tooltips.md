@@ -1,53 +1,100 @@
 # Tooltips
 
-Shared hover and keyboard tooltips that fit within the window.
+Use `data-tooltip` for literal content inside `FrameRoot` and `v-tooltip` for a Vue expression or advanced options. Use `Tooltip` when you need a Vue slot for the trigger or content. Each uses Frame's themed overlay surfaces and adjusts placement when space is limited.
 
 ## Features
 
+### Data tooltips
+
+Add `data-tooltip` to a native HTML element inside `FrameRoot` or one of its overlays. It accepts plain text, HTML, and Markdown. Frame detects the format and sanitizes rich content to allow noninteractive formatting.
+
+<!-- frame:example id="tooltips.data" -->
+
+```html
+<span data-tooltip="The archive was first published in 2024" data-tooltip-trigger="hover">
+  Hover the span
+</span>
+<button
+  type="button"
+  data-tooltip="Save the **current** draft"
+  data-tooltip-placement="bottom"
+  data-tooltip-trigger="both"
+>
+  Hover or focus the button
+</button>
+<input
+  data-tooltip="<strong>Enter your username</strong>"
+  data-tooltip-placement="left"
+  data-tooltip-trigger="focus"
+  placeholder="Focus the input"
+  aria-label="Username"
+>
+```
+
+`data-tooltip-placement` accepts `top`, `bottom`, `left`, or `right` and defaults to `top`. `data-tooltip-trigger` accepts `hover`, `focus`, or `both`. By default a tooltip opens after 400 ms of hover or immediately on keyboard focus. An explicit `focus` or `both` also accepts focus from a click or a script. Use a focusable element whenever the tooltip should be available through keyboard navigation.
+
+### Directive
+
+Register the directive before mounting your Vue application. It works on native HTML elements and Vue components with a single HTML root. For Frame controls that render through slots or fragments, use their built-in `tooltip` prop.
+
+```ts
+import { TooltipPlugin } from '@frame/core';
+
+app.use(TooltipPlugin);
+```
+
+For local registration in `<script setup>`, import `vTooltip` instead. The directive uses the existing element as its anchor without adding a trigger wrapper. When the tooltip is open, it adds its ID to the element's existing `aria-describedby` values. Escape dismisses the tooltip.
+
+```vue
+<template>
+  <button v-tooltip="'Save the draft'">Save</button>
+  <input v-tooltip.focus.left="'<strong>Enter your username</strong>'" aria-label="Username">
+  <button v-tooltip.both.bottom="'Save the **current** draft'">Save draft</button>
+  <button v-tooltip.right="{text: 'Open settings', shortcut: 'Ctrl+,', showDelay: 150, hideDelay: 100}">
+    Settings
+  </button>
+</template>
+```
+
+Placement defaults to top. Choose `.top`, `.bottom`, `.left`, or `.right`. The trigger defaults to hover. Use `.hover` (or `.over`), `.focus`, or `.both`. Combine one placement and one trigger in either order. Modifiers take precedence over the corresponding `placement` and `trigger` options. With `.both`, either hover or focus keeps the tooltip open. Choose a focusable element for keyboard-triggered tooltips.
+
+The directive accepts text or an inline `TooltipDirectiveOptions` object. The object includes the exported `TooltipProps` interface, `trigger`, `showDelay`, and `hideDelay`. Hover uses `delayDuration` (400 ms by default), focus opens immediately, and leaving closes immediately unless you set the corresponding delay. Set `ignoreNonKeyboardFocus` to restrict focus activation to keyboard focus. Pass `false`, `null`, or `undefined` to disable a binding.
+
+Text is interpreted automatically. HTML and Markdown are sanitized to allow noninteractive formatting. Set `format` to `'text'` to show markup literally, or to `'html'` or `'markdown'` to choose the interpretation explicitly.
+
 ### Basic usage
 
-Tooltips appear after a hover delay or on keyboard focus. They disappear on pointer-down, Escape, scroll, or resize. Choose any side; placement falls back when space is limited.
+The `Tooltip` component opens after a hover delay or on keyboard focus. It carries the trigger's accessible description and closes on dismissal. Import `TooltipProps` to type a wrapper component or a props object.
 
 <!-- frame:example id="tooltips.basic" -->
 
 ```vue
 <script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameTooltip, FrameRoot } from '@frame/core';
-import { createFrame } from '@frame/core';
-const frame = createFrame();
-onBeforeUnmount(() => { frame.dispose(); });
+import {Tooltip} from '@frame/core';
 </script>
+
 <template>
-<FrameRoot :frame="frame">
-<FrameTooltip >
-  <template #default><span v-text="&quot;Example content&quot;" /></template>
-</FrameTooltip>
-</FrameRoot>
+  <Tooltip text="Save the current draft" shortcut="Ctrl+S" as-child>
+    <button type="button">Save</button>
+  </Tooltip>
 </template>
 ```
 
 ### Disabled state
 
-Set disabled explicitly to override its default. The interactive demo exposes every public property.
+Set `disabled` to suppress the tooltip while keeping the trigger available.
 
 <!-- frame:example id="tooltips.configured" -->
 
 ```vue
 <script setup lang="ts">
-import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameTooltip, FrameRoot } from '@frame/core';
-import { createFrame } from '@frame/core';
-const frame = createFrame();
-const demoDisabled = true;
-onBeforeUnmount(() => { frame.dispose(); });
+import {Tooltip} from '@frame/core';
 </script>
+
 <template>
-<FrameRoot :frame="frame">
-<FrameTooltip :disabled="demoDisabled">
-  <template #default><span v-text="&quot;Example content&quot;" /></template>
-</FrameTooltip>
-</FrameRoot>
+  <Tooltip text="Save the current draft" as-child disabled>
+    <button type="button">Save</button>
+  </Tooltip>
 </template>
 ```
 
@@ -55,25 +102,27 @@ onBeforeUnmount(() => { frame.dispose(); });
 
 <!-- frame:generated api="tooltips" -->
 
-### FrameTooltip
+### Tooltip
 
-Source: `packages/core/src/components/overlays/FrameTooltip.vue`
+Source: `packages/core/src/components/overlays/Tooltip.vue`
 
 #### Properties
 
-| Name                      | Type                                                  | Default  | Description                                                                                                                                |
-| ------------------------- | ----------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `delayDuration`           | `number \| undefined`                                 | 400      | Hover delay before opening this Frame tooltip. defaultValue: 400                                                                           |
-| `ignoreNonKeyboardFocus`  | `boolean \| undefined`                                | true     | Ignores focus that did not originate from keyboard navigation. defaultValue: true                                                          |
-| `text`                    | `string \| undefined`                                 | ""       | Tooltip text used when no content slot is supplied; empty content suppresses opening.                                                      |
-| `asChild`                 | `boolean \| undefined`                                | false    | Uses the supplied trigger element without adding the normal trigger wrapper.                                                               |
-| `shortcut`                | `string \| undefined`                                 | Omitted  | Keyboard shortcut hint displayed beside tooltip content.                                                                                   |
-| `placement`               | `"top" \| "bottom" \| "left" \| "right" \| undefined` | "bottom" | Preferred physical side for the overlay, subject to available space.                                                                       |
-| `defaultOpen`             | `boolean \| undefined`                                | false    | The open state of the tooltip when it is initially rendered. Use when you do not need to control its open state.                           |
-| `open`                    | `boolean \| undefined`                                | Omitted  | The controlled open state of the tooltip.                                                                                                  |
-| `disableHoverableContent` | `boolean \| undefined`                                | false    | Prevents Tooltip.Content from remaining open when hovering. Disabling this has accessibility consequences. Inherits from Tooltip.Provider. |
-| `disableClosingTrigger`   | `boolean \| undefined`                                | false    | When `true`, clicking on trigger will not close the content. defaultValue: false                                                           |
-| `disabled`                | `boolean \| undefined`                                | false    | When `true`, disable tooltip defaultValue: false                                                                                           |
+| Name                      | Type                                                  | Default | Description                                                                                                                                |
+| ------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `delayDuration`           | `number \| undefined`                                 | 400     | Hover delay before opening the tooltip. defaultValue: 400                                                                                  |
+| `ignoreNonKeyboardFocus`  | `boolean \| undefined`                                | true    | Ignores focus that did not originate from keyboard navigation. defaultValue: true                                                          |
+| `text`                    | `string \| undefined`                                 | ""      | Tooltip content used when no content slot is supplied.                                                                                     |
+| `format`                  | `TooltipFormat \| undefined`                          | "auto"  | Interpretation of text. Rich content is sanitized. defaultValue: "auto"                                                                    |
+| `asChild`                 | `boolean \| undefined`                                | false   | Uses the supplied trigger element without adding the normal trigger wrapper.                                                               |
+| `shortcut`                | `string \| undefined`                                 | Omitted | Keyboard shortcut hint displayed beside tooltip content.                                                                                   |
+| `placement`               | `"left" \| "top" \| "bottom" \| "right" \| undefined` | "top"   | Preferred physical side, subject to available space. defaultValue: "top"                                                                   |
+| `reference`               | `HTMLElement \| undefined`                            | Omitted | Positions a controlled tooltip against an existing element without wrapping it.                                                            |
+| `defaultOpen`             | `boolean \| undefined`                                | false   | The open state of the tooltip when it is initially rendered. Use when you do not need to control its open state.                           |
+| `open`                    | `boolean \| undefined`                                | Omitted | The controlled open state of the tooltip.                                                                                                  |
+| `disableHoverableContent` | `boolean \| undefined`                                | false   | Prevents Tooltip.Content from remaining open when hovering. Disabling this has accessibility consequences. Inherits from Tooltip.Provider. |
+| `disableClosingTrigger`   | `boolean \| undefined`                                | false   | When `true`, clicking on trigger will not close the content. defaultValue: false                                                           |
+| `disabled`                | `boolean \| undefined`                                | false   | When `true`, disable tooltip defaultValue: false                                                                                           |
 
 #### Events
 

@@ -37,7 +37,7 @@ export type FrameMenuItem =
       /** Human-readable name displayed by the owning surface. */
       label: string;
       /** Optional icon in the popup's reserved leading column. */
-      icon?: Component;
+      icon?: ComponentSource<IconProps>;
       /** Registered command whose state and execution are shared with this row. */
       command?: string;
       /** Shortcut text displayed with this menu action. */

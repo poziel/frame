@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import '../styles/index.scss';
 import {computed, nextTick, onBeforeUnmount, ref, watch} from 'vue';
-import {
-  FrameIcon,
-  FrameIconButton,
-  FrameTooltip,
-  type FrameMenuItem,
-} from '../../../index';
+import {Icon, FrameIconButton, Tooltip, type FrameMenuItem} from '../../../index';
 import type {AIChatController, ChatMessage} from '../controllers/aiChat';
 import type {ChatAttachment} from '../types/chatTypes';
 import {groupChatParts} from '../services/content/chatParts';
@@ -302,8 +297,7 @@ defineSlots<{
       role="log"
       aria-label="Conversation"
       aria-live="off"
-      @scroll="trackScroll"
-    >
+      @scroll="trackScroll">
       <slot v-if="!state.messages.length" name="empty"
         ><p v-if="emptyMessage" class="frame-chat-empty">{{
           emptyMessage
@@ -328,8 +322,7 @@ defineSlots<{
             'after-rewind': rewindIndex >= 0 && index > rewindIndex,
           },
         ]"
-        :aria-label="`${message.role === 'user' ? 'You' : 'Assistant'}, ${timestamp(message.createdAt)}`"
-      >
+        :aria-label="`${message.role === 'user' ? 'You' : 'Assistant'}, ${timestamp(message.createdAt)}`">
         <span
           v-if="message.id === (editingMessage?.id ?? state.rewindId)"
           class="frame-chat-edit-label"
@@ -339,22 +332,19 @@ defineSlots<{
           v-if="message.role === 'assistant'"
           :message="message"
           :chat="chat"
-          :now="now"
-        />
+          :now="now" />
         <ChatMarkdown
           v-for="part in message.role === 'user'
             ? groupChatParts(message.parts)
             : []"
           :key="part.id"
           class="frame-chat-text"
-          :text="part.text"
-        />
+          :text="part.text" />
         <div v-if="message.attachments.length" class="frame-chat-attachments">
           <ChatAttachmentTile
             v-for="item in message.attachments"
             :key="item.id"
-            :attachment="item"
-          />
+            :attachment="item" />
         </div>
         <p v-if="message.error" class="frame-chat-error" role="alert">{{
           message.error
@@ -366,15 +356,13 @@ defineSlots<{
               v-if="message.role === 'user' || message.role === 'assistant'"
               label="Copy message"
               icon="copy"
-              @click="copy(message)"
-            />
+              @click="copy(message)" />
             <FrameIconButton
               v-if="message.role === 'assistant' && allowFork"
               label="Forge conversation from here"
               icon="repo-forked"
               :disabled="state.busy"
-              @click="emit('forge', chat.fork(message.id), message)"
-            />
+              @click="emit('forge', chat.fork(message.id), message)" />
             <FrameIconButton
               v-else-if="message.role === 'user' && allowRewind"
               :label="
@@ -385,8 +373,7 @@ defineSlots<{
               icon="history"
               :aria-pressed="message.id === state.rewindId"
               :disabled="state.busy"
-              @click="rewind(message.id)"
-            />
+              @click="rewind(message.id)" />
             <slot name="message-actions" :message="message" />
           </div>
           <span class="frame-chat-message-meta"
@@ -414,8 +401,7 @@ defineSlots<{
       @stop="chat.stop()"
       @cancel="cancelComposer"
       @speech="emit('speech')"
-      @attachment-action="emit('attachmentAction', $event)"
-    >
+      @attachment-action="emit('attachmentAction', $event)">
       <template #before-input>
         <button
           v-if="!nearBottom"
@@ -427,15 +413,14 @@ defineSlots<{
             nearBottom = true;
             scroll();
           "
-          ><FrameIcon name="arrow-down" :size="16"
+          ><Icon name="arrow-down" :size="16"
         /></button>
         <div v-if="editingMessage" class="frame-chat-edit-original">
-          <FrameTooltip
+          <Tooltip
             as-child
             placement="top"
             :text="originalEditText"
-            :disabled="!originalEditTruncated"
-          >
+            :disabled="!originalEditTruncated">
             <template #default="{describedby}">
               <span
                 ref="originalEditElement"
@@ -450,13 +435,12 @@ defineSlots<{
                 originalEditText
               }}</span>
             </template>
-          </FrameTooltip>
+          </Tooltip>
           <FrameIconButton
             label="Cancel edit"
             icon="close"
             :disabled="editPending"
-            @click="cancelComposer"
-          />
+            @click="cancelComposer" />
         </div>
         <div v-else-if="state.rewindId" class="frame-chat-rewind-notice"
           ><button
@@ -476,8 +460,7 @@ defineSlots<{
         <ChatPermissionSelector
           v-if="showPermissions !== false && chat.permissions"
           :permissions="chat.permissions"
-          :busy="state.busy"
-        />
+          :busy="state.busy" />
         <slot name="composer-actions" />
       </template>
     </AIPrompt>

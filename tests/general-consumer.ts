@@ -1,4 +1,4 @@
-import {h} from 'vue';
+import {createApp, h, withDirectives} from 'vue';
 import {
   FrameAccordion,
   FrameAspectRatio,
@@ -23,7 +23,11 @@ import {
   FrameDropdownMenu,
   FrameContextMenu,
   FrameToast,
-  FrameTooltip,
+  Tooltip,
+  TooltipPlugin,
+  vTooltip,
+  type TooltipDirectiveOptions,
+  type TooltipProps,
   type FrameAccordionItem,
   type FrameAccordionProps,
   type FrameTabItem,
@@ -90,7 +94,18 @@ h(FrameToast, {
   open: false,
   'onUpdate:open': (_open: boolean) => {},
 });
-h(FrameTooltip, {text: 'Save', delayDuration: 200});
+const tooltipProps: TooltipProps = {text: 'Save', delayDuration: 200};
+h(Tooltip, tooltipProps);
+const tooltipOptions: TooltipDirectiveOptions = {
+  ...tooltipProps,
+  hideDelay: 150,
+};
+createApp({
+  render: () =>
+    withDirectives(h('button'), [
+      [vTooltip, tooltipOptions, undefined, {left: true, both: true}],
+    ]),
+}).use(TooltipPlugin);
 // @ts-expect-error Accordion sections require a stable value and visible title.
 const invalidSection: FrameAccordionItem = {label: 'Missing value and title'};
 void invalidSection;

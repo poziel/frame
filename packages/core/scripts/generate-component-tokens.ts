@@ -1,6 +1,7 @@
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {compileStyleSource} from './compile-style-source';
+import {isPublicCssToken} from './css-token-names';
 
 // Build-time inventory only. Module token names are shared; module implementations remain separate entry points.
 const names = new Set<string>();
@@ -16,8 +17,9 @@ for (const root of [new URL('../src/', import.meta.url)]) {
       file.replaceAll('\\', '/') !== 'styles/index.scss'
         ? compileStyleSource(fileURLToPath(path))
         : '';
-    for (const match of (source + '\n' + css).matchAll(/--frame-[\w-]+/g))
-      names.add(match[0]);
+    for (const [name] of (source + '\n' + css).matchAll(/--frame-[\w-]+/g)) {
+      if (isPublicCssToken(name)) names.add(name);
+    }
   }
 }
 const output =

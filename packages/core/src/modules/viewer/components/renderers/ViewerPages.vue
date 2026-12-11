@@ -1,14 +1,6 @@
 <script setup lang="ts">
-import {
-  computed,
-  inject,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
-import FrameIcon from '../../../../components/data-display/FrameIcon.vue';
+import {computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import Icon from '../../../../components/data-display/Icon.vue';
 import {viewerChromeKey} from '../viewerChrome';
 
 interface PageSize {
@@ -160,8 +152,7 @@ onBeforeUnmount(() => {
       <div
         class="frame-viewer-toolbar frame-viewer-control-row"
         role="group"
-        aria-label="Page layout and zoom"
-      >
+        aria-label="Page layout and zoom">
         <button
           type="button"
           class="frame-viewer-button frame-viewer-control-surface frame-viewer-icon-button"
@@ -170,7 +161,7 @@ onBeforeUnmount(() => {
           title="Zoom out"
           :disabled="percent <= 25"
           @click="stepZoom(-0.25)"
-          ><FrameIcon name="remove" :size="14"
+          ><Icon name="remove" :size="14"
         /></button>
         <button
           type="button"
@@ -194,7 +185,7 @@ onBeforeUnmount(() => {
           title="Zoom in"
           :disabled="percent >= 300"
           @click="stepZoom(0.25)"
-          ><FrameIcon name="add" :size="14"
+          ><Icon name="add" :size="14"
         /></button>
         <button
           type="button"
@@ -229,13 +220,11 @@ onBeforeUnmount(() => {
         '--_viewer-page-gap': gap + 'px',
         '--_viewer-page-inset': inset + 'px',
       }"
-      @scroll.passive="updatePage"
-    >
+      @scroll.passive="updatePage">
       <div
         v-for="(row, rowIndex) in rows"
         :key="perRow + '-' + rowIndex"
-        class="frame-viewer-page-row"
-      >
+        class="frame-viewer-page-row">
         <div
           v-for="(size, column) in row"
           :key="column"
@@ -251,21 +240,18 @@ onBeforeUnmount(() => {
           :style="{
             width: size.width * scales[rowIndex]! + 'px',
             height: size.height * scales[rowIndex]! + 'px',
-          }"
-        >
+          }">
           <slot
             v-if="visible.has(rowIndex * perRow + column)"
             :index="rowIndex * perRow + column"
-            :scale="scales[rowIndex]!"
-          />
+            :scale="scales[rowIndex]!" />
         </div>
       </div>
     </div>
     <Teleport :to="navigation ?? 'body'" :disabled="!navigation">
       <nav
         class="frame-viewer-toolbar frame-viewer-control-row frame-viewer-page-controls"
-        aria-label="Page navigation"
-      >
+        aria-label="Page navigation">
         <button
           type="button"
           class="frame-viewer-button frame-viewer-control-surface frame-viewer-icon-button"
@@ -274,7 +260,7 @@ onBeforeUnmount(() => {
           title="Previous page"
           :disabled="page === 0"
           @click="goToPage(page - perRow)"
-          ><FrameIcon name="chevron-up" :size="14"
+          ><Icon name="chevron-up" :size="14"
         /></button>
         <span
           class="frame-viewer-control-surface"
@@ -292,7 +278,7 @@ onBeforeUnmount(() => {
           title="Next page"
           :disabled="lastPage >= sizes.length"
           @click="goToPage(page + perRow)"
-          ><FrameIcon name="chevron-down" :size="14"
+          ><Icon name="chevron-down" :size="14"
         /></button>
       </nav>
     </Teleport>

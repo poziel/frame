@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
 import {computed} from 'vue';
 import {TreeRoot, TreeItem, useForwardPropsEmits} from 'reka-ui';
 import type {TreeRootProps, TreeRootEmits} from 'reka-ui';
 import type {FrameTreeItem} from './treeTypes';
-import FrameIcon from './FrameIcon.vue';
+import Icon from './Icon.vue';
 import '../navigation/styles/navigation.scss';
 
 const props = defineProps<
@@ -71,13 +72,19 @@ defineSlots<{
         :style="{paddingInlineStart: `${(item.level - 1) * 18 + 8}px`}"
         v-slot="itemState"
         ><slot name="item" :item="item.value" v-bind="itemState"
-          ><FrameIcon
+          ><Icon
             v-if="item.hasChildren"
-            :name="itemState.isExpanded ? 'chevron-down' : 'chevron-right'"
-          /><span v-else class="frame-tree-indent" /><FrameIcon
+            :name="
+              itemState.isExpanded ? 'chevron-down' : 'chevron-right'
+            " /><span
+            v-else
+            class="frame-tree-indent" /><ComponentSourceRenderer
+            :component="Icon"
+            shorthand="name"
             v-if="item.value.icon"
-            :name="item.value.icon"
-          /><span>{{ item.value.label }}</span></slot
+            :source="item.value.icon" /><span>{{
+            item.value.label
+          }}</span></slot
         ></TreeItem
       ></slot
     ></TreeRoot

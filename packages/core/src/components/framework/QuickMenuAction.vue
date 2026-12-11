@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import FrameIcon from '../data-display/FrameIcon.vue';
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import type {QuickMenuAction} from './quickPick';
 
 defineProps<{action: QuickMenuAction; disabled?: boolean}>();
@@ -17,12 +18,13 @@ defineProps<{action: QuickMenuAction; disabled?: boolean}>();
     @mousedown.stop
     @keydown.enter.stop
     @keydown.space.stop
-    @click.stop="!disabled && !action.disabled && action.run()"
-  >
-    <FrameIcon v-if="action.icon" :name="action.icon" :size="14" /><span
-      v-else
-      >{{ action.label }}</span
-    >
+    @click.stop="!disabled && !action.disabled && action.run()">
+    <ComponentSourceRenderer
+      :component="Icon"
+      shorthand="name"
+      v-if="action.icon"
+      :source="action.icon"
+      :defaults="{size: 14}" /><span v-else>{{ action.label }}</span>
   </button>
 </template>
 <style scoped lang="scss">

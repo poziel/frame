@@ -1,15 +1,10 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import {computed} from 'vue';
-import {
-  ToolbarRoot,
-  ToolbarButton,
-  ToolbarLink,
-  ToolbarSeparator,
-  useForwardProps,
-} from 'reka-ui';
+import {ToolbarRoot, ToolbarButton, ToolbarLink, ToolbarSeparator, useForwardProps} from 'reka-ui';
 import type {ToolbarRootProps} from 'reka-ui';
 import type {FrameToolbarItem} from './toolbarTypes';
-import FrameIcon from '../data-display/FrameIcon.vue';
 import '../navigation/styles/navigation.scss';
 
 const props = defineProps<
@@ -44,23 +39,26 @@ defineSlots<{
       ><template v-for="item in items" :key="item.id"
         ><ToolbarSeparator
           v-if="item.separator"
-          class="frame-toolbar-separator"
-        /><ToolbarLink
+          class="frame-toolbar-separator" /><ToolbarLink
           v-else-if="item.href && !item.disabled"
           :href="item.href"
           class="frame-toolbar-button frame-navigation-control frame-navigation-focus"
           @click="emit('action', item)"
-          ><FrameIcon v-if="item.icon" :name="item.icon" />{{
-            item.label
-          }}</ToolbarLink
+          ><ComponentSourceRenderer
+            :component="Icon"
+            shorthand="name"
+            v-if="item.icon"
+            :source="item.icon" />{{ item.label }}</ToolbarLink
         ><ToolbarButton
           v-else
           :disabled="item.disabled"
           class="frame-toolbar-button frame-navigation-control frame-navigation-focus"
           @click="emit('action', item)"
-          ><FrameIcon v-if="item.icon" :name="item.icon" />{{
-            item.label
-          }}</ToolbarButton
+          ><ComponentSourceRenderer
+            :component="Icon"
+            shorthand="name"
+            v-if="item.icon"
+            :source="item.icon" />{{ item.label }}</ToolbarButton
         ></template
       ></slot
     ></ToolbarRoot

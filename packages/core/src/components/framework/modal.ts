@@ -1,9 +1,21 @@
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
 import type {Component} from 'vue';
 import type {PanelAction} from '../../framework/views/panelAction';
 import {clamp} from '../../framework/layout/layout';
+import type {DrawerSide} from '../overlays/drawer';
 
 /** Shared sizing and interaction defaults applied to a shell modal. */
 export interface ModalOptions {
+
+  /** Displays the surface at the center or attaches it to an edge. @defaultValue 'modal' */
+  presentation?: 'modal' | 'drawer';
+
+  /** Edge used for drawer presentation. @defaultValue 'right' */
+  drawerSide?: DrawerSide;
+
+  /** Aligns custom footer actions. @defaultValue 'right' */
+  footerAlign?: 'left' | 'right';
 
   /** Shows the header close button. Defaults to true; Escape still dismisses. */
   showCloseButton?: boolean;
@@ -23,7 +35,7 @@ export interface ModalOptions {
   /** Whether pointer dragging is allowed for this contribution. */
   draggable?: boolean;
 
-  /** Whether the user can resize this modal. */
+  /** Enables resizing. Defaults to true for centered modals and false for drawers. */
   resizable?: boolean;
 
   /** Whether the user can toggle maximized modal presentation. */
@@ -46,7 +58,7 @@ export interface ModalDefinition extends ModalOptions {
   props?: Record<string, unknown>;
 
   /** Optional icon rendered beside the contribution. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Actions offered by the owning surface. */
   actions?: readonly PanelAction[];

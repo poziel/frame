@@ -8,7 +8,7 @@ import {
   type CollapsibleRootProps,
   type CollapsibleRootEmits,
 } from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import './styles/disclosure-and-layout.scss';
 
 interface Props extends CollapsibleRootProps {
@@ -46,7 +46,7 @@ defineSlots<{
       class="frame-collapsible-trigger frame-disclosure-trigger frame-layout-focus frame-layout-disabled"
       ><slot name="trigger" :open="open"
         >{{ label
-        }}<FrameIcon
+        }}<Icon
           :name="
             open ? 'chevron-up' : 'chevron-down'
           " /></slot></CollapsibleTrigger

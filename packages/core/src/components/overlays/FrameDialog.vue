@@ -16,7 +16,10 @@ import {
   type DialogContentProps,
   type DialogContentEmits,
 } from 'reka-ui';
-import {useOverlayBoundary, overlayLayerStyle} from './overlays';
+import {useOverlayBoundary, provideOverlayOutlet} from './overlays';
+import DialogLayer from './DialogLayer.vue';
+import DrawerResizeHandle from './DrawerResizeHandle.vue';
+import {useDrawerSize, type DrawerSide} from './drawer';
 import './styles/surfaces.scss';
 
 defineOptions({inheritAttrs: false});
@@ -25,6 +28,18 @@ interface Props extends DialogRootProps {
 
   /** Visible heading and accessible title of the overlay. */
   title: string;
+
+  /** Displays the dialog at the center or attaches it to an edge. @defaultValue 'modal' */
+  presentation?: 'modal' | 'drawer';
+
+  /** Physical edge for drawer presentation. @defaultValue 'right' */
+  drawerSide?: DrawerSide;
+
+  /** Preferred opening-axis size for a drawer in CSS pixels. */
+  drawerSize?: number;
+
+  /** Shows the drawer's resize handle. @defaultValue false */
+  resizable?: boolean;
 
   /** Visually hides the title while retaining its accessible dialog name. */
 
@@ -42,6 +57,9 @@ interface Props extends DialogRootProps {
 
   triggerLabel?: string;
 
+  /** Aligns footer actions to the left or right. @defaultValue 'right' */
+  footerAlign?: 'left' | 'right';
+
   /** Properties forwarded to the overlay content primitive, separate from root state. */
 
   contentProps?: DialogContentProps;
@@ -51,7 +69,7 @@ interface Props extends DialogRootProps {
   confirmLabel?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {footer: true});
 const emit = defineEmits<
   DialogRootEmits &
     DialogContentEmits & {
@@ -68,6 +86,11 @@ const rootProps = computed(() => {
     description,
     triggerLabel,
     contentProps,
+    footerAlign,
+    presentation,
+    drawerSide,
+    drawerSize,
+    resizable,
     confirmLabel,
     ...root
   } = props;
@@ -82,16 +105,27 @@ const rootBindings = computed(() =>
   )
 );
 const anchor = ref<HTMLElement>();
-const {target, bounds} = useOverlayBoundary(() => anchor.value);
-const layer = computed(() => overlayLayerStyle(bounds.value));
+const {active, target, bounds, layoutBounds} = useOverlayBoundary(
+  () => anchor.value
+);
+provideOverlayOutlet();
+const side = computed(() => props.drawerSide ?? 'right');
+const drawer = computed(() => props.presentation === 'drawer');
+const {size, available, minimum} = useDrawerSize(
+  () => side.value,
+  () => layoutBounds.value,
+  () => props.drawerSize
+);
 defineSlots<{
   /** Element that opens this overlay; defaults to the built-in trigger button. */ trigger?(): unknown;
   /** Body content below the title and optional description. */ default?(): unknown;
+  /** Additional controls at the trailing end of the dialog header. */
+  'header-actions'?(): unknown;
   /** Replaces the built-in footer actions. */ actions?(): unknown;
 }>();
 </script>
 <template>
-  <DialogRoot v-bind="rootBindings">
+  <DialogRoot v-slot="{open}" v-bind="rootBindings">
     <span ref="anchor" class="frame-general-anchor"
       ><DialogTrigger as-child
         ><slot name="trigger"
@@ -101,33 +135,60 @@ defineSlots<{
         ></DialogTrigger
       ></span
     >
-    <DialogPortal :to="target">
-      <DialogOverlay class="frame-general-backdrop" :style="layer" />
-      <div class="frame-general-layer" :style="layer">
+    <DialogPortal v-if="active" :to="target">
+      <DialogLayer
+        :open="open"
+        :bounds="bounds"
+        :opener="anchor"
+        :side="drawer ? side : undefined">
+        <DialogOverlay class="frame-general-backdrop" />
         <DialogContent
           v-bind="{...contentEvents, ...contentProps, ...$attrs}"
-          class="frame-general-dialog frame-advanced-popup frame-general-surface frame-overlay-surface"
-        >
-          <DialogTitle
-            class="frame-general-title"
-            :class="{'frame-dialog-hidden-title': hideTitle}"
-            >{{ title }}</DialogTitle
-          >
-          <DialogDescription
-            v-if="description"
-            class="frame-general-description"
-            >{{ description }}</DialogDescription
-          >
-          <slot />
-          <footer v-if="footer !== false" class="frame-general-actions"
+          class="frame-general-dialog frame-general-surface frame-overlay-surface"
+          :class="{'frame-general-drawer': drawer}"
+          :style="drawer ? {'--_frame-drawer-size': size + 'px'} : undefined"
+          data-frame-overlay-owner>
+          <div ref="outlet" class="frame-overlay-outlet" />
+          <header
+            v-if="!hideTitle || $slots['header-actions']"
+            class="frame-dialog-header">
+            <DialogTitle
+              as="h2"
+              class="frame-dialog-heading"
+              :class="{'frame-dialog-hidden-title': hideTitle}"
+              >{{ title }}</DialogTitle
+            >
+            <slot name="header-actions" />
+          </header>
+          <DialogTitle v-else as="h2" class="frame-dialog-hidden-title">{{
+            title
+          }}</DialogTitle>
+          <div class="frame-dialog-body">
+            <DialogDescription
+              v-if="description"
+              class="frame-general-description"
+              >{{ description }}</DialogDescription
+            >
+            <slot />
+          </div>
+          <footer
+            v-if="footer !== false"
+            class="frame-dialog-footer"
+            :data-align="footerAlign"
             ><slot name="actions"
               ><DialogClose class="frame-general-button"
                 >Close</DialogClose
               ></slot
             ></footer
           >
+          <DrawerResizeHandle
+            v-if="drawer && resizable"
+            v-model="size"
+            :side="side"
+            :minimum="minimum"
+            :maximum="available" />
         </DialogContent>
-      </div>
+      </DialogLayer>
     </DialogPortal>
   </DialogRoot>
 </template>

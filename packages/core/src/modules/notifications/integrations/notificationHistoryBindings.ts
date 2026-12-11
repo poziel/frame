@@ -1,6 +1,6 @@
 import {defineComponent, h} from 'vue';
 import type {Frame} from '../../../framework/frame';
-import FrameIcon from '../../../components/data-display/FrameIcon.vue';
+import Icon from '../../../components/data-display/Icon.vue';
 import type {
   NotificationHistoryOptions,
   NotificationHistoryState,
@@ -163,7 +163,7 @@ export class NotificationHistoryBindings {
       label: 'Notifications',
       icon: defineComponent({
         setup: () => () =>
-          h(FrameIcon, {
+          h(Icon, {
             name: state.items.length ? 'bell-dot' : 'bell',
             size: 16,
           }),

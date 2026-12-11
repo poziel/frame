@@ -1,28 +1,13 @@
 <script setup lang="ts">
 import FrameContextMenu from '../navigation/FrameContextMenu.vue';
-import {
-  computed,
-  h,
-  ref,
-  shallowReactive,
-  shallowRef,
-  useSlots,
-  watchEffect,
-  watch,
-  nextTick,
-  onBeforeUnmount,
-} from 'vue';
+import {computed, ref, shallowReactive, shallowRef, useSlots, watchEffect, watch, nextTick, onBeforeUnmount} from 'vue';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
 import {dragElementFromPoint} from '../../framework/layout/dragInteraction';
 import {useDragFeedback} from './useDragFeedback';
 import FrameDragPreview from '../overlays/FrameDragPreview.vue';
 import DragPreviewContent from './DragPreviewContent.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
 import type {FrameMenuItem} from '../navigation/generalMenu';
-import type {
-  WorkspacePane,
-  WorkspaceSplitDirection,
-} from '../../framework/workspace/workspaceTypes';
+import type {WorkspacePane, WorkspaceSplitDirection} from '../../framework/workspace/workspaceTypes';
 import {useFrame} from '../../framework/useFrame';
 import WorkspacePaneLayout from './WorkspacePaneLayout.vue';
 import WorkspaceTabs from './WorkspaceTabs.vue';
@@ -93,10 +78,6 @@ function beginTabDrag(tab: WorkspaceTab, event: PointerEvent): void {
   gesture?.cancel();
   const scope = workspaceRoot.value;
   let payload: string | undefined;
-  const icon =
-    typeof tab.icon === 'string'
-      ? {render: () => h(FrameIcon, {name: tab.icon as string})}
-      : tab.icon;
   gesture = new PointerDrag(event, {
     scope,
     preview: sourceFeedback({
@@ -104,7 +85,7 @@ function beginTabDrag(tab: WorkspaceTab, event: PointerEvent): void {
       id: tab.id,
       label: tab.title,
       paneId: tab.paneId,
-      icon,
+      icon: tab.icon,
     }),
     move(point) {
       pointerDrop.value = undefined;
@@ -254,8 +235,7 @@ defineSlots<{
         : undefined
     "
     tabindex="-1"
-    aria-label="Workspace"
-  >
+    aria-label="Workspace">
     <WorkspacePaneLayout
       :node="root"
       :panes="panes"
@@ -265,15 +245,13 @@ defineSlots<{
       @close="(id) => w.requestClosePane(id, 'button')"
       @resize="frame.workspace.resize"
       @host="host"
-      @menu="openMenu"
-    />
+      @menu="openMenu" />
     <div ref="parking" hidden />
     <template v-if="parking">
       <Teleport
         v-for="pane in panes"
         :key="pane.id"
-        :to="hosts.get(pane.id) ?? parking"
-      >
+        :to="hosts.get(pane.id) ?? parking">
         <div
           class="workspace-pane-content"
           :class="{
@@ -291,8 +269,7 @@ defineSlots<{
                 dropPane = undefined;
             }
           "
-          @drop="dropTab(pane.id, $event)"
-        >
+          @drop="dropTab(pane.id, $event)">
           <WorkspaceTabs
             v-if="w.paneMode(pane.id) === 'tabs'"
             :pane-id="pane.id"
@@ -307,8 +284,7 @@ defineSlots<{
           <div
             v-if="w.paneMode(pane.id) === 'tabs'"
             :ref="(el) => tabHost(pane.id, el)"
-            class="workspace-tab-content-host"
-          >
+            class="workspace-tab-content-host">
             <slot
               v-if="!w.tabs.value.some((t) => t.paneId === pane.id)"
               name="empty"
@@ -319,8 +295,7 @@ defineSlots<{
           <component
             v-else-if="pane.component"
             :is="pane.component"
-            v-bind="pane.props"
-          />
+            v-bind="pane.props" />
           <slot v-else-if="pane.id === w.initialPaneId" :pane="pane"
             ><PanePlaceholder
               :active="activePane === pane.id"
@@ -364,12 +339,10 @@ defineSlots<{
       class="frame-drag-preview"
       :anchor="workspaceRoot"
       :x="dragFeedback.point.x"
-      :y="dragFeedback.point.y"
-    >
+      :y="dragFeedback.point.y">
       <DragPreviewContent
         :source="dragFeedback.source"
-        :preview="dragFeedback.preview"
-      />
+        :preview="dragFeedback.preview" />
     </FrameDragPreview>
     <FrameContextMenu
       v-if="menuAnchor"
@@ -378,8 +351,7 @@ defineSlots<{
       :items="menuItems"
       label="Workspace pane"
       @select="choose"
-      @close="menuAnchor = undefined"
-    />
+      @close="menuAnchor = undefined" />
   </main>
 </template>
 

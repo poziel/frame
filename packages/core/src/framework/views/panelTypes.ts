@@ -1,3 +1,5 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {Component, ComputedRef} from 'vue';
 import type {PanelContainer} from './panelContainer';
 import type {LayoutSplitSide} from '../layout/layoutTreeMove';
@@ -62,7 +64,7 @@ export interface PanelItemBase {
   props?: Record<string, unknown>;
 
   /** Optional selector icon. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Initial content visibility, independent of selector preferences. */
   visible?: boolean;

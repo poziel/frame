@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import {computed, ref, shallowRef, watch} from 'vue';
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
-import {
-  codeStartLine,
-  plainCodeLines,
-  type FrameCodeBlockProps,
-} from './codeBlock';
+import {codeStartLine, plainCodeLines, type FrameCodeBlockProps} from './codeBlock';
 import {CodeBlockTheme, codeBlockThemeOptions} from './codeThemes';
 import type {CodeHighlight} from './codeHighlight';
 
@@ -92,8 +88,7 @@ defineExpose({copy});
     :style="style"
     :aria-label="label"
     :aria-busy="busy"
-    :data-theme="theme"
-  >
+    :data-theme="theme">
     <header v-if="copyable" class="frame-code-toolbar"
       ><span>{{ language }}</span
       ><span class="frame-code-copy-status" role="status">{{ copied }}</span
@@ -105,8 +100,7 @@ defineExpose({copy});
       ref="pre"
       class="frame-code-source"
       tabindex="0"
-      :aria-label="`${label} source`"
-    ><code><span v-for="(line, index) in lines" :key="index" class="frame-code-line" :class="{ 'is-highlighted': highlighted.has(first + index) }" :data-line="first + index"><span v-if="lineNumbers" class="frame-code-gutter" aria-hidden="true" :data-number="first + index"/><span class="frame-code-content"><span v-for="(token, tokenIndex) in line" :key="tokenIndex" class="frame-code-token" :style="'color' in token ? { color: token.color, fontStyle: (token.fontStyle ?? 0) & 1 ? 'italic' : undefined, fontWeight: (token.fontStyle ?? 0) & 2 ? 'bold' : undefined, textDecoration: (token.fontStyle ?? 0) & 4 ? 'underline' : undefined } : undefined">{{ token.content }}</span></span></span></code></pre>
+      :aria-label="`${label} source`"><code><span v-for="(line, index) in lines" :key="index" class="frame-code-line" :class="{ 'is-highlighted': highlighted.has(first + index) }" :data-line="first + index"><span v-if="lineNumbers" class="frame-code-gutter" aria-hidden="true" :data-number="first + index"/><span class="frame-code-content"><span v-for="(token, tokenIndex) in line" :key="tokenIndex" class="frame-code-token" :style="'color' in token ? { color: token.color, fontStyle: (token.fontStyle ?? 0) & 1 ? 'italic' : undefined, fontWeight: (token.fontStyle ?? 0) & 2 ? 'bold' : undefined, textDecoration: (token.fontStyle ?? 0) & 4 ? 'underline' : undefined } : undefined">{{ token.content }}</span></span></span></code></pre>
     <OverlayScrollbars :root="root" />
   </section>
 </template>

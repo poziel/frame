@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import {
-  NumberFieldRoot,
-  NumberFieldInput,
-  NumberFieldIncrement,
-  NumberFieldDecrement,
-} from 'reka-ui';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import {NumberFieldRoot, NumberFieldInput, NumberFieldIncrement, NumberFieldDecrement} from 'reka-ui';
+import Icon from '../data-display/Icon.vue';
 import FrameTextField from './FrameTextField.vue';
 import './styles/controls.scss';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 defineOptions({inheritAttrs: false});
 const props = withDefaults(
@@ -54,8 +49,7 @@ defineSlots<{
     class="frame-number-field frame-form-inline-layout frame-input-surface frame-input-focus-within"
     :data-controls="controls"
     :data-size="size"
-    :data-disabled="disabled || undefined"
-  >
+    :data-disabled="disabled || undefined">
     <FrameTextField
       :tooltip="tooltipText"
       :tooltip-placement="tooltipPlacement"
@@ -89,13 +83,12 @@ defineSlots<{
     :max="max"
     :step="step"
     :disabled="disabled"
-    @update:model-value="emit('update:modelValue', $event ?? Number.NaN)"
-  >
+    @update:model-value="emit('update:modelValue', $event ?? Number.NaN)">
     <NumberFieldDecrement
       v-if="controls === 'buttons'"
       class="frame-control-button frame-control-surface frame-control-action frame-control-focus frame-control-disabled"
       aria-label="Decrease"
-      ><FrameIcon name="remove" :size="12"
+      ><Icon name="remove" :size="12"
     /></NumberFieldDecrement>
     <NumberFieldInput as-child
       ><FrameTextField
@@ -111,7 +104,7 @@ defineSlots<{
       v-if="controls === 'buttons'"
       class="frame-control-button frame-control-surface frame-control-action frame-control-focus frame-control-disabled"
       aria-label="Increase"
-      ><FrameIcon name="add" :size="12"
+      ><Icon name="add" :size="12"
     /></NumberFieldIncrement>
   </NumberFieldRoot>
 </template>

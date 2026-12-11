@@ -127,7 +127,10 @@ void h(FrameCodeBlock, viewerProps);
 import {
   createFrame,
   FrameRoot,
-  FrameIcon,
+  Icon,
+  ComponentSourceRenderer,
+  type ComponentSource,
+  type IconProps,
   addCollection,
   FrameMenu,
   FrameModal,
@@ -374,12 +377,31 @@ export function consumerFixture() {
     label: 'Home',
     run: frame.resetWorkspace,
   });
-  const icon = h(FrameIcon, {
+  const iconProps = {
     pack: 'codicon',
-    name: 'layout-panel-justify',
+    name: 'codicon/layout-panel-justify',
     size: 16,
-  });
-  void icon;
+    color: '--frame-accent',
+    spin: true,
+  } satisfies IconProps;
+  const icon = h(Icon, iconProps);
+  const IconComponent = () => h(Icon, iconProps);
+  const iconSource: ComponentSource<IconProps> = icon;
+  void [
+    icon,
+    h(FrameButton, {label: 'Open', icon: iconProps}),
+    h(FrameButton, {
+      label: 'Open',
+      icon: iconSource,
+      tooltip: {text: 'Open folder'},
+    }),
+    h(ComponentSourceRenderer<IconProps>, {
+      source: 'folder',
+      component: Icon,
+      shorthand: 'name',
+    }),
+    h(FrameIconButton, {label: 'Open', icon: IconComponent}),
+  ];
   void addCollection;
   const menu: FrameMenuItem[] = [
     {

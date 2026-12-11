@@ -17,7 +17,8 @@ import {
   type AlertDialogContentProps,
   type AlertDialogContentEmits,
 } from 'reka-ui';
-import {useOverlayBoundary, overlayLayerStyle} from './overlays';
+import {useOverlayBoundary, provideOverlayOutlet} from './overlays';
+import DialogLayer from './DialogLayer.vue';
 import './styles/surfaces.scss';
 
 defineOptions({inheritAttrs: false});
@@ -34,6 +35,9 @@ interface Props extends AlertDialogProps {
   /** Text for the built-in trigger when no trigger slot is supplied. */
 
   triggerLabel?: string;
+
+  /** Aligns footer actions to the left or right. @defaultValue 'right' */
+  footerAlign?: 'left' | 'right';
 
   /** Properties forwarded to the overlay content primitive, separate from root state. */
 
@@ -62,6 +66,7 @@ const rootProps = computed(() => {
     description,
     triggerLabel,
     contentProps,
+    footerAlign,
     confirmLabel,
     destructive,
     ...root
@@ -77,16 +82,18 @@ const rootBindings = computed(() =>
   )
 );
 const anchor = ref<HTMLElement>();
-const {target, bounds} = useOverlayBoundary(() => anchor.value);
-const layer = computed(() => overlayLayerStyle(bounds.value));
+const {active, target, bounds} = useOverlayBoundary(() => anchor.value);
+provideOverlayOutlet();
 defineSlots<{
   /** Element that opens this overlay; defaults to the built-in trigger button. */ trigger?(): unknown;
   /** Body content below the title and optional description. */ default?(): unknown;
+  /** Additional controls at the trailing end of the dialog header. */
+  'header-actions'?(): unknown;
   /** Replaces the built-in footer actions. */ actions?(): unknown;
 }>();
 </script>
 <template>
-  <AlertDialogRoot v-bind="rootBindings">
+  <AlertDialogRoot v-slot="{open}" v-bind="rootBindings">
     <span ref="anchor" class="frame-general-anchor"
       ><AlertDialogTrigger as-child
         ><slot name="trigger"
@@ -96,23 +103,29 @@ defineSlots<{
         ></AlertDialogTrigger
       ></span
     >
-    <AlertDialogPortal :to="target">
-      <AlertDialogOverlay class="frame-general-backdrop" :style="layer" />
-      <div class="frame-general-layer" :style="layer">
+    <AlertDialogPortal v-if="active" :to="target">
+      <DialogLayer :open="open" :bounds="bounds" :opener="anchor">
+        <AlertDialogOverlay class="frame-general-backdrop" />
         <AlertDialogContent
           v-bind="{...contentEvents, ...contentProps, ...$attrs}"
-          class="frame-general-dialog frame-advanced-popup frame-general-surface frame-overlay-surface"
-        >
-          <AlertDialogTitle class="frame-general-title">{{
-            title
-          }}</AlertDialogTitle>
-          <AlertDialogDescription
-            v-if="description"
-            class="frame-general-description"
-            >{{ description }}</AlertDialogDescription
-          >
-          <slot />
-          <footer class="frame-general-actions"
+          class="frame-general-dialog frame-general-surface frame-overlay-surface"
+          data-frame-overlay-owner>
+          <div ref="outlet" class="frame-overlay-outlet" />
+          <header class="frame-dialog-header">
+            <AlertDialogTitle as="h2" class="frame-dialog-heading">{{
+              title
+            }}</AlertDialogTitle>
+            <slot name="header-actions" />
+          </header>
+          <div class="frame-dialog-body">
+            <AlertDialogDescription
+              v-if="description"
+              class="frame-general-description"
+              >{{ description }}</AlertDialogDescription
+            >
+            <slot />
+          </div>
+          <footer class="frame-dialog-footer" :data-align="footerAlign"
             ><slot name="actions"
               ><AlertDialogCancel class="frame-general-button"
                 >Cancel</AlertDialogCancel
@@ -125,7 +138,7 @@ defineSlots<{
             ></footer
           >
         </AlertDialogContent>
-      </div>
+      </DialogLayer>
     </AlertDialogPortal>
   </AlertDialogRoot>
 </template>

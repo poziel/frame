@@ -3,8 +3,7 @@ import {SwitchRoot, SwitchThumb, Label} from 'reka-ui';
 import './styles/controls.scss';
 
 defineOptions({inheritAttrs: false});
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 const props = withDefaults(
   defineProps<

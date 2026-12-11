@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import {ComponentSourceRenderer} from '../shared/componentSource';
+import Icon from '../data-display/Icon.vue';
 import {computed, ref, watch} from 'vue';
 import type {StatusItem} from '../../framework/views/status';
 import {useFrame} from '../../framework/useFrame';
 import type {FrameMenuItem} from '../navigation/generalMenu';
-import FrameButton from '../actions/FrameButton.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
-import FrameTooltip from '../overlays/FrameTooltip.vue';
+import FrameButton from '../actions/Button.vue';
+import Tooltip from '../overlays/Tooltip.vue';
 import FrameDropdownMenu from '../navigation/FrameDropdownMenu.vue';
 import StatusItemMenu from './StatusItemMenu.vue';
 
@@ -79,14 +80,12 @@ function select(item: FrameMenuItem) {
     :data-status-id="item.id"
     :data-bar-item="item.id"
     @contextmenu="context"
-    @keydown="key"
-  >
-    <FrameTooltip
+    @keydown="key">
+    <Tooltip
       :text="item.tooltip ?? item.label"
       :shortcut="item.shortcut"
       :placement="placement === 'title' ? 'bottom' : 'top'"
-      v-slot="{describedby}"
-    >
+      v-slot="{describedby}">
       <component
         :is="item.kind === 'button' ? FrameButton : 'span'"
         data-status-control
@@ -104,14 +103,13 @@ function select(item: FrameMenuItem) {
         :aria-haspopup="item.menu ? 'menu' : undefined"
         :aria-expanded="item.menu ? open : item.expanded"
         :aria-controls="item.controls"
-        @click="item.kind === 'button' && click($event)"
-      >
-        <FrameIcon
-          v-if="typeof item.icon === 'string'"
-          :name="item.icon"
-          :size="16"
-        />
-        <component v-else-if="item.icon" :is="item.icon" />
+        @click="item.kind === 'button' && click($event)">
+        <ComponentSourceRenderer
+          :component="Icon"
+          shorthand="name"
+          v-if="item.icon"
+          :source="item.icon"
+          :defaults="{size: 16}" />
         <span v-if="text" class="status-item-text">{{ text }}</span>
         <span
           v-if="badge !== undefined"
@@ -120,7 +118,7 @@ function select(item: FrameMenuItem) {
           >{{ badge }}</span
         >
       </component>
-    </FrameTooltip>
+    </Tooltip>
     <FrameDropdownMenu
       v-if="open && anchor && item.menu"
       :anchor="anchor"
@@ -128,15 +126,13 @@ function select(item: FrameMenuItem) {
       :items="item.menu()"
       :label="item.label"
       @select="select"
-      @close="open = false"
-    />
+      @close="open = false" />
     <StatusItemMenu
       v-if="point && anchor"
       :anchor="anchor"
       :point="point"
       :target-id="item.id"
-      @close="point = undefined"
-    />
+      @close="point = undefined" />
   </div>
 </template>
 

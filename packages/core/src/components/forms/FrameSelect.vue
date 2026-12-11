@@ -1,27 +1,17 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectPortal,
-  SelectContent,
-  SelectViewport,
-  SelectItem,
-  SelectItemText,
-  SelectSeparator,
-} from 'reka-ui';
+import {SelectRoot, SelectTrigger, SelectPortal, SelectContent, SelectViewport, SelectItem, SelectItemText, SelectSeparator} from 'reka-ui';
 import {isSelectOption} from './shared/select';
 import type {SelectItem as ChoiceItem} from './shared/selectItem';
 import type {SelectOption} from './shared/selectOption';
 import {useOverlayBoundary} from '../overlays/overlays';
 import {encodeChoiceValue, decodeChoiceValue} from './shared/controls';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 import './styles/controls.scss';
 
 defineOptions({inheritAttrs: false});
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 const props = withDefaults(
   defineProps<
@@ -60,12 +50,10 @@ const popup = computed<HTMLElement | undefined>(
 const trigger = ref<InstanceType<typeof SelectTrigger>>(),
   open = ref(false),
   description = ref<string>();
-const insidePopover = computed(() =>
-  Boolean(trigger.value?.$el.closest('.frame-advanced-popup'))
-);
 const {
   active,
   target,
+  floatingTarget,
   layoutBounds: bounds,
   getBounds,
   scale,
@@ -158,15 +146,14 @@ defineSlots<{
               <slot
                 v-if="selected && isSelectOption(selected)"
                 name="option-icon"
-                :option="selected"
-              />
+                :option="selected" />
               <span class="frame-select-value-label">{{
                 selected && isSelectOption(selected)
                   ? selected.label
                   : 'Select…'
               }}</span> </span
-            ><FrameIcon name="chevron-down" :size="16" /></SelectTrigger
-          ><SelectPortal :to="target"
+            ><Icon name="chevron-down" :size="16" /></SelectTrigger
+          ><SelectPortal :to="floatingTarget"
             ><SelectContent
               as-child
               position="popper"
@@ -176,7 +163,6 @@ defineSlots<{
               @close-auto-focus="!active && $event.preventDefault()"
               class="frame-select-popup frame-reka-select-popup frame-select-content frame-overlay-surface frame-overlay-interactive"
               :class="{
-                'frame-select-nested': insidePopover,
                 'frame-select-side':
                   popupSide === 'left' || popupSide === 'right',
               }"
@@ -197,8 +183,7 @@ defineSlots<{
                     "
                     ><SelectSeparator
                       v-if="!isSelectOption(option)"
-                      class="frame-select-separator"
-                    /><SelectItem
+                      class="frame-select-separator" /><SelectItem
                       v-else
                       class="frame-reka-select-item"
                       :value="encodeChoiceValue(option.value)"
@@ -208,8 +193,9 @@ defineSlots<{
                       @pointermove="description = option.description"
                       ><slot
                         name="option-icon"
-                        :option="option"
-                      /><SelectItemText>{{ option.label }}</SelectItemText
+                        :option="option" /><SelectItemText>{{
+                        option.label
+                      }}</SelectItemText
                       ><small v-if="option.detail">{{ option.detail }}</small
                       ><small
                         v-if="option.value === defaultValue"
@@ -313,10 +299,6 @@ defineSlots<{
     --frame-select-popup-backdrop-filter,
     var(--_frame-default-select-popup-backdrop-filter-104)
   );
-}
-
-.frame-select-popup.frame-select-nested {
-  z-index: 1103;
 }
 
 .frame-select-popup.frame-reka-select-popup.frame-select-side {

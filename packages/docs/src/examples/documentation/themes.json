@@ -504,10 +504,22 @@
       }
     ]
   },
-  "packages/core/src/components/actions/FrameButton.vue": {
+  "packages/core/src/components/actions/Button.vue": {
     "classes": [
       {
         "name": ".frame-button",
+        "description": ""
+      },
+      {
+        "name": ".frame-button-adornment",
+        "description": ""
+      },
+      {
+        "name": ".frame-button-component-icon",
+        "description": ""
+      },
+      {
+        "name": ".frame-button-spinner",
         "description": ""
       }
     ],
@@ -1105,161 +1117,229 @@
         "value": "7px",
         "description": "Space between the button icon and label.",
         "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-min-height",
         "value": "calc(\n    28px * var(--_frame-density-factor, 1)\n  )",
         "description": "Minimum height of an ordinary button.",
         "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
-      },
-      {
-        "name": "--frame-button-frame-button-border",
-        "value": "1px solid transparent",
-        "description": "Resting button border, including its width and style.",
-        "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
-      },
-      {
-        "name": "--frame-button-frame-button-color",
-        "value": "#d4d4d4",
-        "description": "Foreground of a button without an explicit variant override.",
-        "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
-      },
-      {
-        "name": "--frame-button-frame-button-background",
-        "value": "transparent",
-        "description": "Resting surface of a button without a variant fill.",
-        "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-control-padding-y",
         "value": "",
         "description": "Vertical inset inside ordinary controls and text-entry surfaces.",
         "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-control-padding-x",
         "value": "",
         "description": "Horizontal inset inside ordinary controls and text-entry surfaces.",
         "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-button-frame-button-border",
+        "value": "1px solid transparent",
+        "description": "Resting button border, including its width and style.",
+        "selector": "button.frame-button",
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-button-frame-button-color",
+        "value": "#d4d4d4",
+        "description": "Foreground of a button without an explicit variant override.",
+        "selector": "button.frame-button",
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-button-frame-button-background",
+        "value": "transparent",
+        "description": "Resting surface of a button without a variant fill.",
+        "selector": "button.frame-button",
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-control-radius",
         "value": "",
         "description": "Shared corner radius of buttons and ordinary controls; text-entry surfaces may use the input radius instead.",
         "selector": "button.frame-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-ghost-hover-not-disabled-background",
         "value": "#ffffff0d",
         "description": "Hover surface of an enabled ghost button.",
         "selector": "button.frame-button.ghost:hover:not(:disabled)",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-secondary-background",
         "value": "#25292c",
         "description": "Resting fill of the secondary button variant.",
         "selector": "button.frame-button.secondary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-secondary-border-color",
         "value": "#3c4246",
         "description": "Border color of the secondary button variant.",
         "selector": "button.frame-button.secondary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-secondary-hover-not-disabled-background",
         "value": "#30363a",
         "description": "Hover fill of an enabled secondary button.",
         "selector": "button.frame-button.secondary:hover:not(:disabled)",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-primary-background",
         "value": "var(--frame-accent)",
         "description": "Fill of the primary button variant, following the active accent by default.",
         "selector": "button.frame-button.primary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-primary-border",
         "value": "transparent",
         "description": "Border color of the primary button variant.",
         "selector": "button.frame-button.primary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-primary-color",
         "value": "#fff",
         "description": "Text and icon foreground on a primary button.",
         "selector": "button.frame-button.primary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-accent",
         "value": "",
         "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
         "selector": "button.frame-button.primary",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-primary-hover-filter",
         "value": "brightness(1.12)",
         "description": "Filter applied while an enabled primary button is hovered.",
         "selector": "button.frame-button.primary:hover:not(:disabled)",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-disabled-opacity",
         "value": "0.45",
         "description": "Opacity applied to a disabled button.",
         "selector": "button.frame-button:disabled",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-padding",
         "value": "0",
         "description": "Internal padding of the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-min-height",
         "value": "0",
         "description": "Minimum height before the icon button geometry applies.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-border",
         "value": "0",
         "description": "Border of the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-gap",
         "value": "0",
         "description": "Gap between content in the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-no-hover-highlight-hover-background",
         "value": "transparent",
         "description": "Hover surface when the icon button suppresses highlighting.",
         "selector": "button.frame-button.frame-icon-button.no-hover-highlight:hover",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-muted",
+        "value": "#8e9496",
+        "description": "Secondary foreground for descriptions, hints, and visually subordinate content.",
+        "selector": "button.frame-button.frame-button-outlined",
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-canvas",
+        "value": "#101112",
+        "description": "Content canvas background used by workspace panes and recessed content.",
+        "selector": "button.frame-button.frame-button-plain:is(:not([data-tone]), [data-tone=contrast]):hover:not(:disabled)",
+        "source": "packages/core/src/components/actions/Button.vue"
+      },
+      {
+        "name": "--frame-accent",
+        "value": "#0078d4",
+        "description": "Shared interaction color for keyboard focus, active actions, and accent-filled controls.",
+        "selector": "button.frame-button:focus-visible",
+        "source": "packages/core/src/components/actions/Button.vue"
+      }
+    ]
+  },
+  "packages/core/src/components/actions/ButtonGroup.vue": {
+    "classes": [
+      {
+        "name": ".frame-button-group",
+        "description": ""
+      }
+    ],
+    "tokens": []
+  },
+  "packages/core/src/components/data-display/FrameBadge.vue": {
+    "classes": [
+      {
+        "name": ".frame-badge",
+        "description": ""
+      }
+    ],
+    "tokens": [
+      {
+        "name": "--frame-spacing-small",
+        "value": "var(--frame-spacing-unit)",
+        "description": "Compact shared spacing step used by menu insets, view rails, and dense content groups.",
+        "selector": ".frame-badge",
+        "source": "packages/core/src/components/data-display/FrameBadge.vue"
+      },
+      {
+        "name": "--frame-text",
+        "value": "#cccccc",
+        "description": "Primary foreground for readable text and icons across shell and application content.",
+        "selector": ".frame-badge",
+        "source": "packages/core/src/components/data-display/FrameBadge.vue"
+      },
+      {
+        "name": "--frame-canvas",
+        "value": "#101112",
+        "description": "Content canvas background used by workspace panes and recessed content.",
+        "selector": ".frame-badge",
+        "source": "packages/core/src/components/data-display/FrameBadge.vue"
+      },
+      {
+        "name": "--frame-font-size-xs",
+        "value": "",
+        "description": "Small text scale for counts and identifiers.",
+        "selector": ".frame-badge",
+        "source": "packages/core/src/components/data-display/FrameBadge.vue"
       }
     ]
   },
@@ -1288,35 +1368,35 @@
         "value": "0",
         "description": "Internal padding of the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-min-height",
         "value": "0",
         "description": "Minimum height before the icon button geometry applies.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-border",
         "value": "0",
         "description": "Border of the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-gap",
         "value": "0",
         "description": "Gap between content in the icon button specialization.",
         "selector": "button.frame-button.frame-icon-button",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-button-frame-button-frame-icon-button-no-hover-highlight-hover-background",
         "value": "transparent",
         "description": "Hover surface when the icon button suppresses highlighting.",
         "selector": "button.frame-button.frame-icon-button.no-hover-highlight:hover",
-        "source": "packages/core/src/components/actions/FrameButton.vue"
+        "source": "packages/core/src/components/actions/Button.vue"
       },
       {
         "name": "--frame-panel-actions-frame-icon-button-has-span-not-frame-icon-padding",
@@ -3598,7 +3678,7 @@
       }
     ]
   },
-  "packages/core/src/components/data-display/FrameIcon.vue": {
+  "packages/core/src/components/data-display/Icon.vue": {
     "classes": [
       {
         "name": ".frame-icon",
@@ -3660,25 +3740,25 @@
         "value": "1",
         "description": "Text line height for .frame-icon.",
         "selector": ".frame-icon",
-        "source": "packages/core/src/components/data-display/FrameIcon.vue"
+        "source": "packages/core/src/components/data-display/Icon.vue"
       },
       {
         "name": "--frame-icon-svg-width",
         "value": "100%",
         "description": "Width for .frame-icon > svg.",
         "selector": ".frame-icon > svg",
-        "source": "packages/core/src/components/data-display/FrameIcon.vue"
+        "source": "packages/core/src/components/data-display/Icon.vue"
       },
       {
         "name": "--frame-icon-svg-height",
         "value": "100%",
         "description": "Height for .frame-icon > svg.",
         "selector": ".frame-icon > svg",
-        "source": "packages/core/src/components/data-display/FrameIcon.vue"
+        "source": "packages/core/src/components/data-display/Icon.vue"
       }
     ]
   },
-  "packages/core/src/components/overlays/FrameTooltip.vue": {
+  "packages/core/src/components/overlays/Tooltip.vue": {
     "classes": [
       {
         "name": ".tooltip-trigger",
@@ -3698,6 +3778,10 @@
       },
       {
         "name": ".frame-box-scope",
+        "description": ""
+      },
+      {
+        "name": ".tooltip-rich-content",
         "description": ""
       }
     ],
@@ -3951,6 +4035,10 @@
   },
   "packages/core/src/components/navigation/FrameDropdownMenu.vue": {
     "classes": [
+      {
+        "name": ".frame-dropdown-menu-trigger",
+        "description": ""
+      },
       {
         "name": ".frame-menu",
         "description": ""
@@ -4771,6 +4859,22 @@
         "description": ""
       },
       {
+        "name": ".frame-dialog-header",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-footer",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-outlet",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-surface",
         "description": ""
       },
@@ -4800,10 +4904,6 @@
       },
       {
         "name": ".modal-resize",
-        "description": ""
-      },
-      {
-        "name": ".frame-modal-footer",
         "description": ""
       },
       {
@@ -4981,6 +5081,118 @@
         "source": "packages/core/src/components/framework/styles/_settings.scss"
       },
       {
+        "name": "--frame-modal-header-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-padding",
+        "value": "0 8px 0 12px",
+        "description": "Internal spacing for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-border-radius",
+        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
+        "description": "Corner radius for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-margin",
+        "value": "0",
+        "description": "Outer spacing for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-font-weight",
+        "value": "500",
+        "description": "Text weight for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-min-width",
+        "value": "0",
+        "description": "Minimum width for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-padding",
+        "value": "8px 12px",
+        "description": "Internal spacing for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
         "name": "--frame-overlay-backdrop-filter",
         "value": "",
         "description": "Blur and saturation treatment behind shared translucent floating surfaces.",
@@ -5065,76 +5277,6 @@
         "source": "packages/core/src/components/framework/FrameModal.vue"
       },
       {
-        "name": "--frame-modal-header-gap",
-        "value": "8px",
-        "description": "Space between children for .frame-modal-header.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-padding",
-        "value": "0 8px 0 12px",
-        "description": "Internal spacing for .frame-modal-header.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-min-height",
-        "value": "34px",
-        "description": "Minimum height for .frame-modal-header.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-border-radius",
-        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
-        "description": "Corner radius for .frame-modal-header.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-line",
-        "value": "",
-        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-radius-large",
-        "value": "",
-        "description": "Large shared corner radius used by panel and menu containers.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-surface",
-        "value": "",
-        "description": "Neutral raised surface behind grouped content and control compositions.",
-        "selector": ".frame-modal-header",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-h2-margin",
-        "value": "0",
-        "description": "Outer spacing for .frame-modal-header h2.",
-        "selector": ".frame-modal-header h2",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-h2-font-weight",
-        "value": "500",
-        "description": "Text weight for .frame-modal-header h2.",
-        "selector": ".frame-modal-header h2",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-h2-min-width",
-        "value": "0",
-        "description": "Minimum width for .frame-modal-header h2.",
-        "selector": ".frame-modal-header h2",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
         "name": "--frame-modal-icon-width",
         "value": "16px",
         "description": "Width for .modal-icon.",
@@ -5195,48 +5337,6 @@
         "value": "0",
         "description": "Internal spacing for .frame-modal-content.",
         "selector": ".frame-modal-content",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-footer-gap",
-        "value": "8px",
-        "description": "Space between children for .frame-modal-footer.",
-        "selector": ".frame-modal-footer",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-footer-padding",
-        "value": "8px 12px",
-        "description": "Internal spacing for .frame-modal-footer.",
-        "selector": ".frame-modal-footer",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-modal-header-min-height",
-        "value": "34px",
-        "description": "Minimum height for .frame-modal-footer.",
-        "selector": ".frame-modal-footer",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-line",
-        "value": "",
-        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
-        "selector": ".frame-modal-footer",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-radius-large",
-        "value": "",
-        "description": "Large shared corner radius used by panel and menu containers.",
-        "selector": ".frame-modal-footer",
-        "source": "packages/core/src/components/framework/FrameModal.vue"
-      },
-      {
-        "name": "--frame-surface",
-        "value": "",
-        "description": "Neutral raised surface behind grouped content and control compositions.",
-        "selector": ".frame-modal-footer",
         "source": "packages/core/src/components/framework/FrameModal.vue"
       },
       {
@@ -6026,6 +6126,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-outlet",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-layer",
         "description": ""
       },
@@ -6634,6 +6738,22 @@
         "description": ""
       },
       {
+        "name": ".frame-dialog-header",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-footer",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-outlet",
+        "description": ""
+      },
+      {
         "name": ".frame-overlay-layer",
         "description": ""
       },
@@ -6704,6 +6824,118 @@
         "description": "Border color around floating menus, independently overridable from control borders.",
         "selector": ".palette",
         "source": "packages/core/src/components/navigation/styles/_shell-menus.scss"
+      },
+      {
+        "name": "--frame-modal-header-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-padding",
+        "value": "0 8px 0 12px",
+        "description": "Internal spacing for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-border-radius",
+        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
+        "description": "Corner radius for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-margin",
+        "value": "0",
+        "description": "Outer spacing for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-font-weight",
+        "value": "500",
+        "description": "Text weight for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-min-width",
+        "value": "0",
+        "description": "Minimum width for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-padding",
+        "value": "8px 12px",
+        "description": "Internal spacing for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
       },
       {
         "name": "--frame-accent",
@@ -19156,10 +19388,6 @@
   "packages/core/src/components/overlays/FrameDialog.vue": {
     "classes": [
       {
-        "name": ".frame-advanced-popup",
-        "description": ""
-      },
-      {
         "name": ".frame-general-description",
         "description": ""
       },
@@ -19176,10 +19404,6 @@
         "description": ""
       },
       {
-        "name": ".frame-general-layer",
-        "description": ""
-      },
-      {
         "name": ".frame-general-surface",
         "description": ""
       },
@@ -19188,68 +19412,35 @@
         "description": ""
       },
       {
-        "name": ".frame-general-title",
+        "name": ".frame-dialog-header",
         "description": ""
       },
       {
-        "name": ".frame-general-actions",
+        "name": ".frame-dialog-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-footer",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-body",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-outlet",
         "description": ""
       },
       {
         "name": ".frame-overlay-surface",
         "description": ""
+      },
+      {
+        "name": ".frame-dialog-hidden-title",
+        "description": ""
       }
     ],
     "tokens": [
-      {
-        "name": "--frame-menu-border",
-        "value": "",
-        "description": "Border color around floating menus, independently overridable from control borders.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-control-radius",
-        "value": "",
-        "description": "Shared corner radius of buttons and ordinary controls; text-entry surfaces may use the input radius instead.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-menu-background",
-        "value": "",
-        "description": "Surface behind floating menu containers, following the shared overlay background.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-overlay-shadow",
-        "value": "",
-        "description": "Elevation shadow separating floating overlays from underlying content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-body",
-        "value": "",
-        "description": "Primary font family inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-size-body",
-        "value": "",
-        "description": "Base text size inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
       {
         "name": "--frame-danger",
         "value": "",
@@ -19426,6 +19617,118 @@
         "source": "packages/core/src/components/overlays/styles/surfaces.scss"
       },
       {
+        "name": "--frame-modal-header-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-padding",
+        "value": "0 8px 0 12px",
+        "description": "Internal spacing for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-border-radius",
+        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
+        "description": "Corner radius for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-margin",
+        "value": "0",
+        "description": "Outer spacing for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-font-weight",
+        "value": "500",
+        "description": "Text weight for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-min-width",
+        "value": "0",
+        "description": "Minimum width for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-padding",
+        "value": "8px 12px",
+        "description": "Internal spacing for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
         "name": "--frame-description-foreground",
         "value": "var(--frame-foreground)",
         "description": "Foreground for .frame-general-description.",
@@ -19451,10 +19754,6 @@
   "packages/core/src/components/overlays/FrameAlertDialog.vue": {
     "classes": [
       {
-        "name": ".frame-advanced-popup",
-        "description": ""
-      },
-      {
         "name": ".frame-general-description",
         "description": ""
       },
@@ -19471,10 +19770,6 @@
         "description": ""
       },
       {
-        "name": ".frame-general-layer",
-        "description": ""
-      },
-      {
         "name": ".frame-general-surface",
         "description": ""
       },
@@ -19483,11 +19778,23 @@
         "description": ""
       },
       {
-        "name": ".frame-general-title",
+        "name": ".frame-dialog-header",
         "description": ""
       },
       {
-        "name": ".frame-general-actions",
+        "name": ".frame-dialog-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-footer",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-body",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-outlet",
         "description": ""
       },
       {
@@ -19496,55 +19803,6 @@
       }
     ],
     "tokens": [
-      {
-        "name": "--frame-menu-border",
-        "value": "",
-        "description": "Border color around floating menus, independently overridable from control borders.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-control-radius",
-        "value": "",
-        "description": "Shared corner radius of buttons and ordinary controls; text-entry surfaces may use the input radius instead.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-menu-background",
-        "value": "",
-        "description": "Surface behind floating menu containers, following the shared overlay background.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-overlay-shadow",
-        "value": "",
-        "description": "Elevation shadow separating floating overlays from underlying content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-body",
-        "value": "",
-        "description": "Primary font family inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-size-body",
-        "value": "",
-        "description": "Base text size inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
       {
         "name": "--frame-control-text",
         "value": "var(--frame-foreground)",
@@ -19704,6 +19962,118 @@
         "value": "",
         "description": "Medium shared corner radius used by ordinary controls.",
         "selector": ".frame-general-surface",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-padding",
+        "value": "0 8px 0 12px",
+        "description": "Internal spacing for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-border-radius",
+        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
+        "description": "Corner radius for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-margin",
+        "value": "0",
+        "description": "Outer spacing for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-font-weight",
+        "value": "500",
+        "description": "Text weight for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-min-width",
+        "value": "0",
+        "description": "Minimum width for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-padding",
+        "value": "8px 12px",
+        "description": "Internal spacing for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-footer",
         "source": "packages/core/src/components/overlays/styles/surfaces.scss"
       },
       {
@@ -19746,10 +20116,6 @@
   "packages/core/src/components/overlays/FrameDrawer.vue": {
     "classes": [
       {
-        "name": ".frame-advanced-popup",
-        "description": ""
-      },
-      {
         "name": ".frame-general-description",
         "description": ""
       },
@@ -19766,10 +20132,6 @@
         "description": ""
       },
       {
-        "name": ".frame-general-layer",
-        "description": ""
-      },
-      {
         "name": ".frame-general-surface",
         "description": ""
       },
@@ -19778,76 +20140,35 @@
         "description": ""
       },
       {
-        "name": ".frame-general-title",
+        "name": ".frame-general-drawer",
         "description": ""
       },
       {
-        "name": ".frame-general-actions",
+        "name": ".frame-dialog-header",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-heading",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-footer",
+        "description": ""
+      },
+      {
+        "name": ".frame-dialog-body",
+        "description": ""
+      },
+      {
+        "name": ".frame-overlay-outlet",
         "description": ""
       },
       {
         "name": ".frame-overlay-surface",
         "description": ""
-      },
-      {
-        "name": ".frame-general-drawer",
-        "description": ""
-      },
-      {
-        "name": ".frame-general-drawer-layer",
-        "description": ""
       }
     ],
     "tokens": [
-      {
-        "name": "--frame-menu-border",
-        "value": "",
-        "description": "Border color around floating menus, independently overridable from control borders.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-control-radius",
-        "value": "",
-        "description": "Shared corner radius of buttons and ordinary controls; text-entry surfaces may use the input radius instead.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-menu-background",
-        "value": "",
-        "description": "Surface behind floating menu containers, following the shared overlay background.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-text",
-        "value": "",
-        "description": "Primary foreground for readable text and icons across shell and application content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-overlay-shadow",
-        "value": "",
-        "description": "Elevation shadow separating floating overlays from underlying content.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-body",
-        "value": "",
-        "description": "Primary font family inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
-      {
-        "name": "--frame-font-size-body",
-        "value": "",
-        "description": "Base text size inherited by shell content and ordinary controls.",
-        "selector": ".frame-advanced-popup",
-        "source": "packages/core/src/components/forms/styles/advanced.scss"
-      },
       {
         "name": "--frame-danger",
         "value": "",
@@ -20021,6 +20342,118 @@
         "value": "",
         "description": "Medium shared corner radius used by ordinary controls.",
         "selector": ".frame-general-surface",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-padding",
+        "value": "0 8px 0 12px",
+        "description": "Internal spacing for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-border-radius",
+        "value": "var(\n      --frame-radius-large\n    )\n    var(--frame-radius-large) 0 0",
+        "description": "Corner radius for .frame-modal-header.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-header",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-margin",
+        "value": "0",
+        "description": "Outer spacing for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-font-weight",
+        "value": "500",
+        "description": "Text weight for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-h2-min-width",
+        "value": "0",
+        "description": "Minimum width for .frame-modal-header h2.",
+        "selector": ".frame-dialog-heading",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-gap",
+        "value": "8px",
+        "description": "Space between children for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-footer-padding",
+        "value": "8px 12px",
+        "description": "Internal spacing for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-modal-header-min-height",
+        "value": "34px",
+        "description": "Minimum height for .frame-modal-footer.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-line",
+        "value": "",
+        "description": "Neutral divider color for content boundaries, tracks, and structural separators.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-radius-large",
+        "value": "",
+        "description": "Large shared corner radius used by panel and menu containers.",
+        "selector": ".frame-dialog-footer",
+        "source": "packages/core/src/components/overlays/styles/surfaces.scss"
+      },
+      {
+        "name": "--frame-surface",
+        "value": "",
+        "description": "Neutral raised surface behind grouped content and control compositions.",
+        "selector": ".frame-dialog-footer",
         "source": "packages/core/src/components/overlays/styles/surfaces.scss"
       },
       {
@@ -20065,6 +20498,10 @@
         "description": ""
       },
       {
+        "name": ".frame-overlay-outlet",
+        "description": ""
+      },
+      {
         "name": ".frame-general-popup",
         "description": ""
       },
@@ -20074,6 +20511,10 @@
       },
       {
         "name": ".frame-overlay-surface",
+        "description": ""
+      },
+      {
+        "name": ".frame-general-popup-content",
         "description": ""
       }
     ],
@@ -20329,15 +20770,15 @@
         "description": ""
       },
       {
+        "name": ".frame-general-popup",
+        "description": ""
+      },
+      {
         "name": ".frame-general-anchor",
         "description": ""
       },
       {
         "name": ".frame-general-surface",
-        "description": ""
-      },
-      {
-        "name": ".frame-general-popup",
         "description": ""
       },
       {
@@ -21156,10 +21597,6 @@
       },
       {
         "name": ".frame-general-surface",
-        "description": ""
-      },
-      {
-        "name": ".frame-general-title",
         "description": ""
       },
       {

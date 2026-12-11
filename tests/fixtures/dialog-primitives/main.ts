@@ -3,14 +3,70 @@ import {
   createFrame,
   FrameRoot,
   FrameButton,
+  FrameAlertDialog,
+  FrameDialog,
+  FrameDrawer,
+  FramePopover,
   FrameSelect,
   FrameQuickPanel,
+  Tooltip,
 } from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const frame = createFrame();
+frame.registerSettingsSection({
+  id: 'overlay-fixture',
+  title: 'Overlay fixture',
+  settings: [
+    {
+      id: 'overlay.choice',
+      label: 'Settings choice',
+      type: 'select',
+      default: 'a',
+      options: [
+        {value: 'a', label: 'Alpha'},
+        {value: 'b', label: 'Beta'},
+      ],
+    },
+  ],
+});
+window.addEventListener('open-newer-modal', () => {
+  frame.openModal({id: 'second', title: 'Second modal', component: Second});
+});
+window.addEventListener('close-first-modal', () => frame.closeModal('first'));
 const accepted = ref('none'),
-  panel = ref(false);
+  panel = ref(false),
+  confirmed = ref(0);
+const DrawerActions = defineComponent({
+  setup() {
+    return () =>
+      h('button', {type: 'button', onClick: () => frame.closeModal()}, 'Done');
+  },
+});
+const NestedChoice = defineComponent({
+  setup() {
+    const choice = ref('a');
+    return () => [
+      h(FrameSelect, {
+        label: 'Nested choice',
+        modelValue: choice.value,
+        options: [
+          {value: 'a', label: 'Alpha'},
+          {value: 'b', label: 'Beta'},
+        ],
+        'onUpdate:modelValue': (value: string) => (choice.value = value),
+      }),
+      h(Tooltip, {text: 'Nested tooltip'}, () =>
+        h('button', {type: 'button'}, 'Tooltip trigger')
+      ),
+      h(
+        'button',
+        {type: 'button', 'data-tooltip': '**Nested Markdown**'},
+        'Attribute trigger'
+      ),
+    ];
+  },
+});
 const First = defineComponent({
   setup() {
     const value = ref('retained'),
@@ -32,6 +88,9 @@ const First = defineComponent({
           ],
           'onUpdate:modelValue': (v: string) => (choice.value = v),
         }),
+        h(FramePopover, {triggerLabel: 'Open modal popover'}, () =>
+          h(NestedChoice)
+        ),
         h(
           FrameButton,
           {
@@ -69,6 +128,11 @@ const Main = defineComponent({
     return () =>
       h('div', [
         h(
+          'button',
+          {type: 'button', onClick: frame.openSettingsInModal},
+          'Open settings fixture'
+        ),
+        h(
           FrameButton,
           {
             onClick: () =>
@@ -105,6 +169,72 @@ const Main = defineComponent({
           FrameButton,
           {onClick: () => (panel.value = true)},
           () => 'Open custom panel'
+        ),
+        h(FrameDialog, {title: 'Standalone dialog'}, () => h(NestedChoice)),
+        h(
+          FrameDrawer,
+          {title: 'Standalone drawer', side: 'bottom', resizable: true},
+          () => h(NestedChoice)
+        ),
+        h(
+          FrameDialog,
+          {
+            title: 'Dialog drawer',
+            presentation: 'drawer',
+            drawerSide: 'left',
+            drawerSize: 280,
+          },
+          () => h('input', {'aria-label': 'Drawer input'})
+        ),
+        h(FrameAlertDialog, {
+          title: 'Confirm action',
+          description: 'Confirm or cancel.',
+          confirmLabel: 'Yes',
+          onConfirm: () => confirmed.value++,
+        }),
+        h('output', {id: 'confirmed'}, confirmed.value),
+        h(
+          'button',
+          {
+            type: 'button',
+            'data-tooltip': 'Plain text',
+            'data-tooltip-placement': 'right',
+            style: {display: 'block'},
+          },
+          'Plain attribute'
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            'data-tooltip':
+              '<strong>Safe HTML</strong><img src=x onerror="throw Error(1)"><script>throw Error(2)</script>',
+            'aria-describedby': 'attribute-description',
+          },
+          'HTML attribute'
+        ),
+        h('span', {id: 'attribute-description'}, 'Existing description'),
+        ...(['left', 'right', 'top', 'bottom'] as const).map((side) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () =>
+                frame.openModal({
+                  id: 'drawer',
+                  title: 'API drawer',
+                  component: NestedChoice,
+                  presentation: 'drawer',
+                  drawerSide: side,
+                  resizable: side !== 'bottom',
+                  footer: DrawerActions,
+                  footerAlign: side === 'left' ? 'left' : 'right',
+                  width: 320,
+                  height: 240,
+                }),
+            },
+            'Open ' + side + ' drawer'
+          )
         ),
       ]);
   },

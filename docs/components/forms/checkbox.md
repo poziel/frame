@@ -119,13 +119,13 @@ Source: `packages/core/src/components/forms/FrameCheckbox.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted | Preferred tooltip side; positioning falls back when space is limited.              |
-| `modelValue`       | `boolean \| undefined`                                | false   | Controlled checked state; indeterminate values are not exposed by this wrapper.    |
-| `disabled`         | `boolean \| undefined`                                | false   | Prevents user interaction with the control.                                        |
-| `label`            | `string \| undefined`                                 | Omitted | Label content displayed beside the checkbox when the default slot is absent.       |
+| Name               | Type                                                  | Default | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted | Preferred side when the tooltip options do not specify a placement.                     |
+| `modelValue`       | `boolean \| undefined`                                | false   | Controlled checked state; indeterminate values are not exposed by this wrapper.         |
+| `disabled`         | `boolean \| undefined`                                | false   | Prevents user interaction with the control.                                             |
+| `label`            | `string \| undefined`                                 | Omitted | Label content displayed beside the checkbox when the default slot is absent.            |
 
 #### Events
 

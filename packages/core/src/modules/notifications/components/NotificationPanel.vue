@@ -1,23 +1,7 @@
 <script setup lang="ts">
-import {
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  computed,
-  shallowRef,
-} from 'vue';
-import {
-  FrameIconButton,
-  FrameIcon,
-  FrameMenu,
-  type Frame,
-  type FrameMenuItem,
-} from '../../../index';
-import type {
-  NotificationHistory,
-  NotificationIndicatorPosition,
-} from '../controllers/notificationHistory';
+import {nextTick, onBeforeUnmount, onMounted, ref, computed, shallowRef} from 'vue';
+import {FrameIconButton, Icon, FrameMenu, type Frame, type FrameMenuItem} from '../../../index';
+import type {NotificationHistory, NotificationIndicatorPosition} from '../controllers/notificationHistory';
 
 const props = withDefaults(
   defineProps<{
@@ -149,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key));
         @keydown.enter.self.prevent="item.expanded = !item.expanded"
         @keydown.space.self.prevent="item.expanded = !item.expanded"
         ><div class="notification-row"
-          ><FrameIcon
+          ><Icon
             :name="icons[item.severity]"
             class="notification-severity" /><span class="sr-only"
             >{{ item.severity }}: </span

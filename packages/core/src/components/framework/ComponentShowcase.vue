@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue';
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 
 withDefaults(
   defineProps<{

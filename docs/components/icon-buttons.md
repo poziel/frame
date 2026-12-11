@@ -66,23 +66,23 @@ Source: `packages/core/src/components/actions/FrameIconButton.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default  | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `label`            | `string`                                              | Required | Accessible button name and fallback tooltip text.                                  |
-| `angle`            | `number \| undefined`                                 | Omitted  | Rotation of the icon in degrees.                                                   |
-| `flipHorizontal`   | `boolean \| undefined`                                | false    | Mirrors the icon horizontally.                                                     |
-| `flipVertical`     | `boolean \| undefined`                                | false    | Mirrors the icon vertically.                                                       |
-| `variant`          | `"icon" \| "ghost" \| undefined`                      | Omitted  | Selects the icon-button visual treatment.                                          |
-| `showLabel`        | `boolean \| undefined`                                | false    | Displays the label beside the icon.                                                |
-| `shortcut`         | `string \| undefined`                                 | Omitted  | Keyboard shortcut displayed in the tooltip.                                        |
-| `icon`             | `string \| Component \| undefined`                    | Omitted  | Iconify name or Vue component used as the icon; absent icons use the default slot. |
-| `size`             | `number \| undefined`                                 | 26       | Button width and height in pixels.                                                 |
-| `iconRatio`        | `number \| undefined`                                 | 0.62     | Fraction of the button size used for the icon when iconSize is omitted.            |
-| `iconSize`         | `number \| undefined`                                 | Omitted  | Explicit icon size in pixels; overrides size multiplied by iconRatio.              |
-| `hoverHighlight`   | `boolean \| undefined`                                | true     | Displays the button highlight on hover.                                            |
-| `tooltip`          | `string \| boolean \| undefined`                      | true     | Tooltip text, true to use title or label, or false to disable it.                  |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | "bottom" | Preferred side for the tooltip.                                                    |
-| `disabled`         | `boolean \| undefined`                                | false    | Prevents user interaction with the control.                                        |
+| Name               | Type                                                  | Default  | Description                                                             |
+| ------------------ | ----------------------------------------------------- | -------- | ----------------------------------------------------------------------- |
+| `label`            | `string`                                              | Required | Accessible button name and fallback tooltip text.                       |
+| `angle`            | `number \| undefined`                                 | Omitted  | Rotation of the icon in degrees.                                        |
+| `flipHorizontal`   | `boolean \| undefined`                                | false    | Mirrors the icon horizontally.                                          |
+| `flipVertical`     | `boolean \| undefined`                                | false    | Mirrors the icon vertically.                                            |
+| `variant`          | `"icon" \| "ghost" \| undefined`                      | Omitted  | Selects the icon-button visual treatment.                               |
+| `showLabel`        | `boolean \| undefined`                                | false    | Displays the label beside the icon.                                     |
+| `shortcut`         | `string \| undefined`                                 | Omitted  | Keyboard shortcut displayed in the tooltip.                             |
+| `icon`             | `ComponentSource<IconProps> \| undefined`             | Omitted  | Icon name, Icon props, or Vue content. Omission uses the default slot.  |
+| `size`             | `number \| undefined`                                 | 26       | Button width and height in pixels.                                      |
+| `iconRatio`        | `number \| undefined`                                 | 0.62     | Fraction of the button size used for the icon when iconSize is omitted. |
+| `iconSize`         | `number \| undefined`                                 | Omitted  | Explicit icon size in pixels; overrides size multiplied by iconRatio.   |
+| `hoverHighlight`   | `boolean \| undefined`                                | true     | Displays the button highlight on hover.                                 |
+| `tooltip`          | `string \| boolean \| undefined`                      | true     | Tooltip text, true to use title or label, or false to disable it.       |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | "bottom" | Preferred side for the tooltip.                                         |
+| `disabled`         | `boolean \| undefined`                                | false    | Prevents user interaction with the control.                             |
 
 #### Events
 

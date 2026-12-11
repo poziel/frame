@@ -163,8 +163,8 @@ Source: `packages/core/src/components/forms/FrameTextField.vue`
 
 | Name               | Type                                                  | Default | Description                                                                               |
 | ------------------ | ----------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted | Tooltip text; false disables it. When omitted, the native title attribute is used.        |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted | Preferred tooltip side; positioning falls back when space is limited.                     |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted | Tooltip text, options, or Vue content. False disables it. Defaults to the native title.   |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted | Preferred side when the tooltip options do not specify a placement.                       |
 | `modelValue`       | `string \| number \| undefined`                       | Omitted | Controlled input value; when omitted the native value attribute supplies the display.     |
 | `type`             | `InputTypeHTMLAttribute \| undefined`                 | "text"  | Native input type; number inputs emit numbers for nonempty values and strings when empty. |
 | `disabled`         | `boolean \| undefined`                                | false   | Prevents user interaction with the control.                                               |

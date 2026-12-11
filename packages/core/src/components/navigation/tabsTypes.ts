@@ -1,3 +1,6 @@
+import type {ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
+
 /**
  * One tab rendered by FrameTabs' default trigger and content slots.
  * The value identifies both the trigger and its panel; plain data objects can
@@ -18,5 +21,5 @@ export interface FrameTabItem {
   content?: string;
 
   /** Optional icon displayed before the default trigger label. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 }

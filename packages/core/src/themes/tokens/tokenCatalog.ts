@@ -243,6 +243,24 @@ const defaultTokens = Object.freeze({
   '--frame-accent-foreground': token('#ffffff', 'color'),
   /** Error and destructive-action color used for validation messages and invalid field borders. */
   '--frame-danger': token('#f48771', 'color'),
+  /** Text and icon color on destructive or error surfaces. */
+  '--frame-danger-foreground': token('var(--frame-canvas)', 'color'),
+  /** Semantic color for positive outcomes and confirmations. */
+  '--frame-success': token('#50cc8e', 'color'),
+  /** Text and icon color on filled success surfaces. */
+  '--frame-success-foreground': token('#10271c', 'color'),
+  /** Semantic color for neutral information and updates. */
+  '--frame-info': token('#6cbcf3', 'color'),
+  /** Text and icon color on filled information surfaces. */
+  '--frame-info-foreground': token('#102635', 'color'),
+  /** Semantic color for caution and situations requiring attention. */
+  '--frame-warning': token('#f4bf58', 'color'),
+  /** Text and icon color on filled warning surfaces. */
+  '--frame-warning-foreground': token('#32250e', 'color'),
+  /** Semantic color for guidance and support. */
+  '--frame-help': token('#bda1f5', 'color'),
+  /** Text and icon color on filled help surfaces. */
+  '--frame-help-foreground': token('#291c42', 'color'),
   /** Shared duration for control and shell presentation transitions. */
   '--frame-duration': token('150ms', 'duration'),
   /** Shared timing curve for control and shell presentation transitions. */

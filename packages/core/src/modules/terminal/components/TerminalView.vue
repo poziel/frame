@@ -1,33 +1,20 @@
 <script setup lang="ts">
 import '../styles/index.scss';
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  useId,
-  watch,
-} from 'vue';
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch} from 'vue';
 import {
   FrameButton,
   FrameColorPicker,
-  FrameIcon,
+  Icon,
   FrameIconButton,
   FrameMenu,
   FrameSelect,
   FrameTextField,
-  FrameTooltip,
+  Tooltip,
   ResizeHandle,
   type FrameMenuItem,
   type SelectItem,
 } from '../../../index';
-import type {
-  TerminalController,
-  TerminalSession,
-  TerminalSessionLayout,
-} from '../controllers/terminal';
+import type {TerminalController, TerminalSession, TerminalSessionLayout} from '../controllers/terminal';
 import Terminal from './Terminal.vue';
 
 const props = withDefaults(
@@ -385,12 +372,11 @@ defineExpose({
   <div class="frame-terminal-view">
     <header
       v-if="toolbar"
-      class="frame-terminal-toolbar frame-terminal-controls"
-    >
+      class="frame-terminal-toolbar frame-terminal-controls">
       <span class="frame-terminal-title"
-        ><FrameIcon name="terminal" />{{ active?.name ?? 'Terminal' }}</span
+        ><Icon name="terminal" />{{ active?.name ?? 'Terminal' }}</span
       >
-      <FrameTooltip
+      <Tooltip
         text="Shell profile used for new terminals"
         v-slot="{describedby}"
         ><FrameSelect
@@ -399,38 +385,33 @@ defineExpose({
           label="Terminal profile"
           :aria-describedby="describedby"
           :disabled="!profileOptions.length"
-      /></FrameTooltip>
+      /></Tooltip>
       <FrameIconButton
         label="New terminal"
         icon="add"
         :disabled="!selectedProfile"
-        @click="create()"
-      />
+        @click="create()" />
       <FrameIconButton
         label="Split terminal side by side"
         icon="split-horizontal"
         :disabled="!selectedProfile || !active"
-        @click="create(true)"
-      />
+        @click="create(true)" />
       <FrameIconButton
         label="Clear terminal"
         icon="clear-all"
         :disabled="!active"
-        @click="terminal.clear()"
-      />
+        @click="terminal.clear()" />
       <FrameIconButton
         label="Close terminal session"
         icon="trash"
         :disabled="!active"
-        @click="run(() => terminal.close(active!.id))"
-      />
+        @click="run(() => terminal.close(active!.id))" />
       <FrameIconButton
         ref="menuAnchor"
         label="Terminal options"
         icon="ellipsis"
         :aria-expanded="menuOpen"
-        @click="openMenu()"
-      />
+        @click="openMenu()" />
     </header>
     <FrameMenu
       v-if="menuOpen && menuTarget"
@@ -438,8 +419,7 @@ defineExpose({
       :items="items"
       label="Terminal options"
       @close="menuOpen = false"
-      @select="select"
-    />
+      @select="select" />
     <FrameMenu
       v-if="contextAnchor"
       :anchor="contextAnchor"
@@ -447,13 +427,11 @@ defineExpose({
       :items="sessionItems"
       label="Terminal session options"
       @close="contextAnchor = undefined"
-      @select="selectSession"
-    />
+      @select="selectSession" />
     <div
       v-if="showSearch"
       class="frame-terminal-search frame-terminal-controls"
-      @keydown.esc.stop="searchClose"
-    >
+      @keydown.esc.stop="searchClose">
       <FrameTextField
         ref="searchInput"
         :model-value="query"
@@ -464,14 +442,12 @@ defineExpose({
           query = String($event);
           search();
         "
-        @keydown.enter.prevent="search($event.shiftKey)"
-      />
+        @keydown.enter.prevent="search($event.shiftKey)" />
       <span v-if="query && !found" role="status">No match</span>
       <FrameIconButton
         label="Previous match"
         icon="arrow-up"
-        @click="search(true)"
-      />
+        @click="search(true)" />
       <FrameIconButton label="Next match" icon="arrow-down" @click="search()" />
       <FrameIconButton label="Close search" icon="close" @click="searchClose" />
     </div>
@@ -483,26 +459,22 @@ defineExpose({
         :model-value="renameText"
         @update:model-value="renameText = String($event)"
         @keydown.enter.prevent="finishRename"
-        @keydown.esc.stop="renameId = undefined"
-      />
+        @keydown.esc.stop="renameId = undefined" />
       <FrameButton @click="finishRename">Save</FrameButton
       ><FrameIconButton
         label="Cancel rename"
         icon="close"
-        @click="renameId = undefined"
-      />
+        @click="renameId = undefined" />
     </div>
     <div
       v-if="colorSession"
       class="frame-terminal-color frame-terminal-controls"
-      @keydown.esc.stop="finishColor"
-    >
+      @keydown.esc.stop="finishColor">
       <label :for="`${localId}-color`">Color for {{ colorSession.name }}</label
       ><FrameColorPicker
         :id="`${localId}-color`"
         :model-value="colorSession.color ?? '#cccccc'"
-        @update:model-value="terminal.setColor(colorSession!.id, $event)"
-      />
+        @update:model-value="terminal.setColor(colorSession!.id, $event)" />
       <FrameButton @click="finishColor">Done</FrameButton>
     </div>
     <div
@@ -516,15 +488,13 @@ defineExpose({
         selectorVisible && sessionLayout === 'sidebar'
           ? {gridTemplateColumns: `minmax(0, 1fr) 0px ${sidebarSize}px`}
           : undefined
-      "
-    >
+      ">
       <div
         ref="panes"
         class="frame-terminal-panes"
-        :style="{gridTemplateColumns: paneColumns}"
-      >
+        :style="{gridTemplateColumns: paneColumns}">
         <div v-if="!group.length" class="frame-terminal-empty"
-          ><FrameIcon name="terminal" :size="32" /><p>No terminal sessions</p
+          ><Icon name="terminal" :size="32" /><p>No terminal sessions</p
           ><p
             v-if="terminal.error.value"
             class="frame-terminal-error"
@@ -549,8 +519,7 @@ defineExpose({
               sessionLayout === 'tabs' && selectorVisible
                 ? `${localId}-session-${id}`
                 : undefined
-            "
-          >
+            ">
             <Terminal
               :ref="
                 (value) => {
@@ -567,8 +536,7 @@ defineExpose({
                   : undefined
               "
               @focus="terminal.activate"
-              @find="searchOpen"
-            /> </section
+              @find="searchOpen" /> </section
           ><ResizeHandle
             v-if="index < group.length - 1"
             class="frame-terminal-pane-resize"
@@ -604,8 +572,7 @@ defineExpose({
         :min="sidebarMin"
         :max="sidebarMax"
         @change="sidebarWidth = $event"
-        @reset="sidebarWidth = 210"
-      />
+        @reset="sidebarWidth = 210" />
       <aside
         v-if="selectorVisible"
         :class="
@@ -616,8 +583,7 @@ defineExpose({
         :role="sessionLayout === 'tabs' ? 'tablist' : undefined"
         :aria-label="
           sessionLayout === 'tabs' ? 'Terminal tabs' : 'Terminal sessions'
-        "
-      >
+        ">
         <div
           v-for="(sessions, index) in sidebarGroups"
           :key="sessions[0]!.id"
@@ -628,8 +594,7 @@ defineExpose({
             sessionLayout === 'sidebar'
               ? `${sessions.length > 1 ? 'Split terminal group' : 'Terminal group'} ${index + 1}`
               : undefined
-          "
-        >
+          ">
           <div
             v-for="session in sessions"
             :key="session.id"
@@ -637,9 +602,8 @@ defineExpose({
             :class="{active: session.id === terminal.activeId.value}"
             :data-session-id="session.id"
             @contextmenu="sessionMenu($event, session.id)"
-            @keydown="sessionKey($event, session.id)"
-          >
-            <FrameTooltip
+            @keydown="sessionKey($event, session.id)">
+            <Tooltip
               class="frame-terminal-session-label"
               :text="`${session.name} · ${session.status}`"
               :placement="sessionLayout === 'tabs' ? 'bottom' : 'left'"
@@ -673,14 +637,15 @@ defineExpose({
                     : undefined
                 "
                 @click="activate(session.id)"
-                ><FrameIcon
+                ><Icon
                   name="terminal"
-                  :style="{color: session.color}"
-                /><span>{{ session.name }}</span
+                  :style="{color: session.color}" /><span>{{
+                  session.name
+                }}</span
                 ><small v-if="session.status !== 'running'">{{
                   session.status
                 }}</small></button
-              ></FrameTooltip
+              ></Tooltip
             >
             <span class="frame-terminal-session-close"
               ><FrameIconButton

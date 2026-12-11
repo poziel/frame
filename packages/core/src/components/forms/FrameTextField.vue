@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {ref, type InputTypeHTMLAttribute} from 'vue';
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 const props = withDefaults(
   defineProps<

@@ -1,29 +1,24 @@
 <script setup lang="ts">
-import {FrameButton, FrameIcon, FrameTooltip, type Frame} from '@frame/core';
+import {FrameButton, Icon, Tooltip, type Frame} from '@frame/core';
 
 defineProps<{frame: Frame}>();
 </script>
 
 <template>
   <div class="docs-command-center"
-    ><FrameTooltip
-      text="Command Center"
-      shortcut="Ctrl+P"
-      v-slot="{describedby}"
+    ><Tooltip text="Command Center" shortcut="Ctrl+P" v-slot="{describedby}"
       ><FrameButton
         class="docs-command-button"
         variant="ghost"
         aria-label="Open command center"
         :aria-describedby="describedby"
-        @click="frame.openQuickInput()"
-      >
-        <FrameIcon name="search" /><span class="docs-command-label"
+        @click="frame.openQuickInput()">
+        <Icon name="search" /><span class="docs-command-label"
           >Search or run a command…</span
-        ><FrameIcon
+        ><Icon
           class="docs-command-chevron"
           name="chevron-down"
-          :size="12"
-        /> </FrameButton></FrameTooltip
+          :size="12" /> </FrameButton></Tooltip
   ></div>
 </template>
 

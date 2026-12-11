@@ -1,12 +1,12 @@
 import {createShellFixture, resizeFixturePanel} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {FrameRoot, FrameIcon} from '@frame/core';
+import {FrameRoot, Icon} from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
 
 const {frame, primary, secondary, bottom} = createShellFixture();
 resizeFixturePanel(frame, 'secondary', 560);
 const icon = defineComponent({
-  setup: () => () => h(FrameIcon, {name: 'comment-discussion', size: 16}),
+  setup: () => () => h(Icon, {name: 'comment-discussion', size: 16}),
 });
 const runs = ref(0);
 const content = defineComponent({

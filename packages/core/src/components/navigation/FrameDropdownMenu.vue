@@ -1,8 +1,7 @@
 <script
   setup
   lang="ts"
-  generic="T extends FrameGeneralMenuItem | FrameMenuItem"
->
+  generic="T extends FrameGeneralMenuItem | FrameMenuItem">
 import {inject} from 'vue';
 import {frameKey} from '../../framework/useFrame';
 import {computed, ref, watch} from 'vue';
@@ -167,7 +166,9 @@ const collisionBoundary = computed(() =>
     v-bind="rootBindings"
     v-model:open="menuOpen"
     :modal="modal ?? false"
-    ><span ref="triggerAnchor" class="frame-general-anchor"
+    ><span
+      ref="triggerAnchor"
+      class="frame-general-anchor frame-dropdown-menu-trigger"
       ><DropdownMenuTrigger as-child
         ><slot name="trigger"
           ><button type="button" class="frame-general-button">{{

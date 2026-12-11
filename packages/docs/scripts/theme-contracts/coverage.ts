@@ -22,7 +22,7 @@ export function themeContractCoverage(
         throw new Error(
           `Missing CSS token documentation: ${token.source}: ${token.selector}: ${token.name}`
         );
-      if (token.value.includes('--_frame-default-'))
+      if (/--(?:_frame-default|frame-internal)-/.test(token.value))
         throw new Error(
           `Private CSS default leaked: ${token.source}: ${token.name}`
         );

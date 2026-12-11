@@ -11,7 +11,7 @@ import {
 } from 'reka-ui';
 import type {NavigationMenuRootProps, NavigationMenuRootEmits} from 'reka-ui';
 import type {FrameNavigationItem} from './navigationMenuTypes';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import MenuPopupItemContent from './MenuPopupItemContent.vue';
 import './styles/navigation.scss';
 
@@ -56,7 +56,7 @@ defineSlots<{
               :disabled="item.disabled"
               class="frame-navigation-trigger frame-navigation-control frame-navigation-focus"
               >{{ item.label
-              }}<FrameIcon name="chevron-down" /></NavigationMenuTrigger
+              }}<Icon name="chevron-down" /></NavigationMenuTrigger
             ><NavigationMenuContent
               class="frame-navigation-content frame-navigation-surface frame-menu-popup frame-overlay-surface"
               ><slot name="content" :item="item"

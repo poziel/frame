@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import '../styles/index.scss';
 import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
-import {FrameIcon} from '../../../index';
+import {Icon} from '../../../index';
 import type {TerminalController} from '../controllers/terminal';
-import {
-  terminalSurface,
-  type TerminalSurface,
-} from '../services/xterm/terminalSurface';
+import {terminalSurface, type TerminalSurface} from '../services/xterm/terminalSurface';
 
 const props = defineProps<{
   /** Caller-owned terminal controller; unmount detaches presentation without disposing the controller. */
@@ -96,14 +93,13 @@ defineExpose({
     class="frame-terminal"
     :aria-label="label ?? session?.name ?? 'Terminal'"
     @focusin="id && emit('focus', id)"
-    @pointerdown="id && emit('focus', id)"
-  >
+    @pointerdown="id && emit('focus', id)">
     <div ref="host" class="frame-terminal-host" />
     <div
       v-if="localError || session?.error || errorMessage"
       class="frame-terminal-failure frame-terminal-empty"
       role="alert"
-      ><FrameIcon name="terminal" :size="32" /><p>{{
+      ><Icon name="terminal" :size="32" /><p>{{
         session?.name ?? 'Terminal unavailable'
       }}</p
       ><p class="frame-terminal-error">{{

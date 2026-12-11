@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
-import FrameButton from '../actions/FrameButton.vue';
-import type {
-  FileRejection,
-  FileSelection,
-  FileUploadOptions,
-} from './shared/files';
+import FrameButton from '../actions/Button.vue';
+import type {FileRejection, FileSelection, FileUploadOptions} from './shared/files';
 import {useFilePicker} from './shared/useFilePicker';
 import './styles/files.scss';
 
@@ -102,8 +98,7 @@ defineSlots<{
       :accept="accept"
       :multiple="multiple"
       :disabled="disabled"
-      @change="change"
-    />
+      @change="change" />
     <slot name="trigger" :open="open" :disabled="!!disabled" :files="files"
       ><FrameButton
         ref="button"

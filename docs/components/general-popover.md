@@ -58,7 +58,7 @@ Source: `packages/core/src/components/overlays/FramePopover.vue`
 | `dismissOnFocusOutside` | `boolean \| undefined`             | false   | Dismisses when focus leaves the trigger, content, and any nested menus.                                                                                                           |
 | `contentProps`          | `PopoverContentProps \| undefined` | Omitted | Properties forwarded to the overlay content primitive, separate from root state.                                                                                                  |
 | `defaultOpen`           | `boolean \| undefined`             | false   | The open state of the popover when it is initially rendered. Use when you do not need to control its open state.                                                                  |
-| `open`                  | `boolean \| undefined`             | false   | The controlled open state of the popover.                                                                                                                                         |
+| `open`                  | `boolean \| undefined`             | Omitted | The controlled open state of the popover.                                                                                                                                         |
 | `modal`                 | `boolean \| undefined`             | false   | The modality of the popover. When set to true, interaction with outside elements will be disabled and only popover content will be visible to screen readers. defaultValue: false |
 
 #### Events

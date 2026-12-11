@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import {createDemoTerminalBackend} from '../terminalDemo';
-import {
-  computed,
-  defineComponent,
-  h,
-  onBeforeUnmount,
-  ref,
-  shallowRef,
-  useId,
-} from 'vue';
+import {computed, defineComponent, h, onBeforeUnmount, ref, shallowRef, useId} from 'vue';
 import type {Component} from 'vue';
 import * as Core from '@frame/core';
 import * as Module0 from '@frame/core/modules/editor';
@@ -211,7 +203,7 @@ const Content = defineComponent({
         .map(([name, text]) => [
           name,
           (scope: Record<string, unknown> = {}) =>
-            props.contract.name === 'FrameTooltip'
+            props.contract.name === 'Tooltip'
               ? h(
                   Core.FrameButton,
                   {'aria-describedby': scope.describedby},

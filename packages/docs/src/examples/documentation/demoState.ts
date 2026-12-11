@@ -125,7 +125,7 @@ export function exampleValue(p: ApiProperty, componentName?: string): unknown {
         : 'manual';
   if (p.name === 'id') return 'docs-api-example';
   if (p.name === 'name')
-    return componentName === 'FrameIcon' ? 'home' : 'exampleField';
+    return componentName === 'Icon' ? 'home' : 'exampleField';
   if (p.name === 'icon') return 'home';
   if (p.name === 'as') return 'div';
   if (p.name === 'locale') return 'en-US';
@@ -569,7 +569,7 @@ export function serializeUsage(
       'FrameModal',
       'NotificationPanel',
       'FrameLoading',
-      'FrameTooltip',
+      'Tooltip',
       'TerminalView',
     ].includes(contract.name);
   if (needsShell) {

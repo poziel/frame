@@ -2,7 +2,8 @@
   "actions": {
     "title": "Actions",
     "components": [
-      "FrameButton",
+      "Button",
+      "ButtonGroup",
       "FrameIconButton",
       "FrameToggle",
       "FrameToggleGroup",
@@ -108,8 +109,9 @@
     "title": "Data Display",
     "components": [
       "FrameAvatar",
+      "FrameBadge",
       "FrameCodeBlock",
-      "FrameIcon",
+      "Icon",
       "FrameMarkdown",
       "FrameTree",
       "FrameKeycap"
@@ -134,9 +136,12 @@
       "FrameDrawer",
       "FrameHoverCard",
       "FramePopover",
-      "FrameTooltip",
+      "Tooltip",
       "FrameControlTooltip",
-      "TooltipAnchor"
+      "TooltipAnchor",
+      "AttributeTooltips",
+      "DialogLayer",
+      "DrawerResizeHandle"
     ]
   }
 }

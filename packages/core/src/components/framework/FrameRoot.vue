@@ -1,37 +1,17 @@
 <script setup lang="ts">
-import {
-  computed,
-  inject,
-  markRaw,
-  onBeforeUnmount,
-  onMounted,
-  provide,
-  ref,
-  watch,
-  useId,
-  Comment,
-  Fragment,
-  Text,
-  isVNode,
-} from 'vue';
+import {computed, inject, markRaw, onBeforeUnmount, onMounted, provide, ref, watch, useId, Comment, Fragment, Text, isVNode} from 'vue';
 import type {Component} from 'vue';
 import type {Frame} from '../../framework/frame';
 import {PointerDrag} from '../../framework/layout/pointerDrag';
 import type {FrameMenuItem} from '../navigation/generalMenu';
-import type {
-  WorkspacePane,
-  WorkspaceTab,
-} from '../../framework/workspace/workspaceTypes';
+import type {WorkspacePane, WorkspaceTab} from '../../framework/workspace/workspaceTypes';
 import type {OverlayBounds} from '../overlays/overlays';
 import {frameKey} from '../../framework/useFrame';
 import {useWindowControls} from '../../framework/configuration/useWindowControls';
 import {ShellShortcutRouter} from '../../framework/shortcuts/shellShortcutRouter';
 import {matchesShortcut} from '../../framework/shortcuts/shortcuts';
 import {PreferencesPresentation} from '../../framework/preferences/preferencesPresentation';
-import {
-  provideOverlayActivity,
-  provideOverlayBoundary,
-} from '../overlays/overlays';
+import {provideOverlayActivity, provideOverlayBoundary} from '../overlays/overlays';
 import type {OverlayInsets} from '../overlays/overlays';
 import FrameHeader from './FrameHeader.vue';
 import FrameWebHeader from './FrameWebHeader.vue';
@@ -42,6 +22,7 @@ import FrameBody from './FrameBody.vue';
 import LayoutSettings from './LayoutSettings.vue';
 import WorkspacePanes from './WorkspacePanes.vue';
 import FrameModal from './FrameModal.vue';
+import AttributeTooltips from '../overlays/AttributeTooltips.vue';
 import FrameQuickMenu from './FrameQuickMenu.vue';
 import FrameNotifications from '../feedback/FrameNotifications.vue';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
@@ -347,8 +328,7 @@ onBeforeUnmount(() => {
     :data-ui-zoom="uiScale"
     :data-frame-overlay-host="overlayId"
     :inert="frame.modals.length > 0 || undefined"
-    @contextmenu.prevent
-  >
+    @contextmenu.prevent>
     <a class="frame-skip-link" :href="`#${workspaceId}`">Skip to workspace</a>
     <FrameHeader
       v-if="frame.shell.mode.value === 'desktop'"
@@ -361,8 +341,7 @@ onBeforeUnmount(() => {
       :show-search="showSearch"
       :menu-bar-visible="frame.layout.menuBarVisible"
       @commands="frame.openQuickInput()"
-      @execute="frame.executeCommand"
-    >
+      @execute="frame.executeCommand">
       <template v-if="$slots['header-leading']" #leading
         ><slot name="header-leading"
       /></template>
@@ -379,8 +358,7 @@ onBeforeUnmount(() => {
       :app-icon="appIcon"
       :app-name="appName"
       :navigation-icon-center="navigationIconCenter"
-      :leading-hidden="frame.shell.navigationPlacement.value === 'header'"
-    >
+      :leading-hidden="frame.shell.navigationPlacement.value === 'header'">
       <template #navigation
         ><div
           ref="headerNavigationHost"
@@ -397,8 +375,7 @@ onBeforeUnmount(() => {
           "
           label="Leading header menu"
           :boundary="root"
-          :overlay-host="overlayHost"
-        >
+          :overlay-host="overlayHost">
           <template v-if="$slots['header-leading']"
             ><div ref="webLeadingContentHost" class="frame-header-content-host"
           /></template>
@@ -414,8 +391,7 @@ onBeforeUnmount(() => {
           label="Trailing header menu"
           trailing
           :boundary="root"
-          :overlay-host="overlayHost"
-        >
+          :overlay-host="overlayHost">
           <template v-if="$slots['header-trailing']"
             ><slot name="header-trailing"
           /></template>
@@ -425,15 +401,13 @@ onBeforeUnmount(() => {
     <Teleport
       v-if="frame.shell.mode.value === 'web' && root && headerNavigationHost"
       :to="headerNavigationHost"
-      :disabled="frame.shell.navigationPlacement.value !== 'header'"
-    >
+      :disabled="frame.shell.navigationPlacement.value !== 'header'">
       <FrameShellNavigation
         :app-icon="appIcon"
         :app-name="appName"
         :boundary="root"
         :overlay-host="overlayHost"
-        @icon-center="updateNavigationIconCenter"
-      >
+        @icon-center="updateNavigationIconCenter">
         <template v-if="$slots['header-leading']" #headerContent
           ><div ref="navigationContentHost" class="frame-header-content-host"
         /></template>
@@ -502,6 +476,7 @@ onBeforeUnmount(() => {
       /></div>
     </Teleport>
     <OverlayScrollbars :root="root" />
+    <AttributeTooltips :root="root" :overlay-host="overlayHost" />
     <FrameModal
       v-for="(modal, index) in frame.modals"
       :key="modal.id"
@@ -511,6 +486,9 @@ onBeforeUnmount(() => {
       :bounds="overlayBoundary ?? root"
       :width="modal.width"
       :height="modal.height"
+      :presentation="modal.presentation"
+      :drawer-side="modal.drawerSide"
+      :footer-align="modal.footerAlign"
       :min-height="modal.minHeight"
       :maximized="modal.maximized"
       :content-padding="modal.contentPadding"
@@ -520,8 +498,7 @@ onBeforeUnmount(() => {
       :show-close-button="modal.showCloseButton"
       :active="index === frame.modals.length - 1"
       :layer="index"
-      @close="frame.closeModal(modal.id)"
-    >
+      @close="frame.closeModal(modal.id)">
       <template
         v-if="modal.id === 'frame.settings' || modal.id === 'frame.keybindings'"
         #header-actions
@@ -552,8 +529,7 @@ onBeforeUnmount(() => {
       @state="quickInput.onStateChange?.($event)"
       @mode="frame.setQuickInputMode"
       @close="frame.closeQuickInput()"
-      @accept="frame.acceptQuickInput"
-    />
+      @accept="frame.acceptQuickInput" />
     <LayoutSettings
       v-if="frame.layoutCustomizerOpen.value"
       :frame="frame"
@@ -562,8 +538,7 @@ onBeforeUnmount(() => {
         showSearch &&
         (frame.shell.mode.value === 'desktop' || !!$slots['header-center'])
       "
-      @close="frame.layoutCustomizerOpen.value = false"
-    />
+      @close="frame.layoutCustomizerOpen.value = false" />
   </div>
 </template>
 

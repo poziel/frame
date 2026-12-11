@@ -70,7 +70,8 @@ const propertyTypes: Record<string, string[]> = {
     'slot',
   ],
   buttons: [
-    '"ghost" | "secondary" | "primary"',
+    '"filled" | "outlined" | "text" | "plain"',
+    'ButtonTone',
     'string',
     'boolean',
     '(event: MouseEvent) => void',
@@ -524,20 +525,20 @@ onMounted(load);
     'buttons',
     'Buttons',
     'Actions',
-    'One button family for quiet actions, outlined actions, and primary actions.',
-    'Use ghost buttons for most actions. Secondary buttons remain visible without using the accent. Reserve primary for the main action. Icon buttons use this same button foundation.',
+    'Native actions with text, icons, or custom content.',
+    'Choose a surface with variant and a semantic color with tone. Use an accessible label on icon-only buttons.',
     `<script setup lang="ts">
-import { FrameButton } from '@frame/core';
+import { Button } from '@frame/core';
 const save = () => console.log('Saved');
 </script>
 <template>
-  <FrameButton @click="save">Save</FrameButton>
-  <FrameButton variant="secondary" @click="save">Save</FrameButton>
-  <FrameButton variant="primary" icon="check" @click="save">Save</FrameButton>
+  <Button variant="filled" icon="check" @click="save">Save</Button>
+  <Button variant="outlined" tone="secondary">Cancel</Button>
 </template>`,
     [
-      ['variant', 'ghost (default), secondary, or primary'],
-      ['icon', 'Optional Iconify/Codicon name'],
+      ['variant', 'Filled, outlined, text, or plain surface'],
+      ['tone', 'Optional semantic color'],
+      ['icon', 'Optional Icon name'],
       ['disabled', 'Prevents interaction'],
       ['click', 'Emits the native MouseEvent'],
     ]
@@ -665,8 +666,8 @@ const options = [new SelectOption({ value: 'manual', label: 'Manual', descriptio
     'Display',
     'Microsoft Codicons offline and Iconify collection names on demand.',
     'Specify codicon:name or pack:name. Core Codicons are bundled; other packs need network access unless registered locally. Icons are decorative, so label the surrounding control.',
-    `<FrameIcon name="codicon:layout-sidebar-left" :size="24" />
-<FrameIcon pack="codicon" name="settings-gear" :size="24" />`,
+    `<Icon name="codicon:layout-sidebar-left" :size="24" />
+<Icon pack="codicon" name="settings-gear" :size="24" />`,
     [
       ['name / pack', 'Iconify collection and icon name'],
       ['size', 'Rendered width and height'],
@@ -678,9 +679,9 @@ const options = [new SelectOption({ value: 'manual', label: 'Manual', descriptio
     'Overlays',
     'Shared hover and keyboard tooltips that fit within the window.',
     'Tooltips appear after a hover delay or on keyboard focus. They disappear on pointer-down, Escape, scroll, or resize. Choose any side; placement falls back when space is limited.',
-    `<FrameTooltip text="Save workspace" shortcut="Ctrl+S" placement="top" v-slot="{ describedby }">
+    `<Tooltip text="Save workspace" shortcut="Ctrl+S" placement="top" v-slot="{ describedby }">
   <FrameButton :aria-describedby="describedby">Save</FrameButton>
-</FrameTooltip>`,
+</Tooltip>`,
     [
       ['placement', 'top, bottom, left, or right'],
       ['shortcut', 'Optional keyboard shortcut hint'],

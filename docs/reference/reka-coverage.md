@@ -6,14 +6,14 @@ This review compares the six existing Frame form-control pages with the official
 
 The initial pages covered Frame's declared props, update events, basic examples, and styling, but were incomplete as reference documentation. They omitted anatomy, state attributes, internal-part customization boundaries, and a systematic comparison with upstream props and scoped slots. Those sections are now present in each page.
 
-| Frame component | Upstream reference | Review result |
-| --- | --- | --- |
-| [Checkbox](../components/forms/checkbox.md) | [Checkbox](https://reka-ui.com/docs/components/checkbox.md) | Added Label/Root/Indicator anatomy, Root forwarding map, indicator API boundaries, group mapping, state attributes, and scoped-slot differences |
-| [Switch](../components/forms/switch.md) | [Switch](https://reka-ui.com/docs/components/switch.md) | Added Label/Root/Thumb anatomy, forwarding map, thumb boundaries, scoped-slot differences, and state attributes |
-| [Label](../components/forms/label.md) | [Label](https://reka-ui.com/docs/components/label.md) | Added anatomy, composition forwarding, and explicit absence of model/state attributes |
-| [Select](../components/forms/select.md) | [Select](https://reka-ui.com/docs/components/select.md) | Added composed and omitted parts, Root mapping, event/slot boundaries, state attributes, geometry variables, and placeholder caveat |
-| [Text input](../components/forms/text-input.md) | [Primitive](https://reka-ui.com/docs/utilities/primitive.md) | No corresponding Reka TextInput page; documented native input composition, fixed element assumptions, and native state selectors |
-| [Text area](../components/forms/text-area.md) | [Primitive](https://reka-ui.com/docs/utilities/primitive.md) | No corresponding Reka TextArea page; documented native textarea composition and native state selectors |
+| Frame component                                 | Upstream reference                                           | Review result                                                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Checkbox](../components/forms/checkbox.md)     | [Checkbox](https://reka-ui.com/docs/components/checkbox.md)  | Added Label/Root/Indicator anatomy, Root forwarding map, indicator API boundaries, group mapping, state attributes, and scoped-slot differences |
+| [Switch](../components/forms/switch.md)         | [Switch](https://reka-ui.com/docs/components/switch.md)      | Added Label/Root/Thumb anatomy, forwarding map, thumb boundaries, scoped-slot differences, and state attributes                                 |
+| [Label](../components/forms/label.md)           | [Label](https://reka-ui.com/docs/components/label.md)        | Added anatomy, composition forwarding, and explicit absence of model/state attributes                                                           |
+| [Select](../components/forms/select.md)         | [Select](https://reka-ui.com/docs/components/select.md)      | Added composed and omitted parts, Root mapping, event/slot boundaries, state attributes, geometry variables, and placeholder caveat             |
+| [Text input](../components/forms/text-input.md) | [Primitive](https://reka-ui.com/docs/utilities/primitive.md) | No corresponding Reka TextInput page; documented native input composition, fixed element assumptions, and native state selectors                |
+| [Text area](../components/forms/text-area.md)   | [Primitive](https://reka-ui.com/docs/utilities/primitive.md) | No corresponding Reka TextArea page; documented native textarea composition and native state selectors                                          |
 
 ## How to read the comparison
 
@@ -56,7 +56,7 @@ Absent; Frame renders its own label/fallback span. No Value props or scoped payl
 
 ### Icon
 
-Absent; Frame uses FrameIcon with a fixed chevron.
+Absent; Frame uses Icon with a fixed chevron.
 
 - Props: `as`, `asChild`.
 - Events: none declared in the reviewed reference.

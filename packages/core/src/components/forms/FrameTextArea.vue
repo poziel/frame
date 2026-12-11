@@ -10,8 +10,7 @@ defineExpose({
 
   focus: () => element.value?.focus(),
 });
-import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import {useControlTooltip, type ControlTooltipProps} from './shared/tooltip';
+import FrameControlTooltip, {useControlTooltip, type ControlTooltipProps} from '../overlays/FrameControlTooltip.vue';
 
 defineOptions({inheritAttrs: false});
 const props = withDefaults(
@@ -60,8 +59,7 @@ defineSlots<{
               'update:modelValue',
               ($event.target as HTMLTextAreaElement).value
             )
-          "
-        /></Primitive></template
+          " /></Primitive></template
     ><template v-if="$slots.tooltip" #tooltip><slot name="tooltip" /></template
   ></FrameControlTooltip>
 </template>

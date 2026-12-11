@@ -24,7 +24,7 @@ import {
   MenubarPortal,
 } from 'reka-ui';
 import type {FrameMenuItem} from './generalMenu';
-import FrameButton from '../actions/FrameButton.vue';
+import FrameButton from '../actions/Button.vue';
 import MenuItemContent from './MenuItemContent.vue';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 import {useOverlayBoundary} from '../overlays/overlays';
@@ -108,8 +108,7 @@ function surfaceRef(id: string, element: unknown) {
     <component
       :is="parts.Separator"
       v-if="item.type === 'separator'"
-      class="menu-separator"
-    />
+      class="menu-separator" />
     <component :is="parts.Sub" v-else-if="item.children?.length">
       <div class="menu-row"
         ><component
@@ -148,8 +147,7 @@ function surfaceRef(id: string, element: unknown) {
               'min(' +
               Math.max(0, bounds.height - 12) +
               'px, var(--reka-popper-available-height))',
-          }"
-        >
+          }">
           <MenuList
             :kind="kind"
             :items="item.children"

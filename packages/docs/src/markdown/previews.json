@@ -2593,36 +2593,52 @@
     }
   },
   "buttons": {
-    "primary-action": {
-      "variant": "primary-action",
-      "values": {
-        "variant": "primary",
-        "icon": "check"
-      },
-      "slots": {
-        "default": "Create project"
-      },
+    "basic": {
+      "variant": "basic",
       "preview": true
     },
-    "secondary-action": {
-      "variant": "secondary-action",
-      "values": {
-        "variant": "secondary"
-      },
-      "slots": {
-        "default": "Save draft"
-      },
+    "icons": {
+      "variant": "icons",
       "preview": true
     },
-    "quiet-action": {
-      "variant": "quiet-action",
-      "values": {
-        "variant": "ghost",
-        "icon": "refresh"
-      },
-      "slots": {
-        "default": "Refresh preview"
-      },
+    "loading": {
+      "variant": "loading",
+      "preview": true
+    },
+    "tones": {
+      "variant": "tones",
+      "preview": true
+    },
+    "variants": {
+      "variant": "variants",
+      "preview": true
+    },
+    "rounded": {
+      "variant": "rounded",
+      "preview": true
+    },
+    "icon-only": {
+      "variant": "icon-only",
+      "preview": true
+    },
+    "badges": {
+      "variant": "badges",
+      "preview": true
+    },
+    "group": {
+      "variant": "group",
+      "preview": true
+    },
+    "sizes": {
+      "variant": "sizes",
+      "preview": true
+    },
+    "dropdown": {
+      "variant": "dropdown",
+      "preview": true
+    },
+    "split-button": {
+      "variant": "split-button",
       "preview": true
     }
   },
@@ -2994,6 +3010,10 @@
     }
   },
   "tooltips": {
+    "data": {
+      "variant": "data",
+      "preview": true
+    },
     "basic": {
       "variant": "default",
       "values": {},

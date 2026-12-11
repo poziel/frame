@@ -1,7 +1,7 @@
 import {effectScope, watch, h} from 'vue';
 import type {Frame} from '../frame';
 import PreferencesSurface from '../../components/framework/PreferencesSurface.vue';
-import FrameIcon from '../../components/data-display/FrameIcon.vue';
+import Icon from '../../components/data-display/Icon.vue';
 
 /** Shared preference content kinds supported by the shell. */
 export type PreferenceKind = 'settings' | 'keybindings';
@@ -87,7 +87,7 @@ export class PreferencePresentation {
         title: this.title(),
         icon: {
           render: () =>
-            h(FrameIcon, {
+            h(Icon, {
               name: kind === 'settings' ? 'settings-gear' : 'record-keys',
             }),
         },

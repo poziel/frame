@@ -1,16 +1,6 @@
 <script setup lang="ts">
-import {
-  onBeforeUnmount,
-  shallowReactive,
-  ref,
-  watch,
-  type ComponentPublicInstance,
-} from 'vue';
-import type {
-  MenuItem,
-  MenuLinkItem,
-  MenuDestinationItem,
-} from '../../framework/views/menuItems';
+import {onBeforeUnmount, shallowReactive, ref, watch, type ComponentPublicInstance} from 'vue';
+import type {MenuItem, MenuLinkItem, MenuDestinationItem} from '../../framework/views/menuItems';
 import {
   Primitive,
   DropdownMenuRoot,
@@ -21,7 +11,7 @@ import {
   DropdownMenuSubTrigger,
 } from 'reka-ui';
 import FrameControlTooltip from '../overlays/FrameControlTooltip.vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import Icon from '../data-display/Icon.vue';
 import {useOverlayBoundary} from '../overlays/overlays';
 import type {BarDisplay} from '../../framework/layout/barTypes';
 import BarItemContent from './BarItemContent.vue';
@@ -226,16 +216,14 @@ function followLink(
       v-if="item.type === 'custom' && measureWidths && visible(item.id)"
       :data-menu-item="measureWidths ? undefined : item.id"
       :data-menu-measure="measureWidths ? item.id : undefined"
-      :style="{width: `${measureWidths.get(item.id) ?? 0}px`}"
-    />
+      :style="{width: `${measureWidths.get(item.id) ?? 0}px`}" />
     <MenuCustomContent
       v-else-if="item.type === 'custom' && !measureWidths"
       :item="item"
       :visible="visible(item.id)"
       :enabled="enabled(item.id)"
       :menu="menu"
-      :pool="customPool"
-    />
+      :pool="customPool" />
     <template v-else-if="item.type !== 'custom' && visible(item.id)">
       <span
         v-if="item.type === 'title'"
@@ -262,13 +250,11 @@ function followLink(
           canReorder &&
           $event.altKey &&
           $emit('itemKey', item.id, $event)
-        "
-      />
+        " />
       <div
         v-else-if="item.type === 'dropdown' && inlineSubmenus"
         class="frame-inline-menu-category"
-        :data-menu-item="item.id"
-      >
+        :data-menu-item="item.id">
         <button
           type="button"
           :ref="triggerRef(item.id)"
@@ -283,21 +269,18 @@ function followLink(
           @click="
             cancelHover();
             openCategory = openCategory === item.id ? undefined : item.id;
-          "
-        >
+          ">
           <BarItemContent
             v-if="!inlineChild"
             :label="item.label"
             :icon="item.icon"
             :badge="badge?.(item.id)"
-            display="both"
-          />
-          <FrameIcon
+            display="both" />
+          <Icon
             v-if="!inlineChild"
             :name="openCategory === item.id ? 'chevron-down' : 'chevron-right'"
             :size="14"
-            aria-hidden="true"
-          />
+            aria-hidden="true" />
           <MenuPopupItemContent
             v-else
             :label="item.label"
@@ -305,8 +288,7 @@ function followLink(
             :badge="badge?.(item.id)"
             :expanded="openCategory === item.id"
             submenu
-            dot
-          />
+            dot />
         </button>
         <div
           v-if="openCategory === item.id && enabled(item.id)"
@@ -314,8 +296,7 @@ function followLink(
           @keydown.esc.stop="
             openCategory = undefined;
             triggers.get(item.id)?.focus();
-          "
-        >
+          ">
           <MenuItemsContent
             :items="item.items"
             :visible="visible"
@@ -325,8 +306,7 @@ function followLink(
             :badge="badge"
             :active-state="activeState"
             inline-submenus
-            inline-child
-          />
+            inline-child />
         </div>
       </div>
       <component
@@ -337,14 +317,12 @@ function followLink(
             ? {open: openCategory === item.id, modal: false}
             : {}
         "
-        @update:open="updateCategory(item.id, $event)"
-      >
+        @update:open="updateCategory(item.id, $event)">
         <FrameControlTooltip
           :tooltip="
             !menu && !measureWidths && display === 'icons' ? item.label : false
           "
-          v-slot="{describedby}"
-        >
+          v-slot="{describedby}">
           <component
             :aria-describedby="describedby"
             :is="menu ? DropdownMenuSubTrigger : DropdownMenuTrigger"
@@ -412,8 +390,7 @@ function followLink(
               menu
                 ? props.popupPointer?.(false, $event)
                 : popupPointer(item.id, false, $event)
-            "
-          >
+            ">
             <MenuItemsContent
               :items="item.items"
               :visible="visible"
@@ -430,8 +407,7 @@ function followLink(
                     ? (inside, event) => popupPointer(item.id, inside, event)
                     : undefined
               "
-              menu
-            />
+              menu />
           </MenuDropdownContent>
         </DropdownMenuPortal>
       </component>
@@ -445,8 +421,7 @@ function followLink(
             : measureWidths
               ? {'data-menu-measure': item.id}
               : {'data-menu-item': item.id}
-        "
-      >
+        ">
         <component
           :is="menu ? DropdownMenuItem : FrameControlTooltip"
           v-bind="
@@ -461,8 +436,7 @@ function followLink(
                     !measureWidths && display === 'icons' ? item.label : false,
                 }
           "
-          v-slot="scope"
-        >
+          v-slot="scope">
           <a
             @pointerdown="
               !menu &&
@@ -491,21 +465,18 @@ function followLink(
             :aria-label="item.label"
             :aria-disabled="!enabled(item.id)"
             :aria-current="active(item) ? 'page' : undefined"
-            @click="followLink($event, item)"
-          >
+            @click="followLink($event, item)">
             <BarItemContent
               v-if="!menu && !inlineChild"
               :label="item.label"
               :icon="item.icon"
               :badge="badge?.(item.id)"
-              :display="display"
-            /><MenuPopupItemContent
+              :display="display" /><MenuPopupItemContent
               v-else
               :label="item.label"
               :icon="display === 'text' ? undefined : item.icon"
               :badge="badge?.(item.id)"
-              :dot="inlineChild"
-            />
+              :dot="inlineChild" />
           </a>
           <button
             @pointerdown="
@@ -533,21 +504,18 @@ function followLink(
             :disabled="!enabled(item.id)"
             :aria-label="item.label"
             :aria-pressed="active(item)"
-            @click="activate(item.id)"
-          >
+            @click="activate(item.id)">
             <BarItemContent
               v-if="!menu && !inlineChild"
               :label="item.label"
               :icon="item.icon"
               :badge="badge?.(item.id)"
-              :display="display"
-            /><MenuPopupItemContent
+              :display="display" /><MenuPopupItemContent
               v-else
               :label="item.label"
               :icon="display === 'text' ? undefined : item.icon"
               :badge="badge?.(item.id)"
-              :dot="inlineChild"
-            />
+              :dot="inlineChild" />
           </button>
         </component>
       </component>

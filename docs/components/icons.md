@@ -1,6 +1,6 @@
 # Icons
 
-Microsoft Codicons offline and Iconify collection names on demand.
+Use `Icon` from `@frame/core` to render a single glyph. Bare names use Frame's bundled Microsoft Codicons. Other Iconify collections load on demand.
 
 ## Features
 
@@ -13,11 +13,11 @@ Use a bundled icon beside content without loading a separate icon library in the
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameIcon } from '@frame/core';
+import { Icon } from '@frame/core';
 const demoSize = 20;
 </script>
 <template>
-<FrameIcon :name="&quot;file-code&quot;" :size="demoSize" />
+<Icon :name="&quot;file-code&quot;" :size="demoSize" />
 </template>
 ```
 
@@ -30,11 +30,11 @@ A small action icon aligns with compact toolbar content. Supply the surrounding 
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameIcon } from '@frame/core';
+import { Icon } from '@frame/core';
 const demoSize = 16;
 </script>
 <template>
-<FrameIcon :name="&quot;refresh&quot;" :size="demoSize" />
+<Icon :name="&quot;refresh&quot;" :size="demoSize" />
 </template>
 ```
 
@@ -47,34 +47,76 @@ An explicit collection prefix keeps icon selection deliberate when several colle
 ```vue
 <script setup lang="ts">
 import { h, ref, shallowRef, onBeforeUnmount } from 'vue';
-import { FrameIcon } from '@frame/core';
+import { Icon } from '@frame/core';
 const demoSize = 24;
 </script>
 <template>
-<FrameIcon :name="&quot;home&quot;" :pack="&quot;codicon&quot;" :size="demoSize" />
+<Icon :name="&quot;home&quot;" :pack="&quot;codicon&quot;" :size="demoSize" />
 </template>
+```
+
+Use either `pack="lucide" name="house"` or `name="lucide/house"` to select a collection. The collection in a qualified name takes precedence over `pack`. Existing Iconify names such as `lucide:house` also work.
+
+### Set color and animate a loading icon
+
+```vue
+<Icon name="loading" :size="20" color="--frame-accent" spin />
+```
+
+Size is in pixels. Color accepts CSS values such as `rebeccapurple`, `#7254cb`, or `var(--frame-accent)`, as well as a bare custom property name. An explicit color overrides the glyph's original colors. Spin follows the user's reduced-motion preference.
+
+### Pass icons to other components
+
+Icon-bearing APIs use `ComponentSource<IconProps>`. You can pass an icon name, a props object, or Vue content such as a component definition or an icon created with `h(Icon, props)`.
+
+```vue
+<script setup lang="ts">
+import {h} from 'vue';
+import {Button, Icon, type IconProps} from '@frame/core';
+
+const refreshIcon = {
+  name: 'codicon/refresh',
+  size: 18,
+  color: '--frame-accent',
+} satisfies IconProps;
+
+const refreshGlyph = h(Icon, refreshIcon);
+</script>
+
+<template>
+  <Button label="Refresh" :icon="refreshIcon" />
+  <Button label="Refresh" :icon="refreshGlyph" />
+</template>
+```
+
+If your own component accepts `ComponentSource<IconProps>`, render it with the shared renderer. The `shorthand` prop identifies which prop receives a string source.
+
+```vue
+<ComponentSourceRenderer :source="icon" :component="Icon" shorthand="name" />
 ```
 
 ## APIs
 
 <!-- frame:generated api="icons" -->
 
-### FrameIcon
+### Icon
 
-Source: `packages/core/src/components/data-display/FrameIcon.vue`
+Source: `packages/core/src/components/data-display/Icon.vue`
 
 #### Properties
 
-| Name               | Type                                                  | Default  | Description                                                                        |
-| ------------------ | ----------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `tooltip`          | `string \| false \| undefined`                        | Omitted  | Tooltip text; false disables it. When omitted, the native title attribute is used. |
-| `tooltipPlacement` | `"top" \| "bottom" \| "left" \| "right" \| undefined` | Omitted  | Preferred tooltip side; positioning falls back when space is limited.              |
-| `name`             | `string`                                              | Required | Iconify icon name; unprefixed names use the codicon collection.                    |
-| `pack`             | `string \| undefined`                                 | Omitted  | Iconify collection prefix; overrides any prefix in name.                           |
-| `size`             | `string \| number \| undefined`                       | 16       | Width and height; numeric values are pixels and strings retain their CSS units.    |
-| `angle`            | `number \| undefined`                                 | Omitted  | Rotation of the icon in degrees.                                                   |
-| `flipHorizontal`   | `boolean \| undefined`                                | false    | Mirrors the icon horizontally.                                                     |
-| `flipVertical`     | `boolean \| undefined`                                | false    | Mirrors the icon vertically.                                                       |
+| Name               | Type                                                  | Default  | Description                                                                             |
+| ------------------ | ----------------------------------------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `name`             | `string`                                              | Required | Bundled icon name or a qualified `pack/name` (also accepts `pack:name`).                |
+| `pack`             | `string \| undefined`                                 | Omitted  | Iconify collection for an unqualified name. Defaults to bundled Codicons.               |
+| `size`             | `number \| undefined`                                 | 16       | Icon width and height in pixels. Defaults to 16 in a standalone icon.                   |
+| `color`            | `string \| undefined`                                 | Omitted  | CSS color or custom property name. Defaults to the icon's original colors.              |
+| `spin`             | `boolean \| undefined`                                | false    | Rotates continuously when the user allows motion.                                       |
+| `angle`            | `number \| undefined`                                 | Omitted  | Static rotation in degrees.                                                             |
+| `flipHorizontal`   | `boolean \| undefined`                                | false    | Mirrors the icon horizontally.                                                          |
+| `flipVertical`     | `boolean \| undefined`                                | false    | Mirrors the icon vertically.                                                            |
+| `tooltip`          | `ControlTooltipSource \| undefined`                   | Omitted  | Tooltip text, options, or Vue content. False disables it. Defaults to the native title. |
+| `tooltipPlacement` | `"left" \| "top" \| "bottom" \| "right" \| undefined` | Omitted  | Preferred side when the tooltip options do not specify a placement.                     |
 
 #### Events
 

@@ -17,7 +17,7 @@ test('documented theme variables are declared or consumed by production componen
       expect(typeof token.value).toBe('string');
     }
 });
-test('FrameIcon does not inherit FrameIconButton-only variables through a class prefix', () => {
+test('Icon does not inherit FrameIconButton-only variables through a class prefix', () => {
   expect(
     componentDocumentation.icons!.tokens.some(
       (token) =>

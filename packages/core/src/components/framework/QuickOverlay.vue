@@ -2,12 +2,7 @@
 import {computed, inject, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {DialogRoot, DialogContent, DialogTitle, VisuallyHidden} from 'reka-ui';
 import {frameKey} from '../../framework/useFrame';
-import {
-  fitOverlay,
-  overlayLayerStyle,
-  provideOverlayActivity,
-  useOverlayBoundary,
-} from '../overlays/overlays';
+import {fitOverlay, overlayLayerStyle, provideOverlayActivity, provideOverlayOutlet, useOverlayBoundary} from '../overlays/overlays';
 import OverlayScrollbars from '../layout/OverlayScrollbars.vue';
 
 defineOptions({inheritAttrs: false});
@@ -29,6 +24,7 @@ const {active, target, getBounds, scale} = useOverlayBoundary(
   () => origin.value
 );
 provideOverlayActivity(computed(() => (props.inline ? active.value : true)));
+provideOverlayOutlet();
 const position = computed(
   () => props.position ?? frame?.layout.quickInputPosition ?? 'top'
 );
@@ -115,8 +111,7 @@ onBeforeUnmount(() => {
     class="palette frame-overlay-surface frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope quick-overlay-inline"
     :class="{'quick-panel': panel}"
     :aria-label="title"
-    @keydown.esc.stop.prevent="emit('close')"
-  >
+    @keydown.esc.stop.prevent="emit('close')">
     <slot name="header" />
     <div
       class="quick-overlay-content"
@@ -129,6 +124,7 @@ onBeforeUnmount(() => {
       "
       ><slot
     /></div>
+    <slot name="footer" />
   </section>
   <template v-else>
     <span ref="origin" hidden />
@@ -138,12 +134,12 @@ onBeforeUnmount(() => {
           class="palette-backdrop frame-overlay-layer frame-overlay-interactive frame-box-scope frame-control-scope frame-shell-text frame-scroll-scope"
           :class="{'position-center': position === 'center'}"
           :style="layerStyle"
-          @pointerdown.self.prevent="emit('close')"
-        >
+          @pointerdown.self.prevent="emit('close')">
           <DialogContent
             as="section"
             v-bind="$attrs"
             class="palette frame-overlay-surface"
+            data-frame-overlay-owner
             :class="{'quick-panel': panel}"
             :style="surfaceStyle"
             :aria-describedby="undefined"
@@ -154,12 +150,12 @@ onBeforeUnmount(() => {
             @pointer-down-outside.prevent
             @interact-outside.prevent
             @open-auto-focus="focusInitial"
-            @close-auto-focus.prevent
-          >
+            @close-auto-focus.prevent>
             <VisuallyHidden as-child
               ><DialogTitle>{{ title }}</DialogTitle></VisuallyHidden
             >
-            <slot name="header" />
+            <div ref="outlet" class="frame-overlay-outlet" /><slot
+              name="header" />
             <div
               ref="content"
               class="quick-overlay-content"
@@ -172,6 +168,7 @@ onBeforeUnmount(() => {
               }"
               ><slot
             /></div>
+            <slot name="footer" />
           </DialogContent>
         </div>
         <OverlayScrollbars v-if="surface" :root="surface" />
@@ -261,6 +258,10 @@ onBeforeUnmount(() => {
     var(--_frame-default-palette-box-shadow-b9c24b2184)
   );
   overflow: hidden;
+}
+
+.palette[data-frame-overlay-owner] {
+  overflow: visible;
 }
 
 .position-center {

@@ -1,3 +1,5 @@
+import type {ComponentSource} from '../../components/shared/componentSource';
+import type {IconProps} from '../../components/data-display/Icon.vue';
 import type {Component} from 'vue';
 
 /** Named contribution represented in a compact drag preview. */
@@ -10,7 +12,7 @@ export interface LayoutDragItem {
   label: string;
 
   /** Optional contributed glyph. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 }
 
 /** Identity and presentation metadata for a shell drag, never domain data. */
@@ -46,7 +48,7 @@ export interface LayoutDragPreview {
   label?: string;
 
   /** Default card glyph; omission uses the source icon. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
 
   /** Optional custom preview content, mounted only during active movement. */
   component?: Component;

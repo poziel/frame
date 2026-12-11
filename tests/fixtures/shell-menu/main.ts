@@ -8,7 +8,7 @@ import {
   FrameDropdownMenu,
   FrameContextMenu,
   FrameMenubar,
-  FrameIcon,
+  Icon,
   type FrameMenuItem,
 } from '@frame/core';
 import '../../../packages/core/src/styles/index.scss';
@@ -24,7 +24,7 @@ const items: FrameMenuItem[] = [
     id: 'alpha',
     label: 'Alpha',
     shortcut: 'Ctrl+A',
-    icon: () => h(FrameIcon, {name: 'add'}),
+    icon: () => h(Icon, {name: 'add'}),
   },
   {id: 'disabled', label: 'Blocked', disabled: true},
   {id: 'sep', type: 'separator'},

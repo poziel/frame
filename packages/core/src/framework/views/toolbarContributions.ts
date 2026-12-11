@@ -51,7 +51,10 @@ export class ToolbarContributions {
       placement: action.placement
         ? Object.freeze({...action.placement})
         : undefined,
-      icon: action.icon ? markRaw(action.icon) : undefined,
+      icon:
+        action.icon && typeof action.icon !== 'string'
+          ? markRaw(action.icon)
+          : action.icon,
       visible: action.visible ?? false,
     });
     const removeCommand = this.services.commands.get(action.id)

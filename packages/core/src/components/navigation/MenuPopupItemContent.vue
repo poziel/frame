@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type {Component} from 'vue';
-import FrameIcon from '../data-display/FrameIcon.vue';
+import {ComponentSourceRenderer, type ComponentSource} from '../shared/componentSource';
+import type {IconProps} from '../data-display/Icon.vue';
+import Icon from '../data-display/Icon.vue';
 import VisibilityIndicator from '../framework/VisibilityIndicator.vue';
 import './styles/menu-popup.scss';
 
@@ -8,7 +9,7 @@ defineProps<{
   /** Visible row label shared by every menu popup family. */
   label: string;
   /** Optional icon; its column remains reserved when absent. */
-  icon?: Component;
+  icon?: ComponentSource<IconProps>;
   /** Ordinary check mark, independent of navigation activity. */
   checked?: boolean;
   /** Visibility controls use the existing visibility indicator. */
@@ -28,12 +29,14 @@ defineProps<{
 
 <template>
   <span class="menu-check" aria-hidden="true"
-    ><FrameIcon
+    ><Icon
       v-if="checked && !visibility"
       name="check"
-      :size="14" /><component
+      :size="14" /><ComponentSourceRenderer
+      :component="Icon"
+      shorthand="name"
       v-else-if="icon"
-      :is="icon"
+      :source="icon"
       class="menu-popup-icon" /><span v-else-if="dot" class="menu-popup-dot"
   /></span>
   <span class="menu-label">{{ label }}</span>
@@ -44,10 +47,9 @@ defineProps<{
     class="menu-popup-metadata"
     >{{ badge }}</span
   >
-  <FrameIcon
+  <Icon
     v-if="submenu"
     :name="expanded ? 'chevron-down' : 'chevron-right'"
     :size="13"
-    class="menu-chevron"
-  /><span v-else class="menu-chevron" />
+    class="menu-chevron" /><span v-else class="menu-chevron" />
 </template>

@@ -40,7 +40,7 @@ export interface FrameTreeItem {
   label: string;
 
   /** Optional row icon, independent of the expansion indicator. */
-  icon?: string;
+  icon?: ComponentSource<IconProps>;
 
   /** Disables interaction with this item through the underlying tree primitive. */
   disabled?: boolean;
@@ -50,13 +50,13 @@ export interface FrameTreeItem {
 }
 ```
 
-| Name       | Type              | Description                                                                |
-| ---------- | ----------------- | -------------------------------------------------------------------------- |
-| `id`       | `string`          | Default rendering and selection key, unless getKey overrides it.           |
-| `label`    | `string`          | Visible label in the default tree row.                                     |
-| `icon`     | `string`          | Optional row icon, independent of the expansion indicator.                 |
-| `disabled` | `boolean`         | Disables interaction with this item through the underlying tree primitive. |
-| `children` | `FrameTreeItem[]` | Descendants consumed by the tree's item-flattening behavior.               |
+| Name       | Type                         | Description                                                                |
+| ---------- | ---------------------------- | -------------------------------------------------------------------------- |
+| `id`       | `string`                     | Default rendering and selection key, unless getKey overrides it.           |
+| `label`    | `string`                     | Visible label in the default tree row.                                     |
+| `icon`     | `ComponentSource<IconProps>` | Optional row icon, independent of the expansion indicator.                 |
+| `disabled` | `boolean`                    | Disables interaction with this item through the underlying tree primitive. |
+| `children` | `FrameTreeItem[]`            | Descendants consumed by the tree's item-flattening behavior.               |
 
 <!-- /frame:generated -->
 

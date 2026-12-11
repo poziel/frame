@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue';
-import FrameButton from '../actions/FrameButton.vue';
-import type {
-  FileRejection,
-  FileSelection,
-  FileUploadOptions,
-} from './shared/files';
+import FrameButton from '../actions/Button.vue';
+import type {FileRejection, FileSelection, FileUploadOptions} from './shared/files';
 import {useFilePicker} from './shared/useFilePicker';
 import './styles/files.scss';
 
@@ -128,8 +124,7 @@ defineSlots<{
     @dragleave="leave"
     @drop.capture="reset"
     @drop="drop"
-    @keydown.esc="reset"
-  >
+    @keydown.esc="reset">
     <input
       :ref="picker.input"
       class="frame-file-input"
@@ -139,8 +134,7 @@ defineSlots<{
       :accept="accept"
       :multiple="multiple"
       :disabled="disabled"
-      @change="change"
-    />
+      @change="change" />
     <slot :dragging="dragging" :open="open" :disabled="!!disabled" />
     <div v-if="appearance === 'zone'" class="frame-file-presentation"
       ><slot

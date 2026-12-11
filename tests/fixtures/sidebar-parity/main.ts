@@ -1,9 +1,9 @@
 import {resizeFixturePanel} from '../shellFixture';
 import {createApp, defineComponent, h, ref} from 'vue';
-import {createFrame, FrameRoot, FrameIcon} from '@frame/core';
+import {createFrame, FrameRoot, Icon} from '@frame/core';
 
 const icon = defineComponent({
-  setup: () => () => h(FrameIcon, {name: 'files', size: 16}),
+  setup: () => () => h(Icon, {name: 'files', size: 16}),
 });
 const Content = defineComponent({
   props: {label: String},

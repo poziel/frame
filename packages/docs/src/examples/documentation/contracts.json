@@ -11,7 +11,9 @@
       "packages/core/src/modules/viewer/components/UniversalViewerContent.vue"
     ],
     "buttons": [
-      "packages/core/src/components/actions/FrameButton.vue"
+      "packages/core/src/components/actions/Button.vue",
+      "packages/core/src/components/actions/ButtonGroup.vue",
+      "packages/core/src/components/data-display/FrameBadge.vue"
     ],
     "icon-buttons": [
       "packages/core/src/components/actions/FrameIconButton.vue"
@@ -38,10 +40,10 @@
       "packages/core/src/components/framework/SettingControl.vue"
     ],
     "icons": [
-      "packages/core/src/components/data-display/FrameIcon.vue"
+      "packages/core/src/components/data-display/Icon.vue"
     ],
     "tooltips": [
-      "packages/core/src/components/overlays/FrameTooltip.vue"
+      "packages/core/src/components/overlays/Tooltip.vue"
     ],
     "menus": [
       "packages/core/src/components/navigation/FrameDropdownMenu.vue"
@@ -307,7 +309,7 @@
     "packages/core/src/components/forms/FrameFileUpload.vue": {
       "name": "FrameFileUpload",
       "source": "packages/core/src/components/forms/FrameFileUpload.vue",
-      "sourceHash": "56c42772a6c162d5063b664f374224f376784161ebb6d39f182a85c52a792fb6",
+      "sourceHash": "d8e93860c77f1549fb3595536807be074f8efe344e59e4bc3f213ca6969189af",
       "props": [
         {
           "name": "accept",
@@ -513,7 +515,7 @@
     "packages/core/src/components/forms/FrameFileDropZone.vue": {
       "name": "FrameFileDropZone",
       "source": "packages/core/src/components/forms/FrameFileDropZone.vue",
-      "sourceHash": "933f1b8728c95d14a2e66734b94d0925a8f7bec33dd9b68d1ed994b3eeb6afd7",
+      "sourceHash": "7e0ac23da8e8d95add8d6d1122b4a59cab528cc8655f449bf52127035a37d1f2",
       "props": [
         {
           "name": "accept",
@@ -719,7 +721,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewer.vue": {
       "name": "UniversalViewer",
       "source": "packages/core/src/modules/viewer/components/UniversalViewer.vue",
-      "sourceHash": "f7770a3ba6d1be066939c7a94e3c326126b086bfba1f1552fab42e6079e4d2d7",
+      "sourceHash": "6ad535fff8d83913ed59b50861eb62c370df22c64a303d84f2c03b32671d90c2",
       "props": [
         {
           "name": "open",
@@ -790,7 +792,7 @@
         "        div.frame-viewer-actions",
         "          div",
         "          DialogClose.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button.frame-overlay-surface",
-        "            FrameIcon",
+        "            Icon",
         "        div.frame-viewer-navigation",
         "      UniversalViewerContent",
         "      p"
@@ -801,7 +803,7 @@
     "packages/core/src/modules/viewer/components/UniversalViewerContent.vue": {
       "name": "UniversalViewerContent",
       "source": "packages/core/src/modules/viewer/components/UniversalViewerContent.vue",
-      "sourceHash": "3ee248bc105540e6adec0ac7afa136890279580399faed5bda3df29e113635c8",
+      "sourceHash": "b19e9a23ba33b591fe139433912784ab14128940dc8db132bba61e1250fe6d3a",
       "props": [
         {
           "name": "file",
@@ -849,12 +851,12 @@
         "    Teleport",
         "      div.frame-viewer-toolbar.frame-viewer-control-row",
         "        button.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button",
-        "          FrameIcon",
+        "          Icon",
         "    Teleport",
         "      div.frame-viewer-toolbar.frame-viewer-control-row",
         "        span.frame-viewer-control-surface",
         "        button.frame-viewer-button.frame-viewer-control-surface.frame-viewer-icon-button",
-        "          FrameIcon",
+        "          Icon",
         "    FrameCodeBlock.frame-viewer-code",
         "    pre.frame-viewer-text",
         "    MarkdownViewer",
@@ -869,57 +871,55 @@
       "forwardsAttrs": true,
       "diagnostics": []
     },
-    "packages/core/src/components/actions/FrameButton.vue": {
-      "name": "FrameButton",
-      "source": "packages/core/src/components/actions/FrameButton.vue",
-      "sourceHash": "3daadf2b45435c219ad886a5bcbf4ff30650aa439015ef35090258175a99f1d9",
+    "packages/core/src/components/actions/Button.vue": {
+      "name": "Button",
+      "source": "packages/core/src/components/actions/Button.vue",
+      "sourceHash": "20fa322dad36afbdb5896271601ac45e8234522aab644069ac8c239e4529d46e",
       "props": [
         {
-          "name": "tooltip",
-          "type": "string | false | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
-          "control": "text",
-          "references": [],
-          "tags": []
-        },
-        {
-          "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
-          "options": [
-            "top",
-            "bottom",
-            "left",
-            "right"
-          ],
-          "control": "text",
-          "references": [],
-          "tags": []
-        },
-        {
           "name": "variant",
-          "type": "\"ghost\" | \"primary\" | \"secondary\" | undefined",
+          "type": "\"text\" | \"ghost\" | \"filled\" | \"outlined\" | \"plain\" | \"primary\" | \"secondary\" | undefined",
           "required": false,
           "default": {
             "kind": "literal",
             "value": "\"ghost\""
           },
-          "description": "Visual treatment applied to the button.",
+          "description": "Button surface. Ghost, primary and secondary also support existing callers.",
           "options": [
+            "text",
             "ghost",
+            "filled",
+            "outlined",
+            "plain",
             "primary",
             "secondary"
           ],
           "control": "text",
           "references": [],
+          "tags": []
+        },
+        {
+          "name": "tone",
+          "type": "ButtonTone | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Semantic color for the surface, border or foreground.",
+          "options": [
+            "primary",
+            "secondary",
+            "success",
+            "info",
+            "warning",
+            "danger",
+            "help",
+            "contrast"
+          ],
+          "control": "text",
+          "references": [
+            "ButtonTone"
+          ],
           "tags": []
         },
         {
@@ -936,12 +936,101 @@
         },
         {
           "name": "icon",
-          "type": "string | undefined",
+          "type": "ComponentSource<IconProps> | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Icon displayed before button content.",
+          "description": "Icon name, Icon props, or Vue content.",
+          "control": "text",
+          "references": [
+            "ComponentSource",
+            "IconProps"
+          ],
+          "tags": []
+        },
+        {
+          "name": "iconPosition",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"left\""
+          },
+          "description": "Placement of the icon relative to the content.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "iconOnly",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Uses a square hit area for a custom icon supplied in the default slot.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "loading",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Shows progress and disables native activation while work is pending.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"Loading…\""
+          },
+          "description": "Text displayed while loading on buttons with a visible label.",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "rounded",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Rounds the button into a pill or a circle.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "size",
+          "type": "\"small\" | \"normal\" | \"large\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"normal\""
+          },
+          "description": "Adjusts padding and the minimum hit area. Typography is inherited.",
+          "options": [
+            "small",
+            "normal",
+            "large"
+          ],
           "control": "text",
           "references": [],
           "tags": []
@@ -951,8 +1040,7 @@
           "type": "boolean | undefined",
           "required": false,
           "default": {
-            "kind": "literal",
-            "value": "false"
+            "kind": "omitted"
           },
           "description": "Disables native button activation.",
           "control": "boolean",
@@ -976,6 +1064,68 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "id",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "DOM ID applied to the component's designated element.",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "visible",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "true"
+          },
+          "description": "Shows the component while retaining its mounted state.",
+          "control": "boolean",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "true"
+            }
+          ]
+        },
+        {
+          "name": "tooltip",
+          "type": "ControlTooltipSource | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
+          "control": "text",
+          "references": [
+            "ControlTooltipSource"
+          ],
+          "tags": []
+        },
+        {
+          "name": "tooltipPlacement",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred side when the tooltip options do not specify a placement.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
         }
       ],
       "emits": [
@@ -992,7 +1142,14 @@
           "name": "default",
           "parameters": "",
           "returns": "VNodeChild",
-          "description": "Button content; replaces the label fallback while retaining the leading icon.",
+          "description": "Button content; replaces the label fallback and can include an icon or badge.",
+          "tags": []
+        },
+        {
+          "name": "loading",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Replaces the entire busy presentation, including the built-in spinner.",
           "tags": []
         },
         {
@@ -1028,20 +1185,93 @@
       "structure": [
         "FrameControlTooltip",
         "  template",
-        "    Primitive",
+        "    FrameComponent",
         "      button.frame-button",
-        "        FrameIcon",
         "        slot",
+        "        template",
+        "          span.frame-button-adornment.frame-button-spinner",
+        "          ComponentSourceRenderer.frame-button-adornment",
+        "          span.frame-button-adornment.frame-button-component-icon",
+        "            ComponentSourceRenderer",
+        "          template",
+        "            span",
+        "          slot",
         "  template",
         "    slot"
       ],
       "forwardsAttrs": false,
       "diagnostics": []
     },
+    "packages/core/src/components/actions/ButtonGroup.vue": {
+      "name": "ButtonGroup",
+      "source": "packages/core/src/components/actions/ButtonGroup.vue",
+      "sourceHash": "d6b66162bf2c15c9a073afb29242f8def891dfd212ddcd613c17f2be136478c4",
+      "props": [],
+      "emits": [],
+      "slots": [
+        {
+          "name": "default",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Adjacent buttons and dropdown menu triggers in their normal tab order.",
+          "tags": []
+        }
+      ],
+      "methods": [],
+      "structure": [
+        "div.frame-button-group",
+        "  slot"
+      ],
+      "forwardsAttrs": true,
+      "diagnostics": []
+    },
+    "packages/core/src/components/data-display/FrameBadge.vue": {
+      "name": "FrameBadge",
+      "source": "packages/core/src/components/data-display/FrameBadge.vue",
+      "sourceHash": "0939c0f3dc5c98e840fc34022c50ffc188a9b31738865862f5eb8130d24a29a9",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Text or count shown in the badge. Omit this value to display a dot.",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "overlay",
+          "type": "boolean | \"circle\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Centers the badge on the top-end corner, or on the top-end arc of a circular target.",
+          "options": [
+            "circle"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
+        }
+      ],
+      "emits": [],
+      "slots": [],
+      "methods": [],
+      "structure": [
+        "span.frame-badge"
+      ],
+      "forwardsAttrs": true,
+      "diagnostics": []
+    },
     "packages/core/src/components/actions/FrameIconButton.vue": {
       "name": "FrameIconButton",
       "source": "packages/core/src/components/actions/FrameIconButton.vue",
-      "sourceHash": "ee833c977b6156ffa141576b6e62a8feb481d3255dfe43d90c187431500aa378",
+      "sourceHash": "6a7c82bcaab832e7b45a1fc3fab442862965f6be0ba23ee4019c32ea9c30fcd0",
       "props": [
         {
           "name": "label",
@@ -1136,14 +1366,17 @@
         },
         {
           "name": "icon",
-          "type": "string | Component | undefined",
+          "type": "ComponentSource<IconProps> | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Iconify name or Vue component used as the icon; absent icons use the default slot.",
+          "description": "Icon name, Icon props, or Vue content. Omission uses the default slot.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ComponentSource",
+            "IconProps"
+          ],
           "tags": []
         },
         {
@@ -1212,7 +1445,7 @@
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "literal",
@@ -1220,9 +1453,9 @@
           },
           "description": "Preferred side for the tooltip.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -1291,12 +1524,11 @@
         }
       ],
       "structure": [
-        "FrameTooltip",
+        "Tooltip",
         "  template",
         "    FrameButton.icon-button.frame-icon-button",
         "      span.frame-icon-button-icon",
-        "        FrameIcon",
-        "        component",
+        "        ComponentSourceRenderer",
         "      slot",
         "      span.frame-icon-button-label",
         "  template",
@@ -1308,32 +1540,34 @@
     "packages/core/src/components/forms/FrameTextField.vue": {
       "name": "FrameTextField",
       "source": "packages/core/src/components/forms/FrameTextField.vue",
-      "sourceHash": "1cbd2f87e087cebb6599924be4a5e448748e7c6a092a28b5d28937463b7b117e",
+      "sourceHash": "5adc86b0e0a9122dcb4d518070694e621f546d25619e251371c7bf172b3933b1",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -1470,32 +1704,34 @@
     "packages/core/src/components/forms/FrameCheckbox.vue": {
       "name": "FrameCheckbox",
       "source": "packages/core/src/components/forms/FrameCheckbox.vue",
-      "sourceHash": "7e0a61b79d21c485232dbf170b9647c331fa8f2dbf35effd7bc377413bfbcb7d",
+      "sourceHash": "828384c0c480f460b89e3cfab185c1891ce1cda176fa0e9a6ea806ce25a24abe",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -1573,7 +1809,7 @@
         "    template",
         "      CheckboxRoot.frame-check-control.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
         "        CheckboxIndicator.frame-check-indicator",
-        "          FrameIcon",
+        "          Icon",
         "    template",
         "      slot",
         "  span",
@@ -1585,32 +1821,34 @@
     "packages/core/src/components/forms/FrameSelect.vue": {
       "name": "FrameSelect",
       "source": "packages/core/src/components/forms/FrameSelect.vue",
-      "sourceHash": "180996b6ad10251a5302e3abb126cc1ff886cdd816f94ab66d7ee881e8c624bc",
+      "sourceHash": "ae936676d448398e69b02147303cb9234e4a9a3d29e963b4d5c517ac7de0446a",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -1720,16 +1958,16 @@
         },
         {
           "name": "popupSide",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
           "description": "Preferred side for the option list; it can flip to fit the available space.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -1772,7 +2010,7 @@
         "          span.frame-select-value",
         "            slot",
         "            span.frame-select-value-label",
-        "          FrameIcon",
+        "          Icon",
         "        SelectPortal",
         "          SelectContent.frame-select-popup.frame-reka-select-popup.frame-select-content.frame-overlay-surface.frame-overlay-interactive",
         "            div",
@@ -2021,32 +2259,34 @@
     "packages/core/src/components/forms/FrameTextArea.vue": {
       "name": "FrameTextArea",
       "source": "packages/core/src/components/forms/FrameTextArea.vue",
-      "sourceHash": "dc8dc85793451f307f809792188dd2de953d231195e8e15db061272520bd9112",
+      "sourceHash": "d0e15e8a0df6f17c7f9379ddc8e7e41177b0999b6cf9eceb3ef842b8504bfab4",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -2220,41 +2460,11 @@
       "forwardsAttrs": true,
       "diagnostics": []
     },
-    "packages/core/src/components/data-display/FrameIcon.vue": {
-      "name": "FrameIcon",
-      "source": "packages/core/src/components/data-display/FrameIcon.vue",
-      "sourceHash": "1d1d5071c693ecdcf053b517f1d992e70a03040aac6fca289968d7fa7822ba10",
+    "packages/core/src/components/data-display/Icon.vue": {
+      "name": "Icon",
+      "source": "packages/core/src/components/data-display/Icon.vue",
+      "sourceHash": "886eec34e4a893d64bc667e2f2b6da734303d5174fba9548187afe7925ed494f",
       "props": [
-        {
-          "name": "tooltip",
-          "type": "string | false | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
-          "control": "text",
-          "references": [],
-          "tags": []
-        },
-        {
-          "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
-          "options": [
-            "top",
-            "bottom",
-            "left",
-            "right"
-          ],
-          "control": "text",
-          "references": [],
-          "tags": []
-        },
         {
           "name": "name",
           "type": "string",
@@ -2262,7 +2472,7 @@
           "default": {
             "kind": "required"
           },
-          "description": "Iconify icon name; unprefixed names use the codicon collection.",
+          "description": "Bundled icon name or a qualified `pack/name` (also accepts `pack:name`).",
           "control": "text",
           "references": [],
           "tags": []
@@ -2274,21 +2484,46 @@
           "default": {
             "kind": "omitted"
           },
-          "description": "Iconify collection prefix; overrides any prefix in name.",
+          "description": "Iconify collection for an unqualified name. Defaults to bundled Codicons.",
           "control": "text",
           "references": [],
           "tags": []
         },
         {
           "name": "size",
-          "type": "string | number | undefined",
+          "type": "number | undefined",
           "required": false,
           "default": {
             "kind": "literal",
             "value": "16"
           },
-          "description": "Width and height; numeric values are pixels and strings retain their CSS units.",
+          "description": "Icon width and height in pixels. Defaults to 16 in a standalone icon.",
+          "control": "number",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "color",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "CSS color or custom property name. Defaults to the icon's original colors.",
           "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "spin",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Rotates continuously when the user allows motion.",
+          "control": "boolean",
           "references": [],
           "tags": []
         },
@@ -2299,7 +2534,7 @@
           "default": {
             "kind": "omitted"
           },
-          "description": "Rotation of the icon in degrees.",
+          "description": "Static rotation in degrees.",
           "control": "number",
           "references": [],
           "tags": []
@@ -2329,6 +2564,38 @@
           "control": "boolean",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "tooltip",
+          "type": "ControlTooltipSource | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
+          "control": "text",
+          "references": [
+            "ControlTooltipSource"
+          ],
+          "tags": []
+        },
+        {
+          "name": "tooltipPlacement",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred side when the tooltip options do not specify a placement.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
         }
       ],
       "emits": [],
@@ -2345,17 +2612,17 @@
       "structure": [
         "FrameControlTooltip",
         "  span.frame-icon",
-        "    Icon",
+        "    IconifyIcon",
         "  template",
         "    slot"
       ],
       "forwardsAttrs": false,
       "diagnostics": []
     },
-    "packages/core/src/components/overlays/FrameTooltip.vue": {
-      "name": "FrameTooltip",
-      "source": "packages/core/src/components/overlays/FrameTooltip.vue",
-      "sourceHash": "da36b68ccbbb963329e48b820c866a5e3dec381973878438bc6d5f23bf137c29",
+    "packages/core/src/components/overlays/Tooltip.vue": {
+      "name": "Tooltip",
+      "source": "packages/core/src/components/overlays/Tooltip.vue",
+      "sourceHash": "cf46aa4e92e13ac1574f201ce90394dc841436aecac66f8d6104a1d5e6776b94",
       "props": [
         {
           "name": "delayDuration",
@@ -2365,7 +2632,7 @@
             "kind": "literal",
             "value": "400"
           },
-          "description": "Hover delay before opening this Frame tooltip.",
+          "description": "Hover delay before opening the tooltip.",
           "control": "number",
           "references": [],
           "tags": [
@@ -2401,10 +2668,36 @@
             "kind": "literal",
             "value": "\"\""
           },
-          "description": "Tooltip text used when no content slot is supplied; empty content suppresses opening.",
+          "description": "Tooltip content used when no content slot is supplied.",
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "format",
+          "type": "TooltipFormat | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"auto\""
+          },
+          "description": "Interpretation of text. Rich content is sanitized.",
+          "options": [
+            "text",
+            "markdown",
+            "html",
+            "auto"
+          ],
+          "control": "text",
+          "references": [
+            "TooltipFormat"
+          ],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "\"auto\""
+            }
+          ]
         },
         {
           "name": "asChild",
@@ -2433,20 +2726,37 @@
         },
         {
           "name": "placement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "literal",
-            "value": "\"bottom\""
+            "value": "\"top\""
           },
-          "description": "Preferred physical side for the overlay, subject to available space.",
+          "description": "Preferred physical side, subject to available space.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "\"top\""
+            }
+          ]
+        },
+        {
+          "name": "reference",
+          "type": "HTMLElement | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Positions a controlled tooltip against an existing element without wrapping it.",
+          "control": "fixture",
           "references": [],
           "tags": []
         },
@@ -2555,6 +2865,8 @@
         "TooltipProvider",
         "  TooltipRoot",
         "    TooltipAnchor",
+        "      span",
+        "    TooltipAnchor",
         "      slot",
         "    span.tooltip-trigger",
         "      TooltipAnchor",
@@ -2562,6 +2874,7 @@
         "    TooltipPortal",
         "      TooltipContent.frame-tooltip.frame-overlay-surface.frame-box-scope.frame-shell-text",
         "        slot",
+        "          div.tooltip-rich-content",
         "          span",
         "        kbd"
       ],
@@ -2572,7 +2885,7 @@
       "name": "FrameDropdownMenu",
       "source": "packages/core/src/components/navigation/FrameDropdownMenu.vue",
       "generic": "T extends FrameGeneralMenuItem | FrameMenuItem",
-      "sourceHash": "b411d8f0c4937f3b5f36b4251b8e7e230bf985f05cbf0563b5268910c0c02109",
+      "sourceHash": "3b41b37bd7bbcf1a631dfa0e4ad027e90577ffbaddbbb49bd1e187c07b1c8b63",
       "props": [
         {
           "name": "defaultOpen",
@@ -2870,7 +3183,7 @@
         "  template",
         "    slot",
         "DropdownMenuRoot",
-        "  span.frame-general-anchor",
+        "  span.frame-general-anchor.frame-dropdown-menu-trigger",
         "    DropdownMenuTrigger",
         "      slot",
         "        button.frame-general-button",
@@ -3252,7 +3565,7 @@
     "packages/core/src/components/framework/FrameModal.vue": {
       "name": "FrameModal",
       "source": "packages/core/src/components/framework/FrameModal.vue",
-      "sourceHash": "17e1078ae782da00098f8d6efa3bae63c4a96961f6c9df263d39bda57463496d",
+      "sourceHash": "1c87f0e9c40573cf0a72413c4be0b9cd444b0a869d02a97d43d58f69e036933b",
       "props": [
         {
           "name": "title",
@@ -3268,14 +3581,17 @@
         },
         {
           "name": "icon",
-          "type": "Component | undefined",
+          "type": "ComponentSource<IconProps> | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
           "description": "Vue icon component shown beside the presentation title.",
-          "control": "fixture",
-          "references": [],
+          "control": "text",
+          "references": [
+            "ComponentSource",
+            "IconProps"
+          ],
           "tags": []
         },
         {
@@ -3342,6 +3658,60 @@
           "tags": []
         },
         {
+          "name": "presentation",
+          "type": "\"modal\" | \"drawer\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"modal\""
+          },
+          "description": "Places the surface at the center or attaches it to an edge.",
+          "options": [
+            "modal",
+            "drawer"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "drawerSide",
+          "type": "DrawerSide | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "\"right\""
+          },
+          "description": "Physical edge for drawer presentation.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [
+            "DrawerSide"
+          ],
+          "tags": []
+        },
+        {
+          "name": "footerAlign",
+          "type": "\"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Alignment of the custom footer actions.",
+          "options": [
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "minHeight",
           "type": "number | undefined",
           "required": false,
@@ -3396,10 +3766,9 @@
           "type": "boolean | undefined",
           "required": false,
           "default": {
-            "kind": "literal",
-            "value": "true"
+            "kind": "omitted"
           },
-          "description": "Allows changing modal size with pointer and keyboard controls; defaults to true.",
+          "description": "Allows resizing by pointer and keyboard; only centered modals enable it by default.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -3491,9 +3860,10 @@
         "      div.frame-modal-backdrop",
         "      DialogContent",
         "        section.frame-modal.frame-overlay-surface.frame-scroll-scope",
-        "          header.frame-modal-header",
-        "            component.modal-icon",
-        "            DialogTitle",
+        "          div.frame-overlay-outlet",
+        "          header.frame-modal-header.frame-dialog-header",
+        "            ComponentSourceRenderer.modal-icon",
+        "            DialogTitle.frame-dialog-heading",
         "            PanelActions",
         "            slot",
         "            span.frame-modal-header-separator",
@@ -3501,8 +3871,9 @@
         "            FrameIconButton",
         "          div.frame-modal-content",
         "            slot",
-        "          footer.frame-modal-footer",
+        "          footer.frame-modal-footer.frame-dialog-footer",
         "            slot",
+        "          DrawerResizeHandle",
         "          template",
         "            div.modal-resize",
         "    OverlayScrollbars",
@@ -3554,7 +3925,7 @@
     "packages/core/src/components/feedback/FrameNotifications.vue": {
       "name": "FrameNotifications",
       "source": "packages/core/src/components/feedback/FrameNotifications.vue",
-      "sourceHash": "18a9b52fccf59905cadff5839725f433d080dec58eeb1a49117bbf1a28661738",
+      "sourceHash": "8cc0689f738a87c29534e4d40176849ad9ad929fc6dd41a710c2ca9b31b5558c",
       "props": [
         {
           "name": "bottom",
@@ -3575,7 +3946,7 @@
       "structure": [
         "section.frame-notifications.frame-overlay-interactive",
         "  article.frame-notification.frame-overlay-surface",
-        "    FrameIcon.frame-notification-severity",
+        "    Icon.frame-notification-severity",
         "    div.frame-notification-content",
         "      strong",
         "      p",
@@ -3589,7 +3960,7 @@
     "packages/core/src/modules/notifications/components/NotificationPanel.vue": {
       "name": "NotificationPanel",
       "source": "packages/core/src/modules/notifications/components/NotificationPanel.vue",
-      "sourceHash": "dc39de53e1f6fa5c216013f767526beffdded0aee491793a851799bce86b195a",
+      "sourceHash": "e7a1b2c88519c94e945fa1441c0779483da6c9cdc9247ff7b26a7331ce5d3243",
       "props": [
         {
           "name": "frame",
@@ -3655,7 +4026,7 @@
         "  div.notification-list",
         "    article.notification-item",
         "      div.notification-row",
-        "        FrameIcon.notification-severity",
+        "        Icon.notification-severity",
         "        span.sr-only",
         "        span.notification-title",
         "        small",
@@ -3703,7 +4074,7 @@
     "packages/core/src/components/framework/FrameQuickMenu.vue": {
       "name": "FrameQuickMenu",
       "source": "packages/core/src/components/framework/FrameQuickMenu.vue",
-      "sourceHash": "6161717c63198ac9548c82d7e56b8bdfb4370486bd5775c5183d84eb2a02d06e",
+      "sourceHash": "fb62c659eb5c93a034a4d274425330cbab169148066522d1ad23f7bc6d8d797a",
       "props": [
         {
           "name": "items",
@@ -3972,8 +4343,7 @@
         "          component.command-result",
         "            slot",
         "              span.quick-input-icon",
-        "                FrameIcon",
-        "                component",
+        "                ComponentSourceRenderer",
         "              span.quick-menu-label-area",
         "                span.command-label",
         "                  QuickPickText",
@@ -3985,7 +4355,7 @@
         "                QuickMenuActionButton",
         "                kbd",
         "                small.picker-section",
-        "                FrameIcon",
+        "                Icon",
         "        p.no-results"
       ],
       "forwardsAttrs": true,
@@ -3994,7 +4364,7 @@
     "packages/core/src/components/framework/FrameQuickPanel.vue": {
       "name": "FrameQuickPanel",
       "source": "packages/core/src/components/framework/FrameQuickPanel.vue",
-      "sourceHash": "7a1b27831c1d77988fd809904b5de15bebfd4ee7531cedf83e933bc53608d1f1",
+      "sourceHash": "dabfab58bfbe2adba258200a57cc7816638daa39e158db20ed4cda6954cb6b67",
       "props": [
         {
           "name": "title",
@@ -4019,6 +4389,22 @@
           "options": [
             "top",
             "center"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "footerAlign",
+          "type": "\"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Aligns footer actions. Defaults to right.",
+          "options": [
+            "left",
+            "right"
           ],
           "control": "text",
           "references": [],
@@ -4048,15 +4434,27 @@
           "returns": "VNodeChild",
           "description": "Additional header controls before the close button.",
           "tags": []
+        },
+        {
+          "name": "footer",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Optional action buttons in the panel footer.",
+          "tags": []
         }
       ],
       "methods": [],
       "structure": [
         "QuickOverlay",
         "  template",
-        "    QuickSurfaceHeader",
+        "    header.frame-dialog-header",
+        "      h2.frame-dialog-heading",
         "      slot",
-        "  slot"
+        "      FrameIconButton",
+        "  slot",
+        "  template",
+        "    footer.frame-dialog-footer",
+        "      slot"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -4064,7 +4462,7 @@
     "packages/core/src/components/framework/FrameRoot.vue": {
       "name": "FrameRoot",
       "source": "packages/core/src/components/framework/FrameRoot.vue",
-      "sourceHash": "5254c179b5873e536fa46e75bd266b0de9b453810d87f05ab4383db68eb174e3",
+      "sourceHash": "e9021d1a2f46e65c7afb852ed71276cf1df7644dd5c526dc66b09209dc2f5753",
       "props": [
         {
           "name": "frame",
@@ -4282,6 +4680,7 @@
         "    div.frame-custom-overlays",
         "      slot",
         "  OverlayScrollbars",
+        "  AttributeTooltips",
         "  FrameModal",
         "    template",
         "      PreferencesHeaderActions",
@@ -4297,7 +4696,7 @@
     "packages/core/src/components/framework/WorkspacePanes.vue": {
       "name": "WorkspacePanes",
       "source": "packages/core/src/components/framework/WorkspacePanes.vue",
-      "sourceHash": "2ccfb4660f930b6f8f3a46e3e1192c65411830a914d65ec807c74c86828e77ea",
+      "sourceHash": "e53d06903f592092280d3e56bde4ecac221725a1a99e947425f7c7a5d12d61df",
       "props": [],
       "emits": [],
       "slots": [
@@ -4815,7 +5214,7 @@
     "packages/core/src/components/data-display/FrameCodeBlock.vue": {
       "name": "FrameCodeBlock",
       "source": "packages/core/src/components/data-display/FrameCodeBlock.vue",
-      "sourceHash": "8a6e973b64b47e3de500f9a8487ba81c774094ba0ece749094a19d5140eb0ecc",
+      "sourceHash": "02356c8e8af8f61f369a68ceb7d8783c0de1ea313a1733844bd532cf1b58301b",
       "props": [
         {
           "name": "code",
@@ -5318,7 +5717,7 @@
     "packages/core/src/modules/terminal/components/Terminal.vue": {
       "name": "Terminal",
       "source": "packages/core/src/modules/terminal/components/Terminal.vue",
-      "sourceHash": "0e8eae5cf7743c76d0a6d2fca9efeb83a2f27270f5ddd2916ad6cc66b7a015de",
+      "sourceHash": "9d7447019d005eadbea6dd7a2be39c85b1245fc643605911e0d8e400eed45df5",
       "props": [
         {
           "name": "terminal",
@@ -5485,7 +5884,7 @@
         "div.frame-terminal",
         "  div.frame-terminal-host",
         "  div.frame-terminal-failure.frame-terminal-empty",
-        "    FrameIcon",
+        "    Icon",
         "    p",
         "    p.frame-terminal-error",
         "  p.frame-terminal-status"
@@ -5496,7 +5895,7 @@
     "packages/core/src/modules/terminal/components/TerminalView.vue": {
       "name": "TerminalView",
       "source": "packages/core/src/modules/terminal/components/TerminalView.vue",
-      "sourceHash": "67fcc3f4e365c090091282670859fb6680aacfc1777e6b5490d21518ca58fb50",
+      "sourceHash": "feb12619046b47c3e807cd82bbfbdb8025bc200c0ee007c795cb7ebd5737c18a",
       "props": [
         {
           "name": "terminal",
@@ -5634,8 +6033,8 @@
         "div.frame-terminal-view",
         "  header.frame-terminal-toolbar.frame-terminal-controls",
         "    span.frame-terminal-title",
-        "      FrameIcon",
-        "    FrameTooltip",
+        "      Icon",
+        "    Tooltip",
         "      FrameSelect",
         "    FrameIconButton",
         "    FrameIconButton",
@@ -5662,7 +6061,7 @@
         "  div.frame-terminal-body",
         "    div.frame-terminal-panes",
         "      div.frame-terminal-empty",
-        "        FrameIcon",
+        "        Icon",
         "        p",
         "        p.frame-terminal-error",
         "        FrameButton",
@@ -5674,9 +6073,9 @@
         "    aside",
         "      div.frame-terminal-session-group",
         "        div.frame-terminal-session",
-        "          FrameTooltip.frame-terminal-session-label",
+        "          Tooltip.frame-terminal-session-label",
         "            button.frame-terminal-session-select",
-        "              FrameIcon",
+        "              Icon",
         "              span",
         "              small",
         "          span.frame-terminal-session-close",
@@ -6642,7 +7041,7 @@
     "packages/core/src/modules/chat/components/AIConversation.vue": {
       "name": "AIConversation",
       "source": "packages/core/src/modules/chat/components/AIConversation.vue",
-      "sourceHash": "91027f8d6a4314401946a3346977d0661435ede97b1967243813f2b2c31cb303",
+      "sourceHash": "5dcd0879c3bebaafcec7e30177e93665c72d2fdfaccd083e6994b485e1e78c0e",
       "props": [
         {
           "name": "chat",
@@ -6961,9 +7360,9 @@
         "  AIPrompt",
         "    template",
         "      button.frame-chat-latest",
-        "        FrameIcon",
+        "        Icon",
         "      div.frame-chat-edit-original",
-        "        FrameTooltip",
+        "        Tooltip",
         "          template",
         "            span.frame-chat-edit-original-text",
         "          template",
@@ -7315,7 +7714,7 @@
     "packages/core/src/components/forms/FrameField.vue": {
       "name": "FrameField",
       "source": "packages/core/src/components/forms/FrameField.vue",
-      "sourceHash": "694895587f649c3c86f340aae1d412fb63f92bc0f4ba39c59468169bb8f45f95",
+      "sourceHash": "10ef9c200aedbe125ff5c07e65ad74642c78270d020c23d6d58751f90ab5440f",
       "props": [
         {
           "name": "name",
@@ -7499,28 +7898,30 @@
         },
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -7889,19 +8290,6 @@
           "tags": []
         },
         {
-          "name": "required",
-          "type": "boolean | undefined",
-          "required": false,
-          "default": {
-            "kind": "literal",
-            "value": "false"
-          },
-          "description": "When `true`, indicates that the user must set the value before the owning form can be submitted.",
-          "control": "boolean",
-          "references": [],
-          "tags": []
-        },
-        {
           "name": "asChild",
           "type": "boolean | undefined",
           "required": false,
@@ -7910,6 +8298,19 @@
             "value": "false"
           },
           "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "required",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "When `true`, indicates that the user must set the value before the owning form can be submitted.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -8318,7 +8719,7 @@
     "packages/core/src/components/forms/FrameCheckboxGroup.vue": {
       "name": "FrameCheckboxGroup",
       "source": "packages/core/src/components/forms/FrameCheckboxGroup.vue",
-      "sourceHash": "823c7e7fa43fa03d7112e1083888cc05748229624c3f39fda575d63e534fe8d9",
+      "sourceHash": "b0cef6ff8c0838257c68d63b421c995528d3d8ccdb8289b5ba6799a1f0175edd",
       "props": [
         {
           "name": "modelValue",
@@ -8389,7 +8790,7 @@
         "    Label.frame-form-inline.frame-form-inline-layout",
         "      CheckboxRoot.frame-check-control.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
         "        CheckboxIndicator.frame-check-indicator",
-        "          FrameIcon",
+        "          Icon",
         "      span",
         "    div.frame-select-separator"
       ],
@@ -9653,19 +10054,6 @@
           "tags": []
         },
         {
-          "name": "required",
-          "type": "boolean | undefined",
-          "required": false,
-          "default": {
-            "kind": "literal",
-            "value": "false"
-          },
-          "description": "When `true`, indicates that the user must set the value before the owning form can be submitted.",
-          "control": "boolean",
-          "references": [],
-          "tags": []
-        },
-        {
           "name": "asChild",
           "type": "boolean | undefined",
           "required": false,
@@ -9674,6 +10062,19 @@
             "value": "false"
           },
           "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "required",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "When `true`, indicates that the user must set the value before the owning form can be submitted.",
           "control": "boolean",
           "references": [],
           "tags": []
@@ -9998,32 +10399,34 @@
     "packages/core/src/components/forms/FrameEditable.vue": {
       "name": "FrameEditable",
       "source": "packages/core/src/components/forms/FrameEditable.vue",
-      "sourceHash": "ec8a0dfa229d771e7add5b816de98e6bd7d26b98f7611d173db8b0afc4f5acb7",
+      "sourceHash": "aee545f1c3c06b75b9aaf3e08243991131737e86844d6955a3ba41319a8a595d",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -10291,32 +10694,34 @@
     "packages/core/src/components/forms/FrameNumberField.vue": {
       "name": "FrameNumberField",
       "source": "packages/core/src/components/forms/FrameNumberField.vue",
-      "sourceHash": "be596592e0d88015eb3a1abe3af9aec5a8661468fbefd970dd696ba980d71c82",
+      "sourceHash": "75947d3e4a3b8a3aa4e56913d51cc9b68c72e25602ecfbcc2cd171ab9cf86302",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -10470,13 +10875,13 @@
         "      slot",
         "NumberFieldRoot.frame-number-field.frame-form-inline-layout.frame-input-surface.frame-input-focus-within",
         "  NumberFieldDecrement.frame-control-button.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
-        "    FrameIcon",
+        "    Icon",
         "  NumberFieldInput",
         "    FrameTextField.frame-form-input.frame-control-surface.frame-control-focus.frame-input-surface.frame-input-focus-within",
         "      template",
         "        slot",
         "  NumberFieldIncrement.frame-control-button.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
-        "    FrameIcon"
+        "    Icon"
       ],
       "forwardsAttrs": false,
       "diagnostics": []
@@ -10484,7 +10889,7 @@
     "packages/core/src/components/forms/FrameScrubField.vue": {
       "name": "FrameScrubField",
       "source": "packages/core/src/components/forms/FrameScrubField.vue",
-      "sourceHash": "895b112ef374b729c68deca508587ee1dc6a08d9bbe5ac4410ca1cb31311457e",
+      "sourceHash": "036311196a268f29b768ba1f9fa5a2ad9f7dcfb3446a18bfbb5a0849fa07178c",
       "props": [
         {
           "name": "modelValue",
@@ -10618,9 +11023,9 @@
         "    span.frame-scrub-text",
         "  span.frame-scrub-steppers",
         "    NumberFieldIncrement.frame-control-button.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
-        "      FrameIcon",
+        "      Icon",
         "    NumberFieldDecrement.frame-control-button.frame-control-surface.frame-control-action.frame-control-focus.frame-control-disabled",
-        "      FrameIcon"
+        "      Icon"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -10809,32 +11214,34 @@
     "packages/core/src/components/forms/FrameSwitch.vue": {
       "name": "FrameSwitch",
       "source": "packages/core/src/components/forms/FrameSwitch.vue",
-      "sourceHash": "6e15b27742d30691646659554bef603b701b5bc2696dc20bb4bfdd70dcc3eab5",
+      "sourceHash": "af6ec3f7f7f58e6c703ff2371fd3b06bcc213744a1bb99d9ebfbd85815ea99eb",
       "props": [
         {
           "name": "tooltip",
-          "type": "string | false | undefined",
+          "type": "ControlTooltipSource | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Tooltip text; false disables it. When omitted, the native title attribute is used.",
+          "description": "Tooltip text, options, or Vue content. False disables it. Defaults to the native title.",
           "control": "text",
-          "references": [],
+          "references": [
+            "ControlTooltipSource"
+          ],
           "tags": []
         },
         {
           "name": "tooltipPlacement",
-          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"top\" | \"bottom\" | \"right\" | undefined",
           "required": false,
           "default": {
             "kind": "omitted"
           },
-          "description": "Preferred tooltip side; positioning falls back when space is limited.",
+          "description": "Preferred side when the tooltip options do not specify a placement.",
           "options": [
+            "left",
             "top",
             "bottom",
-            "left",
             "right"
           ],
           "control": "text",
@@ -11204,6 +11611,19 @@
           "tags": []
         },
         {
+          "name": "asChild",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "placeholder",
           "type": "DateValue | undefined",
           "required": false,
@@ -11229,19 +11649,6 @@
           "references": [
             "DateValue"
           ],
-          "tags": []
-        },
-        {
-          "name": "asChild",
-          "type": "boolean | undefined",
-          "required": false,
-          "default": {
-            "kind": "literal",
-            "value": "false"
-          },
-          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
-          "control": "boolean",
-          "references": [],
           "tags": []
         },
         {
@@ -12519,6 +12926,18 @@
           "tags": []
         },
         {
+          "name": "id",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Id of the element",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "required",
           "type": "boolean | undefined",
           "required": false,
@@ -12589,18 +13008,6 @@
           "references": [
             "DateStep"
           ],
-          "tags": []
-        },
-        {
-          "name": "id",
-          "type": "string | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Id of the element",
-          "control": "text",
-          "references": [],
           "tags": []
         },
         {
@@ -13378,6 +13785,18 @@
           "tags": []
         },
         {
+          "name": "id",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Id of the element",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "required",
           "type": "boolean | undefined",
           "required": false,
@@ -13448,18 +13867,6 @@
           "references": [
             "DateStep"
           ],
-          "tags": []
-        },
-        {
-          "name": "id",
-          "type": "string | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Id of the element",
-          "control": "text",
-          "references": [],
           "tags": []
         },
         {
@@ -14268,6 +14675,31 @@
           "tags": []
         },
         {
+          "name": "id",
+          "type": "string | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Id of the element",
+          "control": "text",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "asChild",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "required",
           "type": "boolean | undefined",
           "required": false,
@@ -14292,19 +14724,6 @@
           "references": [
             "TimeValue"
           ],
-          "tags": []
-        },
-        {
-          "name": "asChild",
-          "type": "boolean | undefined",
-          "required": false,
-          "default": {
-            "kind": "literal",
-            "value": "false"
-          },
-          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
-          "control": "boolean",
-          "references": [],
           "tags": []
         },
         {
@@ -14376,18 +14795,6 @@
           "references": [
             "DateStep"
           ],
-          "tags": []
-        },
-        {
-          "name": "id",
-          "type": "string | undefined",
-          "required": false,
-          "default": {
-            "kind": "omitted"
-          },
-          "description": "Id of the element",
-          "control": "text",
-          "references": [],
           "tags": []
         },
         {
@@ -16120,7 +16527,7 @@
     "packages/core/src/components/layout/FrameAccordion.vue": {
       "name": "FrameAccordion",
       "source": "packages/core/src/components/layout/FrameAccordion.vue",
-      "sourceHash": "3943e48b4ad4047bc9a16e599b99a73c2b6099bb4422b806bd49e0f3de259061",
+      "sourceHash": "96a0552206e0edd966a8305e4b9a7bdadc8b162c02e1666b323932e947174af8",
       "props": [
         {
           "name": "items",
@@ -16373,7 +16780,7 @@
         "      AccordionHeader.frame-accordion-header",
         "        AccordionTrigger.frame-accordion-trigger.frame-disclosure-trigger.frame-layout-focus.frame-layout-disabled",
         "          slot",
-        "          FrameIcon.frame-accordion-chevron",
+        "          Icon.frame-accordion-chevron",
         "      AccordionContent.frame-accordion-content",
         "        div.frame-accordion-body.frame-disclosure-content",
         "          slot"
@@ -16654,7 +17061,7 @@
     "packages/core/src/components/layout/FrameCollapsible.vue": {
       "name": "FrameCollapsible",
       "source": "packages/core/src/components/layout/FrameCollapsible.vue",
-      "sourceHash": "aad5f98597d8bad9adfcd508923a8c0b94f94cbf828941c7b83ea523a8214058",
+      "sourceHash": "d74c11ca487b4bbaeaee231c39ebe28d24df9f3b4298c703542f2e5d7d775ce6",
       "props": [
         {
           "name": "label",
@@ -16803,7 +17210,7 @@
         "CollapsibleRoot.frame-collapsible.frame-layout-text",
         "  CollapsibleTrigger.frame-collapsible-trigger.frame-disclosure-trigger.frame-layout-focus.frame-layout-disabled",
         "    slot",
-        "      FrameIcon",
+        "      Icon",
         "  CollapsibleContent.frame-collapsible-content.frame-disclosure-content",
         "    slot"
       ],
@@ -16813,7 +17220,7 @@
     "packages/core/src/components/navigation/FramePagination.vue": {
       "name": "FramePagination",
       "source": "packages/core/src/components/navigation/FramePagination.vue",
-      "sourceHash": "df5b371342e516edfe098df94c36fb82fb8c830ae3e854ef757be479a96a788f",
+      "sourceHash": "04105b80950f07442524969435936e2ddd66e1a637788e3a3a71084607c781d6",
       "props": [
         {
           "name": "page",
@@ -16978,18 +17385,18 @@
         "  slot",
         "    PaginationList.frame-pagination-list",
         "      PaginationFirst.frame-pagination-button.frame-layout-focus.frame-layout-disabled",
-        "        FrameIcon",
-        "        FrameIcon",
+        "        Icon",
+        "        Icon",
         "      PaginationPrev.frame-pagination-button.frame-layout-focus.frame-layout-disabled",
-        "        FrameIcon",
+        "        Icon",
         "      template",
         "        PaginationListItem.frame-pagination-button.frame-layout-focus.frame-layout-disabled",
         "        PaginationEllipsis.frame-pagination-ellipsis",
         "      PaginationNext.frame-pagination-button.frame-layout-focus.frame-layout-disabled",
-        "        FrameIcon",
+        "        Icon",
         "      PaginationLast.frame-pagination-button.frame-layout-focus.frame-layout-disabled",
-        "        FrameIcon",
-        "        FrameIcon"
+        "        Icon",
+        "        Icon"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -17178,8 +17585,8 @@
           },
           "description": "Describes the nature of scrollbar visibility, similar to how the scrollbar preferences in MacOS control visibility of native scrollbars.\n\n`auto` - means that scrollbars are visible when content is overflowing on the corresponding orientation. <br>\n`always` - means that scrollbars are always visible regardless of whether the content is overflowing.<br>\n`scroll` - means that scrollbars are visible when the user is scrolling along its corresponding orientation.<br>\n`hover` - when the user is scrolling along its corresponding orientation and when the user is hovering over the scroll area.<br>\n`glimpse` - a hybrid approach that briefly shows scrollbars when the user enters the scroll area, then hides them until further interaction.",
           "options": [
-            "hover",
             "auto",
+            "hover",
             "always",
             "scroll",
             "glimpse"
@@ -17407,7 +17814,7 @@
     "packages/core/src/components/navigation/FrameTabs.vue": {
       "name": "FrameTabs",
       "source": "packages/core/src/components/navigation/FrameTabs.vue",
-      "sourceHash": "a4772e9de993f0d8fa83be75a6de5b4ee9dffd3efe2646e98c7cf584750d8d08",
+      "sourceHash": "e9c941be948289ec4f33b11b5b7556033b02f1a274ab0a0b71b6cbb7af889382",
       "props": [
         {
           "name": "defaultValue",
@@ -17637,7 +18044,7 @@
         "    TabsList.frame-tabs-list",
         "      TabsTrigger.frame-tabs-trigger",
         "        slot",
-        "          FrameIcon",
+        "          ComponentSourceRenderer",
         "    TabsContent.frame-tabs-content",
         "      slot"
       ],
@@ -17647,7 +18054,7 @@
     "packages/core/src/components/navigation/FrameStepper.vue": {
       "name": "FrameStepper",
       "source": "packages/core/src/components/navigation/FrameStepper.vue",
-      "sourceHash": "1aca6cba15d2e06b06016803b6d90d595d16c79871628287a6d275bf67837140",
+      "sourceHash": "2bc58f788a7a7e194c9eddf047aecfa48ea173d47e5b89ebeaaf9408ab513701",
       "props": [
         {
           "name": "defaultValue",
@@ -17832,7 +18239,7 @@
         "    StepperItem.frame-stepper-item",
         "      StepperTrigger.frame-stepper-trigger.frame-navigation-focus",
         "        StepperIndicator.frame-stepper-indicator",
-        "          FrameIcon",
+        "          Icon",
         "          template",
         "        span",
         "          StepperTitle.frame-stepper-title",
@@ -17845,7 +18252,7 @@
     "packages/core/src/components/actions/FrameToolbar.vue": {
       "name": "FrameToolbar",
       "source": "packages/core/src/components/actions/FrameToolbar.vue",
-      "sourceHash": "4267e16d50c70ce55e16233f3b32dc89743e101d356ddba4f0349ef229d07781",
+      "sourceHash": "915d45bf0260c8e70434867637342a34d277e4554ac41e3f6ca9ca68e1ce7abc",
       "props": [
         {
           "name": "orientation",
@@ -18000,9 +18407,9 @@
         "    template",
         "      ToolbarSeparator.frame-toolbar-separator",
         "      ToolbarLink.frame-toolbar-button.frame-navigation-control.frame-navigation-focus",
-        "        FrameIcon",
+        "        ComponentSourceRenderer",
         "      ToolbarButton.frame-toolbar-button.frame-navigation-control.frame-navigation-focus",
-        "        FrameIcon"
+        "        ComponentSourceRenderer"
       ],
       "forwardsAttrs": true,
       "diagnostics": []
@@ -18010,7 +18417,7 @@
     "packages/core/src/components/data-display/FrameTree.vue": {
       "name": "FrameTree",
       "source": "packages/core/src/components/data-display/FrameTree.vue",
-      "sourceHash": "f27f9800f1465c0786b410660cce62f224f4197927dc42a85144ee476c0b2167",
+      "sourceHash": "51ae599ec14b0068e2de66cb7dd4c3c8797af60e5218a35f13b251f61460cea5",
       "props": [
         {
           "name": "multiple",
@@ -18053,6 +18460,19 @@
           "tags": []
         },
         {
+          "name": "asChild",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
+          "control": "boolean",
+          "references": [],
+          "tags": []
+        },
+        {
           "name": "defaultValue",
           "type": "FrameTreeItem | FrameTreeItem[] | undefined",
           "required": false,
@@ -18064,19 +18484,6 @@
           "references": [
             "FrameTreeItem"
           ],
-          "tags": []
-        },
-        {
-          "name": "asChild",
-          "type": "boolean | undefined",
-          "required": false,
-          "default": {
-            "kind": "literal",
-            "value": "false"
-          },
-          "description": "Change the default rendered element for the one passed as a child, merging their props and behavior.\n\nRead our [Composition](https://www.reka-ui.com/docs/guides/composition) guide for more details.",
-          "control": "boolean",
-          "references": [],
           "tags": []
         },
         {
@@ -18308,9 +18715,9 @@
         "  slot",
         "    TreeItem.frame-tree-item.frame-navigation-focus",
         "      slot",
-        "        FrameIcon",
+        "        Icon",
         "        span.frame-tree-indent",
-        "        FrameIcon",
+        "        ComponentSourceRenderer",
         "        span"
       ],
       "forwardsAttrs": true,
@@ -18508,7 +18915,7 @@
     "packages/core/src/components/navigation/FrameNavigationMenu.vue": {
       "name": "FrameNavigationMenu",
       "source": "packages/core/src/components/navigation/FrameNavigationMenu.vue",
-      "sourceHash": "8b7d1bca0bb5734644f51cba5cdde60265230dcc8408c946e6919fef7ae3dda6",
+      "sourceHash": "6f593b35148c422042948a45562609dd51a578b1f80d8a27fbfe390c118d4814",
       "props": [
         {
           "name": "modelValue",
@@ -18790,7 +19197,7 @@
         "      NavigationMenuItem.frame-navigation-item",
         "        template",
         "          NavigationMenuTrigger.frame-navigation-trigger.frame-navigation-control.frame-navigation-focus",
-        "            FrameIcon",
+        "            Icon",
         "          NavigationMenuContent.frame-navigation-content.frame-navigation-surface.frame-menu-popup.frame-overlay-surface",
         "            slot",
         "              NavigationMenuLink.frame-menu-popup-row",
@@ -18996,7 +19403,7 @@
     "packages/core/src/components/overlays/FrameDialog.vue": {
       "name": "FrameDialog",
       "source": "packages/core/src/components/overlays/FrameDialog.vue",
-      "sourceHash": "c477ade3cfb5173903366c279e7bedf1424e1be9229025e5453d635efb701d12",
+      "sourceHash": "2535a75acd0781f554d1fc65c13d0a6452d6fd980a0b90dbcff1db0a29cdc5b2",
       "props": [
         {
           "name": "title",
@@ -19009,6 +19416,84 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "presentation",
+          "type": "\"modal\" | \"drawer\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "'modal'"
+          },
+          "description": "Displays the dialog at the center or attaches it to an edge.",
+          "options": [
+            "modal",
+            "drawer"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "'modal'"
+            }
+          ]
+        },
+        {
+          "name": "drawerSide",
+          "type": "DrawerSide | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "'right'"
+          },
+          "description": "Physical edge for drawer presentation.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [
+            "DrawerSide"
+          ],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "'right'"
+            }
+          ]
+        },
+        {
+          "name": "drawerSize",
+          "type": "number | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred opening-axis size for a drawer in CSS pixels.",
+          "control": "number",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "resizable",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows the drawer's resize handle.",
+          "control": "boolean",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "false"
+            }
+          ]
         },
         {
           "name": "hideTitle",
@@ -19029,7 +19514,7 @@
           "required": false,
           "default": {
             "kind": "literal",
-            "value": "false"
+            "value": "true"
           },
           "description": "Controls the default footer; false removes the footer and its actions slot.",
           "control": "boolean",
@@ -19059,6 +19544,28 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "footerAlign",
+          "type": "\"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "'right'"
+          },
+          "description": "Aligns footer actions to the left or right.",
+          "options": [
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "'right'"
+            }
+          ]
         },
         {
           "name": "contentProps",
@@ -19218,6 +19725,13 @@
           "tags": []
         },
         {
+          "name": "header-actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Additional controls at the trailing end of the dialog header.",
+          "tags": []
+        },
+        {
           "name": "actions",
           "parameters": "",
           "returns": "VNodeChild",
@@ -19233,15 +19747,21 @@
         "      slot",
         "        button.frame-general-button",
         "  DialogPortal",
-        "    DialogOverlay.frame-general-backdrop",
-        "    div.frame-general-layer",
-        "      DialogContent.frame-general-dialog.frame-advanced-popup.frame-general-surface.frame-overlay-surface",
-        "        DialogTitle.frame-general-title",
-        "        DialogDescription.frame-general-description",
-        "        slot",
-        "        footer.frame-general-actions",
+        "    DialogLayer",
+        "      DialogOverlay.frame-general-backdrop",
+        "      DialogContent.frame-general-dialog.frame-general-surface.frame-overlay-surface",
+        "        div.frame-overlay-outlet",
+        "        header.frame-dialog-header",
+        "          DialogTitle.frame-dialog-heading",
         "          slot",
-        "            DialogClose.frame-general-button"
+        "        DialogTitle.frame-dialog-hidden-title",
+        "        div.frame-dialog-body",
+        "          DialogDescription.frame-general-description",
+        "          slot",
+        "        footer.frame-dialog-footer",
+        "          slot",
+        "            DialogClose.frame-general-button",
+        "        DrawerResizeHandle"
       ],
       "forwardsAttrs": false,
       "diagnostics": []
@@ -19249,7 +19769,7 @@
     "packages/core/src/components/overlays/FrameAlertDialog.vue": {
       "name": "FrameAlertDialog",
       "source": "packages/core/src/components/overlays/FrameAlertDialog.vue",
-      "sourceHash": "dc2b786b84681adeaaefb4a1feaff9853bbf466b83f1cfa4b7eb990a6583961e",
+      "sourceHash": "3a75838c5d9c0c18c1f38abb7b2381e2907db1120ece83d830c196519b266817",
       "props": [
         {
           "name": "title",
@@ -19286,6 +19806,28 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "footerAlign",
+          "type": "\"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "'right'"
+          },
+          "description": "Aligns footer actions to the left or right.",
+          "options": [
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "'right'"
+            }
+          ]
         },
         {
           "name": "contentProps",
@@ -19445,6 +19987,13 @@
           "tags": []
         },
         {
+          "name": "header-actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Additional controls at the trailing end of the dialog header.",
+          "tags": []
+        },
+        {
           "name": "actions",
           "parameters": "",
           "returns": "VNodeChild",
@@ -19460,13 +20009,17 @@
         "      slot",
         "        button.frame-general-button",
         "  AlertDialogPortal",
-        "    AlertDialogOverlay.frame-general-backdrop",
-        "    div.frame-general-layer",
-        "      AlertDialogContent.frame-general-dialog.frame-advanced-popup.frame-general-surface.frame-overlay-surface",
-        "        AlertDialogTitle.frame-general-title",
-        "        AlertDialogDescription.frame-general-description",
-        "        slot",
-        "        footer.frame-general-actions",
+        "    DialogLayer",
+        "      AlertDialogOverlay.frame-general-backdrop",
+        "      AlertDialogContent.frame-general-dialog.frame-general-surface.frame-overlay-surface",
+        "        div.frame-overlay-outlet",
+        "        header.frame-dialog-header",
+        "          AlertDialogTitle.frame-dialog-heading",
+        "          slot",
+        "        div.frame-dialog-body",
+        "          AlertDialogDescription.frame-general-description",
+        "          slot",
+        "        footer.frame-dialog-footer",
         "          slot",
         "            AlertDialogCancel.frame-general-button",
         "            AlertDialogAction.frame-general-button"
@@ -19477,7 +20030,7 @@
     "packages/core/src/components/overlays/FrameDrawer.vue": {
       "name": "FrameDrawer",
       "source": "packages/core/src/components/overlays/FrameDrawer.vue",
-      "sourceHash": "de2d0b3909e3cd4cb2cd3070986d5d4fcc8e253b184c42af4c349a6b045a701b",
+      "sourceHash": "d2ea0e590e0f895daf727b8ae3349bf7ded9514e4244b88e8f66d231e268f8db",
       "props": [
         {
           "name": "defaultOpen",
@@ -19524,6 +20077,56 @@
           "tags": []
         },
         {
+          "name": "side",
+          "type": "DrawerSide | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Edge occupied by the drawer. If omitted, uses the edge of swipeDirection.",
+          "options": [
+            "left",
+            "top",
+            "bottom",
+            "right"
+          ],
+          "control": "text",
+          "references": [
+            "DrawerSide"
+          ],
+          "tags": []
+        },
+        {
+          "name": "size",
+          "type": "number | undefined",
+          "required": false,
+          "default": {
+            "kind": "omitted"
+          },
+          "description": "Preferred opening-axis size in CSS pixels, constrained to available space.",
+          "control": "number",
+          "references": [],
+          "tags": []
+        },
+        {
+          "name": "resizable",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "false"
+          },
+          "description": "Shows a pointer- and keyboard-operable resize handle.",
+          "control": "boolean",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "false"
+            }
+          ]
+        },
+        {
           "name": "description",
           "type": "string | undefined",
           "required": false,
@@ -19546,6 +20149,28 @@
           "control": "text",
           "references": [],
           "tags": []
+        },
+        {
+          "name": "footerAlign",
+          "type": "\"left\" | \"right\" | undefined",
+          "required": false,
+          "default": {
+            "kind": "literal",
+            "value": "'right'"
+          },
+          "description": "Aligns footer actions to the left or right.",
+          "options": [
+            "left",
+            "right"
+          ],
+          "control": "text",
+          "references": [],
+          "tags": [
+            {
+              "name": "defaultValue",
+              "text": "'right'"
+            }
+          ]
         },
         {
           "name": "contentProps",
@@ -19764,6 +20389,13 @@
           "tags": []
         },
         {
+          "name": "header-actions",
+          "parameters": "",
+          "returns": "VNodeChild",
+          "description": "Additional controls at the trailing end of the dialog header.",
+          "tags": []
+        },
+        {
           "name": "actions",
           "parameters": "",
           "returns": "VNodeChild",
@@ -19779,15 +20411,20 @@
         "      slot",
         "        button.frame-general-button",
         "  DrawerPortal",
-        "    DrawerOverlay.frame-general-backdrop",
-        "    div.frame-general-layer.frame-general-drawer-layer",
-        "      DrawerContent.frame-general-dialog.frame-advanced-popup.frame-general-drawer.frame-general-surface.frame-overlay-surface",
-        "        DrawerTitle.frame-general-title",
-        "        DrawerDescription.frame-general-description",
-        "        slot",
-        "        footer.frame-general-actions",
+        "    DialogLayer",
+        "      DrawerOverlay.frame-general-backdrop",
+        "      DrawerContent.frame-general-dialog.frame-general-drawer.frame-general-surface.frame-overlay-surface",
+        "        div.frame-overlay-outlet",
+        "        header.frame-dialog-header",
+        "          DrawerTitle.frame-dialog-heading",
         "          slot",
-        "            DrawerClose.frame-general-button"
+        "        div.frame-dialog-body",
+        "          DrawerDescription.frame-general-description",
+        "          slot",
+        "        footer.frame-dialog-footer",
+        "          slot",
+        "            DrawerClose.frame-general-button",
+        "        DrawerResizeHandle"
       ],
       "forwardsAttrs": false,
       "diagnostics": []
@@ -19795,7 +20432,7 @@
     "packages/core/src/components/overlays/FramePopover.vue": {
       "name": "FramePopover",
       "source": "packages/core/src/components/overlays/FramePopover.vue",
-      "sourceHash": "3666bc473565cc7f2d5efc89843af52dd497871273cadaaec922d0c5863afc9c",
+      "sourceHash": "04e1ade31725029577fa3537778d84c75cdf9addea52295e8c653332faff10ed",
       "props": [
         {
           "name": "triggerLabel",
@@ -19854,8 +20491,7 @@
           "type": "boolean | undefined",
           "required": false,
           "default": {
-            "kind": "literal",
-            "value": "false"
+            "kind": "omitted"
           },
           "description": "The controlled open state of the popover.",
           "control": "boolean",
@@ -19964,9 +20600,11 @@
         "        button.frame-general-button",
         "  PopoverPortal",
         "    PopoverContent.frame-general-popup.frame-advanced-popup.frame-general-surface.frame-overlay-surface",
-        "      slot",
-        "      PopoverClose.frame-general-button",
+        "      div.frame-overlay-outlet",
+        "      div.frame-general-popup-content",
         "        slot",
+        "        PopoverClose.frame-general-button",
+        "          slot",
         "      PopoverArrow.frame-general-arrow"
       ],
       "forwardsAttrs": false,
