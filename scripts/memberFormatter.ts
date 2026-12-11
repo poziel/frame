@@ -83,6 +83,12 @@ export class MemberFormatter {
         ts.forEachChild(node, visit);
       };
       visit(file);
+      if (filename.endsWith('.vue')) {
+        for (const statement of file.statements) {
+          if (!ts.isImportDeclaration(statement)) continue;
+          this.compactImport(statement, file, segment.offset, edits);
+        }
+      }
       for (let index = 1; index < file.statements.length; index++) {
         const previous = file.statements[index - 1]!;
         const current = file.statements[index]!;
@@ -105,6 +111,40 @@ export class MemberFormatter {
       source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
     }
     return source;
+  }
+
+  /**
+   * Fits an uncommented Vue import on one line within the import width.
+   *
+   * @param node - Baseline-formatted import declaration.
+   * @param file - Script containing the declaration.
+   * @param offset - Script position in the component.
+   * @param edits - Replacements to apply to the component.
+   */
+  private compactImport(
+    node: ts.ImportDeclaration,
+    file: ts.SourceFile,
+    offset: number,
+    edits: SpacingEdit[]
+  ): void {
+    const bindings = node.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) return;
+    const original = bindings.getText(file);
+    if (!original.includes('\n') || /\/[/\*]/.test(original)) return;
+
+    const compact =
+      '{' +
+      bindings.elements.map((item) => item.getText(file)).join(', ') +
+      '}';
+    const declarationWidth =
+      node.getWidth(file) - original.length + compact.length;
+    if (declarationWidth > 140) return;
+
+    edits.push({
+      start: offset + bindings.getStart(file),
+      end: offset + bindings.end,
+      text: compact,
+    });
   }
 
   /**

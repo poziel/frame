@@ -131,10 +131,12 @@ styles in their module entry graph; Core's entry must never load them.
 
 ## Nesting and declarations
 
-Prefer flat selectors for existing rules. New nesting should express a direct
-relationship or state, normally at most two levels. Expand the selector in your
-head and preserve its specificity. Do not nest beneath a new ancestor merely
-to group rules: that changes where they match, especially for portals.
+Nest component states, modifiers, and owned parts under their base selector
+when Sass can express the same selector. Use `&` for modifiers and states on
+the same element, and nest child selectors only for real DOM relationships.
+Group related rules with shallow nesting and preserve the compiled matching
+scope, specificity, and cascade order. Keyframes and rules with independent
+matching scopes can sit outside the component selector.
 
 ```scss
 .frame-example {
@@ -169,6 +171,19 @@ pairs and shorthand/longhand relationships in their intentional order:
 
 Keep theme values as `--frame-*` CSS custom properties, read with `var(...)`.
 They must update at runtime for each Frame instance and its portal host.
+Put Sass variables after `@use` and before rules. Put CSS custom-property
+declarations at the start of the selector that owns them, before ordinary
+declarations, so each default or state assignment stays in its runtime scope.
+Explain non-obvious variables and public defaults directly above their
+declarations. Leave a blank line before each such comment after the first item
+in the block.
+
+Use descriptive kebab-case names for private values, with `--frame-internal-*`
+for new component-private custom properties. Use words describing the
+component, role, or state and avoid underscore markers and generated numeric
+or hash suffixes. Existing shared variable names retain their original
+spelling when used by a component.
+
 Sass variables are for genuine compile-time constants or implementation data,
 never substitutes for colors, spacing, fonts, radii, shadows, or motion tokens.
 Do not inject a shared Sass prelude into every SFC: it can emit duplicate CSS.
@@ -241,16 +256,17 @@ Use a private default declaration and an adjacent source comment instead:
 ```css
 .frame-example {
   /* Surface behind expanded disclosure content. @token --frame-example-background */
-  --_frame-default-example-background: var(--frame-canvas);
+  --frame-internal-default-example-background: var(--frame-canvas);
   background: var(
     --frame-example-background,
-    var(--_frame-default-example-background)
+    var(--frame-internal-default-example-background)
   );
 }
 ```
 
 The `@token` annotation names the existing public override; the private
-`--_frame-default-*` variable is an implementation detail. Declare that default
+`--frame-internal-default-*` variable is an implementation detail. Older
+stylesheets also use `--_frame-default-*`. Declare the default
 on the actual consuming element and state, including portalled surfaces, so
 semantic aliases resolve against its active theme. Do not reuse a private
 default inherited from another component when its semantic context can differ.

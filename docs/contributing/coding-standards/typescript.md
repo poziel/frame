@@ -38,6 +38,11 @@ types concise. Use `@param name - description`, `@typeParam`, `@returns`,
 `@remarks`, and `@throws` when they add useful contract information. Do not
 duplicate TypeScript types in documentation or add meaningless `@returns void`.
 
+Give named functions and methods explicit return types. Use a multiline
+`/** ... */` block for function documentation, with tags for meaningful
+parameters, return values, and timing or lifecycle details where relevant.
+Simple inline callbacks may rely on contextual typing.
+
 ```ts
 /** Owns a contextual permission and its manual override lifecycle. */
 export class Permission {

@@ -9,7 +9,8 @@ The pipeline is deliberately layered rather than a new language printer:
 
 1. Read `.prettierrc.json`, including language-specific overrides.
 2. Apply baseline language-aware formatting.
-3. Restore blank lines around class/interface members and declarations.
+3. Restore blank lines around class/interface members and declarations and
+   compact uncommented Vue imports within the import width.
 4. Apply the six-parameter/80-column signature rule.
 5. Compare the final result or write it, depending on the command.
 

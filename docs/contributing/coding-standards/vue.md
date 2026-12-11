@@ -6,7 +6,8 @@ inside the corresponding sections of a single-file component.
 Use `<script setup lang="ts">`, then `<template>`, then `<style>` unless an
 existing component has a concrete reason for a different arrangement. Keep
 scripts and styles unindented relative to their block boundary; indent their
-own contents normally. Prefer scoped styles for component-private rules.
+own contents normally. Leave one blank line between top-level blocks.
+Prefer scoped styles for component-private rules.
 Global theme infrastructure and intentionally shared stylesheet entry points
 remain global.
 
@@ -24,8 +25,19 @@ entire setup function in a class is not required. Do not move framework state
 into a component or create a parallel shell store to satisfy a style rule.
 
 Define explicit typed props, emitted events, slots, and exposed methods.
+Declare a named `<ComponentName>Props` interface near the top of the script and
+pass it to `defineProps<...>()`. Extend shared prop interfaces on the same
+line when they fit. Components with no props can omit the interface.
+
+Prefer one line per import. Wrap a Vue import when it exceeds 140 columns or
+contains comments that need their own lines. Keep one blank line before each
+documented prop or slot after the first. Separate setup declarations by
+responsibility, and give nontrivial computed values a short comment explaining
+the decision or dependency they encode.
+
 Document public behavior with TSDoc, including defaults, ownership, and cleanup
-where relevant. Use descriptive handler names for nontrivial interactions.
+where relevant. Document named functions and give them explicit return types.
+Use descriptive handler names for nontrivial interactions.
 Keep template expressions small; extract business logic and substantial state
 transitions into their owning methods or computed values.
 
@@ -34,10 +46,11 @@ component props in templates, and emitted event bindings. Retain Vue directives
 and their shorthand forms. Give repeated stateful elements stable domain keys.
 Do not use `v-html` for untrusted content.
 
-Templates use double-quoted attributes. Let the formatter wrap long attribute
-lists; avoid manually compressed one-line component trees. Keep explicit closing
-tags, except for void HTML elements and self-closing Vue components. Preserve
-whitespace between inline elements when it contributes to rendered text.
+Templates use double-quoted attributes. Keep short attribute lists on the tag
+line and wrap longer lists. For wrapped tags, put `>` or `/>` after the final
+attribute and start the next node on its own line when laying out a tree. Keep
+explicit closing tags, except for void HTML elements and self-closing Vue
+components. Preserve significant inline whitespace.
 
 Use theme variables in styles. Portaled elements must use the existing theme
 and overlay integration; do not assume scoped selectors or inheritance from a

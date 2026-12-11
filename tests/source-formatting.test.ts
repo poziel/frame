@@ -40,6 +40,29 @@ test('Vue scripts, templates and styles use the complete project conventions', a
   expect(await formatter.format(result, 'Control.vue')).toBe(result);
 });
 
+test('Vue imports use a wider line when the bindings fit without moving comments', async () => {
+  const source = `<script setup lang="ts">
+import {
+  ComponentSourceRenderer,
+  isComponentContent,
+  type ComponentSource,
+} from '../shared/componentSource';
+import {
+  // Owned by the controls module.
+  createButton,
+} from './button';
+import {componentSourceFactoryForButtons, componentSourceFactoryForPanels, componentSourceFactoryForMenus, componentSourceFactoryForSidebars} from './factories';
+</script>
+<template><div /></template>`;
+  const result = await formatter.format(source, 'Control.vue');
+  expect(result).toContain(
+    "import {ComponentSourceRenderer, isComponentContent, type ComponentSource} from '../shared/componentSource';"
+  );
+  expect(result).toContain('import {\n  // Owned by the controls module.');
+  expect(result).toContain('import {\n  componentSourceFactoryForButtons,');
+  expect(await formatter.format(result, 'Control.vue')).toBe(result);
+});
+
 test('CSS formatting preserves declaration order and custom properties', async () => {
   const result = await formatter.format(
     '.control{padding:8px;padding-left:0;color:var(--frame-text)}',
